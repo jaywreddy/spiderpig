@@ -3002,8 +3002,9 @@ Reading it:
 - **Acrylic links fail on their bare bores at any width**: a pin's bore under the bottle's
   resting load governs (5 MPa sustained), and width does not help a bore. A flanged bush of
   twice the pin's diameter would about double that factor (by hand, not rated); the cost and
-  the crazing still stand against it. Polycarbonate at 5.6 mm fails on stiffness (sway
-  24.9 mm against the 5 mm bar).
+  the crazing still stand against it. Polycarbonate at 5.6 mm fails both ways: as links on
+  strength (b4 0.30 walking, b6 0.11 at the jam), as a stand on stiffness (sway 24.9 mm
+  against the 5 mm bar).
 - **The post-to-plate joint in a soft sheet is unsolved.** The plates' rows above say
   nothing about it. An M6 at 4 N·m clamps with up to 4.6 kN: 27.9 MPa through the drawn
   18 mm washer under the post (0.18 of the face's 5 MPa) and 112.8 MPa under the bare head
@@ -3047,6 +3048,7 @@ The hand's rows are at the drawn gearbox's ratio and efficiencies (30:1).
 
 - **Neither drive clears a block at the front saddle.** No clutch setting that lifts a full
   6 L does: 1.3 there needs about 35 N·m at the pivot, under the 51.8 the bottle takes. A
+  birch stand is weaker still against it (its inner plate 0.31 with the gearbox on O2). A
   guard around the front saddle's sweep is owed under whichever drive is kept; an exposed
   pinch is an engineering item, not one for the owner to waive.
 - **The grip does not meet the light limit.** 22 N would take a 180 mm handle, a radius
