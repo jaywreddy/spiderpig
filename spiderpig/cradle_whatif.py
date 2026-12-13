@@ -327,12 +327,14 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
                f"{s['pivots_n_mm']} N/mm; buckling "
                + ", ".join(f"{tag} {b['factor']}" for tag, b in doc["buckling"].items()))
     for tag, j in doc["joints"].items():
-        out.append(f"  posts' screwed ends, {tag}: opens at {j['open_x']} x ({j['open_x_at']}), "
-                   f"slips at {j['slip_x']} x, the plate's face SF {j['bearing_sf']} "
+        # load over capacity: over 1 the face opens (slips)
+        out.append(f"  posts' screwed ends, {tag}: the load is {j['open_x']} x what opens the "
+                   f"worst ({j['open_x_at']}) and {j['slip_x']} x what slips it, the plate's "
+                   f"face SF {j['bearing_sf']} "
                    f"({j['bearing_sf_at']}), under a bare head {j.get('head_sf')}, the screw "
                    f"{j['screw_sf']}"
-                   + (f"; once the faces have crept, opens at {j['open_x_relaxed']} x, slips "
-                      f"at {j['slip_x_relaxed']} x" if "open_x_relaxed" in j else ""))
+                   + (f"; once the faces have crept, {j['open_x_relaxed']} x what opens it and "
+                      f"{j['slip_x_relaxed']} x what slips it" if "open_x_relaxed" in j else ""))
     f = doc.get("post_face")
     if f:
         out.append(f"  the posts' ends on this sheet: the screws' preload alone "

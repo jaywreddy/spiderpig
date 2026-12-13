@@ -5310,7 +5310,7 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
 - **Where:** `spiderpig/hardware/bom.py`, `spiderpig/construction/handcrank.py`;
   `docs/agentlib/DECANTER.md` ("Simplification round 3").
 
-### 2026-12-13: The cradle stays aluminium; acrylic and a gearbox on the driven pivot were rated, neither is a saving
+### 2026-12-13: The cradle stays aluminium; acrylic and a gearbox on the driven pivot were rated, neither is a dependable saving
 
 - **What:** no part changes. `spiderpig/cradle_whatif.py` rates the drawn cradle in other
   sheets, with wider members and with its gearbox on the driven arm's pivot; a soft sheet is
@@ -5318,17 +5318,21 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
   post's end in it on both faces and at the preload they keep.
 - **Why:** the user asked whether parallel sheets on standoffs could make it strong in
   acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts
-  (machined from rod, not bought). Acrylic fails as a stand on today's drive, as links at
-  any width, and at every screwed post end (113 MPa under a bare M6 head against 5). A
+  (machined from rod, not bought). Acrylic fails as a stand on today's drive at the drawn
+  widths, as links on bare bores at every width rated, and at every drawn screwed post end
+  (113 MPa under a bare M6 head against 5). A
   12 mm birch stand's plates pass 1.5 times as wide, or at the drawn widths with the gearbox
   on the pivot, which about halves a couple jam's joint loads; its post joint is unsolved in
   either case.
 - **What it costs:** nothing ordered. The council's ledger for the pivot-drive candidate:
   about USD 988 in aluminium (+/- 110; 950.75 as drawn), 1,047 in birch from the service
-  (+/- 180), 772 (+/- 105) with all wood routed locally and its joints proven. Bench hours,
-  the take-apart (already by hand) and the pack are no better.
+  (+/- 180), 772 (+/- 105) with a redesigned all-12 mm wood kit routed locally by a trained
+  operator and its joints proven. Estimates of parts and cutting only (no guard, delivery,
+  tooling or labour). No improvement in bench hours, the take-apart (already by hand) or
+  the pack is shown.
 - **Not done:** the candidate is not drawn (four stand plates, a 063 gearbox, a hub on b2,
-  stops or a turn limiter, an outboard bearing); its hub clearance, sway, tipping and the
+  priced stops or an unpriced turn limiter, an outboard bearing on an assumed journal
+  extension); its hub clearance, sway, tipping and the
   063's self-locking are unknown; a block at the front saddle is under the floor with either
   drive and wants a guard. The fabrication fixtures, the tray pack and the routed wood kit
   the council proposed are not drawn either. The gate and the audit were not run.

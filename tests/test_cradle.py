@@ -5049,7 +5049,7 @@ def test_whatif_a_soft_stands_post_ends_are_rated_on_both_faces(whatif_base):
     post's (the head's annulus is the smaller, so the weaker), the joint rated again at the
     preload the faces keep once they have crept (it opens and slips sooner), and the
     spreader that would hold the drawn preload thicker than any washer."""
-    from spiderpig import cradle_whatif
+    from spiderpig import cradle_report, cradle_whatif
 
     doc = cradle_whatif.rate(whatif_base, frame="birch_12mm", pivot=True)
     face, walk = doc["post_face"], doc["joints"]["walk"]
@@ -5063,5 +5063,14 @@ def test_whatif_a_soft_stands_post_ends_are_rated_on_both_faces(whatif_base):
     drawn = cradle_whatif.rate(whatif_base, pivot=True)
     assert "open_x_relaxed" not in drawn["joints"]["walk"], drawn["joints"]
     assert drawn["hand"]["needs_rated_nm"] > drawn["hand"]["rated_nm"], drawn["hand"]
+    # the preload the faces keep: the bare head's annulus at the face's allowable
+    assert face["holds_n"] == pytest.approx(face["face_mpa"] * cradle_report.head_area(),
+                                            abs=1.0), face
     # both jam senses: the buckling reported is the lower of the two
-    assert all(b["factor"] is not None for b in drawn["buckling"].values()), drawn["buckling"]
+    config, mech = whatif_base["config"], whatif_base["mech"]
+    ts = np.linspace(0.0, 2.0 * math.pi, cradle_whatif.TS, endpoint=False)
+    drive = cradle_whatif.driven(config, whatif_base["rider"])
+    each = [cradle_report.structure(config, mech, ts=ts, crank_nm=sense, drive=drive)
+            ["buckling"]["jam"]["factor"] for sense in (drawn["jam_nm"], -drawn["jam_nm"])]
+    assert each[0] != each[1], each
+    assert drawn["buckling"]["jam"]["factor"] == pytest.approx(min(each)), (drawn["buckling"], each)

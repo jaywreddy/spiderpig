@@ -2943,22 +2943,24 @@ in acrylic rather than aluminium, cheaper, simpler to build, and easy to take ap
 flat? Four turns, each reviewed by a council of two (structures and code; cost, assembly and
 pack). This round changes no part. It adds the rating tool that answers the question
 (`spiderpig/cradle_whatif.py`) and records the answer, a candidate and what the owner has to
-decide. Costs marked "council" are the cost review's ledger from the suppliers' pages on
-2026-12-13 with its own uncertainty, not `spiderpig build`'s; nothing of the candidate is
-drawn, and no proposal below has been built or timed.
+decide. Costs marked "council" are the cost review's ledger, not `spiderpig build`'s:
+earlier catalogue prices and October's cut fits, supplier pages read on 2026-12-13 and
+allowances, no candidate quoted as a set. They leave out delivery, tax, tooling, labour, the
+guard and any redesign, and the plus-or-minus figures are planning allowances. Nothing of
+the candidate is drawn, and no proposal below has been built or timed.
 
 **The answer in short:**
 - **Each side already is two parallel sheets on posts** (an outer and an inner plate, the
   posts 69.7 mm long between them). The posts are not bought standoffs: ten are sawn, faced,
   drilled and tapped from 1/2 in 6061 rod, about 150 minutes of the build. Bought ones exist
   in steel (below), which round 1's materials rule excludes.
-- **Acrylic does not carry this machine.** As a stand on today's drive its plates fail
-  (0.69 walking, 0.92 at the jam); as links it fails on its bare bores at any width; no
-  screwed post end holds in it; in clear it costs about USD 151 more than the same plates in
-  aluminium.
+- **Acrylic does not carry this machine as drawn.** As a stand on today's drive its plates
+  fail at the drawn widths (0.69 walking, 0.92 at the jam; twice as wide they pass, the
+  swing's clearance unknown); as links it fails on its bare bores at every width rated; none
+  of the drawn screwed post ends holds in it (113 MPa under a bare M6 head against about 5).
 - **Two things break a soft sheet: the jam and the post joint.** A full 6 L puts 0.2 to
   0.4 kN on a pivot; the clutch's cap through the crank's toggles puts 1.6 to 1.9 kN there.
-  And an M6 at 4 N·m presses 28 MPa on the plate under the post and 113 MPa under its bare
+  And an M6 at 4 N·m presses up to 28 MPa on the plate under the post and 113 MPa under its bare
   head, where a plywood or acrylic face keeps about 5 MPa for good.
 - **A birch stand's plates pass two ways**: 1.5 times as wide on today's drive, or at the
   drawn widths with the gearbox on the driven arm's pivot, which about halves the joint
@@ -2969,8 +2971,8 @@ drawn, and no proposal below has been built or timed.
   cut by the service (plus or minus 180); 772 (plus or minus 105) only with every wooden
   part routed locally and the wood joints proven.
 - **It already comes apart by hand**: one thumb screw, four captive knobs, four R-clips. No
-  variant improves that, moves the bench hours by more than the estimate's error, or
-  shrinks the pack.
+  material or drive variant improves that, takes bench hours off, or shrinks the pack; the
+  fixtures and the removable rails below might.
 - **The nearest gains need no new drive**: fixtures for the brace, the posts and the pins
   (1.2 to 1.8 hours off a repeat build), the 9 mm wood kit routed as one job, the pack's
   spacers as three trays.
@@ -2994,9 +2996,9 @@ is its frame plates only (the pillars stay 6061 rod in every row).
 | 5052, as drawn | as drawn | pivot O2 | 10.3 / 6.9 | b2 2.95 / 1.64 | 3.89 mm |
 | birch 12 mm | as drawn | pivot O2 | over 3 / over 3 | b2 2.95 / 1.64 | 3.98 mm |
 | acrylic 12.7 mm | as drawn | pivot O2 | 1.46 / 6.27 | b2 2.95 / 1.64 | 4.05 mm |
-| 5052 | acrylic 12.7 mm, x 2 or x 3 | pivot O2 | as above | b2 **0.82** / 2.12 | |
+| 5052 | acrylic 12.7 mm, x 2 or x 3 | pivot O2 | as above | b2 **0.82** / 2.12, box link **0.89** / **1.18** at x 2 | |
 | 5052 | birch 12 mm, x 1.5 | pivot O2 | as above | b2 1.36 / 1.44, box link 2.81 / **1.30** | |
-| acrylic 9.5 mm | acrylic 9.5 mm | pivot O2 | 1.04 / 2.95 | b2 **0.19** / **0.56** | 5.91 mm |
+| acrylic 9.5 mm | acrylic 9.5 mm | pivot O2 | 1.04 / 2.66 | b2 **0.19** / **0.56** | 5.91 mm |
 
 Reading it:
 - **Acrylic links fail on their bare bores at any width**: a pin's bore under the bottle's
@@ -3007,15 +3009,19 @@ Reading it:
   against the 5 mm bar).
 - **The post-to-plate joint in a soft sheet is unsolved.** The plates' rows above say
   nothing about it. An M6 at 4 N·m clamps with up to 4.6 kN: 27.9 MPa through the drawn
-  18 mm washer under the post (0.18 of the face's 5 MPa) and 112.8 MPa under the bare head
-  on the plate's other face (0.04; `cradle_report.post_joints`'s `head_sf`). A face that
-  creeps sheds preload until it carries what it can: 0.2 kN here, the preload of 0.18 N·m.
-  Rated at that, a birch stand's post ends open at 7.3 times and slip at 5.4 times the
-  walking load with the gearbox on the pivot (0.72 and 0.55 at the full preload); on the
-  crank they open walking even at the full preload (1.21). A thin wide washer does not fix
-  it: spreading at 45 degrees, a 35 mm spreader would be 11 mm thick. The candidates are a
-  metal sleeve through the sheet, so the post, the sleeve and the screw clamp metal to metal
-  and the sheet only locates; a flanged post; or an insert at a low torque. Whichever, a
+  18 mm washer under the post (5.6 times the face's 5 MPa, a safety factor of 0.18) and
+  112.8 MPa under the bare head on the plate's other face (0.04;
+  `cradle_report.post_joints`'s `head_sf`). A face that creeps sheds preload until it
+  carries what it can: 0.2 kN here, what 0.2 to 0.3 N·m would set, finger tight. Rated at
+  that, with the gearbox on the pivot the walking load on a birch stand's post ends is 7.3
+  times the moment that opens them and 5.4 times the shear that slips them: both fail (0.72
+  and 0.55 at the drawn preload's low end, under 1: shut). On the crank they open walking
+  even at the drawn preload (1.21). A thin wide washer does not fix it: spreading at
+  45 degrees, a 35 mm spreader would be 11 mm thick. The candidates are a metal sleeve
+  through the sheet, so the post, the sleeve and the screw clamp metal to metal and the
+  sheet only locates (it then takes the post's moment and shear in bearing on the sleeve,
+  unrated, at a soft bore's sustained allowable, and the sleeve needs a shoulder at each
+  plate); a flanged post; or an insert at a low torque. Whichever, a
   coupon comes first: one post end tightened to its torque, checked again at 24 hours and
   7 days, the face's indent measured and the slip load tested.
 - **The face figure itself** is 4.5 to 5 MPa for plywood (9 MPa characteristic through the
@@ -3051,18 +3057,21 @@ The hand's rows are at the drawn gearbox's ratio and efficiencies (30:1).
   birch stand is weaker still against it (its inner plate 0.31 with the gearbox on O2). A
   guard around the front saddle's sweep is owed under whichever drive is kept; an exposed
   pinch is an engineering item, not one for the owner to waive.
-- **The grip does not meet the light limit.** 22 N would take a 180 mm handle, a radius
-  outside the band the limit is stated for (38 to 125 mm), so it is not offered as meeting
-  it. A 40:1 gearbox would bring about 24 N at 125 mm in 8.9 turns (by hand, the efficiency
-  assumed unchanged) and raise the cap with it.
+- **The grip does not meet the light limit.** At the drawn 125 mm the push is 21.7 N run
+  in and 24.7 new today, 31.4 and 35.7 on O2. A 180 mm handle would bring O2 to 21.8 and
+  24.8, at a radius outside the band the limit is stated for (38 to 125 mm), so it is not
+  offered as meeting it. A 40:1 gearbox would bring about 24 N at 125 mm in 8.9 turns (by
+  hand, the efficiency assumed unchanged) and raise the cap with it.
 
 What it deletes (council): the rod b1 and its 0.250 in sheet, the crank block's eight
-plates, the crankpin and pin P with both their sticks of rod, the gearbox riser's ring. Ten
-cut parts for certain; 36 parts in 15 files become 22 in 12 only if three of the four tower
-plates share one pattern (13 files if the bearing's plate needs its own) and the base's
-eight cleat pieces become four, which needs no new drive. The mechanism's prints go from 66
-to 62 (81 to 77 with the pack's). The stand's two frame pairs become four plates of about
-200 x 450 mm.
+plates, the crankpin, pin P with its 3/8 in stick, the gearbox riser's ring if the gearbox
+mounts without it. The hard-coated 1/2 in stick stays (three pivots on it for two); the six
+plain columns, the four ties and two stop posts are still shop work. Ten cut parts go; the
+budget is 22 parts in 13 files for 36 in 15 (12 if the bearing's plate can share the
+towers' pattern), counting the base's eight cleat pieces as four, which needs no new drive.
+Fewer cuts are not fewer purchases: the BOM's 54 rows become 55. The mechanism's prints go
+from 66 to 62; the pack's fifteen are assumed unchanged and would be drawn again. The
+stand's two frame pairs become four plates in assumed envelopes of 200 x 450 mm.
 
 What it adds (council): a 063 worm gearbox in place of the 050 (Phidgets TRM4403_0, 163 N·m,
 USD 118.40 with its shaft against 99.35); a keyed hub on b2 (the 25 mm shaft's key bears
@@ -3071,15 +3080,17 @@ exception to the no-steel rule for the owner to grant, and at a 60 mm radius it 
 about 55 mm away: a cost proxy until the joint is sectioned); a fourth clutch plunger; metal
 end stops (0.92 kN at the cap on a 100 mm lever) set inside the 80 degrees the rating
 covers, or better a turn limiter on the input shaft so a pour's end never puts the cap
-through the worm; an outboard bearing in the far plate (a 25 mm flanged unit and its mounts,
-USD 35.99; the gearbox's shaft projects 53.5 mm of the 69.7 mm between the plates, so a
-turned journal extension, about 38 net); a second cut pattern for the drive's plate (28.43).
+through the worm (the limiter is not priced); an outboard bearing in the far plate (a 25 mm
+flanged unit at USD 29.99 and 6 of mounts; the gearbox's shaft projects 53.5 mm of the
+69.7 mm between the plates, so a turned journal extension, 50 assumed less 12 of cap stock,
+to be drawn and quoted); a third tower pattern for the bearing's plate (28.43).
 Without the bearing the pivot's radial load, 0.7 kN at the cap, cantilevers off the
 gearbox's face: the rating assumes the shaft is held in both plates.
 
 **Not known until it is drawn or tried:** the hub's clearance and the bearing's reach; the
 four plates' sway and the stand's tipping (today 26.1 degrees to the rear against the
-25 degree bar; the gearbox moves 369 mm toward the mouth, which should help, unrated);
+25 degree bar; the gearbox moves 369 mm toward the mouth, which helps the rear margin and
+costs the front, unrated);
 whether the 063 self-locks (its efficiency is unlisted; the 050's figures were used); the
 clutch's setting at the higher torque; the four-bars past the drawn 80 degrees.
 
@@ -3087,46 +3098,58 @@ clutch's setting at the higher torque; the four-bars past the drawn 80 degrees.
 
 | | as drawn | candidate, 5052 | candidate, 12 mm birch (SendCutSend) | candidate, all wood routed locally |
 |---|---|---|---|---|
-| total, USD | 950.75 | 987.99, +/- 110 | 1,047.42, +/- 180 | 772.28, +/- 105 |
+| parts and cutting, USD (an estimate; no guard, delivery, tax, tooling or labour) | 950.75 | 987.99, +/- 110 | 1,047.42, +/- 180 | 772.28, +/- 105 |
 | against the drawn | | +37.24 | +96.67 | -178.47 |
-| cut parts / files | 36 / 15 | 22 / 12 or 13 | same | same |
-| prints / kinds | 81 / 55 | 77 / 53 | same | same |
-| shop hours | 9.5-10.5 | 9.3-10.7 | 10.3-12.7 | 11-13.3 |
-| assembly hours | 3.9 | 4.1-4.3 | 4.1-4.3 | 4.1-4.3 |
+| cut parts / files | 36 / 15 | 22 / 13 | same | same |
+| prints / kinds (the pack's provisional) | 81 / 55 | 77 / 53 | same | same |
+| active shop hours, a practised builder | 9.5-10.5 | 9.3-10.7 | 10.3-12.7 | 11-13.3 |
+| first assembly, hours | 3.9 | 4.1-4.3 | 4.1-4.3 | 4.1-4.3 |
 | tool groups | about 24 | 25-26 | 25-26 | 25-26 |
 
 - **Aluminium has no dependable saving**: the deleted crank parts are spent again on the
-  larger gearbox, the hub, the bearing, its journal and the second pattern. Birch from the
-  service costs more (sleeves, washers and bedding for its joints, USD 46). Clear acrylic
-  was not re-priced: 151 more than the aluminium plates on the earlier model.
-- **Local routing is the one real saving, and conditional.** Today's machine with its 9 mm
-  wood routed locally is USD 904.94 (45.81 less; the board alone 33.90). The stock and the
-  router's access must come to under 146.81 before travel and labour; a first-time class
-  (99) reverses it for a single build. Quote first.
-- **Taking it apart is as today**, with or without the candidate: one handle thumb screw,
-  four captive knobs backed off two turns, four R-clips, no tool. A trip is 5 steps apart,
-  4 in, 4 out, 7 back.
+  larger gearbox, the hub, the bearing, its journal and the third pattern. Birch from the
+  service costs more (sleeves, washers and bedding for its joints, USD 46). No bench saving
+  is shown in any column; local wood could add about 2.5 hours with the first assembly.
+- **Local routing is the one cash saving, and conditional.** Today's machine with its 9 mm
+  wood routed locally is USD 904.94 (45.81 less; the board alone 33.90): the service's
+  134.90 board and 11.91 of panels against 51 of stock and one 50 booking of a shared
+  router, by a trained operator. The stock and the access must come to under 146.81 before
+  travel and labour; a first-time class (99, three hours) or a second day reverses it for a
+  single build. The 772 column also takes a redesigned all-12 mm wood kit on one sheet and
+  proven wood joints; like for like it is 132.66 under the locally cut machine of today.
+  Quote first.
+- **Taking it apart:** today's machine separates by hand (one handle thumb screw, four
+  captive knobs backed off two turns, four R-clips, a supported lift), the guide's trip 5
+  steps apart, 4 in, 4 out, 7 back. The candidate's lift, access and straight withdrawal on
+  both sides are unproven.
 - **The pack:** today 734 x 591 x 356 mm inside, 154.4 L. The candidate's untested
-  allowance is 860 x 680 x 335 mm, 195.9 L: larger by 41.5 L until its plates are nested
-  for real.
+  allowance is 860 x 680 x 335 mm, 195.9 L: 41.5 L more and past the stock carton's
+  footprint both ways; no fitted layout or smaller case is established.
 
 ### Gains that need no new drive (council, proposals: none drawn or timed)
 
+Targets, each with what it takes to set up:
 1. **A saw guide that indexes both ends of the brace** (24 notches): 30 to 45 minutes off
-   its 90 to 120.
-2. **The posts and pins in batches** against a vise stop and drill guides: 40 to 60 minutes.
-   With the first, 1.2 to 1.8 hours off a repeat build.
+   its 90 to 120, for about 30 minutes making the guide from offcuts.
+2. **The posts and pins in batches** against a vise stop and drill guides: 40 to 60 minutes,
+   for USD 10 to 25 and 30 to 60 minutes of guides. With the first, 1.2 to 1.8 hours off a
+   repeat build; a first build gains between -20 and +45 minutes.
 3. **The 9 mm wood kit routed as one job**, four continuous cleats for the eight halves and
-   a gauge for the rails' spacing: four cuts and four butt joints fewer, the 45.81 above
-   where a router is at hand.
+   a gauge for the rails' spacing: four pieces and four butt joints fewer, 10 to 20 minutes
+   of handling. The 45.81 above comes from routing the wood locally, split cleats or not.
 4. **The pack's fifteen spacers as three indexed trays**: 15 placements become 3, two to
-   four minutes a pack.
+   four minutes each way, for USD 5 to 15 of pads and straps.
 5. **The rails as one removable pair**: a pack of 690 x 591 x 356 mm inside, 145.2 L against
-   154.4, untested.
-6. **Bought posts.** MISUMI's NETRF12 at 69.7 mm (12 mm round, M6 both ends, +/- 0.1 mm;
-   the posts before round 1) is USD 5.99 each, 59.90 for ten, and takes the posts' shop work
-   from about 150 minutes to 40. It is steel: the owner's rule to lift. No ready aluminium
-   post of this length and journal was found.
+   154.4, untested, and a saving only in a different case (the same carton saves nothing
+   outside); one to three minutes more each way.
+6. **Bought posts are not a saving as priced.** MISUMI's steel NETRF12 at 69.7 mm (12 mm
+   round, M6 both ends; the family before round 1) is USD 5.99 each by the repo's tier for
+   65 mm, 59.90 for ten: 43.38 more than today's rod once the stick the crankpin still
+   needs is kept, and steel, against the owner's rule. Its time saving on this machine is
+   not known (the 150 to 40 minutes was another study's, on wood). An aluminium lead:
+   MISUMI AETRF12-69.7-LKC (12 mm, M6 both ends, clear anodised, +/- 0.05), no public price
+   or US stock found on 2026-12-13, and clear anodise is not a hard journal for the four
+   pivots: quote the six plain columns first.
 
 ### Recommended
 
@@ -3136,8 +3159,9 @@ clutch's setting at the higher torque; the four-bars past the drawn 80 degrees.
 3. **Take the gains that need no new drive first** (the fixtures, the tray pack; the routed
    kit where a quote passes).
 4. **Design the front saddle's guard** for the drive that is kept.
-5. **The pivot drive is worth a trial only for the shorter pour** (6.7 turns for 14.6): it
-   saves no money in aluminium. Before one: section the hub, the shaft and the bearing on
+5. **The pivot drive is worth a trial only for fewer turns** (6.7 each way, reversed by
+   hand at the stops, for 14.6 and today's continuous cycle with soft ends; the pour's
+   time is not known): it saves no money in aluminium. Before one: section the hub, the shaft and the bearing on
    paper; then trial purchases only, on a guarded fixture, the parts order held. Measure
    that it holds a 6 L hands-off for an hour and through a knock, the grip's push, the
    clutch's slip at the output new and run in, the load on the stops when the hand drives
@@ -3151,14 +3175,15 @@ clutch's setting at the higher torque; the four-bars past the drawn 80 degrees.
 already by hand. One drawing cut in any material is not available: each sheet needs its own
 thickness and joints. The gearbox on either side can be chosen before cutting only once the
 board's offset, the controls and the clearances are mirrored. A cheap first step is a
-washable card of settings for the common bottles.
+washable card of starting settings for the common bottles, each checked at the lip gauge.
 
 **For the owner:**
 - If cost and time come first: keep the present drive, add the guard, try the simpler
   fabrication. If fewer turns matter: fund the drive trial, which also needs a ratio or a
   handle that brings the grip down. For the largest apparent saving, both proven wood joints
   and cheap local routing are needed.
-- Steel or iron in bought posts, the hub and the bearing, against round 1's rule.
+- Whether bought iron and steel drive and support parts (the hub, the bearing) are allowed;
+  steel posts conflict with round 1's rule directly.
 - A quick teardown or a smaller case: the removable rails trade one for the other.
 - What "versatile" should mean.
 
@@ -3206,7 +3231,7 @@ The assembly guide's order is `construction.assembly.CRADLE_MODULE_ORDER` on B a
    - the cleats and the riser locator on the Carvera (`cradle.CARVERA_TEXT`): each 12 in
      panel sawn to 238 mm wide, taped down over its whole face, the outlines with a 1/8 in
      single-flute end mill, tabs, a 2 mm chamfered lead-in along each cleat's long top edges
-     with a 90° chamfer bit, B's 452 mm cleats in two pieces each (`cradle.CARVERA_LONGEST`,
+     with a 90° chamfer bit, B's 402 mm cleat runs in two pieces each (`cradle.CARVERA_LONGEST`,
      `CLEAT_JOINT`: butted 1 mm apart, each glued along its length).
 1. **The drive side**, bottom up on its outer plate:
    - the gearbox under the plate first;
@@ -3260,7 +3285,7 @@ The assembly guide's order is `construction.assembly.CRADLE_MODULE_ORDER` on B a
    the trip apart before the setting): before you use it, setting it for a bottle, the
    decanter's riser, decanting, the use limits (a five-line card and the rest for
    reference: `cradle.use_steps`, which the cradle page shows too); on B then the trip apart
-   (8 steps), into its box (6) and out of it (6), and back together (11), each a step with
+   (5 steps), into its box (4) and out of it (4), and back together (7), each a step with
    its picture (the box's steps text only)
    (`construction.assembly.Scene`, drawn by `spiderpig.guide.scenes`: the cradle at its pose,
    laid on its side, its pieces lifted off).
