@@ -22,6 +22,17 @@ that grows toward its toggles, a gearbox on the pivot puts the cap on the arm at
 angle. Its jam torque is the drawn clutch's margin over the bottle's peak
 (:func:`cradle_report.jam_nm` over the crank's peak torque) times the pivot's peak, in
 either sense (a pivot drive reverses, the crank does not), the worse rated.
+
+``rod_limit`` (N) models an ideal, two-way constant force limit at the rod's far pin.
+It is the maximum throughout travel. A real spring rises above preload as it strokes.
+The jam's peaks are the clutch's cap times the
+crank-rocker's toggle: the cap is a torque on the crank, the rod's force is that torque over
+the crank's arm on the rod's line, and the arm goes to nothing at the toggles (the report
+skips ``cradle_report.TOGGLE_DEG`` round each for that reason). The screen covers all
+sampled starting poses on the drawn linkage, before any travel or rebound:
+per angle the crank torque that brings the rod to the limit, or the cap where the clutch
+slips first (:func:`_limited`). ``widen={"eyes": f}`` widens every link round its pins: a
+bar's net section beside its bore governs a soft link long before its strip does.
 """
 
 from __future__ import annotations
@@ -84,7 +95,8 @@ def driven(config: BuildConfig, rider: str) -> tuple[str, str]:
 
 def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
          links: dict[str, str] | None = None, pivot: bool = False,
-         widen: dict[str, float] | None = None, blocks: bool = False) -> dict:
+         widen: dict[str, float] | None = None, blocks: bool = False,
+         rod_limit: float | None = None, post_bore: float | None = None) -> dict:
     """The drawn cradle ``base`` (:func:`drawn`) rated in other sheets and, with ``pivot``,
     with its gearbox on the driven arm's pivot (the module's docstring): the drive's torques,
     the strength rows (each with its walking and jam safety factors), the side's stiffness
@@ -92,13 +104,25 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     moment over what opens it walking, its pressure on the plate; ``post_face``: a soft
     stand's face under the screws' preload alone, :func:`_face`). ``widen``:
     :func:`cradle_report.structure`'s factors on the widths rated (``"frame"``, a link's
-    name, ``"links"``): how much wider a member in a weaker sheet has to be. ``blocks``: the
+    name, ``"links"``; ``"eyes"``, every link's width round its pins): how much wider a
+    member in a weaker sheet has to be. ``rod_limit``: the rod's force limited to that many N
+    (the crank drive's; the module's docstring), the jam rated at every angle; ``rod_limit``
+    in the result says what it does (:func:`_rod_doc`). ``post_bore`` (mm) enlarges the post
+    holes in the plate section check only. ``spigot`` separately screens bearing at each
+    soft plate. ``blocks``: the
     clutch's cap against a cradle blocked at a point as well (``cradle_report.BLOCKS``, the
     record's known limits: a hand or a shelf in the way, not a couple), per point the block's
     force, the weakest part and every part under ``cradle_drive.JAM_FLOOR``."""
     from spiderpig import cradle_report as rep
     from spiderpig.cradle_drive import JAM_FLOOR
 
+    if rod_limit is not None:
+        if pivot:
+            raise ValueError("a pivot drive has no rod to limit")
+        if not math.isfinite(rod_limit) or rod_limit <= 0:
+            raise ValueError("rod_limit must be a positive finite force")
+    if widen and "eyes" in widen and not (1.0 <= widen["eyes"] < math.inf):
+        raise ValueError("eyes must be a finite width factor of at least 1")
     config, mech, rider = base["config"], base["mech"], base["rider"]
     var = variant(config, frame=frame, sheet=sheet, links=links)
     lk = config.lk
@@ -109,13 +133,22 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     cap = rep.jam_nm(config)
     near = rep._toggles(config, ts)
     tilt = _tilt_deg(config, ts)
+    if post_bore is not None:
+        stand = cr.stand_of(lk)
+        if post_bore >= min(rep._stand_widths(stand).values()) * (widen or {}).get("frame", 1):
+            raise ValueError("post bore must leave material in the narrowest frame member")
     out: dict = {"linkage": lk.key, "frame": var.frame_sheet,
                  "links": dict(var.link_sheets or ()), "widen": dict(widen or {}),
                  "crank_peak_nm": round(crank_peak, 1)}
+    if post_bore is not None:
+        out["post_bore_mm"] = post_bore
+    pivot_data = None
+    gone: set[str] = set()
     if pivot:
         body, at = driven(config, rider)
         free = rep.at_pivot(config, rigid)
         p_torque, p_forces = rep.statics(config, free, joints, ts, drive=body)
+        pivot_data = (body, at, free, p_forces)
         peak = float(np.abs(p_torque).max())
         jam = round(peak * cap / crank_peak, 1)
         senses: tuple[float, ...] = (jam, -jam)
@@ -140,19 +173,29 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     def held(sense: float, where: tuple[float, float] | None = None):
         """The strength rows, the structure and the block's force with the cap ``sense`` on
         the drive: the cradle held by a couple, or at the point ``where``."""
-        if pivot:
+        if pivot_data is not None:
+            body, at, free, p_forces = pivot_data
             push, jam_f = rep.statics(config, free, joints, ts, jam_nm=sense, block=where,
                                       drive=body)
             struct = rep.structure(var, mech, ts=ts, crank_nm=sense, drive=(body, at),
-                                   block=where, widen=widen)
+                                   block=where, widen=widen, post_bore=post_bore)
             rows = rep.joint_rows(config, rider, joints, p_forces, jam_f)
+        elif rod_limit is not None:
+            rod = _rod_joint(config, rider, joints)
+            s, v, push = _limited(config, rigid, joints, ts, sense, rod, rod_limit, where)
+            if where is None:
+                out["rod_limit"] = _rod_doc(config, rider, ts, sense, rod, rod_limit, forces,
+                                            s, v, near, rigid, joints)
+            struct = rep.structure(var, mech, ts=ts, crank_nm=sense, block=where,
+                                   skip=np.zeros(len(ts), bool), jam=(s * sense, v),
+                                   widen=widen, post_bore=post_bore)
+            rows = rep.joint_rows(config, rider, joints, forces, np.hypot(v[..., 0], v[..., 1]))
         else:
             push, jam_f = rep.statics(config, rigid, joints, ts, jam_nm=sense, block=where)
             jam_f = np.where(near[:, None], 0.0, jam_f)
             push = np.where(near, 0.0, push)
-            struct = (rep.structure(var, mech, ts=ts, widen=widen) if where is None else
-                      rep.structure(var, mech, ts=ts, crank_nm=sense, skip=near, block=where,
-                                    widen=widen))
+            struct = rep.structure(var, mech, ts=ts, crank_nm=sense, skip=near, block=where,
+                                   widen=widen, post_bore=post_bore)
             rows = rep.joint_rows(config, rider, joints, forces, jam_f)
         st = rep.strength_check(var, mech, rows, crank_peak, struct)
         return ([r for r in st["rows"] if not (pivot and _of_crank(r, gone, rider))], struct,
@@ -162,10 +205,15 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     open_: dict = {}
     buckling: dict[str, dict] = {}
     posts: dict[str, dict] = {}
+    struct = None
     for sense in senses:                # every figure the worse of the jam's senses
         rows, struct, _ = held(sense)
         _merge(merged, rows)
         _worse(open_, struct["joints"]["worst"])
+        for tag, trial in _spigot(var, struct["joints"]["rows"]).items():
+            worst = out.setdefault("spigot", {})
+            if tag not in worst or trial["diameter_mm"] > worst[tag]["diameter_mm"]:
+                worst[tag] = trial
         for tag, b in struct["buckling"].items():
             if tag not in buckling or _sf(b["factor"]) < _sf(buckling[tag]["factor"]):
                 buckling[tag] = b
@@ -178,6 +226,7 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     out["rows"] = sorted(merged.values(),
                          key=lambda r: min(_sf(r["jam_sf"]), _sf(r["walk_sf"])))
     out["worst"] = out["rows"][0] if out["rows"] else None
+    assert struct is not None  # Both drive choices have at least one jam sense.
     stiff = struct["stiffness"]
     out["stiffness"] = {"pivots_n_mm": stiff["pivots_n_mm"], "elastic_mm": stiff["elastic_mm"],
                         "sway_mm": stiff["sway_mm"]}
@@ -202,6 +251,118 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
                                    "worst": list(sfs[0]), "floor": JAM_FLOOR,
                                    "under": {j: sf for sf, j in sfs if sf < JAM_FLOOR}}
     return out
+
+
+def _spigot(config: BuildConfig, rows: dict) -> dict:
+    """Screen a metal shoulder through a soft plate, clamp load bypassing the sheet.
+
+    Linear projected pressure on a close-fitting cylinder of diameter d through thickness
+    t gives p = V/(dt) + 6M/(dt²). Combine each end's separate maxima conservatively.
+    Solve for d at the link bore's allowable and the case's floor. Reuse the original
+    reactions. This omits clearance, contact peaks, pull, tear-out, changed stiffness
+    and space for the shoulder. The result is a coupon target only.
+    """
+    from spiderpig.cradle_drive import JAM_FLOOR
+    from spiderpig.materials import allowable_mpa, sheet
+
+    sh = sheet(config.frame_sheet)
+    if sh.bearing_mpa is None:
+        return {}
+    t = sh.thickness
+    result = {}
+    for tag, floor in (("walk", 1.0), ("jam", JAM_FLOOR)):
+        allow = sh.bearing_mpa * allowable_mpa(config, sh.key, tag) / sh.yield_mpa
+        demand = {end: by[tag]["shear_n"] / t + 6000 * by[tag]["moment_nm"] / t**2
+                  for end, by in rows.items() if tag in by}
+        if demand:
+            load, end = max((v, k) for k, v in demand.items())
+            result[tag] = {"end": end, "diameter_mm": round(floor * load / allow, 2),
+                           "allow_mpa": round(allow, 2), "floor": floor}
+    return result
+
+
+def _rod_joint(config: BuildConfig, rider: str, joints) -> int:
+    """The rod's far pin among ``joints`` (its index): where it turns the driven arm."""
+    return next(k for k, (j, b1, b2) in enumerate(joints)
+                if rider in (b1, b2) and j not in config.lk.crank)
+
+
+def _limited(config: BuildConfig, rigid, joints, ts, cap: float, rod: int, limit: float,
+             where: tuple[float, float] | None):
+    """The jam with the rod's force limited to ``limit`` N: per crank angle the share ``s``
+    of the cap the crank reaches (1 where the clutch slips first), every joint's force vector
+    then and what holds the cradle (the couple, or the force at ``where``). The blocked
+    cradle's statics are linear in the crank's torque, so its forces at any torque are the
+    blocked cradle's under gravity alone plus that share of the cap's part; ``s`` is where
+    the rod's reaches the limit."""
+    from spiderpig import cradle_report as rep
+
+    # Zero torque selects free motion in statics_vectors. Extrapolate to zero from two
+    # blocked solutions to keep the block condition exact.
+    hold_h, _, v_h = rep.statics_vectors(config, rigid, joints, ts, jam_nm=cap / 2, block=where)
+    hold_c, _, v_c = rep.statics_vectors(config, rigid, joints, ts, jam_nm=cap, block=where)
+    hold_g, v_g = 2 * hold_h - hold_c, 2 * v_h - v_c
+    a, b = v_g[:, rod], (v_c - v_g)[:, rod]
+    aa, ab, bb = (a * a).sum(1), (a * b).sum(1), np.maximum((b * b).sum(1), 1e-12)
+    root = np.sqrt(np.maximum(ab * ab - bb * (aa - limit * limit), 0.0))
+    s = np.clip((root - ab) / bb, 0.0, 1.0)
+    if np.any(np.linalg.norm(a + s[:, None] * b, axis=1) > limit + 1e-6):
+        raise ValueError("no equilibrium within the rod limit at a sampled angle")
+    return s, v_g + s[:, None, None] * (v_c - v_g), hold_g + s * (hold_c - hold_g)
+
+
+def _rod_doc(config: BuildConfig, rider: str, ts, cap: float, rod: int, limit: float,
+             forces, s, v, near, rigid, joints) -> dict:
+    """What a rod limited to ``limit`` N does (``rate``'s ``rod_limit``): the rod's force
+    walking (``walk_n``; the limit over it, ``walk_x``), at the cap where the report stops
+    rating (``cap_n``, the window's edge)
+    and at the least the cap gives over the turn (``least_n``: a limit under it and the
+    clutch never slips, refused), the part of the turn the limiter acts over (``acts_deg``),
+    the cap's share the crank reaches at worst (``least_share``) and the cartridge's travel
+    (``stroke_mm``, :func:`_stroke_mm`)."""
+    from spiderpig import cradle_report as rep
+
+    _, full = rep.statics(config, rigid, joints, ts, jam_nm=cap)
+    walk, least = float(forces[:, rod].max()), float(full[:, rod].min())
+    if limit <= least:
+        raise ValueError(f"a rod limited to {limit:g} N never lets the clutch slip: its cap "
+                         f"puts {least:.0f} N in the rod at the least (mid stroke)")
+    if limit <= walk:
+        raise ValueError(f"a rod limited to {limit:g} N strokes under the bottle alone "
+                         f"({walk:.0f} N walking)")
+    return {"limit_n": limit, "walk_n": round(walk), "walk_x": round(limit / walk, 2),
+            "cap_n": round(float(full[~near, rod].max())), "least_n": round(least),
+            "acts_deg": round(360.0 * float((s < 1.0).mean()), 1),
+            "least_share": round(float(s.min()), 3),
+            "rod_n": round(float(np.hypot(v[:, rod, 0], v[:, rod, 1]).max())),
+            "stroke_mm": round(_stroke_mm(config, rider, ts, s, cap, limit), 1)}
+
+
+def _stroke_mm(config: BuildConfig, rider: str, ts, s, cap: float, limit: float) -> float:
+    """The travel a limited rod's cartridge needs, from the geometry alone (gravity's part
+    of the rod's force left out): the cradle blocked at any angle the limiter acts at, the
+    crank turned on either way until its arm on the rod's line gives the cap at the limit
+    (the clutch slips there); the most the crankpin's distance to the held pin leaves the
+    rod's length by on the way."""
+    from spiderpig import cradle_report as rep
+
+    lk = config.lk
+    pts = rep._world_joints(config, ts)
+    o, m = lk.crank
+    far = next(j for j in lk.links[rider][0] if j != m)
+    length = float(np.hypot(*(pts[m][0] - pts[far][0])))
+    arm, n, worst = 1000.0 * cap / limit, len(ts), 0.0
+    for k0 in np.flatnonzero(s < 1.0):
+        for step in (1, -1):
+            for i in range(1, n):
+                k = (k0 + step * i) % n
+                d = pts[far][k0] - pts[m][k]
+                dist = float(np.hypot(*d))
+                worst = max(worst, abs(dist - length))
+                r = pts[m][k] - pts[o][k]
+                if abs(r[0] * d[1] - r[1] * d[0]) / dist >= arm:
+                    break
+    return worst
 
 
 def _merge(into: dict[str, dict], rows: list[dict]) -> None:
@@ -344,6 +505,16 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
                    f"({f['head_sf']} x); the faces keep {f['holds_n']} N ({f['holds_nm']} "
                    f"N·m); the full preload takes a {f['washer_mm']} mm spreader on each "
                    f"face, {f['washer_t_mm']} mm thick under the post")
+    for tag, trial in doc.get("spigot", {}).items():
+        out.append(f"  spigot bearing only, {tag}: at least {trial['diameter_mm']} mm "
+                   f"at {trial['end']} (coupon target)")
+    lim = doc.get("rod_limit")
+    if lim:
+        out.append(f"  the rod limited to {lim['limit_n']:g} N: {lim['walk_x']} x its "
+                   f"{lim['walk_n']} N walking, against {lim['cap_n']} N at the cap where the "
+                   f"report stops rating (the least over the turn {lim['least_n']}); it acts "
+                   f"over {lim['acts_deg']} degrees of the turn, the crank down to "
+                   f"{lim['least_share']} of the cap, and strokes {lim['stroke_mm']} mm")
     for name, blk in (doc.get("blocks") or {}).items():
         under = ", ".join(f"{j} {sf}" for j, sf in blk["under"].items()) or "none"
         out.append(f"  blocked at the {name}: {blk['block_n']} N there, weakest "
@@ -362,18 +533,22 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
 
 def main(argv: list[str] | None = None) -> None:
     """``python -m spiderpig.cradle_whatif [--linkage K] [--frame S] [--sheet S] [--link
-    b3=S ...] [--widen WHAT=FACTOR ...] [--pivot | --both] [--blocks] [--least F] [--json
-    OUT]``: one what-if, printed."""
+    b3=S ...] [--widen WHAT=FACTOR ...] [--pivot | --both] [--rod-limit N] [--blocks] [--least
+    F] [--json OUT]``: one what-if, printed."""
     import argparse
     import json
 
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--linkage", default="decanter_rcm")
     ap.add_argument("--frame", help="the frame plates' sheet")
     ap.add_argument("--sheet", help="every link's sheet")
     ap.add_argument("--link", action="append", default=[], metavar="NAME=SHEET")
     ap.add_argument("--widen", action="append", default=[], metavar="WHAT=FACTOR",
-                    help="frame, links or a link's name: its widths times the factor")
+                    help="frame, links, a link's name or eyes: its widths times the factor")
+    ap.add_argument("--rod-limit", type=float, metavar="N",
+                    help="the rod's force limited to N newtons (the crank drive's)")
+    ap.add_argument("--post-bore", type=float, metavar="MM",
+                    help="trial post hole diameter in plate section checks only")
     ap.add_argument("--pivot", action="store_true", help="the gearbox on the driven pivot")
     ap.add_argument("--both", action="store_true", help="rate the crank drive and the pivot's")
     ap.add_argument("--blocks", action="store_true",
@@ -381,11 +556,14 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--least", type=float, default=math.inf, help="rows under this factor")
     ap.add_argument("--json", help="write the document(s) here")
     args = ap.parse_args(argv)
+    if args.pivot and args.rod_limit is not None:
+        ap.error("--pivot has no rod to limit (use --both to compare)")
     base = drawn(BuildConfig(linkage=args.linkage))
     links = dict(item.split("=", 1) for item in args.link)
     widen = {k: float(v) for k, v in (item.split("=", 1) for item in args.widen)}
     docs = [rate(base, frame=args.frame, sheet=args.sheet, links=links, pivot=p, widen=widen,
-                 blocks=args.blocks)
+                 blocks=args.blocks, rod_limit=None if p else args.rod_limit,
+                 post_bore=args.post_bore)
             for p in ((False, True) if args.both else (args.pivot,))]
     for doc in docs:
         print("\n".join(lines(doc, args.least)))

@@ -503,10 +503,13 @@ def link_rows(config: BuildConfig, loads: dict, holes: dict[str, float] | None =
         # the net section (mm^2) at each pin's hole: a crank rider's bore is the crank's
         # (an aluminium rider's end grown to a boss of 1 x t of web round it,
         # plates.rider_bosses), else the pivot's hole (LINK_HOLE, a bearing's seat)
-        boss_w = max(w, bore + 2 * (RIDER_BOSS_T * t + 0.1)) if sh.metal else w
+        # (``loads["eyes"]``: a what-if's eyes, the link's width round its pins times it,
+        # the strip between them as drawn: cradle_whatif's ``widen={"eyes": ...}``)
+        eye = w * float(loads.get("eyes") or 1.0)
+        boss_w = max(eye, bore + 2 * (RIDER_BOSS_T * t + 0.1)) if sh.metal else eye
         net = {pin: (boss_w - bore) * t if pin in crank_pins
-               else (w - holes[pin]) * t if holes and pin in holes
-               else (w - hole[framed.get(pin, False)]) * t for pin in at}
+               else (eye - holes[pin]) * t if holes and pin in holes
+               else (eye - hole[framed.get(pin, False)]) * t for pin in at}
         zg = t * w * w / 6
 
         def pin_d(pin: str, t=t) -> float:

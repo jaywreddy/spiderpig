@@ -4930,6 +4930,82 @@ def whatif_base():
     return cradle_whatif.drawn(cfg, mech=cache.cached_product(cfg, 1.0))
 
 
+def test_cradle_study_prices_match_the_file_quantities_and_size_limits():
+    import csv
+    from decimal import Decimal
+
+    from spiderpig import cradle_study as study
+
+    with study.QUOTES.open(newline="") as file:
+        prices = list(csv.DictReader(file))
+    rows = {(r["vendor"], r["material"], r["inch"], r["kits"]): study.costs(r)
+            for r in prices}
+    assert len(rows) == len(prices)
+    assert rows["SendCutSend", study.AS_DRAWN, "mixed", "1"][2] == Decimal("473.01")
+    assert rows["SendCutSend", study.AS_DRAWN, "mixed", "5"][2] == Decimal("341.77")
+    assert rows["OSH Cut", study.AS_DRAWN, "mixed", "1"][2] == Decimal("571.02")
+    assert rows["OSH Cut", study.AS_DRAWN, "mixed", "5"][2] == Decimal("471.67")
+    assert [study.standby(r) for r in prices if r["vendor"] == "OSH Cut"] == [
+        Decimal("394.31"), Decimal("371.28")]
+    assert [study.matching_finish(r) for r in prices if r["b5_as_cut"]] == [
+        Decimal("470.07"), Decimal("339.03")]
+    # One rod, a pair of every other profile, each at the price for its own quantity.
+    assert rows["Ponoko", "5052-H32 Aluminum", "0.126", "1"] == (
+        Decimal("207.18"), Decimal("277.59"), Decimal("484.77"))
+    assert rows["Ponoko", "5052-H32 Aluminum", "0.126", "5"][2] == Decimal("262.59")
+    assert rows["Ponoko", "Clear Acrylic", "0.354", "1"][2] is None
+    assert rows["FSH Labs", "Clear Acrylic", "0.500", "1"][2] == Decimal("946.21")
+
+
+def test_whatif_spigot_combines_moment_and_shear_at_each_end():
+    from spiderpig import cradle_whatif as w
+
+    cfg = BuildConfig(linkage="decanter_rcm", frame_sheet="birch_12mm")
+    row = {"shear_n": 240., "moment_nm": 4.8}
+    trial = w._spigot(cfg, {"end": dict.fromkeys(("walk", "jam"), row)})
+    # 240 / 12 + 6000 * 4.8 / 12² = 220 N/mm. A 20 MPa sustained bore, 40 MPa jam.
+    assert trial["walk"]["diameter_mm"] == 11.0
+    assert trial["jam"]["diameter_mm"] == 7.15
+    assert w._spigot(BuildConfig(linkage="decanter_rcm"), {}) == {}
+
+
+def test_whatif_post_bore_keeps_feet_and_tie_holes():
+    from spiderpig import cradle_report as rep
+
+    cfg = BuildConfig(linkage="decanter_rcm")
+    for plate in ("outer", "inner"):
+        drawn = rep.plate_holes(cfg, plate)
+        bored = rep.plate_holes(cfg, plate, 16)
+        assert bored.keys() == drawn.keys()
+        assert {j for j in drawn if drawn[j] != bored[j]} == {"O1", "O2", "D2", "E1", "E2"}
+        assert bored["O2"] == bored["D2"] == 16
+        for invalid in (2, math.nan, math.inf):
+            with pytest.raises(ValueError, match="post bore"):
+                rep.plate_holes(cfg, plate, invalid)
+
+
+@pytest.mark.slow
+def test_whatif_birch_insert_and_full_to_empty_balance(whatif_base, monkeypatch):
+    from copy import copy
+
+    from spiderpig import cradle_study as study
+    from spiderpig import cradle_whatif as w
+    from spiderpig.hardware import catalog
+
+    monkeypatch.setattr(catalog, "CATALOG", copy(catalog.CATALOG))
+    frame = study.trial_sheet("Birch Plywood", 18)
+    doc = w.rate(whatif_base, frame=frame, post_bore=16)
+    assert doc["post_bore_mm"] == 16
+    assert 13 < doc["spigot"]["jam"]["diameter_mm"] < 16
+    assert study.minima(doc, ("frame",))[1] == pytest.approx(1.35, abs=0.02)
+    with pytest.raises(ValueError, match="narrowest"):
+        w.rate(whatif_base, frame=frame, post_bore=200)
+    loads = study.balance(whatif_base)
+    assert loads["methuselah"]["lever_200mm_n"] == pytest.approx(57.4, abs=0.2)
+    assert loads["methuselah"]["full_setting_no_bottle_nm"] > 42
+    assert loads["magnum"]["lever_200mm_n"] < 10
+
+
 @pytest.mark.slow
 def test_a_gearbox_on_the_pivot_does_the_cranks_work(whatif_base):
     """``statics(drive=)``: the torque on the driven arm's pivot times the arm's turn per
@@ -5015,6 +5091,70 @@ def test_whatif_rates_the_drawn_cradle_in_other_sheets_and_drives(whatif_base):
     assert face["preload_sf"] < 1.0
     assert face["washer_mm"] > cradle_report.POST_WASHER[0]
     assert acrylic["joints"]["walk"]["bearing_sf"] < 1.0
+
+
+@pytest.mark.slow
+def test_whatif_a_force_limited_rod_bounds_the_jam(whatif_base):
+    """``rate(rod_limit=)``: the rod never carries more than its limit, at the toggles too
+    (the jam rated all the way round), so every part its force reaches holds more of the jam
+    than as drawn with the toggles skipped; the walking rows are the same; a softer limit
+    strokes further; a limit the clutch's cap never reaches, or one on a pivot drive, is
+    refused."""
+    from spiderpig import cradle_report
+    from spiderpig import cradle_whatif as w
+
+    def row(doc, name):
+        return next(r for r in doc["rows"] if r["joint"] == name)
+
+    drawn = w.rate(whatif_base)
+    lim = w.rate(whatif_base, rod_limit=1000.0, blocks=True)
+    front = lim["blocks"]["front saddle"]
+    assert front["worst"][0] < front["floor"]
+    assert front["block_n"] == pytest.approx(2518, abs=3)
+    assert not lim["blocks"]["rear saddle"]["under"]
+    doc = lim["rod_limit"]
+    assert doc["walk_n"] < doc["least_n"] < 1000.0 < doc["cap_n"]
+    assert doc["walk_x"] > 1.3
+    assert doc["rod_n"] <= 1001
+    assert row(lim, "pin:P")["jam_n"] == pytest.approx(1000.0, abs=2.0)
+    assert row(drawn, "pin:P")["jam_n"] == pytest.approx(doc["cap_n"], abs=2.0)
+    assert doc["acts_deg"] > 4 * cradle_report.TOGGLE_DEG       # past the skipped windows
+    assert 20.0 < doc["stroke_mm"] < 60.0
+    for name in ("link:b3", "link:b6", "frame:inner", "frame:outer", "pin:K"):
+        assert row(lim, name)["jam_sf"] > row(drawn, name)["jam_sf"]
+        assert row(lim, name)["walk_sf"] == row(drawn, name)["walk_sf"]
+    least = min(r["jam_sf"] for r in lim["rows"] if r["jam_sf"] is not None)
+    assert least > min(r["jam_sf"] for r in drawn["rows"] if r["jam_sf"] is not None)
+    softer = w.rate(whatif_base, rod_limit=800.0)
+    assert softer["rod_limit"]["stroke_mm"] > doc["stroke_mm"]
+    assert row(softer, "link:b6")["jam_sf"] > row(lim, "link:b6")["jam_sf"]
+    with pytest.raises(ValueError, match="never lets the clutch slip"):
+        w.rate(whatif_base, rod_limit=doc["least_n"] - 50.0)
+    with pytest.raises(ValueError, match="pivot drive has no rod"):
+        w.rate(whatif_base, pivot=True, rod_limit=1000.0)
+    with pytest.raises(ValueError, match="positive finite"):
+        w.rate(whatif_base, rod_limit=math.nan)
+    with pytest.raises(ValueError, match="eyes"):
+        w.rate(whatif_base, widen={"eyes": 0.0})
+
+
+@pytest.mark.slow
+def test_whatif_larger_eyes_lift_a_soft_links_net_section(whatif_base):
+    """``widen={"eyes": f}``: an acrylic rod and driven arm fail walking on the net section
+    beside their bores as drawn (24 mm round a 13 mm bore) and hold with 35 mm eyes; a link
+    its strip governs, and the frame, rate the same."""
+    from spiderpig import cradle_whatif as w
+
+    def sf(doc, name):
+        return next(r for r in doc["rows"] if r["joint"] == name)["walk_sf"]
+
+    f = 35.0 / (2.0 * whatif_base["config"].params.link_radius)
+    plain = w.rate(whatif_base, sheet="acrylic_12p7mm")
+    eyes = w.rate(whatif_base, sheet="acrylic_12p7mm", widen={"eyes": f})
+    for name in ("link:b1", "link:b2"):
+        assert sf(plain, name) < 1.0 < 1.2 < sf(eyes, name)
+    for name in ("link:b3", "frame:inner", "frame:outer"):
+        assert sf(eyes, name) == sf(plain, name)
 
 
 @pytest.mark.slow

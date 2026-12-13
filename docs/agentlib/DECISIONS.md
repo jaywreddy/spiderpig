@@ -5319,7 +5319,7 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
 - **Why:** the user asked whether parallel sheets on standoffs could make it strong in
   acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts
   (machined from rod, not bought). Acrylic fails as a stand on today's drive at the drawn
-  widths, as links on bare bores at every width rated, and at every drawn screwed post end
+  widths, as links with the original eyes even on wider strips, and at every drawn screwed post end
   (113 MPa under a bare M6 head against 5). A
   12 mm birch stand's plates pass 1.5 times as wide, or at the drawn widths with the gearbox
   on the pivot, which about halves a couple jam's joint loads; its post joint is unsolved in
@@ -5339,3 +5339,14 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
 - **Where:** `spiderpig/cradle_whatif.py`, `spiderpig/cradle_report.py`,
   `spiderpig/hardware/sheet_catalog.py`, `spiderpig/materials.py`;
   `docs/agentlib/DECANTER.md` ("Simplification round 4").
+
+### 2026-12-13 — Supplier quotes and joint tests for cradle B
+
+Keep the 6 L structure and crank in aluminum. The [supplier and joint study](CRADLE-STUDY.md)
+records guest prices for eight profiles, including the sheet size rejection at Ponoko.
+OSH Cut Standby is the lowest one-set aluminum quote with most edges deburred.
+SendCutSend wins at five. Freight and finishing still matter. The 18 mm birch and
+metal sleeve option advances only to a coupon. Enlarged eyes help the acrylic net
+section, while buckling, clamp pressure and obstruction loads still rule out a direct
+swap. The front saddle needs guarding even with ideal rod force limiting. The study
+commands leave the build, quoting model and production drawings unchanged.

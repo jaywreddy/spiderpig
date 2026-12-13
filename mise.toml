@@ -39,6 +39,14 @@ run         = "uv run python -m spiderpig.cli bake"
 description = "Robot (default: the Strider double; pass -- --linkage klann, --module single etc.): STEP/STL, print STLs, DXF sheets, BOM -> build/"
 run         = "uv run python -m spiderpig.cli build"
 
+[tasks."cradle-study"]
+description = "Quoted frame and link costs per cradle B (-- --kits 5 or -- --rate for strength)"
+run         = "uv run python -m spiderpig.cradle_study"
+
+[tasks."cradle-whatif"]
+description = "Screen cradle materials, member widths, drive changes and obstructions"
+run         = "uv run python -m spiderpig.cradle_whatif"
+
 [tasks.guide]
 description = "The assembly guide: ASSEMBLY.pdf (steps with pictures, parts, prints, bag labels) and ASSEMBLY.md -> build/ (pass -- the build options, --jobs N, --steps N)"
 run         = "uv run python -m spiderpig.cli guide"

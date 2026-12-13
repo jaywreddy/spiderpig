@@ -2938,6 +2938,11 @@ is behind a cradle's fit).
 
 ## Simplification round 4 (2026-12-13): a study, nothing drawn changes
 
+The [supplier and joint study](CRADLE-STUDY.md) follows up these four reviews with
+instant quotes for the eight main profiles, an insert in thicker plywood, enlarged link
+eyes, a force limit on the connecting rod and a counterbalance across fill levels. Use
+its quotes for sourcing and the ledger below for the earlier design estimates.
+
 The question was the user's: can parallel sheets on bought standoffs make the cradle strong
 in acrylic rather than aluminium, cheaper, simpler to build, and easy to take apart and pack
 flat? Four turns, each reviewed by a council of two (structures and code; cost, assembly and
@@ -2956,8 +2961,9 @@ the candidate is drawn, and no proposal below has been built or timed.
   in steel (below), which round 1's materials rule excludes.
 - **Acrylic does not carry this machine as drawn.** As a stand on today's drive its plates
   fail at the drawn widths (0.69 walking, 0.92 at the jam; twice as wide they pass, the
-  swing's clearance unknown); as links it fails on its bare bores at every width rated; none
-  of the drawn screwed post ends holds in it (113 MPa under a bare M6 head against about 5).
+  swing's clearance unknown). The links fail with their original eyes, even with wider
+  strips. None of the drawn screwed post ends holds in it (113 MPa under a bare M6
+  head against about 5).
 - **Two things break a soft sheet: the jam and the post joint.** A full 6 L puts 0.2 to
   0.4 kN on a pivot; the clutch's cap through the crank's toggles puts 1.6 to 1.9 kN there.
   And an M6 at 4 N·m presses up to 28 MPa on the plate under the post and 113 MPa under its bare
@@ -3001,12 +3007,13 @@ is its frame plates only (the pillars stay 6061 rod in every row).
 | acrylic 9.5 mm | acrylic 9.5 mm | pivot O2 | 1.04 / 2.66 | b2 **0.19** / **0.56** | 5.91 mm |
 
 Reading it:
-- **Acrylic links fail on their bare bores at any width**: a pin's bore under the bottle's
-  resting load governs (5 MPa sustained), and width does not help a bore. A flanged bush of
-  twice the pin's diameter would about double that factor (by hand, not rated); the cost and
-  the crazing still stand against it. Polycarbonate at 5.6 mm fails both ways: as links on
-  strength (b4 0.30 walking, b6 0.11 at the jam), as a stand on stiffness (sway 24.9 mm
-  against the 5 mm bar).
+- **The original acrylic link eyes fail in sustained loading.** The first width sweep
+  left the eyes fixed. At b1 and b2 the material remaining beside the bore governs
+  (5 MPa sustained). A wider eye helps there. Enlarging a hole for a bush takes away
+  section, so a bearing improvement alone cannot establish the rating. The follow-up
+  found that other jam and buckling checks still fail. Polycarbonate at 5.6 mm fails
+  the strength check as links (b4 0.30 walking, b6 0.11 at the jam) and the stiffness
+  check as a stand (sway 24.9 mm against the 5 mm bar).
 - **The post-to-plate joint in a soft sheet is unsolved.** The plates' rows above say
   nothing about it. An M6 at 4 N·m clamps with up to 4.6 kN: 27.9 MPa through the drawn
   18 mm washer under the post (5.6 times the face's 5 MPa, a safety factor of 0.18) and

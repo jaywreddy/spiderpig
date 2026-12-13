@@ -1654,6 +1654,8 @@ def loads_doc(config: BuildConfig, rows: list[dict], crank_nm: float,
                           "clutch's cap jammed"}
     if struct is not None:
         out["link_frames"] = struct["link_frames"]
+        if "eyes" in struct:
+            out["eyes"] = struct["eyes"]
         out["posts"] = struct["pillars"]
         out["rated"] = struct["rated"]
     return out
@@ -1906,7 +1908,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
               block: tuple[float, float] | None = None,
               jam: tuple[np.ndarray, np.ndarray] | None = None,
               drive: tuple[str, str] | None = None,
-              widen: Mapping[str, float] | None = None) -> dict:
+              widen: Mapping[str, float] | None = None,
+              post_bore: float | None = None) -> dict:
     """The cradle's structure from the statics' force vectors (:mod:`cradle_structure`):
     "walk" ``bottle`` sealed and full, "jam" ``crank_nm`` at the crank (default the jam
     case's, :func:`jam_nm`) on a blocked cradle (a couple; with ``block``, a force at that
@@ -1932,7 +1935,11 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     default, the torque into the link a couple at the pivot and its reaction on the outer
     plate there. ``widen`` (a what-if too): a factor on the widths rated, the frame plates'
     members' (``"frame"``) and a link's strip and chords (by its name; ``"links"`` every
-    other link's); holes, bosses and bands stay as drawn."""
+    other link's); holes, bosses and bands stay as drawn, but ``"eyes"``: every link's width
+    round its pins (the net section :func:`spiderpig.strength.link_rows` rates beside each
+    hole: a link cut as a dog bone, its strip as drawn). ``post_bore`` screens larger holes
+    for shoulder inserts in the plate section check only. The global stiffness model and
+    screwed-end ratings still describe the original posts."""
     from spiderpig import cradle_structure as cs
     from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa, thickness
 
@@ -2134,7 +2141,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
                 into = plates.setdefault(plate, {}).setdefault(tag, {})
                 rows = [*mem[plate]["members"],
                         *cs.plate_rows(frame.grillages[plate], segs, xy, t_frame, y_frame,
-                                       plate_holes(config, plate), web,
+                                       plate_holes(config, plate, post_bore), web,
                                        inplane=axial[plate]).values()]
                 for m_ in rows:
                     have_ = into.get(m_["member"])
@@ -2203,6 +2210,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     return {"crank_nm": crank_nm, "skipped_deg": round(float(skip.sum()) * 360.0 / len(ts), 1),
             "plates_gap_mm": round(length, 2), "rod_over_plate_mm": round(z_rod, 2),
             "link_frames": frames, "posts": strip,
+            **({"eyes": widen["eyes"]} if "eyes" in widen else {}),
             "plates": {plate: {tag: list(ms.values()) for tag, ms in by.items()}
                        for plate, by in plates.items()},
             "buckling": {tag: {"factor": round(lv, 2) if math.isfinite(lv) else None,
@@ -2257,7 +2265,8 @@ def side_plates(config: BuildConfig, pts, widen: float = 1.0):
                          g=shear_mpa(sheet_of(config, "frame")))
 
 
-def plate_holes(config: BuildConfig, plate: str) -> dict[str, float]:
+def plate_holes(config: BuildConfig, plate: str,
+                post_bore: float | None = None) -> dict[str, float]:
     """The holes a frame plate has at the stand's nodes (mm): the posts' end screws' (a
     pillar's, a column's), the feet's screws (the outer), a bay tie's (the inner)."""
     from spiderpig.construction.pivots.standoff import StandoffAxle
@@ -2267,6 +2276,10 @@ def plate_holes(config: BuildConfig, plate: str) -> dict[str, float]:
     out = dict.fromkeys((j for j in lk.frame if j != lk.crank[0]),
                         StandoffAxle().cradle_shaft().end_hole)
     out.update(dict.fromkeys(stand.columns, cr.column_parts(stand).hole))
+    if post_bore is not None:
+        if not max(out.values()) <= post_bore < math.inf:
+            raise ValueError("a post bore must be finite and fit the original screws")
+        out = dict.fromkeys(out, post_bore)
     out.update(dict.fromkeys(_on_members(stand, plate), cr.TIE_HOLE))
     return out
 
