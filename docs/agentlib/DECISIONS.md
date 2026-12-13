@@ -5310,23 +5310,28 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
 - **Where:** `spiderpig/hardware/bom.py`, `spiderpig/construction/handcrank.py`;
   `docs/agentlib/DECANTER.md` ("Simplification round 3").
 
-### 2026-12-13: The cradle stays aluminium; a gearbox on the driven pivot is the candidate to prototype
+### 2026-12-13: The cradle stays aluminium; acrylic and a gearbox on the driven pivot were rated, neither is a saving
 
 - **What:** no part changes. `spiderpig/cradle_whatif.py` rates the drawn cradle in other
   sheets, with wider members and with its gearbox on the driven arm's pivot; a soft sheet is
-  rated on its own sustained, bore and face allowables (`sheet_catalog.PLASTIC_RATING`).
+  rated on its own sustained, bore and face allowables (`sheet_catalog.PLASTIC_RATING`), a
+  post's end in it on both faces and at the preload they keep.
 - **Why:** the user asked whether parallel sheets on standoffs could make it strong in
-  acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts.
-  The jam through the crank's toggles (1.6 to 1.9 kN on a pivot) is what a plastic can't
-  take; on the pivot the jam halves and a 12 mm birch or 12.7 mm acrylic stand passes, its
-  posts' ends on 35 mm washers. Acrylic links fail at any width.
-- **What it costs:** nothing ordered. The council's ledger for the candidate: USD 885.57 in
-  aluminium (950.75 as drawn), 904.95 in birch, 1,036.78 in clear acrylic, 652.24 with all
-  wood routed locally; bench hours and the pack no better.
+  acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts
+  (machined from rod, not bought). Acrylic fails as a stand on today's drive, as links at
+  any width, and at every screwed post end (113 MPa under a bare M6 head against 5). A
+  12 mm birch stand's plates pass 1.5 times as wide, or at the drawn widths with the gearbox
+  on the pivot, which about halves a couple jam's joint loads; its post joint is unsolved in
+  either case.
+- **What it costs:** nothing ordered. The council's ledger for the pivot-drive candidate:
+  about USD 988 in aluminium (+/- 110; 950.75 as drawn), 1,047 in birch from the service
+  (+/- 180), 772 (+/- 105) with all wood routed locally and its joints proven. Bench hours,
+  the take-apart (already by hand) and the pack are no better.
 - **Not done:** the candidate is not drawn (four stand plates, a 063 gearbox, a hub on b2,
-  stops, an outboard bearing); its sway, tipping and the 063's self-locking are unknown. A
-  fixture test of the drive comes before any order. The gate and the audit were not run.
+  stops or a turn limiter, an outboard bearing); its hub clearance, sway, tipping and the
+  063's self-locking are unknown; a block at the front saddle is under the floor with either
+  drive and wants a guard. The fabrication fixtures, the tray pack and the routed wood kit
+  the council proposed are not drawn either. The gate and the audit were not run.
 - **Where:** `spiderpig/cradle_whatif.py`, `spiderpig/cradle_report.py`,
   `spiderpig/hardware/sheet_catalog.py`, `spiderpig/materials.py`;
   `docs/agentlib/DECANTER.md` ("Simplification round 4").
-

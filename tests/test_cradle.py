@@ -5034,3 +5034,34 @@ def test_whatif_a_point_block_is_past_either_drive(whatif_base):
     a, b = crank["blocks"]["front saddle"], pivot["blocks"]["front saddle"]
     assert b["worst"][0] > a["worst"][0], (a, b)
     assert b["block_n"] < a["block_n"], (a, b)
+    # the crank's cases are the record's known limits, the same statics and rows
+    known = cradle_report.blocked(whatif_base["config"], whatif_base["mech"])
+    for name, case in known["cases"].items():
+        got = crank["blocks"][name]
+        assert got["block_n"] == pytest.approx(case["block_n"], abs=0.6), (name, got, case)
+        assert got["worst"][0] == pytest.approx(case["worst"][0], abs=0.01), (name, got, case)
+        assert got["worst"][1] == case["worst"][1], (name, got, case)
+
+
+@pytest.mark.slow
+def test_whatif_a_soft_stands_post_ends_are_rated_on_both_faces(whatif_base):
+    """A post's screwed end in a soft stand: the bare head's face rated as well as the
+    post's (the head's annulus is the smaller, so the weaker), the joint rated again at the
+    preload the faces keep once they have crept (it opens and slips sooner), and the
+    spreader that would hold the drawn preload thicker than any washer."""
+    from spiderpig import cradle_whatif
+
+    doc = cradle_whatif.rate(whatif_base, frame="birch_12mm", pivot=True)
+    face, walk = doc["post_face"], doc["joints"]["walk"]
+    assert face["head_sf"] < face["preload_sf"] < 1.0, face
+    assert face["holds_n"] < face["preload_n"][0], face
+    assert face["holds_nm"] < face["tighten_nm"], face
+    assert face["washer_t_mm"] > 5.0, face
+    assert walk["head_sf"] < 1.0, walk
+    assert walk["open_x_relaxed"] > walk["open_x"], walk
+    assert walk["slip_x_relaxed"] > walk["slip_x"], walk
+    drawn = cradle_whatif.rate(whatif_base, pivot=True)
+    assert "open_x_relaxed" not in drawn["joints"]["walk"], drawn["joints"]
+    assert drawn["hand"]["needs_rated_nm"] > drawn["hand"]["rated_nm"], drawn["hand"]
+    # both jam senses: the buckling reported is the lower of the two
+    assert all(b["factor"] is not None for b in drawn["buckling"].values()), drawn["buckling"]

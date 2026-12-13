@@ -2916,6 +2916,17 @@ def head_area() -> float:
     return math.pi * (od * od - hole * hole) / 4
 
 
+HEAD_WASHER = (12.0, 1.6)   # the DIN 125 A 6.4 under a washed head (OD, thickness, mm)
+
+
+def washed_head_area() -> float:
+    """A washed head's bearing annulus on its plate (mm^2): the head's spread through its
+    DIN 125 at 45 degrees, no wider than the washer (:data:`HEAD_WASHER`)."""
+    w_od, w_t = HEAD_WASHER
+    od = min(w_od, HEAD_BEARING[0] + 2 * w_t)
+    return math.pi * (od * od - HEAD_BEARING[1] ** 2) / 4
+
+
 def contact_peak(clamp: np.ndarray, moment: np.ndarray, od: float, bore: float) -> np.ndarray:
     """The peak pressure (MPa) an annulus ``od`` / ``bore`` (mm) clamped by ``clamp`` (N)
     takes under ``moment`` (N·mm), per case: linear while it stays closed (``F / A + M /
@@ -2975,7 +2986,11 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     screw's most tension over :data:`P_LIMIT_MPA` (``head_sf``, on :data:`HEAD_BEARING`'s
     annulus); a washered end's is ``None``. Walking, every
     face must stay shut and not slip (fretting each pour); at the clutch's cap a face may
-    lift (the guide re-tightens them after a slip) if the screw and the plate hold."""
+    lift (the guide re-tightens them after a slip) if the screw and the plate hold. On a
+    soft plate (``Sheet.face_mpa``) the joint is rated a second time at the preload its faces
+    keep for good (``relaxed_n``: the face's allowable over the smaller of the head's and
+    the post's bearing areas, no more than the least preload; a sheet that creeps sheds the
+    rest): ``open_x_relaxed``, ``slip_x_relaxed``, ``inf`` where nothing clamps."""
     from spiderpig.hardware.fasteners import BUTTON_10_9_PROOF_N, BUTTON_A2_70_NM, preload_band
     from spiderpig.materials import sheet
 
@@ -3033,11 +3048,21 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
                        "head_sf": (round(plate / (float(screw.max()) / head_area()), 2)
                                    if bare else None),
                        "slip_x": round(float(slip.max()), 2), "at": int(i)}
+                if soft is not None:
+                    post_a = math.pi * (face * face - bore * bore) / 4
+                    keeps = min(f_lo, soft * min(post_a, head_area() if bare
+                                                 else washed_head_area()))
+                    c_rel = np.maximum(keeps - pull, 0.0)
+                    row["relaxed_n"] = round(keeps)
+                    for k, load, per in (("open_x_relaxed", m, kern),
+                                         ("slip_x_relaxed", v, SLIP_MU)):
+                        x = float((load / np.maximum(c_rel * per, 1e-9)).max())
+                        row[k] = round(x, 2) if x < 1e6 else math.inf
                 rows.setdefault(f"{p.name} {end}", {})[tag] = row
                 w = worst.setdefault(tag, {"open_x": 0.0, "slip_x": 0.0, "screw_sf": math.inf,
                                            "bearing_sf": math.inf, "strip_sf": math.inf})
-                for k in ("open_x", "slip_x"):
-                    if row[k] > w[k]:
+                for k in ("open_x", "slip_x", "open_x_relaxed", "slip_x_relaxed"):
+                    if k in row and row[k] > w.get(k, 0.0):
                         w[k], w[k + "_at"] = row[k], f"{p.name} {end}"
                 for k in ("screw_sf", "bearing_sf", "strip_sf", "head_sf"):
                     if row[k] is not None and row[k] < w.get(k, math.inf):

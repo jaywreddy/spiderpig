@@ -160,23 +160,33 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
 
     merged: dict[str, dict] = {}
     open_: dict = {}
-    for sense in senses:
+    buckling: dict[str, dict] = {}
+    posts: dict[str, dict] = {}
+    for sense in senses:                # every figure the worse of the jam's senses
         rows, struct, _ = held(sense)
         _merge(merged, rows)
         _worse(open_, struct["joints"]["worst"])
-    out["rows"] = sorted(merged.values(), key=lambda r: min(r["jam_sf"] or math.inf,
-                                                           r["walk_sf"] or math.inf))
+        for tag, b in struct["buckling"].items():
+            if tag not in buckling or _sf(b["factor"]) < _sf(buckling[tag]["factor"]):
+                buckling[tag] = b
+        for tag, by in struct["posts"].items():
+            for name, p in by.items():
+                have = posts.setdefault(tag, {}).setdefault(name, {"foot_nm": 0.0,
+                                                                   "mid_nm": 0.0})
+                for k in have:
+                    have[k] = max(have[k], p[k])
+    out["rows"] = sorted(merged.values(),
+                         key=lambda r: min(_sf(r["jam_sf"]), _sf(r["walk_sf"])))
     out["worst"] = out["rows"][0] if out["rows"] else None
     stiff = struct["stiffness"]
     out["stiffness"] = {"pivots_n_mm": stiff["pivots_n_mm"], "elastic_mm": stiff["elastic_mm"],
                         "sway_mm": stiff["sway_mm"]}
-    out["buckling"] = struct["buckling"]
-    out["joints"] = {tag: {k: w.get(k) for k in ("open_x", "open_x_at", "slip_x",
-                                                 "bearing_sf", "bearing_sf_at", "screw_sf")}
-                     for tag, w in open_.items()}
+    out["buckling"] = buckling
+    picks = ("open_x", "open_x_at", "slip_x", "bearing_sf", "bearing_sf_at", "screw_sf",
+             "head_sf", "head_sf_at", "open_x_relaxed", "slip_x_relaxed")
+    out["joints"] = {tag: {k: w[k] for k in picks if k in w} for tag, w in open_.items()}
     out["post_face"] = _face(var)
-    out["posts"] = {tag: {name: {"foot_nm": p["foot_nm"], "mid_nm": p["mid_nm"]}
-                          for name, p in by.items()} for tag, by in struct["posts"].items()}
+    out["posts"] = posts
     if blocks:
         out["blocks"] = {}
         for name, where in rep.BLOCKS.items():
@@ -202,16 +212,26 @@ def _merge(into: dict[str, dict], rows: list[dict]) -> None:
         if old is None:
             into[r["joint"]] = dict(r)
             continue
-        if (r["jam_sf"] or math.inf) < (old["jam_sf"] or math.inf):
+        if _sf(r["jam_sf"]) < _sf(old["jam_sf"]):
             old["jam_sf"] = r["jam_sf"]
         old["jam_n"] = max(old["jam_n"] or 0.0, r["jam_n"] or 0.0)
 
 
+def _sf(x: float | None) -> float:
+    """A safety factor to sort on: a row without one last (a factor of 0.0 is one)."""
+    return math.inf if x is None else x
+
+
 def _face(var: BuildConfig) -> dict | None:
-    """A soft stand's face under a post's screwed end, before any load: the screw's preload
-    band at the drawn tightening torque, its pressure through the drawn washer over what the
-    sheet's face bears for good (``Sheet.face_mpa``), and the washer that would hold the most
-    preload at that. ``None`` on a metal stand."""
+    """A soft stand's two faces at a post's screwed end, before any load: the screw's preload
+    band at the drawn tightening torque; its pressure on the post's side through the drawn
+    washer (``preload_mpa``) and on the other side under the bare head (``head_mpa``), each
+    over what the sheet's face bears for good (``Sheet.face_mpa``: ``preload_sf``,
+    ``head_sf``); the preload the weaker face keeps once it has crept (``holds_n``) and the
+    torque that gives it (``holds_nm``); and the spreader that would hold the most preload,
+    its diameter (``washer_mm``) and, spreading at 45 degrees as
+    ``cradle_report.post_joints`` credits a washer, its thickness on the post's side
+    (``washer_t_mm``). ``None`` on a metal stand."""
     from spiderpig import cradle_report as rep
     from spiderpig.hardware.fasteners import BUTTON_A2_70_NM, preload_band
     from spiderpig.materials import sheet
@@ -223,27 +243,35 @@ def _face(var: BuildConfig) -> dict | None:
     od, bore = rep.POST_FACE
     w_od, w_t = rep.POST_WASHER
     spread = min(w_od, od + 2 * w_t)
-    mpa = hi / (math.pi * (spread * spread - bore * bore) / 4.0)
+    post_a = math.pi * (spread * spread - bore * bore) / 4.0
+    mpa, head = hi / post_a, hi / rep.head_area()
+    holds = allow * min(post_a, rep.head_area())
+    washer = math.sqrt(4.0 * hi / (math.pi * allow) + bore * bore)
     return {"face_mpa": allow, "tighten_nm": BUTTON_A2_70_NM["6"],
             "preload_n": [round(lo), round(hi)], "preload_mpa": round(mpa, 1),
-            "preload_sf": round(allow / mpa, 2),
-            "washer_mm": round(math.sqrt(4.0 * hi / (math.pi * allow) + bore * bore), 1)}
+            "preload_sf": round(allow / mpa, 2), "head_mpa": round(head, 1),
+            "head_sf": round(allow / head, 2), "holds_n": round(holds),
+            "holds_nm": round(BUTTON_A2_70_NM["6"] * holds / hi, 2),
+            "washer_mm": round(washer, 1), "washer_t_mm": round((washer - od) / 2.0, 1)}
 
 
-def _hand(config: BuildConfig, peak: float, cap: float, sweep_deg: float) -> dict:
-    """What the drive asks of the drawn gearbox and of the hand with ``peak`` N·m on the
-    gearbox's output, the clutch's cap ``cap`` there and ``sweep_deg`` of the output for a
-    pour: the gearbox's maximum over the cap (the record's floor,
-    ``cradle_drive.GEARBOX_CAP_FLOOR``), the push on the grip that starts the peak (the box
-    run in and new) beside the light grip's limit, and the handle's turns for the pour."""
+def _hand(config: BuildConfig, peak: float, cap: float, sweep_deg: float, box=None) -> dict:
+    """What the drive asks of a gearbox (``box``, a ``handcrank.WormBox``: default the drawn
+    NRV050, so the push and the turns are its ratio's and its efficiencies') and of the hand
+    with ``peak`` N·m on the gearbox's output, the clutch's cap ``cap`` there and
+    ``sweep_deg`` of the output for a pour: the gearbox's maximum over the cap (the record's
+    floor, ``cradle_drive.GEARBOX_CAP_FLOOR``) and the maximum a gearbox needs to keep the
+    floor (``needs_rated_nm``), the push on the grip that starts the peak (the box run in
+    and new) beside the light grip's limit, and the handle's turns for the pour."""
     from spiderpig.construction import handcrank as hc
     from spiderpig.cradle_drive import GEARBOX_CAP_FLOOR
 
-    box, r = hc.NRV050, hc.handle_r(config)
+    box, r = box or hc.NRV050, hc.handle_r(config)
     start = peak / (box.ratio * box.eta_static)
     new = peak / (box.ratio * box.eta_new())
     return {"gearbox": box.key, "rated_nm": box.rated_nm,
             "cap_sf": round(box.rated_nm / cap, 2), "cap_floor": GEARBOX_CAP_FLOOR,
+            "needs_rated_nm": round(cap * GEARBOX_CAP_FLOOR, 1),
             "handle_nm": round(start, 2), "grip_n": round(1000.0 * start / r, 1),
             "grip_n_new": round(1000.0 * new / r, 1), "light_load_n": hc.LIGHT_LOAD_N,
             "turns": round(sweep_deg / 360.0 * box.ratio, 1)}
@@ -254,11 +282,11 @@ def _worse(into: dict, worst: dict) -> None:
     larger ratios, the smaller factors."""
     for tag, w in worst.items():
         have = into.setdefault(tag, dict(w))
-        for k in ("open_x", "slip_x"):
-            if w[k] > have[k]:
+        for k in ("open_x", "slip_x", "open_x_relaxed", "slip_x_relaxed"):
+            if k in w and w[k] > have.get(k, 0.0):
                 have[k], have[k + "_at"] = w[k], w.get(k + "_at")
-        for k in ("screw_sf", "bearing_sf", "strip_sf"):
-            if w[k] < have[k]:
+        for k in ("screw_sf", "bearing_sf", "strip_sf", "head_sf"):
+            if k in w and w[k] < have.get(k, math.inf):
                 have[k], have[k + "_at"] = w[k], w.get(k + "_at")
 
 
@@ -290,7 +318,7 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
             + ")")
     out = [head]
     for r in doc["rows"]:
-        if min(r["jam_sf"] or math.inf, r["walk_sf"] or math.inf) >= least:
+        if min(_sf(r["jam_sf"]), _sf(r["walk_sf"])) >= least:
             continue
         out.append(f"  {r['joint']:<28}{r.get('kind', ''):<9}{r.get('sheet') or '':<15}"
                    f"walk {r['walk_sf']}  jam {r['jam_sf']}  ({r['walk_n']} / {r['jam_n']} N)")
@@ -301,13 +329,19 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
     for tag, j in doc["joints"].items():
         out.append(f"  posts' screwed ends, {tag}: opens at {j['open_x']} x ({j['open_x_at']}), "
                    f"slips at {j['slip_x']} x, the plate's face SF {j['bearing_sf']} "
-                   f"({j['bearing_sf_at']}), the screw {j['screw_sf']}")
+                   f"({j['bearing_sf_at']}), under a bare head {j.get('head_sf')}, the screw "
+                   f"{j['screw_sf']}"
+                   + (f"; once the faces have crept, opens at {j['open_x_relaxed']} x, slips "
+                      f"at {j['slip_x_relaxed']} x" if "open_x_relaxed" in j else ""))
     f = doc.get("post_face")
     if f:
         out.append(f"  the posts' ends on this sheet: the screws' preload alone "
                    f"({f['tighten_nm']:g} N·m, up to {f['preload_n'][1]} N) is "
-                   f"{f['preload_mpa']} MPa through the drawn washer, {f['preload_sf']} x the "
-                   f"face's {f['face_mpa']:g} MPa; a {f['washer_mm']} mm washer holds it")
+                   f"{f['preload_mpa']} MPa through the drawn washer ({f['preload_sf']} x the "
+                   f"face's {f['face_mpa']:g} MPa) and {f['head_mpa']} MPa under the bare head "
+                   f"({f['head_sf']} x); the faces keep {f['holds_n']} N ({f['holds_nm']} "
+                   f"N·m); the full preload takes a {f['washer_mm']} mm spreader on each "
+                   f"face, {f['washer_t_mm']} mm thick under the post")
     for name, blk in (doc.get("blocks") or {}).items():
         under = ", ".join(f"{j} {sf}" for j, sf in blk["under"].items()) or "none"
         out.append(f"  blocked at the {name}: {blk['block_n']} N there, weakest "
@@ -316,7 +350,7 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
     out.append(f"  the hand: {h['grip_n']} N on the grip to start the peak ({h['grip_n_new']} "
                f"with the box new; the light grip's limit {h['light_load_n']}), {h['turns']} "
                f"turns for the pour; the {h['gearbox']}'s {h['rated_nm']} N·m is "
-               f"{h['cap_sf']} x the cap (floor {h['cap_floor']})")
+               f"{h['cap_sf']} x the cap (floor {h['cap_floor']}: {h['needs_rated_nm']} N·m)")
     if doc.get("pivot_nm"):
         out.append(f"  the bottle's torque on the pivot {doc['pivot_nm'][0]} to "
                    f"{doc['pivot_nm'][1]} N·m, changing sign at tilt "
