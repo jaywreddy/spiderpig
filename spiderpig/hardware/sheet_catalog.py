@@ -303,7 +303,8 @@ def _plywood(key: str, inch: float, mm: float, rated: bool = False) -> Item:
               # angle to the face grain, so its stiffness is the weaker direction's: 6.8 GPa
               # across against 10.7 along, the Handbook of Finnish Plywood's 12 mm birch)
               **({"sustained_mpa": PLASTIC_RATING["plywood"][1],
-                  "bearing_mpa": PLASTIC_RATING["plywood"][2], "modulus_gpa": 6.8}
+                  "bearing_mpa": PLASTIC_RATING["plywood"][2],
+                  "face_mpa": PLASTIC_RATING["plywood"][3], "modulus_gpa": 6.8}
                  if rated else {})},
         notes="Baltic birch plywood (SendCutSend: 'not weather-proof'; routed edges may show "
               "witness marks and light burning: sand and oil it).",
@@ -317,10 +318,11 @@ SCS_ACRYLIC_THICK = {"acrylic_4p5mm": 0.177, "acrylic_9p5mm": 0.375,
 cut): a decanting cradle's stand and links rated in acrylic (simplification round 4,
 2026-12-13)."""
 PLASTIC_RATING = {
-    # material: (short-term allowable MPa, sustained MPa, a pin bore's bearing MPa)
-    "acrylic": (27.0, 5.0, 40.0),
-    "polycarbonate": (62.0, 14.0, 62.0),
-    "plywood": (30.0, 15.0, 40.0),
+    # material: (short-term allowable MPa, sustained MPa, a pin bore's bearing MPa, its face's
+    # under a clamp that stays MPa)
+    "acrylic": (27.0, 5.0, 40.0, 5.0),
+    "polycarbonate": (62.0, 14.0, 62.0, 14.0),
+    "plywood": (30.0, 15.0, 40.0, 5.0),
 }
 """What a structure is rated on in each non-metal sheet (handbook figures, none measured
 here):
@@ -340,19 +342,28 @@ here):
   weaker), rated at 30 for a short load and half of it for a resting one (EN 1995's k_mod
   0.9 and 0.6 over its material factor); a dowel's embedment 0.11 (1 - 0.01 d) rho = 64 MPa
   characteristic at 8 mm and 630 kg/m^3 (EN 1995-1-1 8.3), rated at 40.
+
+The fourth figure is a face's, through the thickness under a screwed post's end or a washer
+(``Sheet.face_mpa``, :func:`spiderpig.cradle_report.post_joints`): the clamp never lets go,
+so a plastic's is its sustained allowable, and the plywood's its compression across the plies
+(about 9 MPa characteristic for birch, a figure recalled by the council's structures review,
+2026-12-13, **unverified**) at the resting load's k_mod 0.6: 5. A bore's embedment is in the
+plane and momentary, and was wrongly used for the faces until that review.
 """
 
 
 def _plastic(key: str, name: str, material: str, t: float, url: str, note: str,
              rules: dict, cut: dict, density: float) -> Item:
     """A plastic sheet a structure is rated in (:data:`PLASTIC_RATING`), cut by SendCutSend."""
-    short, sustained, bearing = PLASTIC_RATING[material]
+    short, sustained, bearing, face = PLASTIC_RATING[material]
     return Item(key, name, "sheet", (Offer("SendCutSend", url, note=note),),
                 dims={"thickness": t, "material": material, "density": density,
                       "yield_mpa": short, "sustained_mpa": sustained, "bearing_mpa": bearing,
+                      "face_mpa": face,
                       "sheet_mm": SCS_MAX_MM, **rules, **cut},
                 notes=f"Rated at {short:g} MPa momentary, {sustained:g} MPa under a resting "
-                      f"load, {bearing:g} MPa in a pin's bore (handbook figures: "
+                      f"load, {bearing:g} MPa in a pin's bore, {face:g} MPa on a clamped face "
+                      "(handbook figures: "
                       "sheet_catalog.PLASTIC_RATING).")
 
 

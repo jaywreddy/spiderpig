@@ -5007,3 +5007,30 @@ def test_whatif_rates_the_drawn_cradle_in_other_sheets_and_drives(whatif_base):
         assert sf(pivot, name, "jam_sf") > sf(drawn, name, "jam_sf")
     # a soft sheet's own bearing allowable under the posts' screwed ends
     assert acrylic["joints"]["jam"]["bearing_sf"] < drawn["joints"]["jam"]["bearing_sf"] / 3.0
+    # a soft face under the posts' screws: over its allowable on the preload alone, and the
+    # washer that would hold it is larger than the drawn one (a metal stand has no such row)
+    from spiderpig import cradle_report
+    face = acrylic["post_face"]
+    assert drawn["post_face"] is None
+    assert face["preload_sf"] < 1.0
+    assert face["washer_mm"] > cradle_report.POST_WASHER[0]
+    assert acrylic["joints"]["walk"]["bearing_sf"] < 1.0
+
+
+@pytest.mark.slow
+def test_whatif_a_point_block_is_past_either_drive(whatif_base):
+    """The clutch's cap against a cradle blocked at the front saddle (a known limit, the
+    record's "a blocked cradle"): under the jam floor with the crank drive and with a gearbox
+    on the pivot, the pivot's the lighter of the two (no toggle multiplies its push)."""
+    from spiderpig import cradle_report, cradle_whatif
+
+    crank = cradle_whatif.rate(whatif_base, blocks=True)
+    pivot = cradle_whatif.rate(whatif_base, pivot=True, blocks=True)
+    for doc in (crank, pivot):
+        assert set(doc["blocks"]) == set(cradle_report.BLOCKS)
+        front = doc["blocks"]["front saddle"]
+        assert front["worst"][0] < front["floor"], front
+        assert front["under"], front
+    a, b = crank["blocks"]["front saddle"], pivot["blocks"]["front saddle"]
+    assert b["worst"][0] > a["worst"][0], (a, b)
+    assert b["block_n"] < a["block_n"], (a, b)

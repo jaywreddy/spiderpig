@@ -2964,7 +2964,7 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     proof (``screw_sf``), the face's peak pressure on the plate at the most preload (the
     no-tension contact, :func:`contact_peak`; at an end with a fender washer,
     ``POST_WASHED``, spread through it at 45°) over the plate's limiting surface pressure
-    (:data:`P_LIMIT_MPA`, or a soft sheet's own bearing allowable, ``Sheet.bearing_mpa``;
+    (:data:`P_LIMIT_MPA`, or a soft sheet's own face allowable, ``Sheet.face_mpa``;
     ``bearing_sf``: VDI 2230's S_P), what strips the M6 thread tapped
     in the 6061 post's end over the screw's most tension (``strip_sf``, :func:`thread_strip`
     over :func:`post_engaged`: the simplification round 1, 2026-10-21),
@@ -2990,7 +2990,7 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     strip_y, strip_u = thread_strip(engaged)
     w_od, w_t = POST_WASHER
     spread = min(w_od, od + 2 * w_t)                # its plate's face under the washer
-    soft = sheet(config.frame_sheet).bearing_mpa     # (a plastic's, plywood's: its own)
+    soft = sheet(config.frame_sheet).face_mpa        # (a plastic's, plywood's: its own)
     plate = soft if soft is not None else P_LIMIT_MPA
     rows: dict[str, dict] = {}
     worst: dict[str, dict] = {}

@@ -84,17 +84,22 @@ def driven(config: BuildConfig, rider: str) -> tuple[str, str]:
 
 def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
          links: dict[str, str] | None = None, pivot: bool = False,
-         widen: dict[str, float] | None = None) -> dict:
+         widen: dict[str, float] | None = None, blocks: bool = False) -> dict:
     """The drawn cradle ``base`` (:func:`drawn`) rated in other sheets and, with ``pivot``,
     with its gearbox on the driven arm's pivot (the module's docstring): the drive's torques,
     the strength rows (each with its walking and jam safety factors), the side's stiffness
     and sway, its buckling factors, the posts' screwed ends (``joints``: the worst face's
-    moment over what opens it walking, its pressure on the plate). ``widen``:
+    moment over what opens it walking, its pressure on the plate; ``post_face``: a soft
+    stand's face under the screws' preload alone, :func:`_face`). ``widen``:
     :func:`cradle_report.structure`'s factors on the widths rated (``"frame"``, a link's
-    name, ``"links"``): how much wider a member in a weaker sheet has to be."""
+    name, ``"links"``): how much wider a member in a weaker sheet has to be. ``blocks``: the
+    clutch's cap against a cradle blocked at a point as well (``cradle_report.BLOCKS``, the
+    record's known limits: a hand or a shelf in the way, not a couple), per point the block's
+    force, the weakest part and every part under ``cradle_drive.JAM_FLOOR``."""
     from spiderpig import cradle_report as rep
+    from spiderpig.cradle_drive import JAM_FLOOR
 
-    config, mech = base["config"], base["mech"]
+    config, mech, rider = base["config"], base["mech"], base["rider"]
     var = variant(config, frame=frame, sheet=sheet, links=links)
     lk = config.lk
     ts = np.linspace(0.0, 2.0 * math.pi, TS, endpoint=False)
@@ -102,70 +107,127 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     torque, forces = rep.statics(config, rigid, joints, ts)
     crank_peak = float(np.abs(torque).max())
     cap = rep.jam_nm(config)
+    near = rep._toggles(config, ts)
+    tilt = _tilt_deg(config, ts)
     out: dict = {"linkage": lk.key, "frame": var.frame_sheet,
                  "links": dict(var.link_sheets or ()), "widen": dict(widen or {}),
                  "crank_peak_nm": round(crank_peak, 1)}
-    if not pivot:
-        _, jam_f = rep.statics(config, rigid, joints, ts, jam_nm=cap)
-        jam_f = np.where(rep._toggles(config, ts)[:, None], 0.0, jam_f)
-        struct = rep.structure(var, mech, ts=ts, widen=widen)
-        rows = rep.joint_rows(config, base["rider"], joints, forces, jam_f)
-        st = rep.strength_check(var, mech, rows, crank_peak, struct)
-        tilt = _tilt_deg(config, ts)
-        pour = math.degrees((ts[int(np.argmax(tilt))] - ts[int(np.argmin(tilt))])
-                            % (2.0 * math.pi))
-        out.update({"drive": "crank", "jam_nm": cap, "rows": st["rows"],
-                    "hand": _hand(config, crank_peak, cap, pour)})
-    else:
-        body, at = driven(config, base["rider"])
+    if pivot:
+        body, at = driven(config, rider)
         free = rep.at_pivot(config, rigid)
         p_torque, p_forces = rep.statics(config, free, joints, ts, drive=body)
         peak = float(np.abs(p_torque).max())
         jam = round(peak * cap / crank_peak, 1)
-        tilt = _tilt_deg(config, ts)
+        senses: tuple[float, ...] = (jam, -jam)
+        gone = {*lk.crank, *lk.links[rider][0]} - set(lk.links[body][0])
         flips = [round(float(tilt[k]), 1) for k in range(len(ts))
                  if p_torque[k] * p_torque[k - 1] < 0]
-        gone = {*lk.crank, *lk.links[base["rider"]][0]} - set(lk.links[body][0])
-        merged: dict[str, dict] = {}
-        open_: dict = {}
-        for sense in (jam, -jam):
-            _, jam_f = rep.statics(config, free, joints, ts, jam_nm=sense, drive=body)
-            struct = rep.structure(var, mech, ts=ts, crank_nm=sense, drive=(body, at),
-                                   widen=widen)
-            _worse(open_, struct["joints"]["worst"])
-            rows = rep.joint_rows(config, base["rider"], joints, p_forces, jam_f)
-            st = rep.strength_check(var, mech, rows, crank_peak, struct)
-            for r in st["rows"]:
-                if _of_crank(r, gone, base["rider"]):
-                    continue
-                old = merged.get(r["joint"])
-                if old is None:
-                    merged[r["joint"]] = dict(r)
-                    continue
-                if (r["jam_sf"] or math.inf) < (old["jam_sf"] or math.inf):
-                    old["jam_sf"] = r["jam_sf"]
-                old["jam_n"] = max(old["jam_n"] or 0.0, r["jam_n"] or 0.0)
         out.update({"drive": f"pivot {at}", "pivot_peak_nm": round(peak, 1), "jam_nm": jam,
                     "pivot_nm": [round(float(p_torque.min()), 1),
                                  round(float(p_torque.max()), 1)],
                     # the tilts the bottle's torque on the pivot changes sign at: the worm's
                     # backlash is crossed there (a crank-rocker's only at its toggles)
                     "reverses_at_deg": sorted(set(flips)),
-                    "jam_over_peak": round(cap / crank_peak, 2), "rows": list(merged.values()),
+                    "jam_over_peak": round(cap / crank_peak, 2),
                     "hand": _hand(config, peak, jam, float(tilt.max() - tilt.min()))})
-    out["rows"].sort(key=lambda r: min(r["jam_sf"] or math.inf, r["walk_sf"] or math.inf))
+    else:
+        senses = (cap,)
+        pour = math.degrees((ts[int(np.argmax(tilt))] - ts[int(np.argmin(tilt))])
+                            % (2.0 * math.pi))
+        out.update({"drive": "crank", "jam_nm": cap,
+                    "hand": _hand(config, crank_peak, cap, pour)})
+
+    def held(sense: float, where: tuple[float, float] | None = None):
+        """The strength rows, the structure and the block's force with the cap ``sense`` on
+        the drive: the cradle held by a couple, or at the point ``where``."""
+        if pivot:
+            push, jam_f = rep.statics(config, free, joints, ts, jam_nm=sense, block=where,
+                                      drive=body)
+            struct = rep.structure(var, mech, ts=ts, crank_nm=sense, drive=(body, at),
+                                   block=where, widen=widen)
+            rows = rep.joint_rows(config, rider, joints, p_forces, jam_f)
+        else:
+            push, jam_f = rep.statics(config, rigid, joints, ts, jam_nm=sense, block=where)
+            jam_f = np.where(near[:, None], 0.0, jam_f)
+            push = np.where(near, 0.0, push)
+            struct = (rep.structure(var, mech, ts=ts, widen=widen) if where is None else
+                      rep.structure(var, mech, ts=ts, crank_nm=sense, skip=near, block=where,
+                                    widen=widen))
+            rows = rep.joint_rows(config, rider, joints, forces, jam_f)
+        st = rep.strength_check(var, mech, rows, crank_peak, struct)
+        return ([r for r in st["rows"] if not (pivot and _of_crank(r, gone, rider))], struct,
+                float(np.abs(push).max()))
+
+    merged: dict[str, dict] = {}
+    open_: dict = {}
+    for sense in senses:
+        rows, struct, _ = held(sense)
+        _merge(merged, rows)
+        _worse(open_, struct["joints"]["worst"])
+    out["rows"] = sorted(merged.values(), key=lambda r: min(r["jam_sf"] or math.inf,
+                                                           r["walk_sf"] or math.inf))
     out["worst"] = out["rows"][0] if out["rows"] else None
     stiff = struct["stiffness"]
     out["stiffness"] = {"pivots_n_mm": stiff["pivots_n_mm"], "elastic_mm": stiff["elastic_mm"],
                         "sway_mm": stiff["sway_mm"]}
     out["buckling"] = struct["buckling"]
-    worst = struct["joints"]["worst"] if not pivot else open_
     out["joints"] = {tag: {k: w.get(k) for k in ("open_x", "open_x_at", "slip_x",
                                                  "bearing_sf", "bearing_sf_at", "screw_sf")}
-                     for tag, w in worst.items()}
+                     for tag, w in open_.items()}
+    out["post_face"] = _face(var)
     out["posts"] = {tag: {name: {"foot_nm": p["foot_nm"], "mid_nm": p["mid_nm"]}
                           for name, p in by.items()} for tag, by in struct["posts"].items()}
+    if blocks:
+        out["blocks"] = {}
+        for name, where in rep.BLOCKS.items():
+            got: dict[str, dict] = {}
+            force = 0.0
+            for sense in senses:
+                rows, _, push = held(sense, where)
+                _merge(got, rows)
+                force = max(force, push)
+            sfs = sorted((r["jam_sf"], r["joint"]) for r in got.values()
+                         if r["jam_sf"] is not None)
+            out["blocks"][name] = {"at_mm": list(where), "block_n": round(force),
+                                   "worst": list(sfs[0]), "floor": JAM_FLOOR,
+                                   "under": {j: sf for sf, j in sfs if sf < JAM_FLOOR}}
     return out
+
+
+def _merge(into: dict[str, dict], rows: list[dict]) -> None:
+    """One jam sense's strength ``rows`` into ``into`` by joint: the lower jam safety factor,
+    the larger jam load."""
+    for r in rows:
+        old = into.get(r["joint"])
+        if old is None:
+            into[r["joint"]] = dict(r)
+            continue
+        if (r["jam_sf"] or math.inf) < (old["jam_sf"] or math.inf):
+            old["jam_sf"] = r["jam_sf"]
+        old["jam_n"] = max(old["jam_n"] or 0.0, r["jam_n"] or 0.0)
+
+
+def _face(var: BuildConfig) -> dict | None:
+    """A soft stand's face under a post's screwed end, before any load: the screw's preload
+    band at the drawn tightening torque, its pressure through the drawn washer over what the
+    sheet's face bears for good (``Sheet.face_mpa``), and the washer that would hold the most
+    preload at that. ``None`` on a metal stand."""
+    from spiderpig import cradle_report as rep
+    from spiderpig.hardware.fasteners import BUTTON_A2_70_NM, preload_band
+    from spiderpig.materials import sheet
+
+    allow = sheet(var.frame_sheet).face_mpa
+    if allow is None:
+        return None
+    lo, hi = preload_band("6", BUTTON_A2_70_NM["6"])
+    od, bore = rep.POST_FACE
+    w_od, w_t = rep.POST_WASHER
+    spread = min(w_od, od + 2 * w_t)
+    mpa = hi / (math.pi * (spread * spread - bore * bore) / 4.0)
+    return {"face_mpa": allow, "tighten_nm": BUTTON_A2_70_NM["6"],
+            "preload_n": [round(lo), round(hi)], "preload_mpa": round(mpa, 1),
+            "preload_sf": round(allow / mpa, 2),
+            "washer_mm": round(math.sqrt(4.0 * hi / (math.pi * allow) + bore * bore), 1)}
 
 
 def _hand(config: BuildConfig, peak: float, cap: float, sweep_deg: float) -> dict:
@@ -240,6 +302,16 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
         out.append(f"  posts' screwed ends, {tag}: opens at {j['open_x']} x ({j['open_x_at']}), "
                    f"slips at {j['slip_x']} x, the plate's face SF {j['bearing_sf']} "
                    f"({j['bearing_sf_at']}), the screw {j['screw_sf']}")
+    f = doc.get("post_face")
+    if f:
+        out.append(f"  the posts' ends on this sheet: the screws' preload alone "
+                   f"({f['tighten_nm']:g} N·m, up to {f['preload_n'][1]} N) is "
+                   f"{f['preload_mpa']} MPa through the drawn washer, {f['preload_sf']} x the "
+                   f"face's {f['face_mpa']:g} MPa; a {f['washer_mm']} mm washer holds it")
+    for name, blk in (doc.get("blocks") or {}).items():
+        under = ", ".join(f"{j} {sf}" for j, sf in blk["under"].items()) or "none"
+        out.append(f"  blocked at the {name}: {blk['block_n']} N there, weakest "
+                   f"{blk['worst'][1]} {blk['worst'][0]}; under {blk['floor']}: {under}")
     h = doc["hand"]
     out.append(f"  the hand: {h['grip_n']} N on the grip to start the peak ({h['grip_n_new']} "
                f"with the box new; the light grip's limit {h['light_load_n']}), {h['turns']} "
@@ -254,7 +326,8 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
 
 def main(argv: list[str] | None = None) -> None:
     """``python -m spiderpig.cradle_whatif [--linkage K] [--frame S] [--sheet S] [--link
-    b3=S ...] [--pivot] [--json OUT]``: one what-if, printed."""
+    b3=S ...] [--widen WHAT=FACTOR ...] [--pivot | --both] [--blocks] [--least F] [--json
+    OUT]``: one what-if, printed."""
     import argparse
     import json
 
@@ -267,13 +340,16 @@ def main(argv: list[str] | None = None) -> None:
                     help="frame, links or a link's name: its widths times the factor")
     ap.add_argument("--pivot", action="store_true", help="the gearbox on the driven pivot")
     ap.add_argument("--both", action="store_true", help="rate the crank drive and the pivot's")
+    ap.add_argument("--blocks", action="store_true",
+                    help="the cap against a cradle blocked at a point too (slower)")
     ap.add_argument("--least", type=float, default=math.inf, help="rows under this factor")
     ap.add_argument("--json", help="write the document(s) here")
     args = ap.parse_args(argv)
     base = drawn(BuildConfig(linkage=args.linkage))
     links = dict(item.split("=", 1) for item in args.link)
     widen = {k: float(v) for k, v in (item.split("=", 1) for item in args.widen)}
-    docs = [rate(base, frame=args.frame, sheet=args.sheet, links=links, pivot=p, widen=widen)
+    docs = [rate(base, frame=args.frame, sheet=args.sheet, links=links, pivot=p, widen=widen,
+                 blocks=args.blocks)
             for p in ((False, True) if args.both else (args.pivot,))]
     for doc in docs:
         print("\n".join(lines(doc, args.least)))

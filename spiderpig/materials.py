@@ -64,6 +64,9 @@ class Sheet:
     #                                     temperature): :func:`allowable_mpa`'s "walk"
     bearing_mpa: float | None = None    # what a pin's bore in it bears (projected area;
     #                                     None: its allowable, the cradles' rule so far)
+    face_mpa: float | None = None       # what its face bears under a clamp that stays (a
+    #                                     screwed post's end, a washer: through the thickness,
+    #                                     for good; None: a metal's limiting surface pressure)
 
     @property
     def min_edge(self) -> float:
@@ -108,7 +111,8 @@ def sheet(key: str) -> Sheet:
         yield_min_mpa=(float(d["yield_min_mpa"]) if d.get("yield_min_mpa") else None),
         shear_gpa=_constant(d, "shear_gpa", SHEAR_GPA, material, key),
         sustained_mpa=(float(d["sustained_mpa"]) if d.get("sustained_mpa") else None),
-        bearing_mpa=(float(d["bearing_mpa"]) if d.get("bearing_mpa") else None))
+        bearing_mpa=(float(d["bearing_mpa"]) if d.get("bearing_mpa") else None),
+        face_mpa=(float(d["face_mpa"]) if d.get("face_mpa") else None))
 
 
 SUSTAINED_CASES = ("walk", "bottle")
