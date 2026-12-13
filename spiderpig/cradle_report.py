@@ -434,11 +434,13 @@ def report(config: BuildConfig, clash_angles: int = 6, store=None) -> dict:
                   "jam_n": round(f_rod_jam, 1), "sf_bottle": round(p_cr / max(f_rod, 1e-9), 2),
                   "sf_jam": round(p_cr / max(f_rod_jam, 1e-9), 2),
                   "eccentricity_mm": round(span / 2, 2),
+                  "modulus_mpa": e_rod,
                   "yield_mpa": allowable_mpa(config, link_sheets(config).get(rider,
                                                                              config.sheet))}
     for tag, f in (("bottle", f_rod), ("jam", f_rod_jam)):
-        out["rod"][f"sf_secant_{tag}"] = round(float(rod_secant_sf(np.array([f]),
-                                                                    out["rod"])[0]), 2)
+        on = {**out["rod"], "yield_mpa": allowable_mpa(
+            config, link_sheets(config).get(rider, config.sheet), tag)}
+        out["rod"][f"sf_secant_{tag}"] = round(float(rod_secant_sf(np.array([f]), on)[0]), 2)
     # the gearbox's output shaft: the rod's force at its plane, walking (the toggles' at the
     # cap: jam_capped's rows)
     outp = out["drive"]["output_overhung"]
@@ -1937,11 +1939,13 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     holes = _holes(config, notes)
     w = 2 * config.params.link_radius
     sheets = link_sheets(config)
-    sections = {}
+    sections: dict[str, dict] = {tag: {} for tag in cases}
     for name in lk.links:
         key = sheets.get(name, config.sheet)
-        sections[name] = cs.LinkSection(w, thickness(config, key), allowable_mpa(config, key),
-                                        key, modulus_mpa(key))
+        for tag in cases:       # (a plastic's sustained allowable walking: allowable_mpa)
+            sections[tag][name] = cs.LinkSection(w, thickness(config, key),
+                                                 allowable_mpa(config, key, tag), key,
+                                                 modulus_mpa(key))
     link = cr.cradle_link(lk)
     ties = [j for j in lk.links[link][0] if j.startswith("T")]
     on = {"walk": ties, "jam": ties}
@@ -1964,7 +1968,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     from spiderpig.config import band
 
     bands = {n: b for n in lk.links if (b := band(config, n)) is not None}
-    frames = {tag: cs.link_bending(lk, pts, joints, v, sections, holes, {link: on[tag]}, sk,
+    frames = {tag: cs.link_bending(lk, pts, joints, v, sections[tag], holes, {link: on[tag]},
+                                   sk,
                                    width, bosses, keep_forces=(link,),
                                    couples=couple.get(tag), bands=bands)
               for tag, (v, sk, _) in cases.items()}
@@ -1985,7 +1990,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     stand = cr.stand_of(lk)
     xy = faces.xy
     t_frame = faces.t
-    y_frame = allowable_mpa(config, config.frame_sheet)
+    y_frames = {tag: allowable_mpa(config, config.frame_sheet, tag) for tag in cases}
     e_frame = modulus_mpa(config.frame_sheet)
     widths = _stand_widths(stand)
     post_nodes = [p.name.split(":", 1)[-1] for p in side]
@@ -2007,7 +2012,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     stiff["sway_mm"] = round(max(SWAY_PUSH_N / (2 * k) + rock[n]
                                  for n, k in stiff["pivots_n_mm"].items()), 2)
 
-    def in_plane(got_t: dict, v: np.ndarray, sk: np.ndarray, torque: np.ndarray) -> dict:
+    def in_plane(got_t: dict, v: np.ndarray, sk: np.ndarray, torque: np.ndarray,
+                 y_frame: float) -> dict:
         """Both plates in their plane: the outer pinned at its feet, the posts' feet and the
         gearbox on it; the inner floating on its posts' ends."""
         keep = ~sk
@@ -2039,19 +2045,19 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     plates: dict[str, dict] = {}
     lam: dict[str, tuple[float, float, float]] = {}
 
-    def chain(plates_, v, sk, torque) -> tuple:
+    def chain(plates_, v, sk, torque, y_frame) -> tuple:
         """One case's side frame first order, its plates in their plane, then second order
         (memoized by the mechanism, the idealization and the case's vectors: the walking
         case is the same in every call of a report)."""
         key = (id(mech), plates_.mid, hash(np.ascontiguousarray(v).tobytes()),
                hash(np.ascontiguousarray(sk).tobytes()), hash(np.asarray(torque).tobytes()),
-               round(length, 6), z_rod)
+               round(length, 6), z_rod, y_frame, e_frame)
         hit = _CHAIN.get(key)
         if hit is not None and hit[0] is mech:
             return hit[1]
         first = cs.side_frame_solve(side, length, v, plates_, sk, turns=turns(v),
                                     second_order=False)
-        mem = in_plane(first.posts, v, sk, torque)
+        mem = in_plane(first.posts, v, sk, torque, y_frame)
         axial = {pl: cs.grillage_axial(getattr(plates_, pl), xy, mem[pl]["forces"])
                  for pl in ("outer", "inner")}
         frame = cs.side_frame_solve(side, length, v, plates_, sk, turns=turns(v),
@@ -2063,7 +2069,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
 
     for plates_ in (faces, replace(faces, mid=True)):
         for tag, (v, sk, torque) in cases.items():
-            mem, axial, frame = chain(plates_, v, sk, torque)
+            y_frame = y_frames[tag]
+            mem, axial, frame = chain(plates_, v, sk, torque, y_frame)
             if frame.buckling is not None and len(frame.buckling):
                 i = int(np.argmin(frame.buckling))
                 at = float(np.degrees(ts[~sk][i]))
@@ -2549,6 +2556,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
     its teeth's bearing, and two more rows: the tube on its least yield, its sockets' teeth
     (the cradle link's sheet, bearing on its yield, and their roots in shear)."""
     from spiderpig import cradle_structure as cs
+    from spiderpig.materials import allowable_mpa, link_sheets
 
     lk = config.lk
     link = cr.cradle_link(lk)
@@ -2612,6 +2620,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
             q = pts[j] - mouth
             m += q[:, 0] * f[:, 1] - q[:, 1] * f[:, 0]
         share = JAM_SHARE if tag == "jam" else PASSIVE_SHARE
+        y_link = allowable_mpa(config, link_sheets(config).get(link, config.sheet), tag)
         cross = share * m[keep]                         # N·mm, signed
         if not len(cross):
             continue
@@ -2629,9 +2638,9 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
                 sf = br.yield_mpa / np.maximum(br.stress(end, tw), 1e-9)
                 f_t = br.tooth_n(tw)
                 bear = f_t / (br.wall * links.t)
-                t_sf = np.minimum.reduce([links.yield_mpa / np.maximum(bear, 1e-9),
+                t_sf = np.minimum.reduce([y_link / np.maximum(bear, 1e-9),
                                           br.yield_mpa / np.maximum(bear, 1e-9),
-                                          0.577 * links.yield_mpa * br.tooth * links.t
+                                          0.577 * y_link * br.tooth * links.t
                                           / np.maximum(f_t, 1e-9)])
                 i, k = int(np.argmin(sf)), int(np.argmax(f_t))
                 bp[n] = {"twist_nm": round(float(tw.max()) / 1000, 2),
@@ -2700,7 +2709,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
                                  span(at_e + s_b * v, w / 2))]
                     for mo_, mi_, w_, d_, s_, sp in cuts:
                         vm, sf = cs.combined_sf(n_, mi_, np.abs(mo_), np.abs(tw), w_, links.t,
-                                                d_, links.yield_mpa, sp)
+                                                d_, y_link, sp)
                         i = int(np.argmin(sf))
                         if worst is None or sf[i] < worst["safety"]:
                             worst = {"chord": f"{a}-{b}", "at": end,
