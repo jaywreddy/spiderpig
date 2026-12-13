@@ -81,7 +81,6 @@ SHARE = 1.0             # a pin on both sides of the cradle carries this share o
 TOGGLE_DEG = 30.0       # the jam case leaves out crank angles this close to a toggle: there
 #                         the cradle moves under 1° per 10° of crank (it is at its end), and a
 #                         block's force grows without bound
-E_ALU = 69000.0         # MPa, 5052 / 6061
 WARN_HANDLE_N = LIGHT_LOAD_N    # the grip force a light-load crank takes (MIL-STD-1472H)
 JAM_HAND_N = 40.0       # a firm push at the grip against a blocked cradle (about twice the
 #                         worst turn's: a hand that feels it stop and pushes on): no bound by
@@ -419,11 +418,12 @@ def report(config: BuildConfig, clash_angles: int = 6, store=None) -> dict:
     t_rod = design.ctx.sheet_t("link", rider)
     far = next(j for j in lk.links[rider][0] if j != lk.crank[1])
     from spiderpig.config import chord_r
-    from spiderpig.materials import allowable_mpa, link_sheets
+    from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa
 
     w = 2 * chord_r(config, rider, lk.crank[1], far)
     inertia = w * t_rod ** 3 / 12.0
-    p_cr = math.pi ** 2 * E_ALU * inertia / rod_len ** 2
+    e_rod = modulus_mpa(link_sheets(config).get(rider, config.sheet))
+    p_cr = math.pi ** 2 * e_rod * inertia / rod_len ** 2
     rod_jk = next(jk for jk, (j, b1, b2) in enumerate(joints) if j == lk.crank[1])
     f_rod = float(forces[:, rod_jk].max())
     f_rod_jam = float(jam_f[:, rod_jk].max())
@@ -1794,7 +1794,7 @@ def _side_posts(config: BuildConfig, notes: dict, joints, pts, mech=None
     fabricated parts must (:func:`check_spans`; design review round 3's B1: B's O1, a
     cantilever, had been rated on the plates' full gap)."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import sheet_of, thickness
+    from spiderpig.materials import modulus_mpa, shear_mpa, sheet_of, thickness
 
     lk = config.lk
     stand = cr.stand_of(lk)
@@ -1813,7 +1813,8 @@ def _side_posts(config: BuildConfig, notes: dict, joints, pts, mech=None
             w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r))
             segs += [(s, w) for s in cs._split(list(at), at, [pr], tol=1.0)]
         return cs.plate_spring(xy[n], [(xy[b if a == n else a], w) for (a, b), w in segs
-                                       if n in (a, b)], t_frame)
+                                       if n in (a, b)], t_frame,
+                               modulus_mpa(config.frame_sheet), shear_mpa(config.frame_sheet))
 
     out = []
     length = None
@@ -1911,7 +1912,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     minimum yield (:func:`materials.allowable_mpa`), and the posts' screwed ends
     (``joints``, :func:`post_joints`)."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import allowable_mpa, link_sheets, thickness
+    from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa, thickness
 
     lk = config.lk
     if ts is None:
@@ -1940,7 +1941,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     for name in lk.links:
         key = sheets.get(name, config.sheet)
         sections[name] = cs.LinkSection(w, thickness(config, key), allowable_mpa(config, key),
-                                        key)
+                                        key, modulus_mpa(key))
     link = cr.cradle_link(lk)
     ties = [j for j in lk.links[link][0] if j.startswith("T")]
     on = {"walk": ties, "jam": ties}
@@ -1985,6 +1986,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     xy = faces.xy
     t_frame = faces.t
     y_frame = allowable_mpa(config, config.frame_sheet)
+    e_frame = modulus_mpa(config.frame_sheet)
     widths = _stand_widths(stand)
     post_nodes = [p.name.split(":", 1)[-1] for p in side]
     web = _frame_web(config)
@@ -2016,12 +2018,14 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
                                                *ld_o, *_on_members(stand, "outer")}},
                            stand.outer, widths, t_frame, y_frame, ld_o, stand.feet,
                            (lk.crank[0], -torque[keep] * 1000.0),
-                           tied=[*stand.feet, *post_nodes], across_k=stiff["across_n_mm"])
+                           tied=[*stand.feet, *post_nodes], across_k=stiff["across_n_mm"],
+                           e=e_frame)
         ld_i = {(p.name.split(":", 1)[-1]): -got_t[p.name]["forces"]["box"]["end"]
                 for p in side}
         inner = cs.members({k: xy[k] for k in {*(q for pr in stand.inner for q in pr),
                                                *ld_i, *_on_members(stand, "inner")}},
-                           stand.inner, widths, t_frame, y_frame, ld_i, (), tied=post_nodes)
+                           stand.inner, widths, t_frame, y_frame, ld_i, (), tied=post_nodes,
+                           e=e_frame)
         return {"outer": outer, "inner": inner}
 
     # each side as one frame, rated both ways its plates may be idealized (design review
@@ -2189,7 +2193,7 @@ def side_plates(config: BuildConfig, pts):
     (posts, feet, screws), their widths, the frame sheet's thickness, the outer plate's
     feet."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import sheet_of, thickness
+    from spiderpig.materials import modulus_mpa, shear_mpa, sheet_of, thickness
 
     stand = cr.stand_of(config.lk)
     xy = _stand_xy(config, pts)
@@ -2203,7 +2207,9 @@ def side_plates(config: BuildConfig, pts):
         return out
 
     return cs.SidePlates(xy, segs(stand.outer), segs(stand.inner),
-                         thickness(config, sheet_of(config, "frame")), stand.feet)
+                         thickness(config, sheet_of(config, "frame")), stand.feet,
+                         e=modulus_mpa(sheet_of(config, "frame")),
+                         g=shear_mpa(sheet_of(config, "frame")))
 
 
 def plate_holes(config: BuildConfig, plate: str) -> dict[str, float]:
@@ -2261,7 +2267,8 @@ def side_stiffness(config: BuildConfig, side, length: float, plates, n_joints: i
     from spiderpig import cradle_structure as cs
 
     lk = config.lk
-    memo = (lk.key, round(length, 6), n_joints, plates.t, plates.mid, tuple(plates.feet),
+    memo = (lk.key, round(length, 6), n_joints, plates.t, plates.mid, plates.e, plates.g,
+            tuple(plates.feet),
             tuple((ab, w) for ab, w in (*plates.outer, *plates.inner)),
             tuple((n, tuple(np.round(np.asarray(p, float), 6))) for n, p in
                   sorted(plates.xy.items())),
@@ -2387,7 +2394,13 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
     from spiderpig import cradle_structure as cs
     from spiderpig.config import chord_r
     from spiderpig.linkages.decanters import BRACE, TIES
-    from spiderpig.materials import allowable_mpa, link_sheets, thickness
+    from spiderpig.materials import (
+        allowable_mpa,
+        link_sheets,
+        modulus_mpa,
+        shear_mpa,
+        thickness,
+    )
 
     lk = config.lk
     link = cr.cradle_link(lk)
@@ -2431,7 +2444,8 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
                        ties=tuple(TIES), length=float(tie_mm), holes=hole,
                        bosses={j: r for j, r in bosses.items() if j in used},
                        band=(cs.Band.of(xy[bd[0]], xy[bd[1]], bd[2], bd[3])
-                             if bd is not None else None))
+                             if bd is not None else None),
+                       e=modulus_mpa(key), g=shear_mpa(key))
 
 
 def _carriers(res, links, theta_ok: bool = True) -> dict:

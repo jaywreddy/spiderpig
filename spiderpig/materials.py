@@ -57,6 +57,7 @@ class Sheet:
     yield_min_mpa: float | None = None  # its alloy and temper's specified minimum yield in
     #                                     this gauge (None: none known): a product is rated
     #                                     on it (:func:`allowable_mpa`)
+    shear_gpa: float = 0.0  # shear modulus, GPa (the item's, else the material's)
 
     @property
     def min_edge(self) -> float:
@@ -85,7 +86,7 @@ def sheet(key: str) -> Sheet:
     d = it.dims
     t = float(d["thickness"])
     material = d.get("material") or ("plywood" if "plywood" in key else "acrylic")
-    from spiderpig.hardware.mass import CTE_UM_PER_M_K, DENSITY, MODULUS_GPA
+    from spiderpig.hardware.mass import CTE_UM_PER_M_K, DENSITY, MODULUS_GPA, SHEAR_GPA
 
     return Sheet(
         key=key, name=it.name, material=material, thickness=t,
@@ -98,7 +99,8 @@ def sheet(key: str) -> Sheet:
         sheet_mm=_pair(d.get("sheet_mm", (300.0, 300.0))),
         modulus_gpa=_constant(d, "modulus_gpa", MODULUS_GPA, material, key),
         cte_um_per_m_k=_constant(d, "cte_um_per_m_k", CTE_UM_PER_M_K, material, key),
-        yield_min_mpa=(float(d["yield_min_mpa"]) if d.get("yield_min_mpa") else None))
+        yield_min_mpa=(float(d["yield_min_mpa"]) if d.get("yield_min_mpa") else None),
+        shear_gpa=_constant(d, "shear_gpa", SHEAR_GPA, material, key))
 
 
 def allowable_mpa(config, key: str) -> float:
@@ -112,6 +114,17 @@ def allowable_mpa(config, key: str) -> float:
     if getattr(lk, "product", "") and sh.yield_min_mpa:
         return sh.yield_min_mpa
     return sh.yield_mpa
+
+
+def modulus_mpa(key: str) -> float:
+    """Sheet ``key``'s Young's modulus, MPa (a structure's stiffness, deflection and
+    buckling: nothing there is aluminium by assumption)."""
+    return sheet(key).modulus_gpa * 1000.0
+
+
+def shear_mpa(key: str) -> float:
+    """Sheet ``key``'s shear modulus, MPa (a strip's twist)."""
+    return sheet(key).shear_gpa * 1000.0
 
 
 def _constant(dims: dict, name: str, table: dict, material: str, key: str) -> float:

@@ -55,6 +55,18 @@ MODULUS_GPA = {
     "UHMWPE": 100.0,      # Dyneema fibre along its length (DSM SK75: 109-132; a braid less)
 }
 
+# Shear modulus, GPa (a sheet's twist: the cradles' plates and links out of their plane,
+# cradle_structure's grillages; ``E / 2 (1 + nu)`` for the isotropic ones)
+SHEAR_GPA = {
+    "aluminium": 26.0,    # 5052 25.9, 6061 26.0 (ASM handbook)
+    "acrylic": 1.2,       # cast PMMA, nu 0.35-0.37
+    "polycarbonate": 0.85,  # PC, nu 0.38
+    "plastic": 1.05,      # acetal, nu 0.37
+    "plywood": 0.6,       # Baltic birch in the panel's plane (0.6-0.7: the plies crossed)
+    "steel": 77.0,
+    "stainless": 74.0,
+}
+
 # Linear thermal expansion, micrometre per metre per kelvin (20-100 °C typicals)
 CTE_UM_PER_M_K = {
     "acrylic": 70.0,      # PMMA 70-77

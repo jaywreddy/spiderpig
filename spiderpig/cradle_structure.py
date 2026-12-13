@@ -413,12 +413,13 @@ def link_bending(lk, pts: Mapping[str, np.ndarray], joints, vecs: np.ndarray,
 G_ALU = 26000.0         # MPa: aluminium's shear modulus
 
 
-def plate_spring(at: np.ndarray, others: Sequence[tuple[np.ndarray, float]], t: float
-                 ) -> np.ndarray:
+def plate_spring(at: np.ndarray, others: Sequence[tuple[np.ndarray, float]], t: float,
+                 e: float = E_ALU, g: float = G_ALU) -> np.ndarray:
     """How a frame plate holds a post's end against turning (2 x 2, N·mm/rad, on the
     turn's vector in the plate's plane): each of the plate's members at ``at`` (its far node
     and its width, ``t`` thick), held at its far node, bends across its weak axis for a
-    turn square to it (``4 E I / L``) and twists for one along it (``G J / L``)."""
+    turn square to it (``4 E I / L``) and twists for one along it (``G J / L``); ``e``, ``g``
+    its sheet's moduli (MPa: aluminium's by default, :func:`materials.modulus_mpa`)."""
     k = np.zeros((2, 2))
     for far, w in others:
         d = np.asarray(far, float) - np.asarray(at, float)
@@ -427,8 +428,8 @@ def plate_spring(at: np.ndarray, others: Sequence[tuple[np.ndarray, float]], t: 
             continue
         m = d / L
         mm = np.outer(m, m)
-        bend = 4 * E_ALU * w * t ** 3 / 12 / L
-        twist = G_ALU * w * t ** 3 / 3 / L
+        bend = 4 * e * w * t ** 3 / 12 / L
+        twist = g * w * t ** 3 / 3 / L
         k += twist * mm + bend * (np.eye(2) - mm)
     return k
 
@@ -482,6 +483,8 @@ class SidePlates:
     #                             rigid t / 2 off it at the plate's face, so its shear bends the
     #                             plate too (design review round 3's minor 2); False: the
     #                             plates at their faces. A caller rates both (cradle_report)
+    e: float = E_ALU            # the frame sheet's Young's and shear moduli (MPa)
+    g: float = G_ALU
 
 
 def _post_node(p: Post) -> str:
@@ -634,7 +637,8 @@ def _posts(side: Sequence[Post], length: float, vecs: np.ndarray,
             els[plate] = []
             for (a, b), w in segs:
                 kg, kl, T, Le = _grillage_k(np.asarray(plates.xy[a], float),
-                                            np.asarray(plates.xy[b], float), w, plates.t)
+                                            np.asarray(plates.xy[b], float), w, plates.t,
+                                            plates.e, plates.g)
                 dofs = [g0[a], g0[a] + 1, g0[a] + 2, g0[b], g0[b] + 1, g0[b] + 2]
                 K[np.ix_(dofs, dofs)] += kg
                 els[plate].append(((a, b), w, Le, dofs, kl, T))
@@ -876,7 +880,8 @@ def side_frame_solve(side: Sequence[Post], length: float, vecs: np.ndarray,
 # -- a frame plate out of its plane ------------------------------------------------------
 
 
-def _grillage_k(pa: np.ndarray, pb: np.ndarray, w: float, t: float
+def _grillage_k(pa: np.ndarray, pb: np.ndarray, w: float, t: float,
+                e: float = E_ALU, g: float = G_ALU
                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
     """A plate member as a grillage element (out of the plate's plane), dofs ``(w, rx, ry)``
     at each end (``w`` across the plate, ``r`` the turn's vector in the plane): its weak
@@ -886,8 +891,8 @@ def _grillage_k(pa: np.ndarray, pb: np.ndarray, w: float, t: float
     d = pb - pa
     L = float(np.hypot(*d))
     c, s = d / L
-    EI = E_ALU * w * t ** 3 / 12
-    GJ = G_ALU * w * t ** 3 / 3
+    EI = e * w * t ** 3 / 12
+    GJ = g * w * t ** 3 / 3
     kl = np.zeros((6, 6))
     kl[np.ix_([0, 2, 3, 5], [0, 2, 3, 5])] = _beam_k(EI, L)
     kl[np.ix_([1, 4], [1, 4])] = GJ / L * np.array([[1.0, -1.0], [-1.0, 1.0]])
@@ -1105,7 +1110,8 @@ def members(xy: Mapping[str, np.ndarray], pairs: Sequence[tuple[str, str]],
             widths: Mapping[tuple[str, str], float], t: float, yield_mpa: float,
             loads: Mapping[str, np.ndarray], held: Sequence[str],
             moment_at: tuple[str, np.ndarray] | None = None,
-            tied: Sequence[str] = (), across_k: Mapping[str, float] | None = None) -> dict:
+            tied: Sequence[str] = (), across_k: Mapping[str, float] | None = None,
+            e: float = E_ALU) -> dict:
     """One frame plate's members (``pairs`` of node names at ``xy``, each ``widths[pair]``
     wide, ``t`` thick) as a plane frame under ``loads`` (node -> (cases, 2) N; ``moment_at``
     a node and its (cases,) moment, N·mm), standing on ``held`` (its feet: the first
@@ -1135,8 +1141,8 @@ def members(xy: Mapping[str, np.ndarray], pairs: Sequence[tuple[str, str]],
     for a, b in pairs:
         for s in _split(names, xy, [(a, b)], tol=1.0):
             width[s] = widths.get((a, b), widths.get((b, a), 24.0))
-    elems = [(idx[a], idx[b], E_ALU * width[(a, b)] * t,
-              E_ALU * t * width[(a, b)] ** 3 / 12) for a, b in segs]
+    elems = [(idx[a], idx[b], e * width[(a, b)] * t,
+              e * t * width[(a, b)] ** 3 / 12) for a, b in segs]
     if held:    # the first foot pinned, the others on the board only (the plate, not the
         #         printed brackets, carries what its loads do among themselves)
         fixed = [3 * idx[held[0]], 3 * idx[held[0]] + 1, *(3 * idx[p] + 1 for p in held[1:])]
@@ -1150,17 +1156,17 @@ def members(xy: Mapping[str, np.ndarray], pairs: Sequence[tuple[str, str]],
     def across(n: str, but: tuple[str, str]) -> float:
         """What holds node ``n`` across the plate (N/mm): its other members, each a
         cantilever (weak axis) from its far node."""
-        return sum(3 * E_ALU * width[s] * t ** 3 / 12 / length(*s) ** 3 for s in segs
+        return sum(3 * e * width[s] * t ** 3 / 12 / length(*s) ** 3 for s in segs
                    if n in s and s != but)
 
     rows = []
-    for e, (a, b) in enumerate(segs):
+    for k_, (a, b) in enumerate(segs):
         w = width[(a, b)]
-        N = res[:, e, 0]
-        M = np.maximum(np.abs(res[:, e, 1]), np.abs(res[:, e, 2]))
+        N = res[:, k_, 0]
+        M = np.maximum(np.abs(res[:, k_, 1]), np.abs(res[:, k_, 2]))
         sig = np.abs(N) / (w * t) + M / (t * w * w / 6)
         L = length(a, b)
-        pcr = math.pi ** 2 * E_ALU * w * t ** 3 / 12 / (MEMBER_K * L) ** 2
+        pcr = math.pi ** 2 * e * w * t ** 3 / 12 / (MEMBER_K * L) ** 2
         free = [n for n in (a, b) if n not in tied]
         sway = None
         if free:
@@ -1325,6 +1331,8 @@ class BoxLinks:
     holes: Mapping[str, float] = field(default_factory=dict)
     bosses: Mapping[str, float] = field(default_factory=dict)
     band: Band | None = None    # the links' outline's band (config.band), in ``xy``'s frame
+    e: float = E_ALU            # the links' sheet's Young's and shear moduli (MPa)
+    g: float = G_ALU
 
 
 BOX_HOLDS = ("held", "pinned", "free")
@@ -1429,7 +1437,8 @@ def box_frame(links: BoxLinks, rods: Mapping[str, TieRod], moments,
     for li in (0, 1):
         for (a, b), w in links.segs:
             kg, kl, T, _ = _grillage_k(np.asarray(links.xy[a], float),
-                                       np.asarray(links.xy[b], float), w, links.t)
+                                       np.asarray(links.xy[b], float), w, links.t,
+                                       links.e, links.g)
             ii = [node(li, a), node(li, a) + 1, node(li, a) + 2,
                   node(li, b), node(li, b) + 1, node(li, b) + 2]
             K_link[np.ix_(ii, ii)] += kg
