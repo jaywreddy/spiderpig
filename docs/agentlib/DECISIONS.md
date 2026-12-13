@@ -5309,3 +5309,24 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
   holes), a bought riser stud. The gate and the audit were not run.
 - **Where:** `spiderpig/hardware/bom.py`, `spiderpig/construction/handcrank.py`;
   `docs/agentlib/DECANTER.md` ("Simplification round 3").
+
+### 2026-12-13: The cradle stays aluminium; a gearbox on the driven pivot is the candidate to prototype
+
+- **What:** no part changes. `spiderpig/cradle_whatif.py` rates the drawn cradle in other
+  sheets, with wider members and with its gearbox on the driven arm's pivot; a soft sheet is
+  rated on its own sustained, bore and face allowables (`sheet_catalog.PLASTIC_RATING`).
+- **Why:** the user asked whether parallel sheets on standoffs could make it strong in
+  acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts.
+  The jam through the crank's toggles (1.6 to 1.9 kN on a pivot) is what a plastic can't
+  take; on the pivot the jam halves and a 12 mm birch or 12.7 mm acrylic stand passes, its
+  posts' ends on 35 mm washers. Acrylic links fail at any width.
+- **What it costs:** nothing ordered. The council's ledger for the candidate: USD 885.57 in
+  aluminium (950.75 as drawn), 904.95 in birch, 1,036.78 in clear acrylic, 652.24 with all
+  wood routed locally; bench hours and the pack no better.
+- **Not done:** the candidate is not drawn (four stand plates, a 063 gearbox, a hub on b2,
+  stops, an outboard bearing); its sway, tipping and the 063's self-locking are unknown. A
+  fixture test of the drive comes before any order. The gate and the audit were not run.
+- **Where:** `spiderpig/cradle_whatif.py`, `spiderpig/cradle_report.py`,
+  `spiderpig/hardware/sheet_catalog.py`, `spiderpig/materials.py`;
+  `docs/agentlib/DECANTER.md` ("Simplification round 4").
+

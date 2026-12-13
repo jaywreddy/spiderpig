@@ -2936,6 +2936,149 @@ walkers read none of the changed code (`handcrank` is the cradles' alone, the BO
 is behind a cradle's fit).
 
 
+## Simplification round 4 (2026-12-13): a study, nothing drawn changes
+
+The question was the user's: can parallel sheets on bought standoffs make the cradle strong
+in acrylic rather than aluminium, cheaper, simpler to build, and easy to take apart and pack
+flat? Four turns, each reviewed by a council of two (structures and code; cost, assembly and
+pack). This round changes no part. It adds the rating tool that answers the question
+(`spiderpig/cradle_whatif.py`) and records the answer, a candidate and what the owner has to
+decide. Costs marked "council" are the cost review's ledger from the suppliers' pages on
+2026-12-13, not `spiderpig build`'s; nothing of the candidate is drawn.
+
+**The answer in short:**
+- **Each side already is two parallel sheets on bought posts** (the outer and inner plates
+  81 mm apart). Standoffs are not what is missing.
+- **Acrylic does not carry this machine with today's drive, at any width worth cutting.**
+  What breaks it is not the bottle (a full 6 L puts 0.2 to 0.4 kN on a pivot) but the jam:
+  the clutch's cap through the crank's toggles puts 1.6 to 1.9 kN there.
+- **With the gearbox on the driven arm's pivot the jam's loads halve**, and a 12 mm birch or
+  12.7 mm cast acrylic stand passes every member at the drawn widths. The links stay
+  aluminium under either drive.
+- **It is not a saving in acrylic.** The council's ledger: USD 950.75 as drawn; the candidate
+  885.57 in aluminium, 904.95 in birch, 1,036.78 in clear acrylic; 652.24 only with every
+  wooden part routed locally.
+- **Bench time does not fall and the pack does not shrink** in any variant.
+
+### What was rated (`cradle_whatif.rate`, `python -m spiderpig.cradle_whatif`)
+
+The drawn geometry, re-rated; `--frame` and `--sheet` swap the stand's and the links' sheets,
+`--widen` scales the widths rated, `--pivot` moves the gearbox, `--blocks` adds the point
+blocks. Safety factors are walking / jam; the floor at the jam is 1.3
+(`cradle_drive.JAM_FLOOR`); a sheet that creeps is rated walking on its sustained allowable
+(`sheet_catalog.PLASTIC_RATING`: handbook figures, none measured here).
+
+| stand | links | drive | weakest stand member | weakest link | sway at 20 N |
+|---|---|---|---|---|---|
+| 5052, as drawn | as drawn | crank | 4.78 / 1.59 | b3 12.1 / 1.33 | 3.89 mm |
+| birch 12 mm | as drawn | crank | 1.92 / **0.90** | as drawn | n/a |
+| birch 12 mm, members x 1.5 | as drawn | crank | 3.25 / 1.60 | as drawn | 3.54 mm |
+| acrylic 12.7 mm | as drawn | crank | **0.66** / **0.88** | as drawn | n/a |
+| acrylic 12.7 mm, members x 2 | as drawn | crank | 2.2 / 2.6 | as drawn | 3.37 mm |
+| 5052, as drawn | as drawn | pivot O2 | 10.3 / 6.9 | b2 2.95 / 1.64 | 3.89 mm |
+| birch 12 mm | as drawn | pivot O2 | over 3 / over 3 | b2 2.95 / 1.64 | 3.98 mm |
+| acrylic 12.7 mm | as drawn | pivot O2 | 1.46 / 6.27 | b2 2.95 / 1.64 | 4.05 mm |
+| 5052 | acrylic 12.7 mm, x 2 or x 3 | pivot O2 | as above | b2 **0.82** / 2.12 | |
+| 5052 | birch 12 mm, x 1.5 | pivot O2 | as above | box link 2.81 / **1.30** | |
+| acrylic 9.5 mm | acrylic 9.5 mm | pivot O2 | 1.04 / 2.95 | b2 **0.19** / **0.56** | 5.91 mm |
+
+Reading it:
+- **Acrylic links fail at any width**: a pin's bore under the bottle's resting load governs
+  (5 MPa sustained), and width does not help a bore. Polycarbonate at 5.6 mm fails on
+  stiffness (sway 24.9 mm against the 5 mm bar).
+- **The posts' screwed ends are the plastic stand's real limit.** An M6 at 4 N·m clamps with
+  up to 4.6 kN: 27.9 MPa on the face through the drawn 18 mm washer, 0.18 of what acrylic or
+  plywood bears for good (5 MPa, `Sheet.face_mpa`). It takes a 35 mm washer, or a flanged
+  post and a torque set for the sheet. The council's structures review found this: the first
+  rating had used a bore's in-plane figure and read 1.1 to 1.2.
+- **Not modelled:** creep in the sway (acrylic's long-term modulus is a half to a third of
+  the figure rated), crazing where wine wets a laser-cut edge, the bushings every bore in a
+  soft sheet needs.
+
+### The candidate: the gearbox on pivot O2
+
+Both ground pivots stand straight under the mouth, and the driven arm b2 turns one to one
+with the bottle (80 degrees). A worm gearbox with its output on O2 is a direct tilt drive:
+
+| | today (crank at O) | gearbox on O2 |
+|---|---|---|
+| the bottle's peak torque on the gearbox | 35.8 N·m, both signs | 51.8 N·m, one sign for every bottle |
+| the clutch's cap there | 63.7 N·m | 92.2 N·m |
+| the worst joint at the cap | 1.88 kN | 0.86 kN |
+| the grip's push to start a full 6 L (limit 22 N, `handcrank.LIGHT_LOAD_N`) | 21.7 N | 31.4 N at 125 mm; 22 N needs a 180 mm handle |
+| handle turns for a pour | 14.6 | 6.7 |
+| the NRV050's 85 N·m over the cap (floor 1.25, `cradle_drive.GEARBOX_CAP_FLOOR`) | 1.33 | **0.92**: the next size is needed |
+| blocked at the front saddle (a known limit, "a blocked cradle") | 3.53 kN, weakest 0.20 | 1.97 kN, weakest 0.50 |
+| blocked at the rear saddle, at a 6 L's base | 0.91, 1.16 | none under 1.3 |
+
+What it deletes (council): the rod b1 and its 0.250 in sheet, the crank block's eight
+plates, the crankpin and pin P with both their sticks of rod, the gearbox riser's ring, 14
+of 36 cut parts, 4 of 81 prints (15 more if folded card replaces the printed pack spacers).
+The stand's two frame pairs become four plates of about 200 x 450 mm (three of one pattern,
+one with the gearbox's face).
+
+What it adds (council): a 063 worm gearbox in place of the 050 (Phidgets TRM4403_0, 163 N·m,
+USD 118.40 with its shaft against 99.35); a keyed hub on b2 (a 25 mm key bears 470 MPa in
+4.75 mm aluminium, so a bought taper-bush flange, USD 39.28, grey iron: an exception to the
+no-steel rule for the owner to grant); a fourth clutch plunger; metal end stops (0.92 kN at
+the cap on a 100 mm lever), or better a turn limiter on the input shaft so a pour's end
+never puts the cap through the worm; an outboard bearing for the shaft in the far plate
+(without it the pivot's radial load, 0.7 kN at the cap, cantilevers off the gearbox's face;
+the rating assumes the shaft is held in both plates).
+
+**Not known until it is drawn or tried:** the four plates' sway and the stand's tipping
+(today 26.1 degrees to the rear against the 25 degree bar; the gearbox moves 369 mm toward
+the mouth, which should help, unrated); whether the 063 self-locks (its efficiency is
+unlisted; the 050's figures were used); the clutch's setting at the higher torque.
+
+### Cost, bench time, pack (council's ledger)
+
+| | as drawn | candidate, 5052 | candidate, birch (SendCutSend) | candidate, clear acrylic | candidate, all wood routed locally |
+|---|---|---|---|---|---|
+| total, USD | 950.75 | 885.57 | 904.95 | 1,036.78 | 652.24 |
+| cut parts / files | 36 / 15 | 22 / 12 | 22 / 12 | 22 / 12 | 22 / 12 |
+| prints / kinds | 81 / 55 | 62 / 38 | same | same | same |
+| shop and assembly hours | 9.5-10.5 + 3.9 | 9-10 + 3.8 | 9.3-10.3 + 3.8 | 9.5-10.5 + 3.8 | 10-11 + 3.8 |
+
+- **Where the money is:** routing the wood locally (the base board is USD 134.90 of today's
+  order; the board alone cut locally nets about 46). The drive change nets 65 after the
+  larger gearbox and the hub. Clear acrylic costs 151 more than aluminium for the same four
+  plates.
+- **Taking it apart** (candidate, on the joints it already has): five threaded thumb
+  releases and four R-clips, no hex key; the cradle box travels whole.
+- **The pack:** the council's mock-up is 860 x 680 x 335 mm inside, 196 L, against today's
+  154.4 L. Larger, until the plates are nested for real.
+
+### Recommended
+
+1. **No acrylic in the structure.** Where clear is wanted, a cover or a window that carries
+   nothing.
+2. **Keep aluminium links** under any drive.
+3. **Prototype the pivot drive before any order**: one 063 gearbox on a rigid fixture with
+   the driven arm and its stops; measure that it holds hands-off, the grip's push, the
+   clutch's slip and the reversal. It is the one change that makes a wooden stand possible
+   and takes the crank block, the rod and two sticks of stock out of the build.
+4. **If it holds, draw the four-plate stand in 5052 first**, rate its sway and tipping, then
+   offer birch from the same coordinates (35 mm washers, bushed bores, a wood torque).
+5. **Cut the wood locally whatever else is decided.**
+
+**"More versatile", as read here** (the owner may mean something else): the stand's material
+chosen at order time from one drawing; the gearbox on either side, chosen before cutting;
+bottle changes without tools (already so).
+
+**For the owner:** the pivot drive (a larger gearbox, 31 N at the grip or a 180 mm handle,
+6.7 turns); the iron hub against the no-steel rule; birch or aluminium for the stand; a
+router day for the wood.
+
+**In the code this round:** `cradle_whatif` (`rate`, its CLI); `cradle_report.statics` and
+`structure` take the driven link (`drive=`), `cradle_report.at_pivot` drops the crank and the
+rod, `structure` takes `widen=`; each sheet's own moduli through the links, plates and box;
+`materials.allowable_mpa` per load case with a soft sheet's sustained, bore and face
+allowables (`Sheet.sustained_mpa`, `bearing_mpa`, `face_mpa`); the rated acrylic,
+polycarbonate and 12 mm birch sheets. **Not run:** the identity gate and `mise run audit`
+(nothing drawn or bought changes).
+
+
 ## Building one
 
 ```bash
