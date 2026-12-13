@@ -40,6 +40,7 @@ from __future__ import annotations
 import itertools
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 import numpy as np
@@ -248,20 +249,31 @@ def block_point(config: BuildConfig, ts, at: tuple[float, float]) -> np.ndarray:
 
 
 def statics(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm: float = 0.0, *,
-            block: tuple[float, float] | None = None) -> tuple[np.ndarray, np.ndarray]:
+            block: tuple[float, float] | None = None, drive: str | None = None
+            ) -> tuple[np.ndarray, np.ndarray]:
     """Per crank angle: the crank torque that holds the cradle under gravity (N·m, positive
     turns the crank forward) and every joint's force (N); with ``jam_nm``, the cradle
     blocked and ``jam_nm`` on the crank instead: its rotation held by a free moment on the
     cradle link (a pure couple: the "torque" returned is that moment, N·m) or, with
     ``block`` (a point in the cradle's frame, :func:`block_point`), by a force there along
     its motion about the mouth (the "torque" returned is that force, N). (Lengths are mm:
-    moments are solved in N·mm.)"""
-    torques, forces, _ = statics_vectors(config, rigid, joints, ts, jam_nm, block=block)
+    moments are solved in N·mm.) ``drive``: the body the drive's torque turns (default the
+    crank; a link on a ground pivot for a gearbox there, :func:`at_pivot`)."""
+    torques, forces, _ = statics_vectors(config, rigid, joints, ts, jam_nm, block=block,
+                                         drive=drive)
     return torques, forces
 
 
+def at_pivot(config: BuildConfig, rigid: list[Rigid]) -> list[Rigid]:
+    """``rigid`` for a drive on a ground pivot (:func:`statics`'s ``drive``): the crank and
+    what rides its crankpin (the rod) weigh nothing, so they carry nothing; the mechanism's
+    poses per ``ts`` stay the crank's, the same swing."""
+    gone = {"conn", *(n for n, (js, _) in config.lk.links.items() if config.lk.crank[1] in js)}
+    return [replace(r, mass=0.0) if r.name in gone else r for r in rigid]
+
+
 def statics_vectors(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm: float = 0.0,
-                    *, block: tuple[float, float] | None = None
+                    *, block: tuple[float, float] | None = None, drive: str | None = None
                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """:func:`statics` and every joint's force vector, ``(n, joints, 2)``: the force on the
     joint's first body from its second (or from the ground)."""
@@ -272,7 +284,7 @@ def statics_vectors(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm:
     nj = len(joints)
     n_unk = 2 * nj + 1
     n_eq = 3 * len(rigid)
-    crank_i = idx["conn"]
+    crank_i = idx[drive or "conn"]
     cradle = cr.cradle_link(lk)
     torques = np.zeros(len(ts))
     forces = np.zeros((len(ts), nj))
@@ -1892,7 +1904,9 @@ def _post_row(name: str, kind: str, got: dict[str, dict], d: float, bore: float,
 def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=None,
               skip=None, bottle: cr.BottleSize | None = cr.DESIGN,
               block: tuple[float, float] | None = None,
-              jam: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
+              jam: tuple[np.ndarray, np.ndarray] | None = None,
+              drive: tuple[str, str] | None = None,
+              widen: Mapping[str, float] | None = None) -> dict:
     """The cradle's structure from the statics' force vectors (:mod:`cradle_structure`):
     "walk" ``bottle`` sealed and full, "jam" ``crank_nm`` at the crank (default the jam
     case's, :func:`jam_nm`) on a blocked cradle (a couple; with ``block``, a force at that
@@ -1912,7 +1926,13 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     mid-planes, the worse), second order with the side's buckling per angle (``buckling``,
     a rated row), each plate section's stresses combined, every part on its specified
     minimum yield (:func:`materials.allowable_mpa`), and the posts' screwed ends
-    (``joints``, :func:`post_joints`)."""
+    (``joints``, :func:`post_joints`). ``drive`` (a link and its ground pivot,
+    :mod:`spiderpig.cradle_whatif`): the gearbox on that pivot, not on the crank
+    (:func:`at_pivot`): ``crank_nm`` its jam torque there (required), no angle skipped by
+    default, the torque into the link a couple at the pivot and its reaction on the outer
+    plate there. ``widen`` (a what-if too): a factor on the widths rated, the frame plates'
+    members' (``"frame"``) and a link's strip and chords (by its name; ``"links"`` every
+    other link's); holes, bosses and bands stay as drawn."""
     from spiderpig import cradle_structure as cs
     from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa, thickness
 
@@ -1921,15 +1941,21 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
         ts = np.linspace(0.0, 2.0 * math.pi, 360, endpoint=False)
     ts = np.asarray(ts, float)
     if crank_nm is None:
+        if drive is not None:
+            raise ValueError("a drive on a pivot names its jam torque (crank_nm)")
         crank_nm = jam_nm(config)
     if skip is None:
-        skip = _toggles(config, ts)
+        skip = _toggles(config, ts) if drive is None else np.zeros(len(ts), bool)
     skip = np.asarray(skip, bool)
     rigid, joints = planar_model(config, mech, 1.0, bottle)
+    turned = drive[0] if drive is not None else None
+    if drive is not None:
+        rigid = at_pivot(config, rigid)
     pts = _world_joints(config, ts)
-    walk_t, _, walk_v = statics_vectors(config, rigid, joints, ts)
+    walk_t, _, walk_v = statics_vectors(config, rigid, joints, ts, drive=turned)
     if jam is None:
-        _, _, jam_v = statics_vectors(config, rigid, joints, ts, jam_nm=crank_nm, block=block)
+        _, _, jam_v = statics_vectors(config, rigid, joints, ts, jam_nm=crank_nm, block=block,
+                                      drive=turned)
         jam_torque = np.full(len(ts), crank_nm)
     else:
         jam_torque, jam_v = jam
@@ -1938,12 +1964,17 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     notes = mech.meta.get("wobble") or {}
     holes = _holes(config, notes)
     w = 2 * config.params.link_radius
+    widen = dict(widen or {})
+
+    def wider(name: str) -> float:
+        return float(widen.get(name, widen.get("links", 1.0)))
+
     sheets = link_sheets(config)
     sections: dict[str, dict] = {tag: {} for tag in cases}
     for name in lk.links:
         key = sheets.get(name, config.sheet)
         for tag in cases:       # (a plastic's sustained allowable walking: allowable_mpa)
-            sections[tag][name] = cs.LinkSection(w, thickness(config, key),
+            sections[tag][name] = cs.LinkSection(w * wider(name), thickness(config, key),
                                                  allowable_mpa(config, key, tag), key,
                                                  modulus_mpa(key))
     link = cr.cradle_link(lk)
@@ -1956,7 +1987,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     from spiderpig.config import chord_r
 
     def width(name: str, a: str, b: str) -> float:
-        return 2 * chord_r(config, name, a, b)
+        return 2 * chord_r(config, name, a, b) * wider(name)
 
     from spiderpig.config import PRODUCT_BOSS_R
 
@@ -1964,22 +1995,28 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     # the racking brace (simplification round 2, 2026-10-21) carries the jam's couple across
     # the bay: it comes into the cradle link at its socket, a couple, not at the tie rods
     braced = next(iter(box_brace(config)), None)
-    couple = {"jam": {link: braced}} if braced is not None and block is None else {}
+    couple: dict[str, dict[str, str]] = {tag: {} for tag in cases}
+    if braced is not None and block is None:
+        couple["jam"][link] = braced
+    if drive is not None:       # the gearbox's shaft turns its link: a couple at the pivot
+        for tag in cases:
+            couple[tag][drive[0]] = drive[1]
     from spiderpig.config import band
 
     bands = {n: b for n in lk.links if (b := band(config, n)) is not None}
     frames = {tag: cs.link_bending(lk, pts, joints, v, sections[tag], holes, {link: on[tag]},
                                    sk,
                                    width, bosses, keep_forces=(link,),
-                                   couples=couple.get(tag), bands=bands)
+                                   couples=couple[tag], bands=bands)
               for tag, (v, sk, _) in cases.items()}
     inplane = {tag: fr.pop(link + ":forces", {}).get("forces", {})
                for tag, fr in frames.items()}
     side, length = _side_posts(config, notes, joints, pts, mech)
-    faces = side_plates(config, pts)
+    faces = side_plates(config, pts, float(widen.get("frame", 1.0)))
     o_joint = next(jk for jk, (j, b1, b2) in enumerate(joints)
                    if j == lk.crank[0] and b2 == "ground")
     z_rod = rod_height(config, notes, mech.meta.get("hand_crank"))
+    box_at = drive[1] if drive is not None else lk.crank[0]    # the gearbox's node
 
     def turns(v: np.ndarray) -> dict[str, np.ndarray]:
         """The gearbox's turn on the outer plate at the crank: its shaft carries the rod's
@@ -1992,7 +2029,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     t_frame = faces.t
     y_frames = {tag: allowable_mpa(config, config.frame_sheet, tag) for tag in cases}
     e_frame = modulus_mpa(config.frame_sheet)
-    widths = _stand_widths(stand)
+    widths = {k: v * float(widen.get("frame", 1.0)) for k, v in _stand_widths(stand).items()}
     post_nodes = [p.name.split(":", 1)[-1] for p in side]
     web = _frame_web(config)
     stiff = side_stiffness(config, side, length, faces, len(joints))
@@ -2023,7 +2060,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
         outer = cs.members({k: xy[k] for k in {*(q for pr in stand.outer for q in pr),
                                                *ld_o, *_on_members(stand, "outer")}},
                            stand.outer, widths, t_frame, y_frame, ld_o, stand.feet,
-                           (lk.crank[0], -torque[keep] * 1000.0),
+                           (box_at, -torque[keep] * 1000.0),
                            tied=[*stand.feet, *post_nodes], across_k=stiff["across_n_mm"],
                            e=e_frame)
         ld_i = {(p.name.split(":", 1)[-1]): -got_t[p.name]["forces"]["box"]["end"]
@@ -2051,7 +2088,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
         case is the same in every call of a report)."""
         key = (id(mech), plates_.mid, hash(np.ascontiguousarray(v).tobytes()),
                hash(np.ascontiguousarray(sk).tobytes()), hash(np.asarray(torque).tobytes()),
-               round(length, 6), z_rod, y_frame, e_frame)
+               round(length, 6), z_rod, y_frame, e_frame, plates_.t, plates_.g, drive,
+               float(widen.get("frame", 1.0)))
         hit = _CHAIN.get(key)
         if hit is not None and hit[0] is mech:
             return hit[1]
@@ -2194,11 +2232,11 @@ def _frame_web(config: BuildConfig) -> float:
     return boss_web(config.frame_sheet)
 
 
-def side_plates(config: BuildConfig, pts):
+def side_plates(config: BuildConfig, pts, widen: float = 1.0):
     """The drive side's two frame plates out of their plane for
     :func:`cradle_structure.side_frame`: each plate's members split at every node on them
-    (posts, feet, screws), their widths, the frame sheet's thickness, the outer plate's
-    feet."""
+    (posts, feet, screws), their widths (times ``widen``, :func:`structure`'s what-if), the
+    frame sheet's thickness, the outer plate's feet."""
     from spiderpig import cradle_structure as cs
     from spiderpig.materials import modulus_mpa, shear_mpa, sheet_of, thickness
 
@@ -2209,7 +2247,7 @@ def side_plates(config: BuildConfig, pts):
     def segs(pairs) -> list:
         out = []
         for pr in pairs:
-            w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r))
+            w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r)) * widen
             out += [(s, w) for s in cs._split(list(xy), xy, [pr], tol=1.0)]
         return out
 
@@ -2926,7 +2964,8 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     proof (``screw_sf``), the face's peak pressure on the plate at the most preload (the
     no-tension contact, :func:`contact_peak`; at an end with a fender washer,
     ``POST_WASHED``, spread through it at 45°) over the plate's limiting surface pressure
-    (:data:`P_LIMIT_MPA`, ``bearing_sf``: VDI 2230's S_P), what strips the M6 thread tapped
+    (:data:`P_LIMIT_MPA`, or a soft sheet's own bearing allowable, ``Sheet.bearing_mpa``;
+    ``bearing_sf``: VDI 2230's S_P), what strips the M6 thread tapped
     in the 6061 post's end over the screw's most tension (``strip_sf``, :func:`thread_strip`
     over :func:`post_engaged`: the simplification round 1, 2026-10-21),
     and the shear over the face's friction at the least preload (``slip_x``). An end whose
@@ -2938,6 +2977,7 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     face must stay shut and not slip (fretting each pour); at the clutch's cap a face may
     lift (the guide re-tightens them after a slip) if the screw and the plate hold."""
     from spiderpig.hardware.fasteners import BUTTON_10_9_PROOF_N, BUTTON_A2_70_NM, preload_band
+    from spiderpig.materials import sheet
 
     nm, steel_nm = BUTTON_A2_70_NM["6"], cr.TIE_TIGHTEN_NM
     steel = cr.STEEL_FEET.get(config.linkage, ())
@@ -2950,7 +2990,8 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     strip_y, strip_u = thread_strip(engaged)
     w_od, w_t = POST_WASHER
     spread = min(w_od, od + 2 * w_t)                # its plate's face under the washer
-    plate = P_LIMIT_MPA
+    soft = sheet(config.frame_sheet).bearing_mpa     # (a plastic's, plywood's: its own)
+    plate = soft if soft is not None else P_LIMIT_MPA
     rows: dict[str, dict] = {}
     worst: dict[str, dict] = {}
     for p in side:

@@ -4919,3 +4919,86 @@ def test_the_boards_bay_points_the_locators_ears_and_the_cleats_ends_are_rounded
             assert solid_at(c, x + e * 0.5, b.min.Z + 0.5, yc) is not outer
             assert solid_at(c, x + e * cr.CLEAT_END_R, b.min.Z + 0.5, yc)
             assert solid_at(c, x + e * 0.5, (b.min.Z + b.max.Z) / 2, yc)
+
+
+@pytest.fixture(scope="module")
+def whatif_base():
+    """Cradle B as drawn, for ``cradle_whatif.rate`` (its fabrication the test cache's)."""
+    from spiderpig import cradle_whatif
+
+    cfg = BuildConfig(linkage="decanter_rcm")
+    return cradle_whatif.drawn(cfg, mech=cache.cached_product(cfg, 1.0))
+
+
+@pytest.mark.slow
+def test_a_gearbox_on_the_pivot_does_the_cranks_work(whatif_base):
+    """``statics(drive=)``: the torque on the driven arm's pivot times the arm's turn per
+    crank angle is the crank's torque (virtual work, the crank and rod weightless in both),
+    and the crank's and the rod's joints carry nothing."""
+    from spiderpig import cradle_report as rep
+    from spiderpig import cradle_whatif as w
+
+    config, mech = whatif_base["config"], whatif_base["mech"]
+    lk = config.lk
+    ts = np.linspace(0.0, 2.0 * math.pi, 720, endpoint=False)
+    rigid, joints = rep.planar_model(config, mech, 1.0, cr.DESIGN)
+    free = rep.at_pivot(config, rigid)
+    body, at = w.driven(config, whatif_base["rider"])
+    assert (body, at) == ("b2", "O2")
+    crank, _ = rep.statics(config, free, joints, ts)
+    pivot, forces = rep.statics(config, free, joints, ts, drive=body)
+    pts = rep._world_joints(config, ts)
+    other = next(j for j in lk.links[body][0] if j != at)
+    d = np.asarray(pts[other]) - np.asarray(pts[at])
+    theta = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
+    turn = (np.roll(theta, -1) - np.roll(theta, 1))
+    turn = (turn + math.pi) % (2.0 * math.pi) - math.pi
+    turn /= 2.0 * (ts[1] - ts[0])
+    assert np.abs(crank - pivot * turn).max() < 0.02 * np.abs(crank).max()
+    gone = {"conn", whatif_base["rider"]}
+    idle = [k for k, j in enumerate(joints) if gone & set(j[1:])]
+    assert idle
+    assert np.abs(forces[:, idle]).max() < 1e-6
+    # the bottle turns the arm one way the whole swing: the worm's backlash is never crossed
+    assert pivot.min() > 0.0 or pivot.max() < 0.0
+
+
+@pytest.mark.slow
+def test_whatif_rates_the_drawn_cradle_in_other_sheets_and_drives(whatif_base):
+    """``cradle_whatif.rate``: a thicker or a wider stand in the same alloy is stronger, the
+    links' rows untouched; a clear acrylic stand is weaker where the bottle rests on it; a
+    gearbox on the pivot has no crank, rod or crankpin to rate, the same clutch margin, and
+    less on every joint at a jam."""
+    from spiderpig import cradle_whatif as w
+
+    def sf(doc, name, tag):
+        return next(r for r in doc["rows"] if r["joint"] == name)[tag]
+
+    drawn = w.rate(whatif_base)
+    assert drawn["frame"] == "al5052_4p8mm"
+    thick = w.rate(whatif_base, frame="al5052_6p35mm")
+    wide = w.rate(whatif_base, widen={"frame": 1.5})
+    acrylic = w.rate(whatif_base, frame="acrylic_12p7mm")
+    for name in ("frame:outer", "frame:inner"):
+        for tag in ("walk_sf", "jam_sf"):
+            assert sf(thick, name, tag) > sf(drawn, name, tag)
+            assert sf(wide, name, tag) > sf(drawn, name, tag)
+        assert sf(acrylic, name, "walk_sf") < sf(drawn, name, "walk_sf")
+    links = [r["joint"] for r in drawn["rows"] if r["joint"].startswith("link:")]
+    assert len(links) >= 5
+    for name in links:
+        assert sf(wide, name, "jam_sf") == sf(drawn, name, "jam_sf")
+    assert wide["stiffness"]["sway_mm"] < drawn["stiffness"]["sway_mm"]
+    pivot = w.rate(whatif_base, pivot=True)
+    names = {r["joint"] for r in pivot["rows"]}
+    assert not names & {"crank", "link:b1", "pin:M", "pin:P"}
+    assert pivot["jam_over_peak"] == pytest.approx(drawn["jam_nm"] / drawn["crank_peak_nm"],
+                                                   abs=0.01)
+    assert pivot["jam_nm"] == pytest.approx(pivot["pivot_peak_nm"] * pivot["jam_over_peak"],
+                                            rel=0.01)
+    assert pivot["reverses_at_deg"] == []
+    for name in ("link:b3", "link:b4", "link:b6", "pin:K", "pillar:O1"):
+        assert sf(pivot, name, "jam_n") < sf(drawn, name, "jam_n")
+        assert sf(pivot, name, "jam_sf") > sf(drawn, name, "jam_sf")
+    # a soft sheet's own bearing allowable under the posts' screwed ends
+    assert acrylic["joints"]["jam"]["bearing_sf"] < drawn["joints"]["jam"]["bearing_sf"] / 3.0

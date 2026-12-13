@@ -1021,8 +1021,8 @@ def check(notes: dict, meta: dict, config: BuildConfig, loads: dict, design=None
     for kind in ("pin", "pillar", "crank", "link", "chassis", "column", "frame", "box"):
         ks = [r for r in rows if r["kind"] == kind]
         for tag in ("walk", "jam"):
-            have = [r for r in ks if r.get(tag)]
-            if have:
+            have = [r for r in ks if r.get(tag) and r[tag].get("safety") is not None]
+            if have:        # (a part with no load in a case has no factor: not ranked)
                 w = min(have, key=lambda r: r[tag]["safety"])
                 worst.setdefault(kind, {})[tag] = {"safety": w[tag]["safety"],
                                                    "joint": w["joint"]}
