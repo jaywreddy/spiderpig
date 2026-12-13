@@ -4997,6 +4997,11 @@ def test_whatif_rates_the_drawn_cradle_in_other_sheets_and_drives(whatif_base):
     assert pivot["jam_nm"] == pytest.approx(pivot["pivot_peak_nm"] * pivot["jam_over_peak"],
                                             rel=0.01)
     assert pivot["reverses_at_deg"] == []
+    # what the pivot drive asks of the drawn gearbox and of the hand: more than today's
+    assert drawn["hand"]["cap_sf"] >= drawn["hand"]["cap_floor"] > pivot["hand"]["cap_sf"]
+    assert drawn["hand"]["grip_n"] <= drawn["hand"]["light_load_n"] < pivot["hand"]["grip_n"]
+    assert pivot["hand"]["turns"] == pytest.approx(80.0 / 360.0 * 30, abs=0.1)
+    assert pivot["hand"]["turns"] < drawn["hand"]["turns"]
     for name in ("link:b3", "link:b4", "link:b6", "pin:K", "pillar:O1"):
         assert sf(pivot, name, "jam_n") < sf(drawn, name, "jam_n")
         assert sf(pivot, name, "jam_sf") > sf(drawn, name, "jam_sf")

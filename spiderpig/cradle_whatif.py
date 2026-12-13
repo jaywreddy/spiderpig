@@ -111,7 +111,11 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
         struct = rep.structure(var, mech, ts=ts, widen=widen)
         rows = rep.joint_rows(config, base["rider"], joints, forces, jam_f)
         st = rep.strength_check(var, mech, rows, crank_peak, struct)
-        out.update({"drive": "crank", "jam_nm": cap, "rows": st["rows"]})
+        tilt = _tilt_deg(config, ts)
+        pour = math.degrees((ts[int(np.argmax(tilt))] - ts[int(np.argmin(tilt))])
+                            % (2.0 * math.pi))
+        out.update({"drive": "crank", "jam_nm": cap, "rows": st["rows"],
+                    "hand": _hand(config, crank_peak, cap, pour)})
     else:
         body, at = driven(config, base["rider"])
         free = rep.at_pivot(config, rigid)
@@ -147,7 +151,8 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
                     # the tilts the bottle's torque on the pivot changes sign at: the worm's
                     # backlash is crossed there (a crank-rocker's only at its toggles)
                     "reverses_at_deg": sorted(set(flips)),
-                    "jam_over_peak": round(cap / crank_peak, 2), "rows": list(merged.values())})
+                    "jam_over_peak": round(cap / crank_peak, 2), "rows": list(merged.values()),
+                    "hand": _hand(config, peak, jam, float(tilt.max() - tilt.min()))})
     out["rows"].sort(key=lambda r: min(r["jam_sf"] or math.inf, r["walk_sf"] or math.inf))
     out["worst"] = out["rows"][0] if out["rows"] else None
     stiff = struct["stiffness"]
@@ -161,6 +166,25 @@ def rate(base: dict, *, frame: str | None = None, sheet: str | None = None,
     out["posts"] = {tag: {name: {"foot_nm": p["foot_nm"], "mid_nm": p["mid_nm"]}
                           for name, p in by.items()} for tag, by in struct["posts"].items()}
     return out
+
+
+def _hand(config: BuildConfig, peak: float, cap: float, sweep_deg: float) -> dict:
+    """What the drive asks of the drawn gearbox and of the hand with ``peak`` N·m on the
+    gearbox's output, the clutch's cap ``cap`` there and ``sweep_deg`` of the output for a
+    pour: the gearbox's maximum over the cap (the record's floor,
+    ``cradle_drive.GEARBOX_CAP_FLOOR``), the push on the grip that starts the peak (the box
+    run in and new) beside the light grip's limit, and the handle's turns for the pour."""
+    from spiderpig.construction import handcrank as hc
+    from spiderpig.cradle_drive import GEARBOX_CAP_FLOOR
+
+    box, r = hc.NRV050, hc.handle_r(config)
+    start = peak / (box.ratio * box.eta_static)
+    new = peak / (box.ratio * box.eta_new())
+    return {"gearbox": box.key, "rated_nm": box.rated_nm,
+            "cap_sf": round(box.rated_nm / cap, 2), "cap_floor": GEARBOX_CAP_FLOOR,
+            "handle_nm": round(start, 2), "grip_n": round(1000.0 * start / r, 1),
+            "grip_n_new": round(1000.0 * new / r, 1), "light_load_n": hc.LIGHT_LOAD_N,
+            "turns": round(sweep_deg / 360.0 * box.ratio, 1)}
 
 
 def _worse(into: dict, worst: dict) -> None:
@@ -216,6 +240,11 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
         out.append(f"  posts' screwed ends, {tag}: opens at {j['open_x']} x ({j['open_x_at']}), "
                    f"slips at {j['slip_x']} x, the plate's face SF {j['bearing_sf']} "
                    f"({j['bearing_sf_at']}), the screw {j['screw_sf']}")
+    h = doc["hand"]
+    out.append(f"  the hand: {h['grip_n']} N on the grip to start the peak ({h['grip_n_new']} "
+               f"with the box new; the light grip's limit {h['light_load_n']}), {h['turns']} "
+               f"turns for the pour; the {h['gearbox']}'s {h['rated_nm']} N·m is "
+               f"{h['cap_sf']} x the cap (floor {h['cap_floor']})")
     if doc.get("pivot_nm"):
         out.append(f"  the bottle's torque on the pivot {doc['pivot_nm'][0]} to "
                    f"{doc['pivot_nm'][1]} N·m, changing sign at tilt "
