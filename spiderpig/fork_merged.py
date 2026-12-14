@@ -64,7 +64,11 @@ Z: dict[str, tuple[float, float]] = dict(
     doubler=(182.0, 194.0), link=(170.6, 206.6), bell_band=(210.0, 234.0),
     fork_block=(258.0, 322.0), shoe=(350.0, 362.0), shield=(362.0, 374.0),
     boss=(334.0, 346.0),
-    rib_a=(-143.0, -131.0), tower_dbl=(-198.0, -186.0))
+    rib_a=(-143.0, -131.0), tower_dbl=(-198.0, -186.0),
+    rib_band_a=(-155.0, -143.0), tower_inner=(-174.0, -162.0))
+# The plain lip as a journal pair (checks: not single shear on 12 mm at 43 mm offset): the
+# plain rib and a band, 24 mm; the tower and an inner ply, 24 mm; span 31, gap 7.
+PLAIN_JOURNALS = {"tray": (-155.0, -131.0), "post": (-186.0, -162.0)}
 
 # Journal z ranges of each pivot, per side, and the centre-to-centre spans they make.
 JOURNALS: dict[str, dict[str, tuple[float, float]]] = {
@@ -255,6 +259,45 @@ def neck_width(band, start=40.0, stop=140.0):
 
 
 # ---- post --------------------------------------------------------------------------------
+
+# The drive frame's tabs into the drive runner: A's two and a third between them.
+FRAME_TABS = ((-60.0, -10.0), (95.0, 145.0), (215.0, 265.0))
+
+
+def frame_tabs(poly):
+    """`fork_thin.frame_tabs` on `FRAME_TABS`: tabs from the foot (y 12) into the runner."""
+    bottom = poly.bounds[1]
+    tabs = [box(x0, bottom - 11.5, x1, bottom + 0.5) for x0, x1 in FRAME_TABS]
+    relief = [Point(x + sx * th.R_TOOL / math.sqrt(2), bottom + th.R_TOOL / math.sqrt(2))
+              .buffer(th.R_TOOL) for (x0, x1) in FRAME_TABS for x, sx in ((x0, -1), (x1, 1))]
+    return th._one(unary_union([poly, *tabs]).difference(unary_union(relief)))
+
+
+def runner_tab_slots(rail):
+    """The drive runner's slots for every frame tab (A cut two; the third is added)."""
+    zf = Z["frame"]
+    slots = [th.dog_rect((x0 + x1) / 2, sum(zf) / 2, x1 - x0 + 0.5, zf[1] - zf[0] + 0.5)
+             for x0, x1 in FRAME_TABS]
+    return f.orient_polygons(rail.difference(unary_union(slots)))
+
+
+def tower_inner(tower):
+    """Plain post inner ply (z -174..-162) from y 300 (the tower doubler's top) to the lip:
+    the tower's outline and its holes there (the screw window, the drive owner's slots),
+    the lip bored; glued along its length and held by the lip axle."""
+    region = Polygon(tower.exterior).intersection(box(-1e4, 300.0, 1e4, 1e4))
+    body = th._one(region.buffer(-4).buffer(4))
+    holes = [r for r in tower.interiors if Polygon(body.exterior).contains(Polygon(r))]
+    return f.orient_polygons(Polygon(body.exterior, holes))
+
+
+def rib_band_a(rib_a):
+    """The plain rib's band (z -155..-143): the rib band without the X bore, with rib-a's
+    holes inside it (the drive owner's key slot, if any)."""
+    band = cast(Polygon, f.holes(Polygon(rib_band().exterior), (0.0, 0.0)))
+    holes = [r for r in rib_a.interiors
+             if band.contains(Polygon(r)) and Polygon(r).distance(Point(0, 0)) > 1.0]
+    return f.orient_polygons(Polygon(band.exterior, [*list(band.interiors), *holes]))
 
 POST = {"right": 45.0, "y": (140.0, 525.0), "dbl_x": (-70.0, 45.0), "dbl_y": (14.0, 600.0),
         "park_clear": 8.0}
@@ -477,21 +520,24 @@ def foot_spots():
 # Each half stands alone during setup (steps 1-7, before the bridges), pinned at LEVEL or
 # parked: it must stand on its runner tilted `STAND["deg"]` either way across z (CoG over
 # the hull edge). The drive half's CoG sits outboard of A's runner (z 239 vs 230), so the
-# drive runner flares outward at both ends; the plain half stands on A's runner.
-FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "fillet": 20.0}
+# drive runner flares outward at both ends; the plain runner flares a little too (the
+# plain lip pair's plies raise the plain half's CoG).
+FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "z_plain": -236.0,
+         "fillet": 20.0}
 STAND = {"deg": 10.0, "poses": (0, 50)}
 DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "post-inner", "thrust-mount", "tie",
               "drive-plate", "shoe", "shield", "rib-b", "rib-band", "link", "bell",
               "bell-boss",
               "bell-band", "cheek", "bell-outer", "fork-block", "fork-block-tenon",
               "swivel-plate", "thrust-plate", "wheel-small", "wheel-large"}
-PLAIN_HALF = {"runner-a", "frame-a", "frame-a-dbl", "rib-a"}
+PLAIN_HALF = {"runner-a", "frame-a", "frame-a-dbl", "rib-a", "rib-band-a", "tower-inner"}
 
 
-def flared(rail):
-    """The drive runner with an outward lobe at each end (holes and slots kept)."""
-    lobes = [box(x0, rail.bounds[1], x1, FLARE["z"]).buffer(-24).buffer(24)
-             for x0, x1 in FLARE["x"]]
+def flared(rail, z_out=None):
+    """A runner with an outward lobe at each end reaching z `z_out` (holes and slots kept)."""
+    z_out = FLARE["z"] if z_out is None else z_out
+    z0, z1 = sorted((rail.bounds[1] if z_out > 0 else rail.bounds[3], z_out))
+    lobes = [box(x0, z0, x1, z1).buffer(-24).buffer(24) for x0, x1 in FLARE["x"]]
     body = f.join(Polygon(rail.exterior), *lobes, fillet=FLARE["fillet"])
     return f.orient_polygons(Polygon(th._one(body).exterior, list(rail.interiors)))
 
@@ -601,7 +647,8 @@ def structure(v):
                  poly, 2)
         v.pockets[p.key] = pockets
     # Base: the drive runner flared for standing alone, outrigger bridges with feet.
-    v.shapes["Drive runner"] = flared(v.shapes["Drive runner"])
+    v.shapes["Drive runner"] = runner_tab_slots(flared(v.shapes["Drive runner"]))
+    v.shapes["Idle runner"] = flared(v.shapes["Idle runner"], FLARE["z_plain"])
     _set(v, "bridge", "Base bridge and outrigger (landing and stretcher alike)", bridge(), 2)
     _set(v, "bridge-foot", "Outrigger foot, glued under each bridge end", foot(), 4,
          after="bridge")
@@ -618,7 +665,7 @@ def profiles(v):
     v.ply2["frame"] = doubler(v.shapes["frame"])
     derived = {
         "post-inner": post_inner(v.ply2["frame"]),
-        "frame-b": th.frame_tabs(v.shapes["frame"], "frame"),
+        "frame-b": frame_tabs(v.shapes["frame"]),
         "frame-b-dbl": v.ply2["frame"],
         "frame-a": th.frame_tabs(v.shapes["tower"], "tower"),
         "frame-a-dbl": v.ply2["tower"],
@@ -632,6 +679,12 @@ def profiles(v):
     for p in v.profiles:
         if p.key in derived and not derived[p.key].is_empty:
             p.poly = A.finish(f.orient_polygons(derived[p.key]))
+    rib_a = _profile(v, "rib-a")
+    _set(v, "tower-inner", "Plain post inner ply, y 300 to the lip (plain lip journal pair)",
+         tower_inner(v.shapes["tower"]), 1, after="frame-a-dbl")
+    if rib_a is not None:
+        _set(v, "rib-band-a", "Plain rib band, lip to X (plain lip journal pair)",
+             rib_band_a(rib_a.poly), 1, after="rib-band")
     return v.profiles
 
 
@@ -666,7 +719,7 @@ def checks_dims(v):
         "z": {"rib": JOURNALS["X"]["tray"], "link": Z["link"], "bell": JOURNALS["K"]["bell"],
               "post_lip": JOURNALS["lip"]["post"], "frame_o2": (Z["doubler"][0], Z["frame"][1]),
               "outer_bell_o2": Z["outer_bell"], "plate_o2": Z["plate"],
-              "plain_rib": Z["rib_a"], "plain_post": Z["tower"]},
+              "plain_rib": PLAIN_JOURNALS["tray"], "plain_post": PLAIN_JOURNALS["post"]},
         "trunnions": trun,
         "outer_thrust_seat": Z["plate"][1] - Z["cap"][0],
         "rib_band": rib_band(), "bell_band": bell_band(),
@@ -687,7 +740,8 @@ def checks_dims(v):
             "lip": {"len_in": 4.5, "head_z": Z["rib"][0], "dir": 1, "grade": "G8",
                     "shank_d": 12.3},
             "plain_lip": {"len_in": 4.5, "head_z": Z["rib_a"][1], "dir": -1, "grade": "G8",
-                          "shank_d": 12.3},
+                          "shank_d": 12.3,
+                          "note": "wood -186..-131 (55 mm, two journals of 24 and a 7 mm gap)"},
             "X": {"len_in": 4.5, "head_z": Z["rib"][0], "dir": 1, "grade": "G8",
                   "shank_d": 12.3},
             "K": {"len_in": 4.5, "head_z": Z["bell"][1], "dir": -1, "grade": "G8",
@@ -704,7 +758,7 @@ def checks_dims(v):
         "outer_doubler": {"poly": shoe(), "z": Z["shoe"],
                           "note": "the shoe: third ply of the ties' outer sockets"},
         "clamp_washer": (14.3, 7.0),   # 1/4-20 carriage head (ASME B18.5 min), the smaller face
-        "frame_tabs": th.LEAN_DIMS["frame_tabs"]["frame"],
+        "frame_tabs": FRAME_TABS,
         "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "z": (Z["frame"][0],
                                                                        Z["shoe"][1]),
                           "kind": "1/4-20 carriage, square neck in the shoe, fender + nylon "
@@ -827,6 +881,8 @@ def scene_places(v):
                          "o2", "drive", None) for j in range(2)]
     out["rib-band"] = [("z", Z["rib_band"][0] + j * T, Z["rib_band"][0] + (j + 1) * T,
                         "tray", "drive", None) for j in range(2)]
+    out["rib-band-a"] = [("z", *Z["rib_band_a"], "tray", "plain", None)]
+    out["tower-inner"] = [("z", *Z["tower_inner"], "frame", "plain", None)]
     out["shoe"] = [("z", *Z["shoe"], "frame", "guard", None)]
     out["bell-boss"] = [("z", *Z["boss"], "o2", "drive", None)]
     # Bridges: landing (x -72) and stretcher (x 440); the profile is drawn at x 440.
@@ -1076,7 +1132,7 @@ def clearances(v):
         "thrust_case_to_ties": min(case.distance(t) for t in ties),
         "swivel_to_fork_block": swivel.distance(pad(fork_box())),
         "link_to_drive_frame": links.distance(v.shapes["frame"]),
-        "rib_to_plain_tower_gap": Z["rib_a"][0] - Z["tower"][1],
+        "rib_to_plain_tower_gap": Z["rib_band_a"][0] - Z["tower_inner"][1],
     }
     return {k_: round(float(x), 1) for k_, x in out.items()}
 
@@ -1085,6 +1141,7 @@ def clearances(v):
 
 BORES = {   # profile key: pivots whose 13 mm bores it must have (world, at every pose)
     "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "post-inner": ("LIP",),
+    "tower-inner": ("LIP",), "rib-band-a": ("LIP",), "frame-a": ("LIP",), "rib-a": ("LIP",),
     "rib-b": ("LIP", "X"), "rib-band": ("LIP", "X"), "link": ("X", "K"),
     "bell-band": ("O2", "K"), "bell": ("O2", "K"), "bell-outer": ("O2", "N"),
     "cheek": ("N",),

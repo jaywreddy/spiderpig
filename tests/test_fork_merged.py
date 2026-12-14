@@ -151,7 +151,7 @@ def test_kinematics_and_sweep_clearances(v):
     assert cl["bell_and_band_to_mount_column"] >= m.MIN_GAP
     assert cl["handwheel_to_mount_column"] >= m.MIN_GAP
     assert cl["thrust_case_to_ties"] >= m.MIN_GAP
-    assert cl["rib_to_plain_tower_gap"] == pytest.approx(31.0)
+    assert cl["rib_to_plain_tower_gap"] == pytest.approx(7.0)     # plain lip pair: band to ply
 
 
 def test_tipping_empty_at_50_newtons(v):
@@ -251,3 +251,24 @@ def test_three_stock_dowel_lengths_with_deeper_seats(v):
     (pocket,) = v.pockets["frame-b"]
     assert pocket.poly.contains(Point(th.mech()["A"]))
     assert v.t - pocket.depth >= th.ROUTER["min_wall"]
+
+
+def test_plain_lip_is_a_journal_pair(v):
+    for key in ("tower-inner", "rib-band-a", "frame-a", "rib-a"):
+        p = prof(v, key)
+        assert p.qty == 1, key
+    tray, post = m.PLAIN_JOURNALS["tray"], m.PLAIN_JOURNALS["post"]
+    assert tray[1] - tray[0] == pytest.approx(24.0)
+    assert post[1] - post[0] == pytest.approx(24.0)
+    assert (tray[0] + tray[1]) / 2 - (post[0] + post[1]) / 2 == pytest.approx(31.0)
+    assert v.dims["checks"]["z"]["plain_rib"] == tray
+
+
+def test_three_frame_tabs_in_three_runner_slots(v):
+    frame = prof(v, "frame-b").poly
+    runner = v.shapes["Drive runner"]
+    bottom = v.shapes["frame"].bounds[1]
+    for x0, x1 in m.FRAME_TABS:
+        mid = ((x0 + x1) / 2, bottom - 6.0)
+        assert frame.contains(Point(mid))                          # the tab
+        assert holes_at(runner, ((x0 + x1) / 2, sum(m.Z["frame"]) / 2))   # its slot
