@@ -360,7 +360,8 @@ def installed():
 def hardware():
     """Deltas against A's hardware.csv (the manager prices and owns the BOM)."""
     return [
-        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1 + PAWL["washers"], "sku": "existing"},
+        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1 + PAWL["washers"],
+         "sku": "existing"},
         {"item": "1/2-13 nylon lock nut", "qty": 2, "sku": "existing"},
         {"item": "1/2-13 x 2 in hex bolt, zinc", "qty": 1, "sku": "new"},
         {"item": "Compression spring, ID >= 13.2 mm, free 16-22 mm, solid <= 5 mm",
