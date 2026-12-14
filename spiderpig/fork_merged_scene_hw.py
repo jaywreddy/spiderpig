@@ -98,7 +98,8 @@ LABELS = {"rod": "1/2-13 threaded rod, 24 in", "nut": "1/2-13 hex nut",
           "dowel1": "1/2 x 1 dowel pin", "dowel15": "1/2 x 1-1/2 dowel pin",
           "dowel125": "1/2 x 1-1/4 dowel pin", "dowel25": "1/2 x 2-1/2 dowel pin"}
 FINISH = {"bolt45": "grade 8", "bolt8": "grade 8", "spacer": "aluminium", "nylon": "nylon",
-          "dowel3": "dowel", "dowel1": "dowel", "dowel15": "dowel", "dowel125": "dowel", "dowel25": "dowel",
+          "dowel3": "dowel", "dowel1": "dowel", "dowel15": "dowel", "dowel125": "dowel",
+          "dowel25": "dowel",
           "strap": "webbing", "funnel": "polypropylene", "spring": "music wire"}
 MATERIAL = {"nylon": "clear", "funnel": "black", "strap": "strap"}
 
@@ -379,92 +380,130 @@ def a_drive(shop, blocks):
                        "no seat for the carriage head or lock nut, left unplaced")
 
 
+def basket_item(text):
+    """The basket row an owner's free text names (its leading words), else the text."""
+    head = text.split(",")[0].strip().lower()
+    return next((i for i in sp.basket() if i.lower().startswith(head)), text)
+
+
 def merged_drive(shop, spin_yz):
-    """fork_merged_drive's stack (its `stack()`, s from A along the screw): each collar is
-    fender | fuse washer (wood) | SAE | nylon | collar nut | keyed nut; the wheel keyed on
-    the outer keyed nut, SAE and a lock nut; the spinner's carriage bolt, two 1/4 washers,
-    knob and lock nut; the pawl's hex bolt, lock nut and spring on the shield ear."""
+    """fork_merged_drive's own placements (`places()`): every collar piece on the screw by
+    its s span, the wheel keeper, the pawl, its nut and spring on the shield ear; the
+    spinner bolt, washers and keeper on the placed wheel's square hole."""
     d = sp.drive_mod()
     st = d.stack()
+    pl = d.places()
 
     def at(span, flip=False):
         a, b = span
         return along("x", (b if flip else a, 0.0, 0.0), flip=flip)
 
-    wood = {"fuse", "wheel", "knob", "spinner_dome", "inner_fuse"}
-    for name, span in st.items():
-        base = name.removeprefix("inner_")
-        if name in wood or base in wood:
+    for key, spots in pl.items():
+        if not key.startswith("hw:"):
             continue
-        t = span[1] - span[0]
-        end = "inner" if name.startswith("inner_") else "outer"
-        where = f"thrust {end} collar, {base.replace('_', ' ')}"
-        body = "shaft" if base == "fender" else "screw"
-        if base == "fender":
-            shop.take("fender", "1/2 x 2 fender washer", body,
-                      washer_shape(sp.FENDER_OD, WASH["id"], t), at(span), where, role="drive")
-        elif base == "nylon":
-            shop.take("nylon", "1/2 nylon washer", body, washer_shape(sp.NYLON_OD, WASH["id"], t),
-                      at(span), where, role="drive", finish="nylon", material="clear")
-        elif base in ("sae", "wheel_washer") or (base == "spacer" and t < 3 * WASH["t"]):
-            n = max(1, round(t / WASH["t"]))
-            for j in range(n):
-                a0 = span[0] + j * t / n
-                shop.take("wash", "1/2 SAE washer", body,
-                          washer_shape(WASH["od"], WASH["id"], t / n), at((a0, a0 + t / n)),
-                          where, role="drive")
-        elif base == "wheel_nut":
-            shop.take("lock", "1/2-13 nylon lock nut", body, lock_shape(), at(span), where,
+        name = key[3:]
+        for spot in spots:
+            if spot.get("frame") != "screw":
+                continue
+            span = spot["s"]
+            t = span[1] - span[0]
+            end = "inner" if span[0] < 0 else "outer"
+            where = f"thrust {end} collar, {name.replace('_', ' ')}"
+            body = "shaft" if name == "fender" else "screw"
+            if name == "fender":
+                shop.take("fender", "1/2 x 2 fender washer", body,
+                          washer_shape(sp.FENDER_OD, WASH["id"], t), at(span), where,
+                          role="drive")
+            elif name == "nylon":
+                shop.take("nylon", "1/2 nylon washer", body,
+                          washer_shape(sp.NYLON_OD, WASH["id"], t), at(span), where,
+                          role="drive", finish="nylon", material="clear")
+            elif name in ("sae", "wheel_washer", "spacer"):
+                n = max(1, round(t / WASH["t"]))
+                for j in range(n):
+                    a0 = span[0] + j * t / n
+                    shop.take("wash", "1/2 SAE washer", body,
+                              washer_shape(WASH["od"], WASH["id"], t / n),
+                              at((a0, a0 + t / n)), where, role="drive")
+            elif name == "wheel_nut":
+                shop.take("lock", "1/2-13 nylon lock nut", body, lock_shape(), at(span), where,
+                          role="drive")
+            elif name.endswith("nut"):
+                shop.take("nut", "thrust collar nut", body, nut_shape(h=t), at(span), where,
+                          role="drive")
+            else:
+                shop.issues.append(f"drive '{name}' at s {span}: no basket item matched")
+    pw = d.pawl()
+    px, py = d.pawl_point()
+    for spot in pl.get("hw:pawl", []):
+        tip, top = spot["z"]
+        head = pw["head_base_z"]
+        item = basket_item(spot.get("item", ""))
+        shop.take(item, "hold pawl", "frame",
+                  [Prism(hexa(19.05), 0.0, top - head), Prism(disc(R12), -(head - tip), 0.0)],
+                  mat4(None, (px, py, head)), "hold pawl in the shield ear, head +z",
+                  role="drive", label="1/2-13 x 2 hex bolt (pawl)")
+        ear = d.SHIELD_Z[1]
+        shim = head - ear
+        n = round(shim / WASH["t"]) if shim > 0.5 else 0
+        for j in range(n):
+            t = shim / n
+            shop.take("wash", "1/2 SAE washer", "frame", washer_shape(WASH["od"], WASH["id"], t),
+                      along("z", (px, py, ear + j * t)), "hold pawl shim under the head",
                       role="drive")
-        elif base.endswith("nut"):
-            shop.take("nut", "thrust collar nut", body, nut_shape(h=t), at(span), where,
-                      role="drive")
-        else:
-            shop.issues.append(f"drive stack '{name}' ({t:.2f} mm): no basket item matched")
+    for spot in pl.get("hw:pawl_nut", []):
+        z0, _z1 = spot["z"]
+        shop.take("lock", "1/2-13 nylon lock nut", "frame", lock_shape(),
+                  along("z", (px, py, z0)), "hold pawl spring seat", role="drive")
+    for spot in pl.get("hw:pawl_spring", []):
+        z0, z1 = spot["z"]
+        ri = d.SPRING["id_min"] / 2 + 0.2
+        shop.take("spring", "hold pawl spring", "frame", [Prism(ring(ri + 1.4, ri), 0.0,
+                                                                 z1 - z0)],
+                  along("z", (px, py, z0)), "hold pawl, nut to ear", finish="music wire",
+                  role="drive")
     # spinner: on the placed wheel's own square hole (`fork_merged_scene_parts.wheel_frame`)
     y, z = spin_yz
     w0, w1 = st["wheel"]
     shop.take("carriage", "spinner bolt", "screw", carriage_shape(),
               along("x", (w0, y, z)), "handwheel spinner", role="drive")
-    for j in range(2):
+    k0, k1 = st["knob"]
+    gap = k0 - w1
+    n = round(gap / Q["wash_t"]) if gap > 0.5 else 0
+    for j in range(n):
         shop.take("wash14", "1/4 SAE washer", "screw",
-                  washer_shape(Q["wash_od"], 7.1, Q["wash_t"]),
-                  along("x", (w1 + j * Q["wash_t"], y, z)), "spinner, wheel to knob",
-                  role="drive")
+                  washer_shape(Q["wash_od"], 7.1, gap / n),
+                  along("x", (w1 + j * gap / n, y, z)), "spinner, wheel to knob", role="drive")
     shop.take("lock14", "1/4-20 nylon lock nut", "screw", lock14_shape(),
-              along("x", (st["knob"][1], y, z)), "spinner knob keeper", role="drive")
-    # The hex head and three washers lift together with the plunger.
-    px, py = d.pawl_point()
-    pw = d.pawl()
-    top = pw["head_base_z"]
-    shop.take("pawl", "hold pawl", "frame", hex_bolt(d.PAWL["length"]),
-              along("z", (px, py, top), flip=True), "hold pawl on the shield ear",
-              role="drive")
-    shim = d.PAWL["shim"] / d.PAWL["washers"]
-    for i in range(d.PAWL["washers"]):
-        shop.take("wash", "1/2 SAE washer", "frame", washer_shape(WASH["od"], WASH["id"], shim),
-                  along("z", (px, py, d.SHIELD_Z[1] + i * shim)), "hold pawl head", role="drive")
-    n0, n1 = pw["nut_z"]
-    shop.take("lock", "1/2-13 nylon lock nut", "frame", lock_shape(h=n1 - n0),
-              along("z", (px, py, n0)), "hold pawl spring seat", role="drive")
-    spring = [Prism(ring(8.0, 6.6), 0.0, d.SHIELD_Z[0] - n1)]
-    shop.take("spring", "hold pawl spring", "frame", spring, along("z", (px, py, n1)),
-              "hold pawl, nut to ear", finish="music wire", role="drive")
+              along("x", (k1, y, z)), "spinner knob keeper", role="drive")
 
 
-def column(shop, mod):
-    """The shoe captures the neck. Both fender washers bear against the inner frame."""
-    z = sp.planes(mod)
-    for x, y in getattr(mod, "COLUMN_BOLTS", ()):
-        zp, z0 = z["shoe"][1], z["frame"][0]
-        shop.take("carriage7", "column bolt", "frame", carriage_shape(7 * INCH),
-                  along("z", (x, y, zp), flip=True), "drive column, shoe to frame", role="drive")
+def column(shop, mod, v):
+    """fork_merged's column bolts as its `v.dims["column_bolts"]` records them: 1/4-20
+    carriage bolts along z, square neck in the pocket on the outer face (z hi), fender and
+    lock nut on the inner face (z lo)."""
+    dims = getattr(v, "dims", {}) or {}
+    recs = dims.get("column_bolts") or (dims.get("checks") or {}).get("column_bolts") or []
+    for r in recs:
+        (x, y), (z0, z1) = r["at"], r["z"]
+        nominal = float(r.get("len_in", 7.0)) * INCH
+        length = float(r.get("min_length_mm", nominal))
+        key = "carriage7" if abs(nominal - 7 * INCH) < 1e-6 else ITEMS["carriage"]
+        shop.take(key, "column bolt", "frame", carriage_shape(length),
+                  along("z", (x, y, z1), flip=True), "drive column, shoe to frame",
+                  role="drive")
         shop.take("fender14", "1/4 x 1 fender washer", "frame",
                   washer_shape(Q["fender_od"], 7.1, Q["fender_t"]),
-                  along("z", (x, y, z0), flip=True), "drive column, under nut", role="drive")
-        shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(),
-                  along("z", (x, y, z0 - Q["fender_t"]), flip=True), "drive column, on frame",
+                  along("z", (x, y, z0 - Q["fender_t"])), "drive column, inside the frame",
                   role="drive")
+        shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(),
+                  along("z", (x, y, z0 - Q["fender_t"]), flip=True),
+                  "drive column, inside the frame", role="drive")
+        tip = z1 - length
+        nut_end = z0 - Q["fender_t"] - Q["lock_h"]
+        if tip > nut_end - 1.0:
+            shop.issues.append(f"column bolt at ({x:g}, {y:g}): tip z {tip:.1f} short of the "
+                               f"lock nut's far face {nut_end:.1f} (needs a thread past it)")
 
 
 def drive(shop, mod, wheel=None):
@@ -593,10 +632,16 @@ def all_hardware(mod, v, basket, wheel=None):
     shop = Shop(basket)
     z = sp.planes(mod)
     bolt_stacks(shop, z)
+    if "lip_sleeve" in v.dims.get("checks", {}):
+        from spiderpig import fork_merged_lip as insert
+        shop.take(insert.ITEM, "driven lip sleeve", "frame",
+                  washer_shape(insert.OD, insert.ID, insert.LENGTH),
+                  along("z", (*th.LIP_XY, 188.0 - insert.LENGTH / 2)), "driven lip, in the post",
+                  finish="aluminium", label="1-3/8 lip sleeve")
     drive(shop, mod, wheel)
     seats(shop)
     base(shop)
-    column(shop, mod)
+    column(shop, mod, v)
     pins = level_pins(shop) if shop.basket.get(ITEMS["pin"]) else []
     extras(shop)
     loose = shop.leftovers()

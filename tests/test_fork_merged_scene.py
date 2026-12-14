@@ -40,6 +40,8 @@ def test_hardware_is_the_basket(scene):
 
 def test_pockets_are_cut(scene, variant):
     for key, pockets in (variant.pockets or {}).items():
+        if not pockets:
+            continue
         for s in (w for w in scene.wood if w.key == key):
             assert len(s.prisms) >= 2, s.id
             depth = max(q.depth for q in pockets)

@@ -52,9 +52,10 @@ STEPS = [
     ("step3", "setup", LEVEL, "Unstrap the loose parts",
      "Release the cam strap; set aside the three crosspieces and two bridges."),
     ("step4", "setup", LEVEL, "Landing bridge",
-     "Slide the landing bridge, with the receiver pad, under the two front wing nuts."),
+     "Slide the landing bridge, with the receiver pad, in sideways under the two front "
+     "wing nuts (open slots)."),
     ("step5", "setup", LEVEL, "Rear bridge",
-     "Slide the rear bridge under the two rear wing nuts. Leave all four loose."),
+     "Slide the rear bridge in under the two rear wing nuts. Leave all four loose."),
     ("step6", "setup", LEVEL, "Hang the seats",
      "Hang the heel rest, rear saddle and neck blade in the drive rib's mortises."),
     ("step7", "setup", LEVEL, "Close the sides",
@@ -550,9 +551,21 @@ def export(scene, frames, anim, meta, rep):
     lo, hi = bounds_of(scene, frames["packed"])
     return {"version": "fork-merged-scene/1",
             "source": {"module": scene.module, "commit": commit(), "size": "methuselah",
-                       "provisional": scene.module != "spiderpig.fork_merged"},
+                       "provisional": provisional(scene, rep)},
             "steps": steps, "box": (hi - lo).round(1).tolist(), "parts": parts,
             "metrics": meta, "issues": scene.issues + rep_issues(rep)}
+
+
+HARD = ("needed", "not placed", "unknown", "no drawable", "no basket item", "needs a",
+        "failed", "source is")
+
+
+def provisional(scene, rep):
+    """True unless the scene is fork_merged's, every piece placed and counted against the
+    basket, and (when checked) nothing shares volume."""
+    return (scene.module != "spiderpig.fork_merged"
+            or any(h in i for i in scene.issues for h in HARD)
+            or any(bool(v) for v in rep.values()))
 
 
 def dims(lo, hi):

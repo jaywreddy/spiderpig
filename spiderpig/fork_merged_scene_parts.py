@@ -238,17 +238,10 @@ def wheel_frame(wood_solids):
     spin = holes[0].centroid                      # the smallest: the spinner's square
     mid = (w.prisms[0].lo + w.prisms[-1].hi) / 2
     sp_body = apply(np.array([[spin.x, spin.y, mid]]), w.place)[0]
-    # a notch: the outline's deepest dent below the rim, nearest the sketch +y
+    # a notch: the drive draws them radial, one on the sketch's +y (here +y or, mirrored, -y)
     r = float(np.max(np.hypot(*np.asarray(poly.exterior.coords).T)))
-    pts = np.asarray(poly.exterior.coords)
-    rad = np.hypot(pts[:, 0], pts[:, 1])
-    dents = pts[rad < r - 3.0]
-    ang = np.degrees(np.arctan2(dents[:, 1], dents[:, 0]))
-    near = float(ang[np.argmin(np.abs(((ang - 90.0) + 180) % 360 - 180))])
-    a0 = near + float(np.mean(((ang[np.abs(((ang - near) + 180) % 360 - 180) < 12] - near)
-                               + 180) % 360 - 180))
-    tip = np.array([[r * math.cos(math.radians(a0)), r * math.sin(math.radians(a0)), mid]])
-    nb = apply(tip, w.place)[0]
+    sign = 1.0 if not poly.contains(Point(0.0, r - 2.0)) else -1.0
+    nb = apply(np.array([[0.0, sign * r, mid]]), w.place)[0]
     return (float(sp_body[1]), float(sp_body[2])), math.degrees(math.atan2(nb[2], nb[1])), r
 
 
@@ -272,10 +265,12 @@ def wood(mod, v):
     face = {"underside": "lo", "toward the swivel": "lo", "mating": "hi", "outer": "lo",
             "case side": "lo"}
 
-    def pk(key, flip=False):
+    def pk(key, flip=False, axis="z", lo=0.0, body="frame"):
         res = []
         for q in pockets.get(key, []):
             side = face.get(q.face)
+            if q.face == "outer" and body not in ("nut", "shaft", "screw") and axis == "z":
+                side = "hi" if lo >= 0 else "lo"        # away from the machine's middle
             if side is None and "+z" in q.face:
                 side = "hi"
             if side is None and "-z" in q.face:
@@ -290,7 +285,7 @@ def wood(mod, v):
             role="frame"):
         mat = "walnut" if key in CROSS else "birch"
         out.append(plate(f"w:{key}#{n}", name, key, group, body, poly, lo, hi, axis, pre,
-                         pk(key, flip), mat, role, label=short(key, name)))
+                         pk(key, flip, axis, lo, body), mat, role, label=short(key, name)))
 
     # (axis, [(lo, hi)...], body, group) for the simple keys; one entry per piece
     tower = z["tower"]
@@ -416,9 +411,9 @@ HEAD = {"af": 19.05, "h": 7.94}                 # 1/2-13 hex cap screw
 WASH = {"od": 26.97, "id": 13.49, "t": 2.46, "range": (1.9, 3.1)}   # 1/2 SAE
 FENDER_T, FENDER_OD = 1.8, 50.8                 # 1/2 x 2 in fender
 NYLON_T, NYLON_OD = 1.6, 31.75                  # 1/2 x 1-1/4 in nylon
-SPACER = {"od": 19.05, "id": 13.1}              # 3/4 OD aluminium
+SPACER = {"od": 19.05, "id": 12.93}              # 3/4 OD aluminium
 Q = {"af": 11.11, "head_h": 3.97, "lock_h": 8.33, "sq": 11.11, "sq_h": 5.56,
-     "wash_od": 18.64, "wash_t": 1.65, "fender_od": 25.4, "fender_t": 1.6}
+     "wash_od": 15.875, "wash_t": 1.65, "fender_od": 25.4, "fender_t": 1.6}
 R12, R14 = 6.35, 3.175
 WHEEL: dict[str, tuple[float, float]] = {}      # filled from drive_stack below
 
@@ -523,7 +518,7 @@ def inches(text):
 def resolve(path=HARDWARE):
     """Point the pivot bolt keys at the basket's own rows: the O2 bolt is the 1/2-13 Grade 8
     row whose application names O2, the other pivots' the remaining one."""
-    bolts = [r for r in rows(path) if r["item"].startswith("1/2-13 x") and "bolt" in r["item"]]
+    bolts = [r for r in rows(path) if r["item"].startswith("1/2-13 x") and "Grade 8" in r["item"]]
     o2 = [r for r in bolts if "O2" in r["application"]]
     rest = [r for r in bolts if r not in o2]
     if o2:
