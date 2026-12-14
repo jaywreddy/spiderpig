@@ -49,6 +49,10 @@ env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
 description = "Screen the five Fork bottle mounts and the shoulder restraint"
 run         = "uv run python -m spiderpig.fork_mounts"
 
+[tasks."fork-onetool"]
+description = "Generate the Fork one-wrench design study, router profiles and panel layouts"
+run         = "uv run python -m spiderpig.fork_onetool"
+
 [tasks."fork-kit"]
 description = "Build Fork Travel, quote profiles, checked case and setup sequence"
 run         = "uv run python -m spiderpig.fork_travel"

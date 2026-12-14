@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from itertools import combinations
 
-from shapely import Point, box
+from shapely import Point, Polygon, box
 from shapely.affinity import rotate, translate
 
 from spiderpig import fork_thin as th
@@ -116,44 +116,44 @@ PLAN = (
         ("saddle-rear-a", 0, 876.0, 224.0),
         ("saddle-neck", 0, 768.0, 84.0),
         ("shoe", 0, 16.0, 548.0),
-        ("cheek", 0, 1064.0, 84.0),
-        ("thrust-mount", 180, 1054.0, 300.0),
-        ("thrust-mount", 180, 1096.0, 426.0),
-        ("swivel-plate", 0, 1120.0, 16.0),
+        ("bell-outer", 90, 1094.0, 300.0),
+        ("cheek", 270, 1062.0, 88.0),
         ("thrust-plate", 90, 736.0, 224.0),
-        ("thrust-plate", 0, 1146.0, 142.0),
-        ("journal", 0, 164.0, 548.0),
-        ("journal", 0, 218.0, 548.0),
-        ("journal", 0, 272.0, 548.0),
-        ("journal", 0, 326.0, 548.0),
-        ("journal", 0, 380.0, 548.0),
-        ("journal", 0, 434.0, 548.0),
-        ("journal", 0, 816.0, 224.0),
-        ("journal", 0, 1104.0, 550.0),
-        ("journal", 0, 1144.0, 322.0),
-        ("journal", 0, 1158.0, 544.0),
+        ("thrust-plate", 90, 1116.0, 16.0),
+        ("journal", 0, 1134.0, 540.0),
+        ("journal", 0, 1144.0, 118.0),
     ),
     (
         ("rib-b", 0, 16.0, 16.0),
         ("rib-a", 180, 16.0, 150.0),
         ("frame-b", 90, 500.0, 234.0),
         ("frame-b-dbl", 90, 16.0, 366.0),
-        ("bell-outer", 0, 16.0, 302.0),
         ("receiver-pad", 0, 604.0, 346.0),
         ("frame-a-dbl", 270, 122.0, 472.0),
         ("bell", 180, 596.0, 16.0),
         ("heel-rest", 180, 828.0, 100.0),
+        ("thrust-mount", 0, 16.0, 248.0),
         ("thrust-mount", 90, 420.0, 486.0),
         ("thrust-mount", 180, 820.0, 362.0),
+        ("thrust-mount", 0, 908.0, 374.0),
         ("wheel-large", 0, 16.0, 488.0),
-        ("thrust-bridge", 90, 826.0, 502.0),
-        ("wheel-small", 0, 1090.0, 294.0),
+        ("thrust-bridge", 0, 118.0, 302.0),
+        ("wheel-small", 0, 810.0, 502.0),
+        ("fork-block", 0, 842.0, 16.0),
+        ("fork-block", 0, 918.0, 16.0),
+        ("swivel-plate", 0, 220.0, 310.0),
         ("swivel-plate", 90, 546.0, 514.0),
-        ("fork-block", 0, 260.0, 310.0),
-        ("fork-block", 90, 842.0, 16.0),
-        ("journal", 0, 16.0, 236.0),
-        ("journal", 0, 336.0, 308.0),
-        ("journal", 0, 390.0, 302.0),
+        ("lip-ring", 0, 994.0, 16.0),
+        ("lip-ring", 0, 1078.0, 16.0),
+        ("lip-ring", 0, 1090.0, 300.0),
+        ("lip-ring", 0, 1090.0, 384.0),
+        ("lip-ring", 0, 1094.0, 468.0),
+        ("journal", 0, 304.0, 310.0),
+        ("journal", 0, 368.0, 306.0),
+        ("journal", 0, 432.0, 294.0),
+        ("journal", 0, 662.0, 164.0),
+        ("journal", 0, 1094.0, 204.0),
+        ("journal", 0, 1112.0, 98.0),
     ),
 )
 
@@ -194,7 +194,6 @@ def index_holes(v):
     Reduce the two 8.2 mm park/level holes on each post and the matching single hole
     on each rib. Leave the doubler's 16 mm clearances alone. Pins only park an empty rib.
     """
-    from shapely import Polygon
 
     def narrow(poly):
         holes = []
@@ -230,7 +229,7 @@ def wheel_check():
 # perpendicular to O2–N, across the force, and the long edges run along z.
 PAD_ANGLE = math.degrees(math.atan2(25, 159))
 PAD_CENTRE = (14.0, -88.0)
-PAD_W = 58.0
+PAD_W = 72.0
 
 
 def pad(poly):
@@ -244,17 +243,23 @@ def joints(v):
         part = profiles[key]
         poly = part.poly
         if key != "bell":
-            land = pad(box(-31, -14, 31, 14).buffer(2))
+            land = pad(box(-PAD_W / 2 - 2, -14, PAD_W / 2 + 2, 14).buffer(2))
             poly = poly.union(land)
         part.poly = v.shapes[member] = th.finish_corners(poly)
         part.part = {"bell": "Lower bell", "bell-outer": "Outer bell, fork bridge land",
                      "cheek": "Inner cheek, fork bridge land"}[key]
     v.profiles.append(th.Profile("fork-block", "Bonded fork bridge, two plies",
                                  box(0, 0, 64, PAD_W), 2))
-    # 2 each at the 4 X/K lands. 3 on the rib and 2 inside the driven tower
-    # at the lip. A 21 mm radius clears the empty-tray index at radius 27.
-    boss = Point(0, 0).buffer(21).difference(Point(0, 0).buffer(6.5))
-    v.profiles.append(th.Profile("journal", "Identical pin bearing rings", boss, 13))
+    # Keep the rings within the original lobes. Both indexing holes pass through
+    # all five lip rings, and only the selected one continues through the rib.
+    boss = Point(0, 0).buffer(25.8).difference(Point(0, 0).buffer(6.5))
+    assert isinstance(boss, Polygon)
+    v.profiles.append(th.Profile("journal", "X and K pin bearing rings", boss, 8))
+    lip = Point(0, 0).buffer(36).difference(Point(0, 0).buffer(6.5))
+    for angle in (0, -50):
+        lip = lip.difference(rotate(Point(0, -27).buffer(3.4), angle, origin=(0, 0)))
+    assert isinstance(lip, Polygon)
+    v.profiles.append(th.Profile("lip-ring", "Driven lip rings, level and park bores", lip, 5))
     dbl = profiles["frame-b-dbl"]
     x, y = th.mech()["O2"]
     slot = th.f.capsule((x, y), (x - 150, y), 14.0)
@@ -280,11 +285,33 @@ def bearing_checks(v):
             stress = peak / (12.3 * width) * (1 + 3 * offset / width)
             out.append(th.Check(name + " journal", "edge bearing with eccentric couple (MPa)",
                                 case, stress, th.ALLOW[case]["bear"]))
+            if width == 12:
+                continue
+            # Integrate the linear journal pressure from the free edge to each
+            # glue line. Take the larger stress sense. Use an inscribed circle
+            # for the bond, discount the two lip bores at the outside radius.
+            r = 35.9 if width == 48 else 25.7
+            holes = 2 * math.pi * 3.4**2 if width == 48 else 0.0
+            area = math.pi * (r**2 - 6.5**2) - holes
+            # Bound the centroid shift and apply the parallel axis theorem.
+            shift = holes * r / area
+            inertia = math.pi / 4 * (r**4 - 6.5**4) - holes * r**2 - area * shift**2
+            slope = 6 * peak * offset / width**3
+            edge = peak / width + slope * width / 2
+            bonds = np.arange(12, width, 12)
+            moments = edge * bonds**2 / 2 - slope * bonds**3 / 6
+            forces = edge * bonds - slope * bonds**2 / 2
+            out.append(th.Check(name + " journal", "bond normal stress (MPa)", case,
+                                float(max(moments)) * (r + shift) / inertia, 5.0))
+            out.append(th.Check(name + " journal", "bond shear (MPa)", case,
+                                1.5 * float(max(forces)) / area, th.ALLOW[case]["shear"]))
         g = th.mech()
         force = th.to_local(st["fN"], g["tilt"])
         u = th.unit(g["N_loc"])
         load = float(np.max(np.abs(force @ np.array([-u[1], u[0]])))) * (1 - v.share("swivel"))
-        # Charge each 12 mm shelf half, fixed at both ends, across 64 mm.
+        # The pad is closer to O2 than N. Its shear must balance the outer
+        # plate's entire transverse moment about O2.
+        load *= np.linalg.norm(g["N_loc"]) / np.dot(u, PAD_CENTRE)
         moment = load * 32
         out.append(th.Check("Fork bridge", "normal stress on end bonds (MPa)", case,
                             moment * 6 / (24 * PAD_W**2), 5))

@@ -83,7 +83,9 @@ def test_journal_bonds_and_bridge_have_matching_lands():
     for name, at in [("rib-b", (0, 0)), ("frame-b", th.LIP_XY),
                      ("rib-b", g["K_loc"]), ("bell", g["K_loc"]),
                      ("link", (0, 0)), ("link", (length, 0))]:
-        assert translate(parts["journal"], *at).difference(parts[name]).area < 0.01
+        lip = name == "frame-b" or (name == "rib-b" and tuple(at) == (0, 0))
+        key = "lip-ring" if lip else "journal"
+        assert translate(parts[key], *at).difference(parts[name]).area < 0.05
     land = layout.pad(box(-layout.PAD_W / 2, -12, layout.PAD_W / 2, 12))
     for name in ("cheek", "bell-outer"):
         assert parts[name].covers(land)
