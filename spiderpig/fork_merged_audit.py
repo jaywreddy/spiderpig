@@ -20,6 +20,7 @@ from ezdxf.filemanagement import readfile
 from scipy.spatial.transform import Rotation
 from shapely import Polygon, union_all
 
+from spiderpig import fork_merged_balance as balance
 from spiderpig.fork_merged_export import OUT
 
 SCENE = Path("viewer/public/fork.json")
@@ -112,8 +113,13 @@ def audit(folder: Path, scene: dict) -> dict:
     packed = extent(parts, steps.index("packed"))
     if any(dim > limit + 0.1 for dim, limit in zip(packed, scene["box"], strict=True)):
         errors.append(f"Packed extent {packed} exceeds quoted {scene['box']}")
+    if math.prod(packed) > 150e6:
+        errors.append(f"Bundle exceeds 150 L at {math.prod(packed) / 1e6:.2f} L")
+    stability = balance.measure(scene)
+    errors.extend(balance.faults(stability))
     return {"faults": errors, "wood_count": sum(wood.values()),
             "hardware_count": sum(hardware.values()), "packed_xyz_mm": packed,
+            "balance": stability,
             "packed_litres": round(math.prod(packed) / 1e6, 3),
             "worst_volume_error_pct": max(residuals.values()), "volume_error_pct": residuals}
 

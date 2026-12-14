@@ -89,3 +89,32 @@ def test_readback_distinguishes_pocket_floor_from_through_cut(tmp_path):
     model.panel("floor", "drive", shape, 0, 5)
     model.panel("top", "drive", shape.difference(slot), 5, 12)
     assert sum(map(audit.mesh_volume, model.parts)) == pytest.approx(audit.dxf_volume(path))
+
+
+def test_stability_uses_the_actual_contact_polygon_and_excludes_loose_items():
+    from shapely import box
+
+    from spiderpig import cradle_forms
+    from spiderpig import fork_merged_balance as balance
+
+    model = cradle_forms.Model("test", [])
+    model.panel("pad", "drive", box(-100, -100, 100, 100), 0, 12)
+    pad = model.parts[0]
+    kg, centre, _ = balance.properties(dict(pad, kind="wood"))
+    assert kg == pytest.approx(0.3264)
+    steps = [{"name": name} for name in ("step2", "step11", "rest", "pour")]
+
+    def part(group, z, y):
+        pose = [0, y, z, 0, 0, 0, 1, 1]
+        return {**pad, "kind": "wood", "group": group, "frames": [pose] * len(steps)}
+
+    # The plate is vertical with a 12 mm wide footprint. Two equal masses
+    # on the same side of that edge put the centre beyond it.
+    scene = {"steps": steps, "parts": [part("plain", -400, 100), part("drive", 400, 100),
+                                      part("drive", 440, 300), part("loose", 500, 100)]}
+    result = balance.measure(scene)
+    assert result["plain"]["stands"]
+    assert not result["drive"]["stands"]
+    assert result["step11"]["kg"] == pytest.approx(3 * kg)
+    assert result["step11"]["cg_xyz_mm"][2] == pytest.approx(440 / 3 + centre[2])
+    assert any("drive centre" in e for e in balance.faults(result))
