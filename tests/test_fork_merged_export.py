@@ -156,12 +156,12 @@ def test_revision_covers_nested_depths_and_quantity():
     assert len({original, recut, geometry(v)}) == 3
 
 
-def test_published_stills_and_sheet_keys_match_the_cut_list():
+def test_published_stills_and_offline_viewer_match_the_cut_list():
     import csv
 
-    from spiderpig.fork_merged_identity import publication_errors
+    from spiderpig.fork_merged_identity import plate_errors
 
     with (export.DOCS / "parts.csv").open() as f:
         tag = next(csv.DictReader(f))["geometry"]
-    assert not publication_errors(export.DOCS, tag)
-    assert len(publication_errors(export.DOCS, "stale")) == 26
+    assert not plate_errors(export.DOCS, tag)
+    assert len(plate_errors(export.DOCS, "stale")) == 23

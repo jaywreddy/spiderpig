@@ -47,7 +47,13 @@ def voxels(solid: Solid, world, pitch=PITCH, erode=ERODE):
         out.append(g[inside])
     if not out:
         return np.zeros((0, 3), int)
-    return np.unique(np.vstack(out), axis=0)
+    # Each grid cell is visited once per prism, already in xyz order. Deduplicate
+    # only overlapping prisms, sorting packed integers instead of structured rows.
+    if len(out) == 1:
+        return out[0]
+    cells = np.vstack(out)
+    _, which = np.unique(keys(cells), return_index=True)
+    return cells[which]
 
 
 def keys(v):

@@ -11,6 +11,7 @@ from shapely.affinity import rotate, translate
 
 from spiderpig import fork_merged_nest as nm
 from spiderpig import fork_thin as th
+from spiderpig.fork_merged_identity import sheet_errors
 
 pytestmark = pytest.mark.construction
 
@@ -138,6 +139,9 @@ def test_extra_stock_keeps_its_original_part_numbers_and_fails_two_panel_gate(tm
     assert entry["number"] == "2"
     assert entry["key"] == "extra"
     assert "Additional stock" in (tmp_path / "overflow.svg").read_text()
+    # Verify all three SVGs at generation time. Offload filters *.svg during sync.
+    assert not sheet_errors(tmp_path, nm.geometry(v))
+    assert len(sheet_errors(tmp_path, "stale")) == 3
 
 
 def test_csv_rebuilds_the_panels_and_seeds_the_next_search(tmp_path):

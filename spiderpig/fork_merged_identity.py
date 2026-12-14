@@ -32,6 +32,16 @@ def geometry(v):
 
 
 def publication_errors(folder: Path, tag: str):
+    return plate_errors(folder, tag) + sheet_errors(folder, tag)
+
+
+def sheet_errors(folder: Path, tag: str):
+    files = ("panel_24x48_1.svg", "panel_24x48_2.svg", "overflow.svg")
+    return [f"Geometry ID mismatch in {file}" for file in files
+            if f"Fork {tag}" not in (folder / file).read_text()]
+
+
+def plate_errors(folder: Path, tag: str):
     """Read back the identifiers, including WebP metadata independent of the footer."""
     from PIL import Image
 
@@ -46,8 +56,6 @@ def publication_errors(folder: Path, tag: str):
         with (folder / f"{file}.csv").open() as fh:
             if {r.get("geometry") for r in csv.DictReader(fh)} != {tag}:
                 bad.append(f"{file}.csv")
-    bad.extend(f"{file}.svg" for file in ("panel_24x48_1", "panel_24x48_2", "overflow")
-               if f"Fork {tag}" not in (folder / f"{file}.svg").read_text())
     for view in (*PLATES, "panels"):
         for theme in THEMES:
             file = name(view, theme) + ".webp"

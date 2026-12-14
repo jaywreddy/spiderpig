@@ -74,6 +74,27 @@ The [Grade 8 proof stress](https://www.portlandbolt.com/technical/specifications
 
 ![Drive subassembly with the guard and frame omitted for inspection](drive.webp)
 
+## Council requirements
+
+The structural sweep covers 81 positions in each direction. The following decisions explain which parts carry load and which results still need physical evidence.
+
+| No. | Requirement | Result or limit |
+|---:|---|---|
+| 1 | Outer drive plane | Two shouldered ties spaced 165 mm apart. The free body includes both the in-plane couple and normal reactions on the pads. |
+| 2 | Moving fork | The keyed six-ply block carries the bell couple in its two sockets. Spacer sleeves have no tie credit. |
+| 3 | Doubled journals | Three-ply X, K and driven lip journals have 39.6, 39.4 and 39.0 mm spans. Check elastic pressure at equal sharing and plastic capacity at both extreme shares. |
+| 4 | Torsion | **Provisional.** Panel and rolling shear are separate checks. The weaker edge value needs testing on the stock. |
+| 5 | Continuous arm bands | The full section runs through each eye including O2. |
+| 6 | Side thrust | X and K thrust returns to the drive post. The assumed shim setting leaves 0.1 mm at the lip. Verify it on the entire assembly. |
+| 7 | Alignment | The lip and X centres of pressure differ by 0.3 mm at equal sharing. |
+| 8 | Axle bending | Grade 8 plain shanks at the lip, X, K and O2. Both bell reactions act on O2. Gauge the grip and nut ends. |
+| 9 | Glue in shear | The column bolts, shoulders and mortises back the joints that could peel. No face-tension allowance. |
+| 10 | Screw blocks | Routed split plates, captive pins and 24 mm outer thrust bearing. Check neck capture and clamp preload. |
+| 11 | Jam and hold | **Open.** All modelled structural checks pass at 2 kN without clutch credit. The spring-indexed hold has an independent 8 N·m check. The overload release can re-engage. |
+| 12 | Post | Two continuous plies run from foot to lip across O2. The third provides extra lateral stiffness. |
+| 13 | Stability | Minimum sampled support-polygon factor 1.448 with the machine empty. A helper supports the loose halves. |
+| 14 | Numerical gate | A missing load case or factor below 1.4 fails the export. The separate two-panel check still fails. |
+
 ## Inspection ledger
 
 **The lowest calculated margin is 1.410 at the pawl support on the shield**, for 8 N·m against the engaged hold. The internal 2 kN path governs at the nut cheek, SF 1.439. No load is deducted for slipping or breaking a washer. There are 859 entries in the combined ledger and 322 jam entries. The static frame and moving fork are checked separately.
@@ -114,7 +135,7 @@ The [Grade 8 proof stress](https://www.portlandbolt.com/technical/specifications
 
 The full [calculation ledger](checks.csv) gives each demand, allowable, factor and source. The working load is 415 N, the sustained envelope 496 N, and the internal jam 2,000 N. The travel sweep covers both directions. The original 496 N rows are marked as the screen in the structural ledger. Auxiliary drive and fixture checks using the inherited two-case convention label 496 N as work. The export rejects a missing load case, a nonfinite calculation or a factor below 1.4, using unrounded values.
 
-**Pending coupon tests.** The rib arm, bell arm and fork block have rolling shear factors of 1.815, 1.698 and 1.544 at 2.22 MPa. Replacing that value with 1.64 MPa puts some of them below 1.4. The provisional column in the ledger flags 111 rows. These cover rolling shear, assumed clamp loads and material assumptions. The fuse band and seating preloads also need physical tests.
+**Pending coupon tests.** The rib arm, bell arm and fork block have rolling shear factors of 1.815, 1.698 and 1.544 at 2.22 MPa. At 1.64 MPa they fall to approximately 1.34, 1.25 and 1.14. All three would fail. The provisional column in the ledger flags 111 rows. These cover rolling shear, assumed clamp loads and material assumptions. The fuse band and seating preloads also need physical tests.
 
 The column calculation balances the outer plates and the mount stack on four compression pads, two tension bolts, a tension-only O2 reaction and finite contact patches against the frame. The thin-sheet case scales contact area down to 11.44 mm. This is a plastic equilibrium bound. It assumes load redistribution without splitting. No tension is assigned to a glue line. The cheek pin pushes through the mortises into the bell. The outer swivel uses the [one-inch dowel](https://www.wdscomponents.com/en-us/1-2-inch-x-1-inch-steel-precision-dowel-pin) retained by the blind floor in the bell and the nut flat. It has 17.4 mm of block engagement.
 
@@ -144,7 +165,7 @@ The estimate counts 17 clamped groups. These are the two posts, two post-to-runn
 
 Gauge the actual sheet before cutting. Use 12.00 mm stock at any 7 mm pocket to preserve a 5 mm floor. Reject sheets below 11.95 mm at the fork sockets. A full 11.44 mm ply is unsuitable for the equal-split fork model and the lip stack. Check every gap on the assembled stack. Use 2.5–2.9 mm of washer at the nominal 3 mm drive lip gap. The [6061 sleeve](https://www.aluminumspacers.com/as75-22-88) has nominal 19.05 mm OD and 12.93 mm ID in a 19.25 mm routed bore. Check the alloy, diameter, ovality and wear against the zinc shank. Oil the journal and reject rocking fits.
 
-Both [7 in column bolts](https://boltdepot.com/Product-Details?product=2766) seat a [3/8 SAE washer](https://boltdepot.com/Product-Details?product=2978) in a 3 mm counterbore in the shoe. Route the square-neck pocket 6 mm deep from the same face. The selected 1.35 mm head washer, 1.25 mm fender, 7.8 mm lock nut and 165 mm grip leave 2.40 mm beyond the insert at nominal bolt length. Reject projections under one pitch (1.27 mm). Confirm neck capture and measure preload before relying on those columns. The assumed 400 N per bolt is a seating load. Excess torque can crush the face.
+Both [7 in column bolts](https://boltdepot.com/Product-Details?product=2766) seat a [3/8 SAE washer](https://boltdepot.com/Product-Details?product=2978) in a 3 mm counterbore in the shoe. Route the square-neck pocket 6 mm deep from the same face. The selected 1.35 mm head washer, 1.25 mm fender, 7.8 mm lock nut and 165 mm grip leave 2.40 mm beyond the insert at nominal bolt length. At the selected minimum length of 176.8 mm, projection drops to 1.40 mm. Reject projections under one pitch (1.27 mm). Confirm neck capture and measure preload before relying on those columns. The assumed 400 N per bolt is a seating load. Excess torque can crush the face.
 
 Before handoff the shop would fit the matched blocks, check counterhold torque using the shoe before bonding it, set both travel stops on a fixture, mark the rod and nuts across each joint and mark LEVEL at a verified index. Check running play through the full arc. A single adjustable wrench depends on the routed counterhold surviving locknut torque. A second wrench may be needed. Use dummy loads behind a barrier for qualification, including moisture, cycling, release, tip resistance, pinch access and accidental reversal. The exposed rod end and partial shield require a guarding review.
 
@@ -152,7 +173,7 @@ Before handoff the shop would fit the matched blocks, check counterhold torque u
 
 ![Eleven steps from the bundle to an empty motion test](setup.webp)
 
-The unpadded bundle measures **833.0 × 640.0 × 277.8 mm**, 148.1 L. A case, foam and tolerance allowance can exceed the targets. Volume readback of every pocketed wood mesh against its DXF differed by at most 0.0301%. The scene sweep checks five swing poses, the closed setup, the kit and the packed layout. Geometry IDs detect stale exports. The model does not establish safe manual access.
+The unpadded bundle measures **833.0 × 640.0 × 277.8 mm**, 148.1 L. A case, foam and tolerance allowance can exceed the targets. Volume readback of every pocketed wood mesh against its DXF differed by at most 0.0301%. The scene sweep checks five swing poses, the closed setup, the kit and the packed layout. Geometry IDs detect stale exports. The collision screen uses a 1 mm grid and a 0.25 mm allowance at each surface. It can miss thin overlaps. The glass, soft straps and carafe are outside this rigid-part test. Manual access needs separate verification.
 
 A 39 mm extension of the front drive runner improves diagonal stability without spreading both packed halves. At 680 kg/m³ wood density the empty mesh estimate is 12.91 kg. Its centre of mass is 132 mm toward the drive at rest. Against 50 N at the lip, the nearest floor edge gives SF 1.448 at rest, 1.578 at LEVEL and 1.560 at full pour. Weigh the actual assembly and confirm the margins. The plain half alone tips under about 2.7 N. Keep a second person supporting the halves until secured.
 
