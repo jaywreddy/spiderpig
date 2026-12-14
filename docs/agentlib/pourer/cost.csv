@@ -1,0 +1,25 @@
+Group,One machine • USD,DIY low,DIY high,Shop low,Shop high,Basis and assumptions
+Existing machine,BOM before changes,950.75,950.75,950.75,950.75,Original aluminum order estimate. Purchases $287.96 plus $662.79 for cutting.
+Existing machine,Remove four old frame plates,-252.86,-252.86,-252.86,-252.86,Remove both $171.76 outer and $81.10 inner pairs.
+Existing machine,Remove one hard-anodized rod,-16.52,-16.52,-16.52,-16.52,One 305 mm stick covers the two upper posts and crankpin. Lower posts are custom.
+Existing machine,Retire 20 frame screws and 24 washers,-10.04,-10.04,-10.04,-10.04,"Remove 20 × $0.37, 20 × $0.12 and 4 × $0.06. The eight tie screws stay with the metal cradle."
+Existing machine,Update the 11 metal link prices,3.26,3.26,3.26,3.26,SendCutSend one-set prices $216.17 less $212.91 in the BOM. Before changes to b2 eyes.
+Acrylic panels,Four cast blanks or four cut profiles,368,488,667,767,DIY uses 8.32–9.04 ft² at $44.18–53.96/ft². Shop proxy extends earlier FSH laser prices to 15 mm. No confirmed 15 mm service.
+Acrylic panels,Router time or added shop seat work,75,250,100,250,"DIY access for 3–6 h at $25–40/h. Shop side covers pilots, pockets and seat preparation beyond cutting."
+Acrylic panels,Router bits and chamfering,25,50,0,0,Allowance for DIY cutting tools. Shop tools included in the machining estimate.
+Pivot machining,Two integral posts and two outer sockets,125,210,480,1000,DIY 6061 stock for all turned parts and discs. Shop allowance of $120–250 per custom post or socket.
+Pivot machining,Journal surface finish,65,150,65,150,Allowance for one small hard-anodizing lot with masked fits. Remove if a shop includes finish.
+Pivot machining,Lathe access and reaming tools,175,520,0,0,"DIY access for 10–15 h at $15–30/h, plus $25–70 for tooling. Your own time excluded."
+Pivot machining,Two flanged moving bearings,6,16,6,16,One per driven arm. $3–8 each is a placeholder pending material and fit selection.
+Other metalwork,Eight auxiliary shoulder seats,8,18,120,280,O1 and D2 at two ends on both sides. Stock or $15–35 per machined part.
+Other metalwork,20 flat discs and upper washers,5,15,105,195,"20 discs at O1, D2, E1 and E2 plus compact washers. DIY discs use stock above. Shop blanks $5–9 each plus washers."
+Other metalwork,4 reaction discs and 8 cheek discs,0,0,180,420,Turned recesses and bosses. DIY uses the lathe time above. Shop placeholder $15–35 each.
+Other metalwork,"Base backers, top bars and drive ring",55,115,70,160,"Two 120 × 84 × 6 backing plates, four top bars and one drive spreader. Includes allowance for added holes."
+Other metalwork,"Seat work, base and cleat changes",10,35,50,135,"Finish two b2 bores, re-site foot holes and cleats, adapt gear risers. Existing wood and cutting included in BOM."
+Hardware and prints,"Fasteners, spring stacks, keys and sleeves",65,150,90,200,"20 frame fasteners, spring hardware, 4 keys, 4 foot sleeves, 8 studs and retainers, longer screws and small spares."
+Hardware and prints,Bedding and consumables,20,50,20,50,Required for the filled seats shown. PMMA compatibility and cure tests still needed.
+Hardware and prints,Filament purchase,130,165,130,165,"Allow 3–4 kg PETG, 1 kg PLA and one TPU spool, excluding packing spacers. Home printing on both routes."
+Freight and import,Duty and example brokerage,72.42,72.42,72.42,72.42,Earlier Phidgets reference $40.43 duty plus example brokerage $31.99. US entry charges can vary.
+Freight and import,Existing suppliers,48.99,111.99,48.99,111.99,Woodcraft $13.99 to 94103 plus $20–45 for gearbox freight and $15–53 for other carts.
+Freight and import,Acrylic and new metal freight,40,165,55,215,"Assume $40–150 acrylic freight, $0–15 extra hardware plus $15–50 for outsourced metal."
+Total,Before sales tax,1968.0,3256.0,2934.0,4862.0,"Includes filament, inbound freight and import allowance. Excludes final assembly labor, glassware, testing, packaging, guard and any design work."

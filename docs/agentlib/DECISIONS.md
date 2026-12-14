@@ -5391,3 +5391,16 @@ The larger outer disc controls opening under bending. Two keys resist
 base shear. The low-clamp trial shows why a bedded pilot helps and why
 a hot or less grippy joint can still slide. The lower pivot and base
 samples remain separate CAD studies. No product dimension has changed.
+
+### 2026-12-13 — Full acrylic presentation and one-off budget
+
+The [full pourer gallery](pourer/index.html) places the revised lower pivots
+and base shoes in the 6 L linkage. The two plate profiles on each side are
+15 mm thick. Preserving the 71.45 mm linkage gap gives 239.5 mm between the
+inner walls. The bottle, label, flow, colors and ancillary supports are
+illustrative. The assembly still needs fit, load, and guarding checks.
+
+The [cost inputs](pourer/cost.csv) give a US planning range of approximately
+$2,000–3,300 with makerspace machining and $2,900–4,900 with shop machining.
+Both assume owner printing and assembly. The custom work has no supplier
+quote. No production drawings, order files or operating limits changed.
