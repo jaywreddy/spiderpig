@@ -42,6 +42,8 @@ export interface ForkPart {
   faces: number[];
   /** One per step, in step order. */
   frames: Frame[];
+  /** Intermediate linkage transforms for the rest-to-pour interval. */
+  swing?: { start: number; samples: Frame[] };
 }
 
 export interface ForkData {
@@ -86,7 +88,7 @@ function parseFrame(v: unknown, where: string): Frame {
   return [tx, ty, tz, qx / n, qy / n, qz / n, qw / n, vis > 0.5 ? 1 : 0];
 }
 
-function parsePart(v: unknown, i: number, steps: number): ForkPart {
+function parsePart(v: unknown, i: number, steps: number, pour: number): ForkPart {
   const where = `parts[${i}]`;
   const o = obj(v, where);
   const name = str(o, 'name', where);
@@ -108,6 +110,13 @@ function parsePart(v: unknown, i: number, steps: number): ForkPart {
   }
   const frames = o.frames.map((f, k) => parseFrame(f, `${at}.frames[${k}]`));
   const part: ForkPart = { name, role: str(o, 'role', at), material: material as ForkMaterial, vertices, faces, frames };
+  if (pour > 0 && o.sweep) {
+    const samples = obj(o.sweep, `${at}.sweep`).pour;
+    if (!Array.isArray(samples) || samples.length < 2) {
+      throw new ForkDataError(`${at}.sweep.pour needs at least two poses`);
+    }
+    part.swing = { start: pour - 1, samples: samples.map((f, k) => parseFrame(f, `${at}.sweep.pour[${k}]`)) };
+  }
   for (const k of ['label', 'qty_key', 'kind', 'finish'] as const) {
     if (o[k] !== undefined && o[k] !== null) part[k] = str(o, k, at);
   }
@@ -150,7 +159,8 @@ export function parseFork(raw: unknown): ForkData {
   if (!Array.isArray(o.steps) || o.steps.length === 0) throw new ForkDataError('steps: expected a non-empty array');
   const steps = o.steps.map(parseStep);
   if (!Array.isArray(o.parts) || o.parts.length === 0) throw new ForkDataError('parts: expected a non-empty array');
-  const parts = o.parts.map((p, i) => parsePart(p, i, steps.length));
+  const pour = steps.findIndex((s, i) => s.name === 'pour' && steps[i - 1]?.name === 'rest');
+  const parts = o.parts.map((p, i) => parsePart(p, i, steps.length, pour));
   const box = nums(o.box, 'box');
   if (box.length !== 3 || box.some((x) => x <= 0)) throw new ForkDataError('box: expected three positive numbers');
   const out: ForkData = { steps, parts, box: box as Vec3 };

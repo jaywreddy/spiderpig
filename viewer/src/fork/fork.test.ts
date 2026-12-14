@@ -62,6 +62,15 @@ describe('case dimensions', () => {
 });
 
 describe('timeline', () => {
+  it('keeps the linkage on the sampled arc between rest and pour', () => {
+    const raw = data([[I, I, Y90]]);
+    raw.steps[1]!.name = 'rest';
+    raw.steps[2]!.name = 'pour';
+    Object.assign(raw.parts[0]!, { sweep: { pour: [I, [50, 35, 0, 0, 0, 0, 1, 1], Y90] } });
+    const parts = parseFork(raw).parts;
+    expect(samplesAt(parts, 1.5).slice(0, 3)).toEqual([50, 35, 0]);
+    expect(samplesAt(parts, 2).slice(0, 3)).toEqual([100, 0, 0]);
+  });
   const frames = parseFork(data()).parts[0]!.frames;
   it('hits each step exactly', () => {
     expect(poseAt(frames, 0)).toEqual({ t: [0, 0, 0], q: [0, 0, 0, 1], opacity: 1 });

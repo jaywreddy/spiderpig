@@ -42,12 +42,21 @@ interface Node {
   spec: MatSpec;
 }
 
+/** Preserve the pivot arc between rest and pour, also when fitting the camera. */
+function partPose(p: ForkPart, s: number) {
+  const swing = p.swing;
+  if (swing && s > swing.start && s < swing.start + 1) {
+    return poseAt(swing.samples, (s - swing.start) * (swing.samples.length - 1));
+  }
+  return poseAt(p.frames, s);
+}
+
 /** World points of every part shown at step ``s`` (every ``stride``-th vertex). */
 export function samplesAt(parts: readonly ForkPart[], s: number, stride = 1): number[] {
   const out: number[] = [];
   const step = Math.max(1, Math.floor(stride));
   for (const p of parts) {
-    const pose = poseAt(p.frames, s);
+    const pose = partPose(p, s);
     if (pose.opacity < 0.5) continue;
     for (let i = 0; i < p.vertices.length; i += 3 * step) {
       out.push(...applyPose(pose, [p.vertices[i]!, p.vertices[i + 1]!, p.vertices[i + 2]!]));
@@ -169,7 +178,7 @@ export class ForkStage {
   setStep(s: number): void {
     this.s = s;
     for (const n of this.nodes) {
-      const p = poseAt(n.part.frames, s);
+      const p = partPose(n.part, s);
       n.node.position.set(...p.t);
       n.node.quaternion.set(...p.q);
       const shown = p.opacity >= HIDE_BELOW;
