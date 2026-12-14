@@ -74,8 +74,9 @@ KNOB_R = 13.0
 HOLE_14 = 7.0                # 1/4-20 clearance and square neck
 SHIELD_Z = (362.0, 374.0)    # A's shield plane (fork_onetool_layout.shoe_position)
 CARRIAGE = {"length": 38.1, "dome_d": 15.9, "dome_h": 3.6, "shank": 6.35, "thread": 19.05}
-PAWL = {"d": 12.7, "root": 10.2, "length": 44.45, "thread": 31.75, "head_h": 7.9,
-        "hole": 13.5}        # 1/2-13 x 1-3/4 in hex bolt, plain shank in the ear
+PAWL = {"d": 12.7, "root": 10.2, "length": 50.8, "thread": 31.75, "head_h": 7.9,
+        "shim": 6.35, "washers": 3,
+        "hole": 13.5}        # 1/2-13 x 2 in hex bolt, plain shank in the ear
 NUT_GAP = 1.0                # pawl nut above the rim's top
 SPRING = {"id_min": 13.2, "free": (16.0, 22.0), "solid_max": 5.0}
 LIFT_CLEAR = 0.5             # tip above the rim when lifted
@@ -160,7 +161,10 @@ def swivel_offset():
 def pawl():
     """The pawl's z levels and the derived lengths (engaged, then lifted)."""
     rim = th.SCREW_Z + WHEEL_R
-    tip = SHIELD_Z[1] - PAWL["length"]
+    # Select the three washer thicknesses against the measured bolt length.
+    # A 1-3/4 inch bolt from this supplier is fully threaded through the ear.
+    head = SHIELD_Z[1] + PAWL["shim"]
+    tip = head - PAWL["length"]
     engage = rim - tip
     nut0 = rim + NUT_GAP
     nut1 = nut0 + LOCK["t"]
@@ -170,7 +174,8 @@ def pawl():
     return {"rim_z": rim, "tip_z": tip, "engage": engage, "nut_z": (nut0, nut1),
             "spring_engaged": spring, "spring_lifted": spring - lift, "lift": lift,
             "contact_r": contact - th.SCREW_Z, "lever": SHIELD_Z[0] - contact,
-            "thread_top_z": tip + PAWL["thread"], "head_top_z": SHIELD_Z[1] + PAWL["head_h"]}
+            "thread_top_z": tip + PAWL["thread"], "head_base_z": head,
+            "head_top_z": head + PAWL["head_h"]}
 
 
 def notch_width_needed():
@@ -337,13 +342,13 @@ def installed():
     """Every drive item installed, with its count (the collars, wheel, spinner, pawl)."""
     return [
         {"item": "1/2 x 2 in fender washer", "qty": 2, "use": "one per collar, on the case"},
-        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1,
+        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1 + PAWL["washers"],
          "use": "one per collar on the fuse plug, two inside the outer jam pair, one under "
-                "the wheel nut"},
+                "the wheel nut, three under the pawl head"},
         {"item": "1/2 in nylon washer", "qty": 2, "use": "one per collar under the nut"},
         {"item": "1/2-13 hex nut", "qty": 4, "use": "the two collar jam pairs"},
         {"item": "1/2-13 nylon lock nut", "qty": 2, "use": "wheel keeper, pawl spring seat"},
-        {"item": "1/2-13 x 1-3/4 in hex bolt, zinc", "qty": 1, "use": "pawl"},
+        {"item": "1/2-13 x 2 in hex bolt, zinc", "qty": 1, "use": "pawl"},
         {"item": "Compression spring, ID >= 13.2 mm, free 16-22 mm, solid <= 5 mm",
          "qty": 1, "use": "pawl"},
         {"item": "1/4-20 x 1-1/2 in carriage bolt", "qty": 1, "use": "spinner"},
@@ -355,9 +360,9 @@ def installed():
 def hardware():
     """Deltas against A's hardware.csv (the manager prices and owns the BOM)."""
     return [
-        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1, "sku": "existing"},
+        {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1 + PAWL["washers"], "sku": "existing"},
         {"item": "1/2-13 nylon lock nut", "qty": 2, "sku": "existing"},
-        {"item": "1/2-13 x 1-3/4 in hex bolt, zinc", "qty": 1, "sku": "new"},
+        {"item": "1/2-13 x 2 in hex bolt, zinc", "qty": 1, "sku": "new"},
         {"item": "Compression spring, ID >= 13.2 mm, free 16-22 mm, solid <= 5 mm",
          "qty": 1, "sku": "existing assortment (the only spring now)"},
         {"item": "1/4-20 x 1-1/2 in carriage bolt", "qty": 1, "sku": "existing"},
@@ -416,7 +421,7 @@ def checks(v=None):
         add("Hold pawl", f"1/2-13 root bending {lever:.1f} mm below the ear (MPa)", case,
             fp * lever / zroot, 250.0)
         add("Hold pawl", "plain shank edge bearing in the 12 mm ear, with overhang", case,
-            fp / (PAWL["d"] * 12) * (1 + 6 * lever / 12), al["bear"])
+            fp / (12.3 * 12) * (1 + 6 * lever / 12), al["bear"])
         add("Shield ear", f"pawl couple and {ear_length():.0f} mm arm at the root", case,
             fp * (lever + 6) / (EAR_W * 12**2 / 6) + fp * ear_length() / (12 * EAR_W**2 / 6),
             al["bend"])
@@ -605,7 +610,9 @@ def holds():
         "faces, before quoting any limit.",
         f"Fuse stroke {FUSE_STROKE:g} mm ({FUSE_STROKE / LEAD:.1f} turns) then the plug lands "
         "on the fender: a user who cranks on loads the structure again (no disconnect).",
-        "Pawl: spring chosen from the assortment by fit; bench the dead-man drop at every "
+        "Pawl: gauge the plain grip to reach the inside face of the ear. Select three "
+        "washers for 44.45 mm projection from the outer ear face. Reject threaded contact. "
+        "Return spring chosen from the assortment by fit; bench the dead-man drop at every "
         "swivel angle and 8 N m against the engaged pawl.",
         "Rod end: the uncut 24 in rod runs ~110 mm past the wheel nut (A's length); cut it or "
         "cap it (manager).",
@@ -628,7 +635,7 @@ def places(v=None):
         "fuse-washer": [{"frame": "screw", "s": st["fuse"]},
                         {"frame": "screw", "s": st["inner_fuse"]}],
         "hw:pawl": [{"frame": "world", "xy": (px, py), "z": (pw["tip_z"], pw["head_top_z"]),
-                     "lift": pw["lift"], "item": "1/2-13 x 1-3/4 in hex bolt, head +z"}],
+                     "lift": pw["lift"], "item": "1/2-13 x 2 in hex bolt, head +z"}],
         "hw:pawl_nut": [{"frame": "world", "xy": (px, py), "z": pw["nut_z"]}],
         "hw:pawl_spring": [{"frame": "world", "xy": (px, py), "z": (pw["nut_z"][1],
                                                                     SHIELD_Z[0])}],

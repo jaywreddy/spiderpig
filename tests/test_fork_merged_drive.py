@@ -61,6 +61,9 @@ def test_stack_and_pawl():
     assert st["wheel"][0] <= st["keyed_nut"][0]
     assert st["keyed_nut"][1] <= st["wheel"][1]
     pw = drive.pawl()
+    assert pw["head_base_z"] - pw["tip_z"] == pytest.approx(2 * 25.4)
+    assert 1.88 <= drive.PAWL["shim"] / drive.PAWL["washers"] <= 3.07
+    assert pw["head_base_z"] - drive.SHIELD_Z[1] == pytest.approx(drive.PAWL["shim"])
     assert 4.5 < pw["engage"] < drive.NOTCH["depth"]
     assert pw["spring_lifted"] > drive.SPRING["solid_max"]
     assert pw["nut_z"][1] < pw["thread_top_z"] < drive.SHIELD_Z[0]   # plain shank in the ear
