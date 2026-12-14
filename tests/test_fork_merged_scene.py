@@ -95,12 +95,14 @@ def test_export(scene, framed, tmp_path):
     assert {s.id for s in scene.wood} <= shown
     assert {s.id for s in scene.hardware} <= shown
     drive = S.NAMES.index("drive")
-    assert not any(p["frames"][drive][7] for p in data["parts"] if p["group"] == "guard")
+    assert {p["key"] for p in data["parts"]
+            if p["group"] == "guard" and p["frames"][drive][7]} == {"shoe"}
     # the bundle: as measured, every packed piece inside the box
     lo = np.array(data["steps"][S.NAMES.index("packed")]["bounds"]["min"])
     assert lo[1] == pytest.approx(0.0, abs=0.05)
     assert meta["packed_litres"] > 0
     rep = S.check(scene, frames)
+    assert all(f"step{i}" in rep for i in range(1, 12))
     for name, clashes in rep.items():
         assert not clashes, name
 
@@ -111,7 +113,6 @@ def test_setup_order(scene, framed):
     the drive side; step4 stands both halves apart on their own runners (the balance frame);
     nothing floats or shares volume on the way; steps 4-11 zoom on what they change."""
     frames, anim, _info = framed
-    by = {s.id: s for s in scene.solids}
     lvl = S.assembled(scene, S.LEVEL, bottle=False, pins_in=True)
     plain = [s for s in scene.wood if s.group == "plain"]
     drive = [s for s in scene.wood if s.group == "drive"]
@@ -137,10 +138,6 @@ def test_setup_order(scene, framed):
     for n in (1, 2):
         v = np.vstack([sp.apply(s.own_mesh()[0], at(n, s) @ s.place) for s in plain])
         assert v[:, 1].min() == pytest.approx(0.0, abs=0.05), n
-    for n in (1, 2, 3, 4):
-        ents = [(by[i], w) for i, w in frames[f"step{n}"].items()
-                if w is not None and by[i].prisms]
-        assert not pk.clashes(ents), n
     data = S.export(scene, frames, anim, {}, {})
     radius = {st["name"]: st["camera"]["radius"] for st in data["steps"]}
     for n in range(4, 12):

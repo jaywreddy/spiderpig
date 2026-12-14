@@ -98,6 +98,15 @@ def screen(rows: list[thin.Check]) -> list[str]:
     return faults
 
 
+def release_holds(rows, unverified):
+    """Keep the numerical screen and permission to fabricate separate."""
+    holds = list(unverified)
+    pending = sum(bool(getattr(row, "provisional", False)) for row in rows)
+    if pending:
+        holds.append(f"{pending} provisional rows require coupon, material or preload evidence.")
+    return holds
+
+
 def drawings(v, folder: Path) -> None:
     """DXF CUT and named face pockets share a datum. One file per distinct profile."""
     tag = geometry(v)
@@ -132,6 +141,8 @@ def write(folder: Path) -> dict:
     rows = [*structure.checks(v), *drive.checks(v), *collar.checks(v), *bridges.checks(v)]
     path = structure.report(v)
     path.pop("rows")
+    tag = geometry(v)
+    path["geometry"] = tag
     (folder / "load-path.json").write_text(json.dumps(path, default=float, allow_nan=False,
                                                       indent=2))
     faults = screen(rows)
@@ -146,7 +157,6 @@ def write(folder: Path) -> dict:
     faults.extend(design.faults(v))
     hardware = DOCS / "hardware.csv"
     shutil.copyfile(hardware, folder / hardware.name)
-    tag = geometry(v)
     audit = [asdict(c) | {"geometry": tag, "sf": float(c.sf)} for c in rows]
     # A missing wall or an unsolvable reaction is an infinite demand. Preserve
     # the diagnosis on HOLD without emitting invalid JSON or losing the DXFs.
@@ -165,9 +175,15 @@ def write(folder: Path) -> dict:
     drawings(v, folder / "parts")
     faults.extend(nest.faults(v))
     layout = nest.write(v, folder)
+    holds = release_holds(rows, [*drive.holds(), *design.holds(v),
+        "Gauge column projection and neck capture, O2 washer order and bearing play.",
+        "Confirm the actual stock thickness, shipping costs and CNC quote before release."])
     summary = {
         "geometry": tag,
-        "gate": "HOLD" if faults else "SCREEN PASS",
+        "gate": "HOLD" if faults or holds else "SCREEN PASS",
+        "holds": holds,
+        "design_case": "2.0 kN design jam, limiter unproven. No clutch credit.",
+        "o2_stack": "Inner post, SAE washer, 15/16 in spacer, lock nut. Gauge shank and play.",
         "qualification": "Study only. Physical proof and a firm quote remain outstanding.",
         "faults": list(dict.fromkeys(faults)),
         "mounts": fits,
@@ -188,7 +204,7 @@ def main(argv=None) -> int:
     parser.add_argument("--out", type=Path, default=OUT)
     report = write(parser.parse_args(argv).out)
     print(json.dumps(report, indent=2, default=float))
-    return int(bool(report["faults"]))
+    return int(bool(report["faults"] or report.get("holds")))
 
 
 if __name__ == "__main__":

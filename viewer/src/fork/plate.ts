@@ -65,7 +65,7 @@ function foot(spec: PlateSpec, measure = ''): HTMLElement {
     spec.missing.length
       ? `Provisional: the scene has no ${spec.missing.slice(0, 3).join(', ')}${spec.missing.length > 3 ? '…' : ''}; an earlier step stands in`
       : spec.provisional ? 'Provisional geometry: the scene is not final'
-      : `Plate ${spec.n} of 8`);
+      : `View ${spec.n}`);
   f.append(left, right);
   return f;
 }
@@ -216,7 +216,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const v = spec.views[0]!;
     const p = panel(root, 0, 0, W, H);
     const hide = id === 'drive' ? (q: ForkPart) => !!q.group && (
-      q.group !== 'drive' || q.role === 'base' || q.body === 'tray'
+      (q.group !== 'drive' && q.key !== 'shoe') || q.role === 'base' || q.body === 'tray'
       || /^(rib|frame|post-inner|runner|link)/.test(q.key ?? '')
       || /^(driven lip|X,|X pivot)/i.test(q.where ?? '')
     ) : none;
@@ -259,13 +259,13 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
         ? `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`
         : 'From the front, plain side: the mouth over the funnel'));
     } else if (id === 'drive') {
-      const hd = head(spec, 'Drive detail with the guard, posts and long link removed. The screw moves the travelling nut between the two bell plates.');
+      const hd = head(spec, 'The screw moves the nut between the bell plates. The shield, posts and long link are hidden. The guard shoe supports the two recessed bolt heads.');
       root.append(hd);
       const seen = new Set<string>();
       const items: Callout[] = notes(studio, shot, p, st);
       for (const q of visible) {
         if (!['drive-wheel', 'spinner-knob', 'thrust-plate', 'swivel-plate',
-          'bell-outer', 'drive-plate'].includes(q.key ?? '') && !/threaded rod/.test(q.key ?? '')) continue;
+          'bell-outer', 'shoe', 'drive-plate'].includes(q.key ?? '') && !/threaded rod/.test(q.key ?? '')) continue;
         const text = calloutText(q);
         if (seen.has(text) || items.length >= 7 || st.notes?.length) continue;
         seen.add(text);
@@ -273,7 +273,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
         if (pts.length) items.push({ text, pts });
       }
       callouts(p, items, W * 0.33, W * 0.86, W * (safe.x0 + safe.x1) / 2, 46, hd.offsetTop + hd.offsetHeight + 48);
-      root.append(foot(spec));
+      root.append(foot(spec, 'O2 from inner post outward · SAE washer, 15/16 in spacer, lock nut. Shim for free rotation without side play.'));
     } else if (id === 'packed') {
       const b = boxAt(parts, v.step, parts.map((_, i) => i).filter((i) => visible.includes(parts[i]!)));
       root.append(head(spec, ...words(spec, st)));

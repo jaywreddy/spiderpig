@@ -22,6 +22,11 @@ def test_gate_rejects_absent_load_cases_and_bad_values(monkeypatch):
         assert export.screen([work, screen, jam, bad])
     monkeypatch.setattr(export, "write", lambda _: {"faults": ["jam failure"]})
     assert export.main([]) != 0
+    from types import SimpleNamespace
+    holds = export.release_holds([SimpleNamespace(provisional=True)], [])
+    assert len(holds) == 1
+    monkeypatch.setattr(export, "write", lambda _: {"faults": [], "holds": holds})
+    assert export.main([]) != 0
 
 
 def test_cost_counts_all_packs_and_prices_the_longer_path():
@@ -87,6 +92,9 @@ def test_readback_distinguishes_pocket_floor_from_through_cut(tmp_path):
     pocket = fork_onetool.Pocket(slot, 7, "mating", "test slot")
     fork_onetool.dxf(shape, [pocket], path)
     assert audit.dxf_volume(path) == pytest.approx(4900 * 12 - 100 * 7)
+    exact = tmp_path / "quarter_inch.dxf"
+    fork_onetool.dxf(shape, [fork_onetool.Pocket(slot, 6.35, "mating", "pin")], exact)
+    assert audit.dxf_volume(exact) == pytest.approx(4900 * 12 - 100 * 6.35)
     model = cradle_forms.Model("test", [])
     model.panel("floor", "drive", shape, 0, 5)
     model.panel("top", "drive", shape.difference(slot), 5, 12)

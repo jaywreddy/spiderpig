@@ -55,16 +55,16 @@ STEPS = [
     ("step3", "setup", LEVEL, "Landing bridge",
      "Slide the landing bridge, with the receiver pad, in sideways under the drive "
      "runner's front wing nut (open slot)."),
-    ("step4", "setup", LEVEL, "Bring the plain half",
+    ("step4", "setup", LEVEL, "Slide the plain half onto the front bridge",
      "Stand the plain half on the landing bridge, 10 mm out, its front wing nut over the "
      "slot. Steady both halves."),
-    ("step5", "setup", LEVEL, "Rear bridge",
+    ("step5", "setup", LEVEL, "Hook the rear bridge under both wings",
      "Slide the rear bridge in under the two rear wing nuts. Leave all four loose."),
     ("step6", "setup", LEVEL, "Hang the seats",
      "Hang the heel rest, rear saddle and neck blade in the drive rib's mortises."),
-    ("step7", "setup", LEVEL, "Close the sides",
+    ("step7", "setup", LEVEL, "Close the 10 mm gap at the seats",
      "Slide the plain side in 10 mm so the tenons enter its rib. Check every shoulder."),
-    ("step8", "setup", LEVEL, "Lock the base", "Tighten the four wing nuts by hand."),
+    ("step8", "setup", LEVEL, "Tighten all four wing nuts", "Tighten the four wing nuts by hand."),
     ("step9", "setup", LEVEL, "Lock the seats",
      "Fit and snug the six thumb screws, opposite pairs."),
     ("step10", "setup", LEVEL, "Release the transport strap",
@@ -241,7 +241,7 @@ def assembled(scene, tilt, bottle=True, guard=True, pins_in=False, held=True):
             w = b["frame"] if bottle else None
         if (s.kind in ("bottle", "strap", "receiver") or s.group == "loose") and not bottle:
             w = None
-        if not guard and s.group == "guard":
+        if not guard and s.group == "guard" and s.key != "shoe":
             w = None
         if w is not None and is_pawl(s):
             w = lift @ w
@@ -503,7 +503,9 @@ def check(scene, frames, cache=None):
         st[bottle.id] = sp.bodies(sp.tilt_index(t))["tray"]
         rep[f"assembled {t:+.0f}"] = run("a", st)
     rep["packed"] = run("packed", frames["packed"])
-    rep["step7 (closed at LEVEL)"] = run("s7", frames["step7"])
+    for n in range(1, 12):
+        key = f"step{n}"
+        rep[key] = run(key, frames[key])
     # kit: plan footprints must not overlap
     polys = []
     for s in scene.solids:

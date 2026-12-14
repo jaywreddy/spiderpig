@@ -66,6 +66,7 @@ description = "Rebuild both numbered panel drawings and check their true margins
 run         = "uv run python -m spiderpig.fork_merged_nest"
 
 [tasks."fork-merged-scene"]
+env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
 description = "Measure the assembled and packed solids and write the overlap report"
 run         = "uv run python -m spiderpig.fork_merged_scene --module spiderpig.fork_merged --output viewer/public/fork.json --check"
 

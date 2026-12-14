@@ -741,7 +741,9 @@ def fabrication_faults(v):
 
 def layer_name(p):
     face = "".join(c if c.isalnum() else "_" for c in p.face.upper()).strip("_")
-    return f"POCKET_{p.depth:.1f}MM_{face}".replace(".", "_")
+    # Preserve the quarter-inch (6.35 mm) pocket instead of rounding it to 6.3.
+    depth = str(float(p.depth))
+    return f"POCKET_{depth}MM_{face}".replace(".", "_")
 
 
 def dxf(poly, pockets, path):
