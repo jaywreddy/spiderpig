@@ -1,0 +1,147 @@
+"""Shoot the merged Fork's render plates from the offline viewer file.
+
+Opens ``build/fork/assembly.html`` (``mise run fork-page``) in Chrome through Playwright,
+network off, once per plate and theme with ``?plate=<id>&theme=<light|dark>``. The page
+(viewer/src/fork/plate.ts) lays the plate out at a fixed size, renders it in its studio
+(soft accumulated shadows, finished plywood and steel) and sets ``body[data-plate]`` to
+``ready``. This script only waits, screenshots the ``.plate`` element and writes WebP:
+
+    <out>/<plate>.webp          light, 2400 px wide at the default --scale 1.5
+    <out>/<plate>-dark.webp     dark
+    <thumbs>/<plate>[-dark].png 720 px, for review
+
+A page error, a plate that reports ``error`` or never reports, or (with ``--strict``) a
+plate standing in an earlier step for one the scene lacks, exits nonzero. Nothing is
+drawn here: every pixel comes from the viewer and the scene data inlined in the file.
+The contract: build/fork/merged/render.md.
+
+    uv run python -m spiderpig.fork_merged_render [--plates hero,drive] [--theme light]
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+import time
+from io import BytesIO
+from pathlib import Path
+
+PLATES = ("hero", "rest", "pour", "swing", "drive", "kit", "packed", "setup")
+THEMES = ("light", "dark")
+ROOT = Path(__file__).resolve().parent.parent
+HTML = ROOT / "build/fork/assembly.html"
+OUT = ROOT / "docs/agentlib/pourer/forms/merged"
+THUMBS = ROOT / "build/fork/merged/render/thumbs"
+# As tests/e2e/conftest.py: the GPU through ANGLE/EGL, and no keyring wait at start-up.
+CHROME_ARGS = ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist",
+               "--password-store=basic", "--use-mock-keychain"]
+VIEWPORT = {"width": 1600, "height": 1067}
+
+
+def name(plate: str, theme: str) -> str:
+    return plate if theme == "light" else f"{plate}-{theme}"
+
+
+def shoot(page, html: Path, plate: str, theme: str, samples: int, timeout_s: float):
+    """One plate: the screenshot's PNG bytes and whether the plate says it is provisional."""
+    errors: list[str] = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+    url = f"{html.as_uri()}?plate={plate}&theme={theme}&samples={samples}"
+    page.goto(url)
+    page.wait_for_function(
+        "() => ['ready', 'error'].includes(document.body.dataset.plate)", timeout=timeout_s * 1000)
+    state = page.evaluate("() => document.body.dataset.plate")
+    if state != "ready" or errors:
+        status = page.evaluate("() => document.getElementById('status')?.textContent || ''")
+        raise RuntimeError(f"{plate} ({theme}): {state}; {status}; {errors}")
+    provisional = page.locator(".plate-foot .prov").count() > 0
+    png = page.locator(".plate").screenshot(type="png", animations="disabled")
+    return png, provisional
+
+
+def save(png: bytes, out: Path, thumbs: Path | None, stem: str,
+         quality: int) -> tuple[Path, tuple[int, int]]:
+    from PIL import Image
+
+    im = Image.open(BytesIO(png)).convert("RGB")
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f"{stem}.webp"
+    im.save(path, "WEBP", quality=quality, method=6)
+    if thumbs is not None:
+        thumbs.mkdir(parents=True, exist_ok=True)
+        t = im.copy()
+        t.thumbnail((720, 720), Image.Resampling.LANCZOS)
+        t.save(thumbs / f"{stem}.png", optimize=True)
+    return path, im.size
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--html", type=Path, default=HTML,
+                    help="the offline viewer (mise run fork-page)")
+    ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--thumbs", type=Path, default=THUMBS,
+                    help="720 px PNGs for review ('' for none)")
+    ap.add_argument("--plates", default=",".join(PLATES),
+                    help="comma-separated: " + ", ".join(PLATES))
+    ap.add_argument("--theme", choices=(*THEMES, "both"), default="both")
+    ap.add_argument("--samples", type=int, default=128, help="frames averaged per view")
+    ap.add_argument("--scale", type=float, default=1.5, help="device pixels per CSS pixel")
+    ap.add_argument("--quality", type=int, default=90)
+    ap.add_argument("--timeout", type=float, default=240, help="seconds per plate")
+    ap.add_argument("--strict", action="store_true",
+                    help="fail on a provisional plate (a scene step missing)")
+    args = ap.parse_args(argv)
+
+    plates = [p.strip() for p in args.plates.split(",") if p.strip()]
+    bad = [p for p in plates if p not in PLATES]
+    if bad:
+        ap.error(f"unknown plate(s): {', '.join(bad)}")
+    themes = THEMES if args.theme == "both" else (args.theme,)
+    html = args.html.resolve()
+    if not html.is_file():
+        print(f"{html}: missing; run `mise run fork-page` first", file=sys.stderr)
+        return 2
+    thumbs = args.thumbs if str(args.thumbs) else None
+
+    from playwright.sync_api import sync_playwright
+
+    failed, provisional = [], []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(channel="chrome", args=CHROME_ARGS)
+        try:
+            for plate in plates:
+                for theme in themes:
+                    ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=args.scale,
+                                              reduced_motion="reduce", offline=True,
+                                              color_scheme=theme)
+                    page = ctx.new_page()
+                    t0 = time.monotonic()
+                    stem = name(plate, theme)
+                    try:
+                        png, prov = shoot(page, html, plate, theme, args.samples, args.timeout)
+                    except Exception as e:  # noqa: BLE001 - report every plate, then fail
+                        failed.append(stem)
+                        print(f"FAIL {stem}: {e}", flush=True)
+                        ctx.close()
+                        continue
+                    ctx.close()
+                    path, size = save(png, args.out, thumbs, stem, args.quality)
+                    if prov:
+                        provisional.append(stem)
+                    print(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}  "
+                          f"{size[0]}x{size[1]}  {path.stat().st_size / 1e3:.0f} kB  "
+                          f"{time.monotonic() - t0:.1f} s{'  PROVISIONAL' if prov else ''}",
+                          flush=True)
+        finally:
+            browser.close()
+    if provisional:
+        print(f"provisional (scene steps missing): {', '.join(provisional)}", flush=True)
+    if failed or (args.strict and provisional):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

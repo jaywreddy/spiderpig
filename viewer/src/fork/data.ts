@@ -12,16 +12,30 @@ export type ForkMaterial = (typeof FORK_MATERIALS)[number];
 export type Frame = [number, number, number, number, number, number, number, number];
 export type Vec3 = [number, number, number];
 
+/** A dimension line in world mm (the plates draw it). */
+export interface ForkDim { a: Vec3; b: Vec3; text: string }
+/** A callout in world mm. */
+export interface ForkNote { text: string; at: Vec3 }
+
 export interface ForkStep {
   name: string;
   title: string;
   body: string;
+  /** Optional (the merged scene): measures and callouts the plates draw, a camera hint. */
+  dims?: ForkDim[];
+  notes?: ForkNote[];
+  camera?: { target: Vec3; dir: Vec3; radius?: number };
 }
 
 export interface ForkPart {
   name: string;
   role: string;
   material: ForkMaterial;
+  /** Optional (the merged scene): the kit's display name and line, wood or hardware, finish. */
+  label?: string;
+  qty_key?: string;
+  kind?: string;
+  finish?: string;
   vertices: number[];
   faces: number[];
   /** One per step, in step order. */
@@ -89,16 +103,47 @@ function parsePart(v: unknown, i: number, steps: number): ForkPart {
     throw new ForkDataError(`${at}.frames: expected one per step (${steps})`);
   }
   const frames = o.frames.map((f, k) => parseFrame(f, `${at}.frames[${k}]`));
-  return { name, role: str(o, 'role', at), material: material as ForkMaterial, vertices, faces, frames };
+  const part: ForkPart = { name, role: str(o, 'role', at), material: material as ForkMaterial, vertices, faces, frames };
+  for (const k of ['label', 'qty_key', 'kind', 'finish'] as const) {
+    if (o[k] !== undefined && o[k] !== null) part[k] = str(o, k, at);
+  }
+  return part;
+}
+
+function vec3(v: unknown, where: string): Vec3 {
+  const n = nums(v, where);
+  if (n.length !== 3) throw new ForkDataError(`${where}: expected 3 numbers`);
+  return n as Vec3;
+}
+
+function parseStep(s: unknown, i: number): ForkStep {
+  const where = `steps[${i}]`;
+  const so = obj(s, where);
+  const step: ForkStep = { name: str(so, 'name', where), title: str(so, 'title', where), body: str(so, 'body', where) };
+  if (Array.isArray(so.dims)) {
+    step.dims = so.dims.map((d, k) => {
+      const o = obj(d, `${where}.dims[${k}]`);
+      return { a: vec3(o.a, `${where}.dims[${k}].a`), b: vec3(o.b, `${where}.dims[${k}].b`), text: str(o, 'text', `${where}.dims[${k}]`) };
+    });
+  }
+  if (Array.isArray(so.notes)) {
+    step.notes = so.notes.map((d, k) => {
+      const o = obj(d, `${where}.notes[${k}]`);
+      return { at: vec3(o.at, `${where}.notes[${k}].at`), text: str(o, 'text', `${where}.notes[${k}]`) };
+    });
+  }
+  if (so.camera && typeof so.camera === 'object') {
+    const c = obj(so.camera, `${where}.camera`);
+    step.camera = { target: vec3(c.target, `${where}.camera.target`), dir: vec3(c.dir, `${where}.camera.dir`) };
+    if (typeof c.radius === 'number') step.camera.radius = c.radius;
+  }
+  return step;
 }
 
 export function parseFork(raw: unknown): ForkData {
   const o = obj(raw, 'fork');
   if (!Array.isArray(o.steps) || o.steps.length === 0) throw new ForkDataError('steps: expected a non-empty array');
-  const steps = o.steps.map((s, i): ForkStep => {
-    const so = obj(s, `steps[${i}]`);
-    return { name: str(so, 'name', `steps[${i}]`), title: str(so, 'title', `steps[${i}]`), body: str(so, 'body', `steps[${i}]`) };
-  });
+  const steps = o.steps.map(parseStep);
   if (!Array.isArray(o.parts) || o.parts.length === 0) throw new ForkDataError('parts: expected a non-empty array');
   const parts = o.parts.map((p, i) => parsePart(p, i, steps.length));
   const box = nums(o.box, 'box');

@@ -7,6 +7,8 @@ import './fork.css';
 import { caseLitres, formatDims, loadFork, type ForkData } from './data';
 import { ForkStage, type ViewName } from './stage';
 import { advance, clampStep, ease, jumpSeconds, nearestStep, parseStep, type PlayState } from './timeline';
+import { isPlate } from './plates';
+import { plateTheme, renderPlate } from './plate';
 
 function el<T extends HTMLElement>(id: string): T {
   const e = document.getElementById(id);
@@ -188,9 +190,27 @@ function start(data: ForkData): void {
   requestAnimationFrame(loop);
 }
 
+/** ``?plate=<id>``: one still plate for the shooting script, not the interactive page. */
+async function plate(data: ForkData, id: string): Promise<void> {
+  if (!isPlate(id)) throw new Error(`No plate "${id}"`);
+  const q = new URLSearchParams(location.search);
+  const theme = plateTheme(q.get('theme'));
+  document.documentElement.classList.add('plate-mode');
+  document.documentElement.dataset.theme = theme;
+  const samples = Math.min(512, Math.max(1, Number(q.get('samples')) || 96));
+  await document.fonts.ready;
+  await renderPlate(data, id, { theme, samples });
+  document.body.dataset.plate = 'ready';
+}
+
+const plateId = new URLSearchParams(location.search).get('plate');
 loadFork(`${import.meta.env.BASE_URL}fork.json`)
-  .then(start)
+  .then((data) => (plateId ? plate(data, plateId) : start(data)))
   .catch((e: unknown) => {
     console.error(e);
+    if (plateId) {
+      document.documentElement.classList.remove('plate-mode');
+      document.body.dataset.plate = 'error';
+    }
     fail(`Couldn't load the Fork. ${e instanceof Error ? e.message : String(e)}`);
   });
