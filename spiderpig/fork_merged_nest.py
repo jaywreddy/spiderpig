@@ -370,6 +370,15 @@ def _mutate(order, rng):
     return tuple(o)
 
 
+def _promote(order, missing, rng):
+    """Pull a piece the fill left over to an earlier place in the order."""
+    o = list(order)
+    i = rng.choice(missing)
+    at = o.index(i)
+    o.insert(rng.randint(0, max(at - 1, 0)), o.pop(at))
+    return tuple(o)
+
+
 def _seeds(items, warm):
     n = range(len(items))
     keys = {
@@ -404,8 +413,12 @@ def _search(items, polys, trim, gap, warm, rounds, stop_on_fit, pool_size):
         for _ in range(rounds):
             if stop_on_fit and best[0][1] == 0:
                 break
-            jobs = [(_mutate(best[2], rng), best[1] if rng.random() < 0.8 else
-                     rng.choice(MODES)) for _ in range(ALGO["batch"])]
+            placed = {r[0] for r in best[3]}
+            missing = [i for i in best[2] if i not in placed]
+            jobs = [((_promote(best[2], missing, rng) if missing and rng.random() < 0.5
+                      else _mutate(best[2], rng)),
+                     best[1] if rng.random() < 0.8 else rng.choice(MODES))
+                    for _ in range(ALGO["batch"])]
             res = _evaluate(jobs, pool)
             evals += len(jobs)
             k = min(range(len(jobs)), key=lambda i: (res[i][0], i))
@@ -648,6 +661,19 @@ def short(part):
     return part.strip()
 
 
+def key_names(profs):
+    """Short names for the key, a clause longer where two parts would read alike."""
+    first = [short(p.part) for p in profs]
+    names = list(first)
+    for i, name in enumerate(first):
+        if first.count(name) > 1:
+            clauses = [c.strip() for c in profs[i].part.split(",")]
+            names[i] = ", ".join(clauses[:2]) if len(clauses) > 1 else profs[i].part
+            if names[i].count("(") > names[i].count(")"):
+                names[i] = names[i][:names[i].rindex("(")].rstrip()
+    return names
+
+
 def _label(poly):
     """(x, y, radius) of the widest clear spot for the part's number."""
     p = polylabel(poly, tolerance=0.5)
@@ -797,7 +823,7 @@ def _where(n, number):
     if len(counts) == 1:
         (k,) = counts
         return f"panel {k}" if qty == 1 else f"×{qty}, panel {k}"
-    split = " and ".join(f"{k} ({c})" for k, c in counts.items())
+    split = ", ".join(f"{k} ({c})" for k, c in counts.items())
     return f"×{qty}, panels {split}"
 
 
@@ -820,7 +846,7 @@ def render(v, n, st, path, dpi=230):
     profs = profiles_of(v)
     cols = 3
     rows = math.ceil(len(profs) / cols)
-    m, head, cap, between, row_h = 40.0, 120.0, 46.0, 34.0, 30.0
+    m, head, cap, between, row_h = 40.0, 146.0, 46.0, 34.0, 30.0
     key_h = 70.0 + rows * row_h
     W = w + 2 * m
     H = m + head + PANELS * (h + cap) + (PANELS - 1) * between + 40 + key_h + m
@@ -837,15 +863,22 @@ def render(v, n, st, path, dpi=230):
         kw.setdefault("color", t["ink"])
         return ax.text(x, y, s, fontsize=size * unit_pt, family="DejaVu Sans", **kw)
 
+    renderer = fig.canvas.get_renderer()
+
+    def right(artist):
+        """The artist's right edge in drawing units, measured without a full draw."""
+        return artist.get_window_extent(renderer).transformed(ax.transData.inverted()).x1
+
     total = len(n.places)
     text(m, m + 34, "Fork merged: the cut list on two 24 × 48 in panels", 34,
          weight="bold", va="baseline")
-    text(m, m + 70, f"{total} pieces of 12 mm birch plywood from {len(profs)} profiles, "
-         f"cut with a 1/4 in bit. Trim at least {n.trim:g} mm, gaps at least {n.gap:g} mm "
-         f"(measured {st['trim_mm']:.1f} and {st['gap_mm']:.1f}). Grain runs left to right.",
-         17, color=t["muted"], va="baseline")
+    text(m, m + 68, f"{total} pieces of 12 mm birch plywood from {len(profs)} profiles, cut "
+         "with a 1/4 in bit. Grain runs left to right.", 17, color=t["muted"], va="baseline")
+    text(m, m + 94, f"Trim at least {n.trim:g} mm and gaps at least {n.gap:g} mm between parts "
+         f"(measured {st['trim_mm']:.1f} and {st['gap_mm']:.1f}). Numbers match nest.csv and "
+         "the panel drawings.", 17, color=t["muted"], va="baseline")
     # legend
-    lx, ly = m, m + 100
+    lx, ly = m, m + 128
     for label, kind in (("Through cut", "cut"), ("Hole", "hole"),
                         ("Pocket (depth and face in the part's DXF)", "pocket"),
                         ("Trim line", "trim")):
@@ -857,8 +890,7 @@ def render(v, n, st, path, dpi=230):
         else:
             ax.plot([lx, lx + 30], [ly - 4, ly - 4], color=t[kind], lw=2.2)
         lab = text(lx + 38, ly, label, 15, color=t["muted"], va="baseline")
-        fig.canvas.draw()
-        lx = lab.get_window_extent().transformed(ax.transData.inverted()).x1 + 34
+        lx = right(lab) + 34
 
     halo = [patheffects.withStroke(linewidth=3.2, foreground=t["paper"])]
     y = m + head
@@ -905,22 +937,23 @@ def render(v, n, st, path, dpi=230):
     text(m + 70, y + 26, "number, part, and where its pieces are cut", 16, color=t["muted"],
          va="baseline")
     col_w = w / cols
-    for i, p in enumerate(profs):
+    names = key_names(profs)
+    for i, name in enumerate(names):
         c, r = divmod(i, rows)
         x0, y0 = m + c * col_w, y + 62 + r * row_h
         ax.add_patch(FancyBboxPatch((x0, y0 - 18), 34, 23, boxstyle="round,pad=0,rounding_size=5",
                                     facecolor=t["chip"], edgecolor="none"))
         text(x0 + 17, y0 - 6.5, str(i + 1), 14.5, weight="bold", color=t["chip_text"],
              ha="center", va="center")
-        name = short(p.part)
         where = _where(n, i + 1)
-        limit = int((col_w - 60) / 7.9) - len(where) - 2
-        if len(name) > limit:
-            name = name[:max(limit - 1, 8)].rstrip() + "…"
+        tag = text(x0 + 44, y0, where, 14, color=t["muted"], va="baseline")
+        room = x0 + col_w - 24 - (right(tag) - x0 - 44)
         txt = text(x0 + 44, y0, name, 15, va="baseline")
-        fig.canvas.draw()
-        bb = txt.get_window_extent().transformed(ax.transData.inverted())
-        text(bb.x1 + 9, y0, where, 14, color=t["muted"], va="baseline")
+        while right(txt) + 9 > room and len(name) > 8:
+            name = name[:-2].rstrip(" ,(") + "…"
+            name = name.replace("……", "…")
+            txt.set_text(name)
+        tag.set_x(right(txt) + 9)
     path = Path(path)
     png = path.with_suffix(".png")
     fig.savefig(png, dpi=dpi, facecolor=t["paper"])

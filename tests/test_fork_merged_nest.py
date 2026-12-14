@@ -152,6 +152,11 @@ def test_cache_round_trip(tmp_path):
 def test_key_names_and_counts():
     assert nm.short("Plain-side runner, tab slots 22 mm out") == "Plain-side runner"
     assert nm.short("Rear saddle (V), plain ply") == "Rear saddle"
+    two = [th.Profile("a", "Tray rib, drive side (X bore)", box(0, 0, 1, 1), 1),
+           th.Profile("b", "Tray rib, plain side", box(0, 0, 1, 1), 1),
+           th.Profile("c", "Heel rest, tenons", box(0, 0, 1, 1), 1)]
+    assert nm.key_names(two) == ["Tray rib, drive side (X bore)", "Tray rib, plain side",
+                                 "Heel rest"]
     v = small_set()
     n = nm.nest(v, workers=0)
     assert nm._where(n, 3).startswith("×3")
