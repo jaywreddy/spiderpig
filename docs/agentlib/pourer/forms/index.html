@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6 L pourer · Design studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:900px;color:var(--foreground,#292821);font:14px/1.45 var(--font-sans,system-ui,sans-serif)}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(190px,1fr);gap:15px;align-items:center}
+nav{display:grid;gap:2px}button{font:inherit;display:flex;align-items:center;background:none;text-align:left;border:0;color:inherit;border-left:3px solid transparent;gap:8px;padding:8px;min-height:77px;cursor:pointer}
+button[aria-pressed=true]{background:var(--secondary,#f3ede4);border-color:var(--chart-2,#7b293a)}
+button:hover{background:var(--secondary,#efece8)}button img{width:62px;border-radius:4px;display:block}
+small{font-size:12px;color:var(--muted-foreground,#685e52);display:block}strong{font-size:14px;font-weight:600}b{font-weight:600}
+figure{margin:0}figure img{display:block;width:100%;border-radius:var(--radius,10px)}
+section{margin-top:14px;display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px}
+h2{font:normal 28px/1.2 Georgia,serif;margin:0}
+span.metric{font-size:20px;font-weight:550;display:block;letter-spacing:-.4px}
+section>div+div{border-left:1px solid var(--border,#d6cdbc);padding-left:14px}
+p{margin:9px 0}footer{border-top:1px solid var(--border,#d6cdbc);padding-top:8px}
+@media(max-width:580px){main{display:flex;flex-direction:column-reverse;gap:6px}nav{width:100%;grid-template-columns:repeat(5,1fr);gap:1px}button{display:block;min-height:0;padding:4px 0 7px;border:0;border-bottom:2px solid transparent;text-align:center}button img{margin:0 auto 4px;width:84%;max-width:60px}button strong{font-size:11px}button small{display:none}section{grid-template-columns:1.2fr 1fr 1fr;gap:4px}section>div+div{padding-left:6px}h2{font-size:21px}span.metric{font-size:16px}small{font-size:11px}p{font-size:13px}}
+</style>
+</head><body>
+<main>
+<figure><img id="hero" src="relay.webp" alt="Relay with its low lead screw and exposed vertical link"></figure>
+<nav aria-label="Compare mechanisms">
+<button type="button" aria-pressed="true"><img src="relay.webp" alt=""><div><strong>Relay</strong><small>Parallel four-bar</small><small>50% less wood</small></div></button>
+<button type="button"><img src="crescent.webp" alt=""><div><strong>Crescent</strong><small>Direct screw</small><small>48% less wood</small></div></button>
+<button type="button"><img src="orbit.webp" alt=""><div><strong>Orbit</strong><small>Crank and rocker</small><small>54% less wood</small></div></button>
+<button type="button"><img src="pantograph.webp" alt=""><div><strong>Pantograph</strong><small>Virtual hinge</small><small>45% less wood</small></div></button>
+<button type="button"><img src="panel.webp" alt=""><div><strong>Panel</strong><small>Previous design</small><small>Reference</small></div></button>
+</nav>
+</main>
+<section>
+<div><h2 id="name">Relay</h2><small id="mechanism">Parallel four-bar</small></div>
+<div><span class="metric" id="wood">13.98 L</span><small>Modeled wood</small></div>
+<div><span class="metric" id="price">$297</span><small id="basis">DIY estimate</small></div>
+</section>
+<p id="summary"></p>
+<footer><small>6 L bottle at +21° · Covers removed on the new concepts to show the joints. Wood includes the original 5.44 L plywood cover on Panel. Estimates assume owner labor and tools. Drives and guarding need verification.</small></footer>
+<script>
+const el=id=>document.getElementById(id),buttons=[...document.querySelectorAll("button")];
+const options=[
+[13.98,297,"The screw sits low beside the base. The dark upright transmits the lower arm’s motion to the cradle, leaving the neck and bottle in view."],
+[14.60,280,"One curved support reaches up to the fixed mouth pivot. The screw pulls the tray directly, so there are fewer joints to fit and maintain."],
+[12.83,0,"The eccentric pin on a five-spoke wheel drives the original connecting rod. This uses the least wood. A suitable reduction drive and automatic brake still need pricing."],
+[15.41,0,"The original double parallelogram keeps the lip fixed without a pin at the mouth. Its extra joints, drive and brake make it the most complex option."],
+[27.90,284,"The previous plywood design uses a solid base and a full screw hood. All wood comparisons use its shaped parts as the reference."]
+];
+function pick(i){
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ el('hero').src=buttons[i].querySelector('img').src;
+ el('name').textContent=buttons[i].querySelector('strong').textContent;
+ el('mechanism').textContent=buttons[i].querySelector('small').textContent;
+ el('hero').alt=el('name').textContent+' · '+el('mechanism').textContent;
+ const [wood,price,description]=options[i];
+ el('wood').textContent=wood.toFixed(2)+' L';
+ el('price').textContent=price?'$'+price:'Study';
+ el('basis').textContent=price?'DIY estimate':'Drive unpriced';
+ el('summary').textContent=description;
+}
+buttons.forEach((b,i)=>b.onclick=()=>pick(i));pick(0);
+</script></body></html>

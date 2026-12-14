@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pourer studies</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <meta name="description" content="The wine pourer's forms side by side: the same sweep, every bottle size, wood and cost, assembled or packed." />
+</head>
+<body class="forms">
+  <header class="mast">
+    <h1>Pourer studies</h1>
+    <a class="back" href="./decant.html">Decanting cradles</a>
+    <a class="back fork-link" href="./fork.html">Pack Fork in two bundles</a>
+  </header>
+
+  <main class="stage" id="stage-wrap">
+    <canvas id="stage" aria-label="The selected pourer in 3D: drag to orbit, scroll to zoom"></canvas>
+    <section class="caption" aria-live="polite">
+      <h2 id="v-name"></h2>
+      <p id="v-mech" class="mech"></p>
+      <p id="v-note" class="note"></p>
+    </section>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Camera">
+        <button type="button" data-view="three-quarter" aria-pressed="true">¾</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="top">Top</button>
+        <button type="button" id="fit" title="Fit this design along the current orbit (F)">Fit</button>
+      </div>
+      <div class="show" role="group" aria-label="Show">
+        <label><input type="checkbox" id="joints" /> Joints</label>
+        <label><input type="checkbox" id="show-guard" checked /> Cover</label>
+        <label title="Show or hide the bottle (B)"><input type="checkbox" id="show-bottle" checked /> Bottle</label>
+        <label title="Draw the bottle see-through, its seats, straps and pegs showing (G)"><input type="checkbox" id="ghost-bottle" /> See-through</label>
+      </div>
+    </div>
+    <p id="status" role="status">Loading the forms…</p>
+    <noscript><p class="noscript">This page draws the pourer forms in 3D and needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="dock">
+    <div class="scrub">
+      <button type="button" id="play" aria-pressed="false">Play</button>
+      <label class="range">
+        <span class="sr">Cradle angle</span>
+        <input id="theta" type="range" min="-50" max="30" step="0.1" value="0" />
+        <span class="ticks" aria-hidden="true"><span>−50°</span><span>0°</span><span>30°</span></span>
+      </label>
+      <output id="theta-out" for="theta">0.0°</output>
+    </div>
+    <label id="spread-row" hidden>Separate layers
+      <input type="range" min="0" max="100" step="1" value="0" id="spread">
+      <output id="pack-size"></output>
+    </label>
+    <div class="fitbar">
+      <div class="sizes" id="sizes-wrap">
+        <span class="lab" id="sizes-lab">Bottle</span>
+        <div class="seg sizes-seg" id="sizes" role="radiogroup" aria-labelledby="sizes-lab"></div>
+        <span id="axis-key" class="axis-key">From lip / drop (mm)</span>
+        <dl class="readout" id="readout" aria-live="polite"></dl>
+        <p class="only" id="size-only" hidden>Drawn for the 6 L bottle only</p>
+      </div>
+      <div class="seg mode" id="mode" role="group" aria-label="Scene" hidden>
+        <button type="button" data-mode="assembled" aria-pressed="true">Assembled</button>
+        <button type="button" data-mode="packed" aria-pressed="false">Packed</button>
+      </div>
+    </div>
+    <div class="picker">
+      <button type="button" class="nudge prev" id="designs-prev" aria-label="Scroll designs left" hidden>‹</button>
+      <ol id="designs" class="designs" aria-label="Designs"></ol>
+      <button type="button" class="nudge next" id="designs-next" aria-label="Scroll designs right" hidden>›</button>
+    </div>
+  </footer>
+
+  <script type="module" src="/src/forms/main.ts"></script>
+</body>
+</html>

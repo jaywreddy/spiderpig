@@ -1,0 +1,99 @@
+/* fork.html, on forms.css's tokens and chrome: the step caption, the case readout, the
+   transport and the step list. */
+
+.mast .sub { color: var(--ink-2); }
+
+.fork .caption { max-width: min(38ch, 40%); }
+.fork .caption .count {
+  margin: 0 0 6px;
+  font: 500 0.75rem/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--signal);
+}
+.fork .caption h2 { transition: opacity var(--dur) ease; }
+.fork .caption .note { display: block; font-size: 0.9375rem; color: var(--ink-2); max-width: 44ch; }
+
+.case {
+  margin: 0; text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.case dt { font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+.case .axes { letter-spacing: 0; text-transform: none; font-family: var(--num); margin-left: 4px; }
+.case dd { margin: 4px 0 0; font: 500 1.0625rem/1.1 var(--num); color: var(--ink); }
+.case[hidden] { display: none; }
+
+/* transport: ‹ Play › */
+.fork .scrub { grid-template-columns: auto minmax(0, 1fr) 4.5em; }
+.transport { display: flex; align-items: center; gap: 4px; }
+.nav {
+  appearance: none; border: 0; background: transparent; cursor: pointer;
+  width: 36px; height: 36px; border-radius: 999px;
+  font: 400 1.5rem/1 var(--serif); color: var(--ink);
+  transition: color var(--dur) ease, background-color var(--dur) ease, transform var(--dur) ease;
+}
+.nav:hover:not(:disabled) { background: var(--paper-2); color: var(--signal); }
+.nav:active:not(:disabled) { transform: translateY(1px); }
+.nav:disabled { opacity: 0.3; cursor: not-allowed; }
+#pos-out { font: 500 1.125rem/1 var(--num); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* the track: steps as notches, filled up to where we are */
+.fork .range input {
+  appearance: none; -webkit-appearance: none; background: transparent; height: 28px;
+}
+.fork .range input::-webkit-slider-runnable-track {
+  height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--ink) var(--fill, 0%), var(--rule) var(--fill, 0%));
+}
+.fork .range input::-moz-range-track { height: 3px; border-radius: 2px; background: var(--rule); }
+.fork .range input::-moz-range-progress { height: 3px; border-radius: 2px; background: var(--ink); }
+.fork .range input::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--ink); cursor: grab;
+}
+.fork .range input::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--paper); border: 2px solid var(--ink); cursor: grab;
+}
+
+/* the steps */
+.steps {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(132px, 1fr);
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.steps li { scroll-snap-align: start; min-width: 0; }
+.steps li + li .step { border-left: 1px solid var(--rule); }
+.step {
+  appearance: none; width: 100%; height: 100%; text-align: left; cursor: pointer;
+  background: transparent; color: var(--ink-2); border: 0; font: inherit;
+  padding: 10px 14px; display: grid; gap: 4px; align-content: start;
+  box-shadow: inset 0 2px 0 var(--rule);
+  transition: color var(--dur) ease, box-shadow var(--dur) ease, background-color var(--dur) ease;
+}
+.step:hover { color: var(--ink); background: var(--paper-2); }
+.step .num { font: 500 0.75rem/1 var(--num); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.step .name { font: 400 1rem/1.2 var(--serif); color: var(--ink); overflow-wrap: break-word; }
+.step.done { box-shadow: inset 0 2px 0 var(--ink-2); }
+.step[aria-current="step"] { box-shadow: inset 0 2px 0 var(--signal); color: var(--ink); }
+.step[aria-current="step"] .num { color: var(--signal); }
+.step:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+@media (max-width: 720px) {
+  .mast .sub { display: none; }
+  .fork .caption { max-width: calc(100% - 2 * var(--pad)); }
+  .fork .caption h2 { font-size: 1.5rem; }
+  .fork .caption .note { font-size: 0.8125rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .fork .tools { flex-direction: row; align-items: flex-end; justify-content: space-between; bottom: 8px; top: auto; gap: 8px; }
+  .fork .case { text-align: right; }
+  .fork .case dd { font-size: 0.875rem; }
+  body.fork #stage { top: 0; height: 100%; }
+  .steps { grid-auto-columns: minmax(40%, 1fr); }
+  .step { padding: 8px 12px; }
+  .step .name { font-size: 0.9375rem; }
+  .fork .scrub { gap: 8px; grid-template-columns: auto minmax(0, 1fr) 3.4em; }
+  #pos-out { font-size: 0.9375rem; }
+}
+
+@media (max-height: 650px) and (max-width: 720px) {
+  .fork .caption .note { display: none; }
+}

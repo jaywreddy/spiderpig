@@ -5413,3 +5413,63 @@ to evaluate is a real mouth-axis hinge with a hand-driven screw. Preserve
 the 6 L design case in any checks. A steel price reference does not change
 the structural material preference. Require a complete cost check before
 any detailed build. No production part changed.
+
+### 2026-12-13 — Single-sheet pourer and stock drive hardware
+
+The $300 study allows stock steel drive parts and fasteners. A real lip
+pivot and an outboard hand screw replace the metal linkage and gearbox.
+The [plywood candidate](pourer/budget.md) uses one sheet for the base,
+both continuous towers, tray, wheel, fork and guards. The [drawing](pourer/panel.html)
+shows the drive exposed and covered, the sweep, the blank layout and cost.
+The [cash worksheet](pourer/target.csv) includes allowances. This remains a
+prototype study. It does not change the existing products or their orders.
+
+The original vertical screw fouled the table. A short horizontal arm missed
+the stiffness target. The deeper arm and the revised cheek edges clear the
+modeled envelope with the 6 L bottle. The drive needs about 81 crank turns.
+The final hand sweep moved the screw 25 mm farther out. The increased
+eccentricity needs a bonded doubler from the drive panel offcut. A funnel
+75 mm forward of the mouth addresses the sample stream trajectories.
+The estimated moving mass led to a heavier 7.8 kg tray load case. Verify
+the two-way jam release, automatic catch, local stops, guarding, stiffness,
+actual weights and complete delivered price before a loaded build.
+
+### 2026-12-13 — Open plywood variants in the decanter viewer
+
+The [four design studies](pourer/forms/README.md) keep the 6 L bottle,
+receiver and lip coordinates shared. Orbit and Pantograph draw on the
+registered hinge and virtual hinge programs. Relay takes a single
+parallelogram down to the screw at the base. Crescent keeps the direct
+screw and arch. Two design critiques and engineering and integration
+checks led to a lower tray rail, distinctive pivot faces, more compact
+drive, revised foot brace and a common-angle 3D comparison.
+
+The two screw candidates nominally fit the $300 ceiling using two
+project panels. Prices and core quality are open. The two historic
+rotary forms need separate drive and brake work. Wood figures are
+net modeled volumes. The reductions in tip resistance remain important.
+No production profile, gearbox selection or ordering data changed.
+
+### 2026-12-14 — Open tip, movable supports and packing
+
+The [open-tip comparison](pourer/forms/OPEN-TIP.md) keeps Relay's low
+drive for Reed and Fork and Orbit's wheel for Loop. Reed and Loop use
+the same two body seats at five indexed settings. Fork keeps a shallow
+neck support, with a runback risk when the tray returns. The old and
+new geometry are selectable side by side. The two independent visual
+reviews favored Loop and Fork. The first water test should use Reed.
+
+Packing leaves the side linkages pinned and releases the two supports
+and heel. Moving the Loop bearing outward cleared the small bottle seat.
+The 200 mm catch has a fast-stream limit in the point-trajectory study.
+There is no loaded, certified or fully priced redesign here.
+
+### 2026-12-14 — Fork Travel
+
+The [assembly study](pourer/forms/FORK-TRAVEL.md) keeps the mechanism pinned
+to two runner-mounted sides. Three supports and two bridges travel on the
+plain side. A level service position, different inner and outer rib cuts and
+guided release slots address screw access. A slimmer blade and a wider flare
+improve the drip screen. All five profiles need positive shoulder retention.
+The checked supplier subset is $1,440.19. The $300 cap remains in effect.
+Keep this a study pending physical tests, drive detailing and a cost redesign.

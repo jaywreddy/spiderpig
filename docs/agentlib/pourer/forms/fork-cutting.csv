@@ -1,0 +1,40 @@
+profile_id,part,mm_w,mm_h,SendCutSend material,qty quoted,subtotal_USD,scope,date
+F01,X – K,354.975,47.983,9 mm Baltic birch,2,24.12,Profile only. Drilling and finishing extra.,2026-12-14
+F02,Lower bell,233.265,244.174,9 mm Baltic birch,2,42.32,Profile only. Drilling and finishing extra.,2026-12-14
+F03,Hinge tower,402.956,566.956,9 mm Baltic birch,2,90.72,Profile only. Drilling and finishing extra.,2026-12-14
+F04,Bow frame,411.918,566.965,9 mm Baltic birch,2,92.02,Profile only. Drilling and finishing extra.,2026-12-14
+F05,Nut cheek,72.0,110.0,9 mm Baltic birch,4,22.08,Profile only. Drilling and finishing extra.,2026-12-14
+F06,Swivel nut,52.0,46.0,9 mm Baltic birch,12,29.76,Six plies per block. Bore and pocket swivel and thrust parts separately.,2026-12-14
+F07,Thrust mount,69.986,83.988,9 mm Baltic birch,4,16.60,Profile only. Drilling and finishing extra.,2026-12-14
+F08,Thrust cap,69.986,83.995,9 mm Baltic birch,2,10.10,Profile only. Drilling and finishing extra.,2026-12-14
+F09,Handwheel,72.0,72.0,9 mm Baltic birch,2,9.46,Profile only. Drilling and finishing extra.,2026-12-14
+F10,Handwheel,92.0,92.0,9 mm Baltic birch,2,12.98,Profile only. Drilling and finishing extra.,2026-12-14
+F11,Bearing land,62.0,62.0,9 mm Baltic birch,4,14.76,Profile only. Drilling and finishing extra.,2026-12-14
+F12,Bearing land,52.0,52.0,9 mm Baltic birch,2,6.56,Profile only. Drilling and finishing extra.,2026-12-14
+F13,Lip bearing,70.0,70.0,9 mm Baltic birch,2,9.16,Profile only. Drilling and finishing extra.,2026-12-14
+F14,Rear V,262.0,52.0,9 mm Baltic birch,4,36.96,Profile only. Drilling and finishing extra.,2026-12-14
+F15,Heel rest,100.0,262.0,9 mm Baltic birch,2,33.38,Slot locally for the bridle. Fit cross dowels.,2026-12-14
+F16,Inner rib idle,631.969,164.906,9 mm Baltic birch,1,58.82,Repriced at one. Mate with the corresponding F38 or F39.,2026-12-14
+F17,Inner rib drive,631.969,164.906,9 mm Baltic birch,1,59.58,Repriced at one. Mate with the corresponding F38 or F39.,2026-12-14
+F18,Neck blade,262.0,37.0,9 mm Baltic birch,2,18.64,Thin centre. Laminate F31 only at its ends.,2026-12-14
+F19,Idle runner,129.0,708.0,9 mm Baltic birch,2,81.70,Profile only. Drilling and finishing extra.,2026-12-14
+F20,Drive runner,158.0,708.0,9 mm Baltic birch,2,92.78,Profile only. Drilling and finishing extra.,2026-12-14
+F21,Landing bridge,219.968,323.987,9 mm Baltic birch,2,48.96,Profile only. Drilling and finishing extra.,2026-12-14
+F22,Stretcher bridge,324.0,64.0,9 mm Baltic birch,2,29.58,Profile only. Drilling and finishing extra.,2026-12-14
+F23,Sole,380.0,47.0,9 mm Baltic birch,2,28.24,Profile only. Drilling and finishing extra.,2026-12-14
+F24,Sole,286.0,47.0,9 mm Baltic birch,2,22.56,Profile only. Drilling and finishing extra.,2026-12-14
+F25,Inner haunch,25.0,84.0,9 mm Baltic birch,2,,Unavailable. Make locally from F33.,2026-12-14
+F26,Haunch,42.0,40.0,9 mm Baltic birch,2,,Unavailable. Make locally from F33.,2026-12-14
+F27,Haunch,42.0,65.0,9 mm Baltic birch,4,11.60,Profile only. Drilling and finishing extra.,2026-12-14
+F28,Bridge,40.0,58.0,9 mm Baltic birch,2,6.24,Profile only. Drilling and finishing extra.,2026-12-14
+F29,Thrust bridge,32.0,66.0,9 mm Baltic birch,2,6.24,Profile only. Drilling and finishing extra.,2026-12-14
+F30,Cover cleat,24.0,22.0,9 mm Baltic birch,4,,Unavailable. Make locally from F33.,2026-12-14
+F31,Neck ear,42.0,37.0,9 mm Baltic birch,4,,Unavailable. Make locally from F33.,2026-12-14
+F32,Saddle and heel keys,14.0,12.0,9 mm Baltic birch,6,,Unavailable. Make locally from F33. Six keys planed to 8 mm.,2026-12-14
+F33,Small-part blanks,200.0,150.0,9 mm Baltic birch,2,36.14,Two stock blanks for the five unavailable profiles.,2026-12-14
+F34,Clear face,473.0,184.0,3 mm clear acrylic,1,28.90,Recheck thicker guard and trim its returns. Viewer shows 2 mm.,2026-12-14
+F35,Lower return,471.0,94.0,3 mm clear acrylic,1,17.96,Recheck thicker guard and trim its returns. Viewer shows 2 mm.,2026-12-14
+F36,Upper return,471.0,106.0,3 mm clear acrylic,1,19.77,Recheck thicker guard and trim its returns. Viewer shows 2 mm.,2026-12-14
+F37,Shield end,117.0,180.0,3 mm clear acrylic,1,10.12,Recheck thicker guard and trim its returns. Viewer shows 2 mm.,2026-12-14
+F38,Outer rib idle,631.969,164.906,9 mm Baltic birch,1,56.41,Substitutes the second full-depth mortise layer. Recess the heads locally.,2026-12-14
+F39,Outer rib drive,631.969,164.906,9 mm Baltic birch,1,57.17,Substitutes the second full-depth mortise layer. Recess the heads locally.,2026-12-14

@@ -8,7 +8,7 @@ UV_PROJECT_ENVIRONMENT = ".venv"
 
 [tasks.view]
 description = "Dev: FastAPI + Vite with HMR (per-worktree ports; URL in the banner)"
-depends     = ["viewer-install"]
+depends     = ["viewer-install", "cradle-forms-data", "fork-data"]
 run         = "uv run python -m spiderpig.tools.dev"
 
 [tasks.viewer-install]
@@ -22,12 +22,13 @@ outputs     = ["node_modules/.package-lock.json"]
 
 [tasks.viewer-dev]
 description = "Vite dev server only"
+depends     = ["cradle-forms-data", "fork-data"]
 dir         = "{{config_root}}/viewer"
 run         = "npm run dev"
 
 [tasks.viewer-build]
 description = "Build the viewer into spiderpig/viewer/dist (package data: what `spiderpig view` serves)"
-depends     = ["viewer-install"]
+depends     = ["viewer-install", "cradle-forms-data", "fork-data"]
 dir         = "{{config_root}}/viewer"
 run         = "npm run build"
 
@@ -43,6 +44,54 @@ run         = "uv run python -m spiderpig.cli build"
 description = "Cradle B quotes and material trials (-- --rate, --birch or --acrylic)"
 run         = "uv run python -m spiderpig.cradle_study"
 env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
+
+[tasks."fork-mounts"]
+description = "Screen the five Fork bottle mounts and the shoulder restraint"
+run         = "uv run python -m spiderpig.fork_mounts"
+
+[tasks."fork-kit"]
+description = "Build Fork Travel, quote profiles, checked case and setup sequence"
+run         = "uv run python -m spiderpig.fork_travel"
+
+[tasks."fork-page"]
+description = "Export Fork Travel as a standalone assembly viewer"
+depends     = ["viewer-install", "fork-data"]
+dir         = "{{config_root}}/viewer"
+run         = "node fork-export.mjs && node forms-export.mjs travel"
+
+[tasks."fork-data"]
+description = "Regenerate Fork assembly data when inputs change"
+sources     = ["spiderpig/fork*.py", "spiderpig/cradle_forms*.py", "spiderpig/cradle_fittings.py", "spiderpig/cradle_budget*.py", "spiderpig/linkages/decanters.py"]
+outputs     = ["viewer/public/fork.json", "viewer/public/fork-sizes.json"]
+run         = "uv run python -m spiderpig.fork_travel --scene"
+
+[tasks."cradle-forms-page"]
+description = "Save the offline 3D pourer switcher in build/forms/pourer.html"
+depends     = ["viewer-install", "cradle-forms-data", "fork-data"]
+dir         = "{{config_root}}/viewer"
+run         = "node forms-export.mjs"
+
+[tasks."cradle-forms-data"]
+description = "Regenerate the open-frame studies when source profiles or kinematics change"
+sources     = ["spiderpig/cradle_fittings.py", "spiderpig/cradle_forms*.py", "spiderpig/cradle_budget*.py", "spiderpig/linkages/decanters.py", "spiderpig/linkage/*.py", "docs/agentlib/pourer/target.csv"]
+outputs     = ["viewer/public/pourer-forms.json"]
+run         = "uv run python -m spiderpig.cradle_forms"
+
+[tasks."cradle-forms-stock"]
+description = "Nest open-frame pourer shapes and verify stock usage"
+run         = "uv run python -m spiderpig.cradle_forms_stock"
+
+[tasks."cradle-forms"]
+description = "Build the adjustable and reference pourer concepts for the design viewer"
+run         = "uv run python -m spiderpig.cradle_forms"
+
+[tasks."cradle-budget"]
+description = "Price and screen the single-sheet hand-cranked pourer"
+run         = "uv run python -m spiderpig.cradle_budget"
+
+[tasks."cradle-budget-drive"]
+description = "Compare the original push and pull screw trials for the pourer"
+run         = "uv run python -m spiderpig.cradle_budget_drive"
 
 [tasks."cradle-skins"]
 description = "A second acrylic skin on B's strut O2-O as an isolated strip: connectors vs the composite bound -> build/acrylic/skins/"
@@ -96,7 +145,7 @@ run         = "uv run pytest -p no:warnings -m 'not slow and not e2e' -n 4 --dis
 
 [tasks."test-cradle"]
 description = "Fast decanting cradle and material study tests (docs/agentlib/TESTING.md, Chunks)"
-run         = "uv run pytest tests/test_cradle.py tests/test_cradle_study.py tests/test_cradle_skins.py tests/test_cradle_mounts.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
+run         = "uv run pytest tests/test_cradle.py tests/test_cradle_study.py tests/test_cradle_skins.py tests/test_cradle_mounts.py tests/test_cradle_budget*.py tests/test_cradle_forms*.py tests/test_cradle_fittings.py tests/test_fork*.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
 
 # The module tiers (docs/agentlib/TESTING.md): -m "<module> and not slow and not e2e" -n 4,
 # on the fabrication cache (tests/cache.py); pass pytest args after --.

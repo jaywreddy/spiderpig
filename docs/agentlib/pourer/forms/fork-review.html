@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fork Travel · packing and fit</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:var(--foreground,#302b24);font:14px/1.4 var(--font-sans,system-ui,sans-serif)}
+main{margin:auto;max-width:850px}nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+button{background:transparent;border:1px solid var(--border,#bab4a9);color:inherit;font:inherit;line-height:1.2;border-radius:20px;cursor:pointer;padding:7px 13px}
+button[aria-pressed=true]{color:var(--background,#fff);background:var(--foreground,#302b24);border-color:transparent}
+nav span{margin-left:auto;color:var(--muted-foreground,#736652);font:12px var(--font-mono,monospace)}
+section:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px 14px}
+figure{margin:0;min-width:0}
+img{display:block;width:100%;border-radius:var(--radius,10px)}
+figcaption{margin-top:9px;font-weight:600;font-size:15px;letter-spacing:-.02em}b{font:12px var(--font-mono,monospace);color:var(--muted-foreground,#706154);margin-right:8px}
+p{font-size:13px;line-height:1.45;margin:3px 0 0;color:var(--muted-foreground,#625648)}
+#fit{grid-template-columns:1fr}
+#fit nav{margin:0}
+#fit img{max-height:357px;object-fit:cover;object-position:50% 55%}
+#fit img[hidden]{display:none}
+#fit figure{background:#f3eee3;border-radius:var(--radius,10px);overflow:hidden}
+#fit figure img{margin:auto;width:100%;max-width:570px}
+#numbers{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:18px;font-variant-numeric:tabular-nums}
+#numbers small{display:block;font-size:12px;color:var(--muted-foreground,#706154)}
+@media(max-width:560px){nav span{width:100%;margin:4px 0 0}button{padding:6px 10px;font-size:13px}section:not([hidden]){gap:12px 10px}figcaption{font-size:14px}b{display:block;margin-bottom:2px}p{font-size:12px}#fit nav{gap:5px}#fit nav button{font-size:12px}#numbers{font-size:16px}}
+</style></head>
+<body><main>
+<nav id="modes" aria-label="Review">
+<button aria-pressed="true">Pack down</button><button aria-pressed="false">Inside the case</button><button aria-pressed="false">Bottle fit</button><span>750 × 850 × 320 mm inside</span>
+</nav>
+<section>
+<figure><img src="fork/s3.webp" alt="Tray at level with three dark wooden supports lifted clear of the pale ribs"><figcaption><b>01</b>Release the tray</figcaption><p>Unload, pin at level and support the bars. Remove six screws. Loosen four knobs and slide each runner out 10 mm.</p></figure>
+<figure><img src="fork/s5.webp" alt="Drive side at left, five pieces bound against the plain side at right"><figcaption><b>02</b>Make two bundles</figcaption><p>Lift out the three bars. Pin both ribs at −50°, remove both bridges and strap all five pieces to the plain side.</p></figure>
+<figure><img src="fork/s6.webp" alt="Two bundles lying flat facing opposite directions"><figcaption><b>03</b>Lay the sides flat</figcaption><p>Keep the screw and guard facing up. Turn the plain half end for end, with its wrap underneath.</p></figure>
+<figure><img src="fork/s7.webp" alt="The drive is in the box with the second frame suspended above it"><figcaption><b>04</b>Lower onto the supports</figcaption><p>Load the drive first. The upper runner rests along the opposite wall. Keep weight off the screw and cover.</p></figure>
+</section>
+<section hidden>
+<figure><img src="fork/s0.webp" alt="Assembled Fork with a 6 L Champagne bottle"><figcaption><b>A</b>Leave the linkage intact</figcaption><p>The screw, wheel, cover and four-bar travel together. Remove the bottle, funnel and receiver.</p></figure>
+<figure><img src="fork/top6.webp" alt="Top view of each frame laid down separately"><figcaption><b>B</b>Opposite runners</figcaption><p>Rotate the second side 180° in plan. The larger drive housing needs its own space.</p></figure>
+<figure><img src="fork/top8.webp" alt="Top view through the lid showing the offset"><figcaption><b>C</b>Stagger the layers</figcaption><p>The model leaves 16 mm between the two bundles. Allow for the actual pin ends, webbing and padding.</p></figure>
+<figure><img src="fork/s9.webp" alt="Closed blue case with a clear lid"><figcaption><b>D</b>Check the lid</figcaption><p>The modeled lid gap is 29 mm. The 204 L case carries one set of fittings. Test a physical mock-up before travel.</p></figure>
+</section>
+<section hidden id="fit">
+<nav id="sizes" aria-label="Bottle profile">
+<button aria-pressed="true">750 mL</button><button aria-pressed="false">1.5 L</button><button aria-pressed="false">3 L</button><button aria-pressed="false">6 L Bordeaux</button><button aria-pressed="false">6 L Champagne</button>
+</nav>
+<figure>
+<img src="fork/standard.webp" alt="750 mL bottle in the front of the tray">
+<img hidden src="fork/magnum.webp" alt="1.5 L bottle">
+<img hidden src="fork/jeroboam.webp" alt="3 L bottle">
+<img hidden src="fork/imperial.webp" alt="6 L Bordeaux">
+<img hidden src="fork/methuselah.webp" alt="6 L Champagne">
+</figure>
+<div id="numbers" aria-live="polite"></div>
+<div><p>All distances in mm. Measure rear saddle, heel and collar from the lip. The neck saddle stays 61 mm back. Adjust its depth below the bottle axis.</p><p id="issue"></p></div>
+</section>
+</main><script>
+const settings=[
+[20.1,225,302.5,'78–92','Shape the liner to the neck taper. Runback can pass within 3.3 mm of the collar.'],
+[20.2,260,358,'109.5–124.5','The modeled outline holds 1.39 L at rest. Check the actual magnum before loading.'],
+[24.3,345,472,'137–151','At rest near 55% full, the neck can lift slightly. The straps must keep it seated.'],
+[29.5,370,495,'115–129','Check the tapered neck and the 1.1 mm gap from a returning drop to the blade.'],
+[30,440,573,'167–181','The pad covers 46% of the modeled standing ring. Check the punt and heel contact.']
+];
+function bind(id,cb){let btns=[...document.querySelectorAll('#'+id+' button')];btns.forEach((b,i)=>b.onclick=()=>{btns.forEach((a,j)=>a.setAttribute('aria-pressed',i===j));cb(i)});cb(0)}
+bind('modes',i=>document.querySelectorAll('main>section').forEach((s,n)=>s.hidden=n!==i));
+bind('sizes',i=>{document.querySelectorAll('#fit img').forEach((im,n)=>im.hidden=n!==i);let row=settings[i];document.getElementById('numbers').innerHTML=['Neck depth','Rear saddle','Heel stop','Shoulder collar'].map((s,n)=>'<div><small>'+s+'</small>'+row[n]+'</div>').join('');document.getElementById('issue').textContent=row[4]});
+</script></body></html>
