@@ -22,7 +22,7 @@ from spiderpig import cradle_forms_stock as stock
 from spiderpig import fork_mounts as mounts
 
 OUT = Path("build/fork")
-PUBLIC = Path("viewer/public/fork.json")
+PUBLIC = Path("viewer/public/fork-travel.json")
 PARK = -50
 # Front has the larger, rounded receiver platform. Keys and slots are match-drilled.
 TIES = [("landing", -72, 110), ("stretcher", 440, 32)]

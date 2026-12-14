@@ -314,6 +314,7 @@ thickness glued up, and the inner frame skin carries 2.1 times the lip load
 ## Reproduce
 
 Run `mise run fork-kit` for the wood STEP, study profiles and case measurements,
-`mise run fork-page` for both standalone 3D views and `mise run fork-mounts`
-for the load and clearance report. Use the two HTML files together offline.
+`mise run fork-page` for the merged assembly and the Travel bottle settings
+and `mise run fork-mounts` for the load and clearance report. Open
+`fork.html?design=travel` in the development viewer for the original ten Travel steps.
 The STEP contains wood only at +16°. The DXFs are quote profiles in millimeters.

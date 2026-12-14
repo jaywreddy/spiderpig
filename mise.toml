@@ -70,16 +70,24 @@ description = "Build Fork Travel, quote profiles, checked case and setup sequenc
 run         = "uv run python -m spiderpig.fork_travel"
 
 [tasks."fork-page"]
-description = "Export Fork Travel as a standalone assembly viewer"
+description = "Export merged Fork assembly and the five Travel bottle settings as offline pages"
 depends     = ["viewer-install", "fork-data"]
 dir         = "{{config_root}}/viewer"
 run         = "node fork-export.mjs && node forms-export.mjs travel"
 
+[tasks."fork-plates"]
+description = "Shoot merged Fork stills from the offline page (-- --plates hero,drive --theme light)"
+depends     = ["fork-page"]
+run         = "uv run python -m spiderpig.fork_merged_render --strict"
+
 [tasks."fork-data"]
-description = "Regenerate Fork assembly data when inputs change"
-sources     = ["spiderpig/fork*.py", "spiderpig/cradle_forms*.py", "spiderpig/cradle_fittings.py", "spiderpig/cradle_budget*.py", "spiderpig/linkages/decanters.py"]
-outputs     = ["viewer/public/fork.json", "viewer/public/fork-sizes.json"]
-run         = "uv run python -m spiderpig.fork_travel --scene"
+description = "Rebuild merged assembly and keep the Travel reference data separate"
+sources     = ["spiderpig/fork*.py", "spiderpig/cradle_forms*.py", "spiderpig/cradle_fittings.py", "spiderpig/cradle_budget*.py", "spiderpig/linkages/decanters.py", "docs/agentlib/pourer/forms/merged/hardware.csv"]
+outputs     = ["viewer/public/fork.json", "viewer/public/fork-travel.json", "viewer/public/fork-sizes.json"]
+run         = """
+uv run python -m spiderpig.fork_travel --scene
+uv run python -m spiderpig.fork_merged_scene --module spiderpig.fork_merged --output viewer/public/fork.json
+"""
 
 [tasks."cradle-forms-page"]
 description = "Save the offline 3D pourer switcher in build/forms/pourer.html"

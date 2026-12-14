@@ -203,8 +203,10 @@ async function plate(data: ForkData, id: string): Promise<void> {
   document.body.dataset.plate = 'ready';
 }
 
-const plateId = new URLSearchParams(location.search).get('plate');
-loadFork(`${import.meta.env.BASE_URL}fork.json`)
+const params = new URLSearchParams(location.search);
+const plateId = params.get('plate');
+const scene = params.get('design') === 'travel' ? 'fork-travel.json' : 'fork.json';
+loadFork(`${import.meta.env.BASE_URL}${scene}`)
   .then((data) => (plateId ? plate(data, plateId) : start(data)))
   .catch((e: unknown) => {
     console.error(e);
