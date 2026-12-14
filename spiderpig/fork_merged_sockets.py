@@ -3,7 +3,7 @@
 `fork_merged_checks` counts three rows on glue in tension: the ties' tenon withdrawal,
 the mount stack's peel under the inner thrust pin and the nut cheek's peel under the inner
 swivel pin. The geometry now has mechanical restraints for each (column bolts, through
-tenons, pins in blind pockets, the outer swivel boss). This module asks what actually holds
+tenons, pins in blind pockets). This module asks what actually holds
 each face, from the geometry and the same loads, and gives rows to replace the bond rows
 only where a mechanical path carries the load with no glue in tension.
 
@@ -20,15 +20,25 @@ share of their socket pressure) must be carried by:
   at 0.66 proof on the tensile stress area), the carriage head on the shoe face less the
   square-neck pocket, and the fender washer on the frame face, both at the 5 MPa clamped
   face rating;
-- the O2 bolt and its spacer stack: either sense, on its washer at the face rating;
-- the frame face under the mount stack: compression only, anywhere in the mount outline
-  eroded by 5 mm.
+- the O2 bolt: tension only (head on the drive plate, nut on the post's inner ply; in
+  compression the load would run through the rotating bell stack and its play), the least
+  of the Grade 8 steel, the head washer on the plate face and the piece under the nut on
+  the post's inner ply around its 16 mm O2 clearance hole (the scene's own nut-end order:
+  `fork_merged_scene_hw.pivots`), both at the face rating;
+- the frame face under the mount stack: compression only, on square patches of the
+  backed contact (the mount stack's bottom ply on the frame, both with their holes, less
+  the tie mortises and the column bolt holes), each patch's force at its centroid capped by
+  its own area at the face rating (a piecewise-uniform pressure: a real lower-bound state,
+  not a point reaction).
 
 The six equilibrium equations per pose leave the supports statically indeterminate. The row
 is a plastic lower bound (a linear program: the least uniform utilisation of every support
 for which an equilibrium state exists). Every support is ductile (steel yield, wood
 crushing under a face), and by the lower-bound theorem a preload is a self-stress that does
-not change the collapse load. The preload itself is a separate row (declared, provisional).
+not change the collapse load. The preload itself is a separate row (declared, provisional,
+never a backing row). The shoulder pads' area is a ply thickness deep: the column is also
+solved with the pads at the minimum (`@tol`, 11.44 mm) and the selected stock
+(`@selected stock`, 11.95 mm) sheet.
 
 Nut cheek (`seat_rows`): with no bond credit the cheek is still pinned to the lower bell by
 the fork block's tenons, which run through the cheek and the bell (24 mm socket). The inner
@@ -36,30 +46,28 @@ swivel pin's whole lever-side force is put on the cheek (an upper bound for the 
 carried to the two tenons as a rigid pair, on the mortise walls at the worst eccentricity
 (the resultant at a cheek face: 4x the mean pressure), the tenons in rolling shear between
 the cheek and the bell, the cheek's own section between pin and tenons (`fork_thin`'s cut
-sweep). The tenon fit (0.3 mm) means the path engages after at most that slip, so the face
+sweep). The across-width tenon fit is 0.3 mm. The face
 bond's shear (rated) keeps the seats aligned in service and this path is the fallback.
 
-Swivel-out boss: nothing but its bond holds the boss (no tenon, nothing on its outer face).
-The rows check the outer swivel pin on the outer bell alone (the boss carries nothing), so
-the seat survives the boss letting go. The boss stays the pin's outward keeper, on glue.
+The integral 7 mm blind pocket at swivel-out is assessed using the actual pin span
+and bearing depths by fork_merged_checks.trunnion_rows.
 
-Fork block outer tenons (`fork_cap`): the checks' 1.147 row recomputed, and the same row
-with the outer tenons run 12 mm further through a fork cap ply on the outer bell's outer
-face (z 334-346, the boss's z), with its clearance to the world-fixed cap and drive plate
-swept over every pose.
+The seat rows are the envelope over every split (`SPLITS`) and both cheek shares (the
+trunnion rows' elastic split, and the whole lever force with its resultant at a face).
+
+Fork block tenons (`fork_tenon_rows`): the end walls, independently of the checks' split.
 
 API: `rows(v, case, d, op_by)` -> [checks.Row] (op_by as `fork_merged_checks.evaluate`
-builds it), `all_rows(v)`, `replacements(v)`, `holds(v)`, `fork_cap(v)`, `report(v)`.
+builds it), `all_rows(v)`, `replacements(v)`, `holds(v)`, `report(v)`.
 """
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 from scipy.optimize import linprog
 from shapely import LineString, Point, Polygon, box
-from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
 from spiderpig import fork_merged_checks as mc
@@ -73,10 +81,16 @@ CARRIAGE = {"d": 0.25 * IN, "As": 0.0318 * IN**2, "head": 0.563 * IN, "grade": "
                     "unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2)"}
 FENDER = {"od": 1.0 * IN, "id": 0.3125 * IN,
           "spec": "1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)"}
-O2_WASHER = (27.0, 13.5)          # 1/2 in SAE washer, as `fork_merged_checks.plate_rows`
+# 1/2 in SAE washer (ASME B18.22.1 narrow): 1.062 in OD -0.007, 0.531 in hole +0.015;
+# the smallest face in the lot
+O2_WASHER = ((1.062 - 0.007) * IN, (0.531 + 0.015) * IN)
+O2_SPACER = (19.05 - 0.13, 12.93)  # 3/4 OD aluminium spacer, OD less a turned tolerance
+O2_BOLT = {"As": 0.1419 * IN**2, "grade": "G8",
+           "spec": "1/2-13 Grade 8 (tensile stress area 0.1419 in2)"}
+SPACER_ALLOW = 0.66 * 145.0        # MPa: unknown aluminium, 6063-T5 yield taken
 SNUG_N = 400.0                    # declared seating preload per column bolt (provisional)
-FRAME_ERODE = 5.0                 # mm: the frame-face compression zone kept off the edge
-FORK_CAP_T = 12.0
+SELECTED_MIN = 11.95               # below this, reject the stock for this build
+FRAME_CELL = 10.0                 # mm: the frame-face patches' square
 
 
 def _cases():
@@ -96,8 +110,8 @@ def shoulder_pads(v, d):
     m = _geom()
     tie = m.tie()
     s0, s1 = m.TIE["span"]
-    mount = d.get("mount_poly") or m.mount()
-    cap = d.get("cap_poly") or mount
+    mount = cast(Polygon, d.get("mount_poly") or m.mount())
+    cap = cast(Polygon, d.get("cap_poly") or mount)
     out = []
     for name, (y0, y1) in zip(("lower", "upper"), m.TIE["y"], strict=True):
         faces = {}
@@ -147,12 +161,13 @@ def head_face(v, d, j):
     x, y = cb["at"]
     hw = cb.get("head_washer")
     if hw:
-        disc = Point(x, y).buffer(hw[0] / 2, 256).difference(
-            Point(x, y).buffer(hw[1] / 2, 256))
+        # Bolt Depot #2978. Allow the smallest OD and largest bore in the lot.
+        disc = Point(x, y).buffer(min(hw[0], 0.805 * IN) / 2, 256).difference(
+            Point(x, y).buffer(max(hw[1], 0.421 * IN) / 2, 256))
     else:
         disc = Point(x, y).buffer(CARRIAGE["head"] / 2, 256)
     pocket = m.column_bolt_necks()[j].poly
-    shoe = (d.get("outer_doubler") or {}).get("poly") or m.shoe()
+    shoe = cast(Polygon, (d.get("outer_doubler") or {}).get("poly") or m.shoe())
     face = disc.difference(pocket).intersection(Polygon(shoe.exterior))
     return float(face.area)
 
@@ -168,17 +183,61 @@ def fender_face(v, d, j):
     return float(ring.area)
 
 
-def _o2_washer():
-    od, idia = O2_WASHER
-    return math.pi / 4 * (od**2 - idia**2)
-
-
-def frame_hull(d):
+def frame_contact(v, d):
+    """Where the mount stack bears on the frame: its bottom ply (with its holes) on the
+    frame's face (with its holes), less the tie mortises and the column bolt holes."""
     m = _geom()
     mount = d.get("mount_poly") or m.mount()
-    core = Polygon(mount.exterior).buffer(-FRAME_ERODE)
-    hull = np.array(core.convex_hull.exterior.coords)[:-1]
-    return hull, float(Polygon(mount.exterior).area)
+    frame = mc._profile_poly(v, "frame-b")
+    if frame is None:
+        frame = v.shapes.get("frame")
+    region = mount if frame is None else mount.intersection(frame)
+    return region.difference(unary_union(list(m.tie_mortises()) + m.column_bolt_holes()))
+
+
+def frame_patches(v, d, cell=FRAME_CELL):
+    """The backed contact cut into `cell` squares: (centroids (n, 2), areas (n,))."""
+    region = frame_contact(v, d)
+    x0, y0, x1, y1 = region.bounds
+    pts, areas = [], []
+    for x in np.arange(x0, x1, cell):
+        for y in np.arange(y0, y1, cell):
+            piece = region.intersection(box(x, y, x + cell, y + cell))
+            if piece.area > 1e-3 * cell**2:
+                pts.append(piece.centroid.coords[0])
+                areas.append(piece.area)
+    return np.array(pts, float), np.array(areas, float)
+
+
+def _ring(xy, od, idia):
+    return Point(*xy).buffer(od / 2, 256).difference(Point(*xy).buffer(idia / 2, 256))
+
+
+def o2_nut_stack():
+    """The O2 bolt's pieces under its nut, the wood's first (the scene's own order)."""
+    try:
+        from spiderpig import fork_merged_scene_hw as hw
+        row = next(x for x in hw.pivots(_geom().Z) if x[0] == "O2")
+        return list(row[-1])
+    except (ImportError, StopIteration, KeyError):       # pragma: no cover
+        return ["spacer", "wash"]
+
+
+def o2_faces(v, nut_first=None):
+    """The O2 bolt's tension capacities' faces (mm2): the head washer on the drive plate,
+    the first nut-end piece on the post's inner ply around its O2 clearance hole."""
+    o2 = th.mech()["O2"]
+    head = _ring(o2, *O2_WASHER)
+    plate = mc._profile_poly(v, "drive-plate")
+    if plate is not None:
+        head = head.intersection(Polygon(plate.exterior))
+    first = nut_first or o2_nut_stack()[0]
+    od = O2_WASHER[0] if first == "wash" else O2_SPACER[0]
+    nut = _ring(o2, od, _geom().O2_CLEAR)
+    post = mc._profile_poly(v, "post-inner")
+    if post is not None:
+        nut = nut.intersection(post)
+    return {"head": float(head.area), "nut": float(nut.area), "nut_piece": first}
 
 
 # ---- loads -------------------------------------------------------------------------------
@@ -188,7 +247,7 @@ def _outer_rhs(op, d, a_pt, o2):
     (z force, C form couple) with points relative to A; shape (2, n, 3)."""
     pts = [np.asarray(t_["at"], float) - a_pt for t_ in d["ties"]] + [o2 - a_pt]
     sol = op["axial"] + [op["bolt"]]
-    r0 = sum(-s_ for s_ in sol)
+    r0: Any = sum(-s_ for s_ in sol)
     r12 = sum(p * s_[..., None] for p, s_ in zip(pts, sol, strict=True)) + op["c_res"]
     return np.concatenate([r0[..., None], r12], -1)
 
@@ -233,12 +292,22 @@ def _column_supports(v, d, case, fix=None):
     pads = shoulder_pads(v, d)
     if "pad_x" in fix:
         pads = widen_pads(pads, *fix["pad_x"])
+    k_t = fix.get("k_t", 1.0)                 # the pads are a ply thick: thinner sheet
     for p in pads:
+        p["area"] = p["area"] * k_t
         p["cap"] = face * p["area"]
         p["rel"] = p["at"] - a_pt
-    hull, mount_area = frame_hull(d)
-    return {"a": a_pt, "o2": o2, "bolts": bolts, "pads": pads, "hull": hull - a_pt,
-            "o2_cap": face * _o2_washer(), "frame_cap": face * mount_area}
+    pts, areas = frame_patches(v, d)
+    of = o2_faces(v, fix.get("o2_nut"))
+    o2_caps = {"steel": mc.STEEL[O2_BOLT["grade"]] * O2_BOLT["As"],
+               "head washer on the plate": face * of["head"],
+               f"{'washer' if of['nut_piece'] == 'wash' else 'spacer'} under the nut on "
+               "the post's inner ply": face * of["nut"]}
+    if of["nut_piece"] != "wash":
+        o2_caps["spacer"] = SPACER_ALLOW * math.pi / 4 * (O2_SPACER[0]**2 - O2_SPACER[1]**2)
+    return {"a": a_pt, "o2": o2, "bolts": bolts, "pads": pads, "hull": pts - a_pt,
+            "patch_caps": face * areas, "o2_caps": o2_caps, "o2_faces": of,
+            "o2_cap": min(o2_caps.values())}
 
 
 def _lp_matrix(sup):
@@ -262,34 +331,21 @@ def _lp_matrix(sup):
     return a, (nb, npd, nv)
 
 
-def _solve_lp(a, sizes, sup, b, definite=True):
+def _solve_lp(a, sizes, sup, b, definite=True) -> tuple[float, Any]:
     """Least t with every support within t x its capacity; then (`definite`) the least
     total utilisation at that t (a definite state). Returns (t, x) or (inf, None)."""
-    nb, npd, nv = sizes
+    del sizes                                  # the layout is in `a`
     n = a.shape[1]
-    caps = np.array([x["cap"] for x in sup["bolts"]] + [x["cap"] for x in sup["pads"]]
-                    + [sup["o2_cap"]])
-    # variables [x (n), t]
+    caps = np.concatenate([[x["cap"] for x in sup["bolts"]], [x["cap"] for x in sup["pads"]],
+                           [sup["o2_cap"]], np.asarray(sup["patch_caps"], float)])
+    # variables [x (n), t]; every support x_j - t cap_j <= 0, all of them one-sided
     a_eq = np.hstack([a, np.zeros((6, 1))])
-    rows, rhs = [], []
-    for j in range(nb + npd):                       # x_j - t cap_j <= 0
-        r = np.zeros(n + 1)
-        r[j], r[-1] = 1.0, -caps[j]
-        rows.append(r)
-        rhs.append(0.0)
-    for sgn in (1.0, -1.0):                         # +-B - t cap_B <= 0
-        r = np.zeros(n + 1)
-        r[nb + npd], r[-1] = sgn, -caps[-1]
-        rows.append(r)
-        rhs.append(0.0)
-    r = np.zeros(n + 1)                             # sum R - t cap_R <= 0
-    r[nb + npd + 1:n], r[-1] = 1.0, -sup["frame_cap"]
-    rows.append(r)
-    rhs.append(0.0)
-    bounds = ([(0, None)] * (nb + npd) + [(None, None)] + [(0, None)] * nv + [(0, None)])
+    rows = np.hstack([np.eye(n), -caps[:, None]])
+    rhs = np.zeros(n)
+    bounds = [(0, None)] * (n + 1)
     c = np.zeros(n + 1)
     c[-1] = 1.0
-    res = linprog(c, A_ub=np.array(rows), b_ub=np.array(rhs), A_eq=a_eq, b_eq=b,
+    res = linprog(c, A_ub=rows, b_ub=rhs, A_eq=a_eq, b_eq=b,
                   bounds=bounds, method="highs")
     if res.status != 0:
         return math.inf, None
@@ -297,63 +353,93 @@ def _solve_lp(a, sizes, sup, b, definite=True):
     if not definite:
         return t, res.x[:-1]
     c2 = np.zeros(n + 1)
-    c2[:nb + npd] = 1.0 / caps[:nb + npd]
+    c2[:n] = 1.0 / caps[:n]
     bounds2 = [*bounds[:-1], (0, t * (1 + 1e-07) + 1e-12)]
-    res2 = linprog(c2, A_ub=np.array(rows), b_ub=np.array(rhs), A_eq=a_eq, b_eq=b,
+    res2 = linprog(c2, A_ub=rows, b_ub=rhs, A_eq=a_eq, b_eq=b,
                    bounds=bounds2, method="highs")
     return t, (res2.x[:-1] if res2.status == 0 else res.x[:-1])
 
 
-def column_state(v, case, d, op_by, fix=None):
+def column_state(v, case, d, op_by, fix=None, screen=None):
     """The column's plastic lower bound over every pose, split, placement and sense:
     {"t": least utilisation at the worst pose, "x": its support forces, "where": label,
-    "sup": supports, "bond_shear": the mount stack's face-bond shear peak (MPa)}."""
+    "sup": supports, "bond_shear": the mount stack's face-bond shear peak (MPa), "screen":
+    every pose's (t, load, label)}. `screen`, a nominal state's, with `fix["k_t"]` (only
+    the pads thinner): a pose's t is at least its nominal t and at most that over k_t, so
+    the poses that cannot govern are skipped (exact)."""
     sup = _column_supports(v, d, case, fix)
     a, sizes = _lp_matrix(sup)
-    worst = {"t": -1.0}
-    m_area = Polygon(((d.get("mount_poly")) or _geom().mount()).exterior)
+    worst: dict[str, Any] = {"t": -1.0}
+    m_area = Polygon(cast(Polygon, d.get("mount_poly") or _geom().mount()).exterior)
     mpoly = d.get("mount_poly") or _geom().mount()
     m_a, (mx, my), (ixx, iyy, _), hull = mc._poly_moments(mpoly)
     r_max = float(np.max(np.hypot(hull[:, 0], hull[:, 1])))
     shear = 0.0
+    poses = []
     for label, op in op_by.items():
         rhs_o = _outer_rhs(op, d, sup["a"], sup["o2"])
         cc, ff = _mount_couple(op, d)
         tq = th.cross(sup["a"] - (mx, my), op["f_in"])
         shear = max(shear, mc._peak(mc._norm(ff) / m_a + np.abs(tq) * r_max / (ixx + iyy)))
         b_all = np.concatenate([rhs_o, np.zeros((*cc.shape[:-1], 1)), -cc], -1)
-        flat = b_all.reshape(-1, 6)
-        # screen: the pose with the largest load norm per sense first, then all
-        for idx in range(flat.shape[0]):
-            t, _ = _solve_lp(a, sizes, sup, flat[idx], definite=False)
-            if t > worst["t"]:
-                worst = {"t": t, "b": flat[idx], "where": f"{label} pose {idx}"}
+        for idx, b in enumerate(b_all.reshape(-1, 6)):
+            poses.append((math.inf, b, f"{label} pose {idx}"))
+    k_t = (fix or {}).get("k_t", 1.0)
+    pruned = screen is not None and set(fix or {}) <= {"k_t"} and k_t <= 1.0
+    if pruned and screen is not None:
+        poses = sorted(screen, key=lambda p: -p[0])
+    out = []
+    for t0, b, where in poses:
+        if pruned and t0 / k_t <= worst["t"]:
+            break
+        t, _ = _solve_lp(a, sizes, sup, b, definite=False)
+        out.append((t, b, where))
+        if t > worst["t"]:
+            worst = {"t": t, "b": b, "where": where}
     worst["t"], worst["x"] = _solve_lp(a, sizes, sup, worst["b"])
-    worst.update(sup=sup, sizes=sizes, bond_shear=shear, mount_area=m_area.area)
+    worst.update(sup=sup, sizes=sizes, bond_shear=shear, mount_area=m_area.area,
+                 screen=out)
     return worst
 
 
+SHEETS = (("", 1.0), (" @tol", mc.T_MIN / mc.T_NOM),
+          (" @selected stock", SELECTED_MIN / mc.T_NOM))
+
+
+def _governing(st):
+    sup, (nb, npd, _nv), x, t = st["sup"], st["sizes"], st["x"], st["t"]
+    gov = []
+    if x is None:
+        return gov
+    for j, b in enumerate(sup["bolts"]):
+        if x[j] >= 0.98 * t * b["cap"]:
+            gov.append(f"bolt {j + 1} ({min(b['caps'], key=b['caps'].get)})")
+    for k, p in enumerate(sup["pads"]):
+        if x[nb + k] >= 0.98 * t * p["cap"]:
+            gov.append(f"pad {p['tie']} {p['side']}")
+    if x[nb + npd] >= 0.98 * t * sup["o2_cap"]:
+        gov.append(f"O2 bolt ({min(sup['o2_caps'], key=sup['o2_caps'].get)})")
+    pc = np.asarray(sup["patch_caps"])
+    full = int(np.sum(x[nb + npd + 1:] >= 0.98 * t * pc))
+    if full:
+        gov.append(f"{full} of {len(pc)} frame patches")
+    return gov
+
+
 def column_rows(v, case, d, op_by):
-    st = column_state(v, case, d, op_by)
-    sup, (nb, npd, _nv), x = st["sup"], st["sizes"], st["x"]
     face = mc.allow(case, "face")
     out = []
-    t = st["t"]
-    gov = []
-    if x is not None:
-        for j, b in enumerate(sup["bolts"]):
-            if x[j] >= 0.98 * t * b["cap"]:
-                gov.append(f"bolt {j + 1} ({min(b['caps'], key=b['caps'].get)})")
-        for k, p in enumerate(sup["pads"]):
-            if x[nb + k] >= 0.98 * t * p["cap"]:
-                gov.append(f"pad {p['tie']} {p['side']}")
-        if abs(x[nb + npd]) >= 0.98 * t * sup["o2_cap"]:
-            gov.append("O2 stack")
-    out.append(mc.Row("Column", "out-of-plane balance of the outer stack and the mount "
-                      "stack on the tie shoulders, column bolts, O2 stack and frame face: "
-                      "plastic lower bound (MPa on the face rating)", case, t * face, face,
-                      "merged:sockets", "face", False,
-                      f"governing {st['where']}; at capacity: {', '.join(gov) or '-'}"))
+    st = column_state(v, case, d, op_by)
+    for tag, k_t in SHEETS:
+        sk = st if not tag else column_state(v, case, d, op_by, {"k_t": k_t}, st["screen"])
+        pads = sum(p["area"] for p in sk["sup"]["pads"])
+        out.append(mc.Row("Column", "out-of-plane balance of the outer stack and the mount "
+                          "stack on the tie shoulders, column bolts, O2 bolt (tension only) "
+                          f"and frame-face patches: plastic lower bound{tag} (MPa on the "
+                          "face rating)", case, sk["t"] * face, face, "merged:sockets",
+                          "face", False, f"pads {pads:.0f} mm2; governing {sk['where']}; at "
+                          f"capacity: {', '.join(_governing(sk)) or '-'}"))
+    sup, (nb, npd, _nv), x = st["sup"], st["sizes"], st["x"]
     # the components at the governing state (each within t x its capacity)
     if x is not None:
         for j in range(len(sup["bolts"])):
@@ -376,6 +462,29 @@ def column_rows(v, case, d, op_by):
                               f"({p['area']:.0f} mm2) in compression at the governing state "
                               "(MPa)", case, float(x[nb + k]) / p["area"], face,
                               "merged:sockets", "face", False, ""))
+        b_o2 = float(x[nb + npd])
+        of = sup["o2_faces"]
+        nut = "washer" if of["nut_piece"] == "wash" else "3/4 in OD spacer"
+        out.append(mc.Row("O2 bolt", "column tension at the governing state, tensile stress "
+                          "area (MPa)", case, b_o2 / O2_BOLT["As"], mc.STEEL[O2_BOLT["grade"]],
+                          "merged:sockets", f"steel {O2_BOLT['grade']}", False,
+                          O2_BOLT["spec"]))
+        out.append(mc.Row("O2 bolt", f"head washer on the drive plate face ({of['head']:.0f} "
+                          "mm2) at the column's governing state (MPa)", case,
+                          b_o2 / of["head"], face, "merged:sockets", "face", False,
+                          "1/2 SAE, smallest OD and largest hole in the lot"))
+        out.append(mc.Row("O2 bolt", f"{nut} under the nut on the post's inner ply around "
+                          f"its {_geom().O2_CLEAR:g} mm clearance hole ({of['nut']:.0f} mm2) "
+                          "at the column's governing state (MPa)", case, b_o2 / of["nut"],
+                          face, "merged:sockets", "face", False,
+                          "the nut end's first piece as the scene stacks it"))
+        pc = np.asarray(sup["patch_caps"])
+        r_ = np.asarray(x[nb + npd + 1:])
+        out.append(mc.Row("Column", f"frame-face patches under the mount stack "
+                          f"({len(pc)} of {FRAME_CELL:g} mm, {pc.sum() / face:.0f} mm2 backed) "
+                          "at the governing state, the most loaded (MPa)", case,
+                          float(np.max(r_ / pc)) * face if len(pc) else math.inf, face,
+                          "merged:sockets", "face", False, ""))
     # the declared seating preload alone on the shoulder pads (sustained clamp)
     pads_area = sum(p["area"] for p in sup["pads"])
     n_b = len(sup["bolts"])
@@ -421,7 +530,7 @@ def column_fixes(v, case="jam"):
     return out
 
 
-# ---- pins in blind pockets: the cheek and the boss ---------------------------------------
+# ---- pins in blind pockets: the cheek ---------------------------------------
 
 def _tenon_spec(v, d):
     fb = d["fork_block"]
@@ -438,23 +547,18 @@ def th_pad_angle():
 
 
 def seat_rows(v, case, d):
-    """The nut cheek on the fork block's tenons (no bond credit) and the outer swivel pin
-    on the outer bell alone (no boss credit)."""
+    """Nut cheek on the two tenons, both cheek shares and every journal split."""
     out = []
     g = th.mech()
     st = mc.statics(case)
-    s = mc.solve(v, case, 0.5, d)
     z = d["z"]
     tc = z["cheek"][1] - z["cheek"][0]
     tenons, ew, es, c = _tenon_spec(v, d)
     n_loc = np.asarray(g["N_loc"], float)
-    f_si = th.to_local(st["fN"] * s["s_in"], g["tilt"])
     cheek_in = [t_ for t_ in tenons if t_[3] >= v.t + tc - 1e-6]   # through bell + cheek
+    s_by = {label: mc.solve_path(v, case, h, "tray", 0.5, d) for label, h in mc.SPLITS.items()}
     if len(cheek_in) >= 2:
         spec = [(o_ * es, tt * tc, wt * tc) for o_, wt, tt, *_ in cheek_in]
-        # the cheek's share of the lever seat, as the trunnion rows distribute it (linear
-        # pressure over the seat, couple by the seats' stiffness split), and the full
-        # lever force as an upper bound
         tr = d["trunnions"]["swivel-in"]
         lv, bl = tr["lever"], tr["block"]
         wl, wb = lv[1] - lv[0], bl[1] - bl[0]
@@ -463,117 +567,63 @@ def seat_rows(v, case, d):
         sgn = 1.0 if 0.5 * (lv[0] + lv[1]) > 0.5 * (bl[0] + bl[1]) else -1.0
         zc_l = 0.5 * (lv[0] + lv[1])
         zm = 0.5 * (z["cheek"][0] + z["cheek"][1])
-        f_c, c_c = mc._journal_slice(f_si, -sgn * f_si * span * rl, wl, zc_l,
-                                     z["cheek"][0], z["cheek"][1], zm)
-        cheek_share = {"elastic": (f_c, c_c), "full": (f_si, 0.5 * tc * f_si)}
-        res = {}
-        for key, (fc, cc) in cheek_share.items():
-            torque = th.cross(n_loc - c, fc)
-            f_t = mc._rigid_share(spec, ew, es, fc, torque)
-            end = side = sh_p = sh_r = 0.0
-            fn = np.maximum(mc._norm(fc), 1e-9)
-            ecc = mc._norm(cc) / fn                      # the resultant's offset from mid
-            for j, (_, wt, tt, *_) in enumerate(cheek_in):
-                fj = f_t[..., j, :]
-                k = 1 + 6 * ecc / tc
-                end = max(end, mc._peak(k * (fj @ ew) / (tt * tc)))
-                side = max(side, mc._peak(k * (fj @ es) / (wt * tc)))
-                sh_p = max(sh_p, mc._peak(1.5 * (fj @ ew) / (wt * tt)))
-                sh_r = max(sh_r, mc._peak(1.5 * (fj @ es) / (wt * tt)))
-            res[key] = (end, side, sh_p, sh_r, f_t, fc)
-        end, side, sh_p, sh_r, f_t, fc = res["elastic"]
-        full = res["full"]
-        bear, rol, pan = (mc.allow(case, k) for k in ("bear", "rolling", "shear"))
-        note = (f"no bond credit; engages after the 0.3 mm tenon fit; the cheek's share as "
-                f"the trunnion rows split the seat (whole lever force on the cheek, its "
-                f"resultant at a face: SF end {bear / full[0]:.2f}, panel "
-                f"{pan / max(full[2], 1e-9):.2f}, rolling {rol / max(full[3], 1e-9):.2f})")
-        out.append(mc.Row("Nut cheek", "inner swivel pin's share on the fork tenons' mortise "
-                          "end walls in the cheek, with its eccentricity (MPa)", case, end,
-                          bear, "merged:sockets", "bear", False, note))
-        out.append(mc.Row("Nut cheek", "the same on the mortise side walls (MPa)", case,
-                          side, bear, "merged:sockets", "bear", False, ""))
-        out.append(mc.Row("Nut cheek", "fork tenons between the cheek and the lower bell, "
-                          "shear along the plies, panel (MPa)", case, sh_p, pan,
-                          "merged:sockets", "shear", False, ""))
-        out.append(mc.Row("Nut cheek", "fork tenons between the cheek and the lower bell, "
-                          "shear across the plies, rolling (MPa)", case, sh_r, rol,
-                          "merged:sockets", "rolling", True, ""))
-        f_si_c = fc
         cheek = v.shapes.get("cheek")
-        if cheek is not None:
-            loads = [th.Load(tuple(n_loc), f_si_c)]
-            for j, (o_, *_r) in enumerate(cheek_in):
-                at = c + o_ * es
-                loads.append(th.Load(tuple(at), -f_t[..., j, :]))
-            sig, _ = th.cut_stress(cheek, loads, tc)
-            out.append(mc.Row("Nut cheek", "in-plane cut sweep, pin to tenons (MPa)", case,
-                              mc._peak(sig), mc.allow(case, "bend"), "merged:sockets",
-                              "bend", False, ""))
+        worst: dict[str, tuple[float, str]] = {}
+
+        def keep(key, val, where):
+            if val > worst.get(key, (-1.0, ""))[0]:
+                worst[key] = (val, where)
+
+        for label, s in s_by.items():
+            f_si = th.to_local(st["fN"] * s["s_in"], g["tilt"])
+            # the cheek's share of the lever seat as the trunnion rows split it (linear
+            # pressure over the seat, couple by the seats' stiffness), and the whole lever
+            # force with its resultant at a cheek face (an upper bound)
+            f_c, c_c = mc._journal_slice(f_si, -sgn * f_si * span * rl, wl, zc_l,
+                                         z["cheek"][0], z["cheek"][1], zm)
+            for share, (fc, cc) in (("elastic", (f_c, c_c)),
+                                    ("whole at a face", (f_si, 0.5 * tc * f_si))):
+                where = f"{label}, {share}"
+                torque = th.cross(n_loc - c, fc)
+                f_t = mc._rigid_share(spec, ew, es, fc, torque)
+                fn = np.maximum(mc._norm(fc), 1e-9)
+                k = 1 + 6 * (mc._norm(cc) / fn) / tc
+                for j, (_, wt, tt, *_r) in enumerate(cheek_in):
+                    fj = f_t[..., j, :]
+                    keep("end", mc._peak(k * (fj @ ew) / (tt * tc)), where)
+                    keep("side", mc._peak(k * (fj @ es) / (wt * tc)), where)
+                    keep("panel", mc._peak(1.5 * (fj @ ew) / (wt * tt)), where)
+                    keep("rolling", mc._peak(1.5 * (fj @ es) / (wt * tt)), where)
+                if cheek is not None:
+                    loads = [th.Load(tuple(n_loc), fc)]
+                    for j, (o_, *_r) in enumerate(cheek_in):
+                        loads.append(th.Load(tuple(c + o_ * es), -f_t[..., j, :]))
+                    sig, _ = th.cut_stress(cheek, loads, tc)
+                    keep("cut", mc._peak(sig), where)
+        note = ("no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits "
+                "and the cheek shares, governing ")
+        for key, part, kind, prov in (
+                ("end", "inner swivel pin on the fork tenons' mortise end walls in the cheek, "
+                        "with its eccentricity", "bear", False),
+                ("side", "the same on the mortise side walls", "bear", False),
+                ("panel", "fork tenons between the cheek and the lower bell, shear along the "
+                          "plies, panel", "shear", False),
+                ("rolling", "fork tenons between the cheek and the lower bell, shear across "
+                            "the plies, rolling", "rolling", True),
+                ("cut", "in-plane cut sweep, pin to tenons", "bend", False)):
+            if key not in worst:
+                continue
+            val, where = worst[key]
+            out.append(mc.Row("Nut cheek", f"{part} (MPa)", case, val, mc.allow(case, kind),
+                              "merged:sockets", kind, prov, note + where))
     else:
         out.append(mc.Row("Nut cheek", "no two fork tenons run through the cheek: no "
                           "mechanical path (MPa)", case, math.inf, mc.allow(case, "bear"),
                           "merged:sockets", "bear", False, "HOLD"))
-    # the outer swivel pin on the outer bell alone
-    spec = d["trunnions"]["swivel-out"]
-    dd = spec.get("d", mc.D_DOWEL)
-    ob = z["outer_bell"]
-    bl = spec["block"]
-    wl, wb = ob[1] - ob[0], bl[1] - bl[0]
-    span = abs(0.5 * (ob[0] + ob[1]) - 0.5 * (bl[0] + bl[1]))
-    f = mc.CASES[case] * (1 - s["s_in"])
-    for tag, wl_ in (("", wl), (" @tol", wl * mc.T_MIN / mc.T_NOM)):
-        out.append(mc.Row("Trunnion seats", f"swivel-out on the outer bell alone "
-                          f"({wl_:.1f} mm, no boss credit) and the block, both plastic{tag} "
-                          "(MPa)", case, mc.seat_pair_plastic(f, span, dd, wl_, wb),
-                          mc.allow(case, "bear"), "merged:sockets", "bear", False,
-                          "the boss's glue carries nothing rated"))
-        rl = wl_**3 / (wl_**3 + wb**3)
-        out.append(mc.Row("Trunnion seats", f"swivel-out outer bell seat alone {wl_:.1f} mm, "
-                          f"elastic edge bearing, stiffness split{tag} (MPa)", case,
-                          f / (dd * wl_) + 6 * f * span * rl / (dd * wl_**2),
-                          mc.allow(case, "bear"), "merged:sockets", "bear", False, ""))
     return out
 
 
-# ---- the fork block's outer tenons and a fork cap ----------------------------------------
-
-def fork_cap(v, t_cap=FORK_CAP_T):
-    """The checks' outer tenon end-wall row as drawn and with the outer tenons run
-    `t_cap` further through a cap ply on the outer bell (z 334-346), and that cap's least
-    clearance to the world-fixed cap and drive plate over every pose (mm)."""
-    m = _geom()
-    d = mc.dims(v)[0]
-    res: dict[str, Any] = {}
-    for label, extra in (("as drawn", 0.0), ("fork cap", t_cap)):
-        dd = dict(d)
-        fb = dict(d["fork_block"])
-        fb["tenons"] = [dict(t_, len_outer=t_.get("len_outer", t_.get("len")) + extra)
-                        for t_ in fb["tenons"]]
-        dd["fork_block"] = fb
-        rows = mc.fork_block_rows(v, "jam", dd)
-        res[label] = {r.check: round(r.sf, 3) for r in rows}
-    g = th.mech()
-    zc = (m.Z["outer_bell"][1], m.Z["outer_bell"][1] + t_cap)
-    cap_local = m.fork_land()
-    world_fixed = []
-    for key, zr in (("cap", m.Z["cap"]), ("drive-plate", m.Z["plate"]),
-                    ("shoe", m.Z["shoe"])):
-        if zr[1] > zc[0] and zr[0] < zc[1]:
-            poly = mc._profile_poly(v, {"cap": "thrust-mount"}.get(key, key))
-            if poly is not None:
-                world_fixed.append((key, Polygon(poly.exterior)))
-    least: dict[str, float] = {}
-    o2 = np.asarray(g["O2"], float)
-    for tilt in g["tilt"]:
-        w = translate(rotate(cap_local, float(tilt), origin=(0, 0)), *o2)
-        for key, poly in world_fixed:
-            least[key] = min(least.get(key, math.inf), float(w.distance(poly)))
-    res["cap_z"] = zc
-    res["clearance_mm"] = {k: round(x, 1) for k, x in least.items()}
-    res["fits"] = all(x >= 3.0 for x in least.values())
-    return res
-
+# ---- the fork block's tenons -------------------------------------------------------------
 
 def fork_tenon_rows(v, case, d):
     """The fork block's tenon end walls, independently: the block's in-plane force and
@@ -603,19 +653,23 @@ def fork_tenon_rows(v, case, d):
         f_so = th.to_local(st["fN"] * (1 - s["s_in"]), tilt)
         force = -(r_o + f_so)
         torque = -(th.cross(-c, r_o) + th.cross(n_loc - c, f_so))
-        for tol, k_t in (("", 1.0), (" @tol", mc.T_MIN / mc.T_NOM)):
+        for tol, k_t in (("", 1.0), (" @tol", mc.T_MIN / mc.T_NOM),
+                         (" @selected stock", SELECTED_MIN / mc.T_NOM)):
             li = [t_[3] * k_t for t_ in tenons]
             lo = [t_[4] * k_t for t_ in tenons]
             ki, ko = sum(x**3 for x in li), sum(x**3 for x in lo)
-            for share, m_o in (("stiffness", ko / (ki + ko)), ("inner takes all", 0.0)):
+            splits = (("stiffness", ko / (ki + ko)), ("inner takes all", 0.0))
+            if tol == " @selected stock":
+                splits = (("equal", 0.5),)
+            for share, m_o in splits:
                 for end, lens, frac in (("inner", li, 1 - m_o), ("outer", lo, m_o)):
-                    spec = [(t_[0] * es, t_[2] * ln, t_[1] * ln)
+                    spec = [(t_[0] * k_t * es, t_[2] * k_t * ln, t_[1] * ln)
                             for t_, ln in zip(tenons, lens, strict=True)]
                     f_b = mc._rigid_share(spec, ew, es, force, np.zeros_like(torque))
                     f_t = mc._rigid_share(spec, ew, es, np.zeros_like(force), torque)
                     tot = f_b + f_t
                     for j, (t_, ln) in enumerate(zip(tenons, lens, strict=True)):
-                        tt = t_[2]
+                        tt = t_[2] * k_t
                         val = (np.abs(tot[..., j, :] @ ew) / (tt * ln)
                                + 6 * np.abs(f_b[..., j, :] @ ew) * span * frac / (tt * ln**2))
                         key = (end, share, tol)
@@ -673,10 +727,11 @@ def replacements(v, rs=None):
                 return False
         return True
 
-    col = [("Column", "out-of-plane balance"), ("Column", "declared seating preload")]
+    # every sheet (nominal, @tol, @selected stock) and the O2 bolt's tension rows; never
+    # the declared preload (provisional: it cannot back anything)
+    col = [("Column", "out-of-plane balance"), ("Column", "frame-face patches"),
+           ("O2 bolt", "")]
     cheek = [("Nut cheek", "")]
-    boss = [("Trunnion seats", "swivel-out on the outer bell alone"),
-            ("Trunnion seats", "swivel-out outer bell seat alone")]
     out = []
     for tie in ("lower", "upper"):
         out.append({"old": (f"Tie ({tie})", "tenon withdrawal in tension, no keeper"),
@@ -686,8 +741,8 @@ def replacements(v, rs=None):
         out.append({"old": (f"Tie ({tie})", "shoulders on the plate faces, compression"),
                     "by": [*col, (f"Tie ({tie})", "shoulder pad")],
                     "backed": ok([*col, (f"Tie ({tie})", "shoulder pad")]),
-                    "reason": "the checks' row takes the whole shoulder (body less tenon, "
-                              "372 mm2); the real contact is two pads beside the reliefs"})
+                    "reason": "the checks' row takes the whole shoulder (body less tenon). "
+                              "The real contact is two pads beside the reliefs"})
     out.append({"old": ("Bond: Mount stack", "rigid-block peel"),
                 "by": [*col, ("Bond: Mount stack", "face-bond shear with")],
                 "backed": ok([*col, ("Bond: Mount stack", "face-bond shear with")]),
@@ -697,14 +752,11 @@ def replacements(v, rs=None):
                 "backed": ok(cheek),
                 "reason": "the fork block's tenons run through the cheek and the lower "
                           "bell: the cheek's pin load reaches the bell with no glue"})
-    out.append({"old": None, "by": boss, "backed": ok(boss),
-                "reason": "the outer swivel boss is held by glue alone: its seat is "
-                          "counted as zero; the outer bell must carry the pin"})
     return out
 
 
 def holds(v, rs=None):
-    """Open items: every replacement not backed, and the boss keeper."""
+    """Open items: every replacement not backed."""
     rs = rs if rs is not None else all_rows(v)
     out = []
     for rep in replacements(v, rs):
@@ -713,10 +765,7 @@ def holds(v, rs=None):
                           if r.sf < mc.SF_MIN[r.case] and any(
                               r.part == p and r.check.startswith(c) for p, c in rep["by"])})
             old = rep["old"]
-            out.append(f"{old[0] + ': ' + old[1] if old else 'swivel-out boss'} not "
-                       f"replaced: " + "; ".join(bad[:4]))
-    out.append("Swivel-out boss: the pin's outward keeper is glue alone (no rated load, "
-               "but if the bond lets go the pin can walk out toward the drive plate)")
+            out.append(f"{old[0]}: {old[1]} not replaced: " + "; ".join(bad[:4]))
     return out
 
 
@@ -725,8 +774,7 @@ def report(v):
     return {"rows": [{"part": r.part, "check": r.check, "case": r.case,
                       "demand": round(r.demand, 3), "allow": round(r.allow, 3),
                       "sf": round(r.sf, 3), "note": r.note} for r in rs],
-            "replacements": replacements(v, rs), "holds": holds(v, rs),
-            "fork_cap": fork_cap(v)}
+            "replacements": replacements(v, rs), "holds": holds(v, rs)}
 
 
 if __name__ == "__main__":         # pragma: no cover
