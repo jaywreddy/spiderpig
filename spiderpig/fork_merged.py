@@ -532,8 +532,8 @@ def foot_spots():
 # the hull edge). The drive half's CoG sits outboard of A's runner (z 239 vs 230), so the
 # drive runner flares outward at both ends; the plain runner flares a little too (the
 # plain lip pair's plies raise the plain half's CoG).
-FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "z_plain": -236.0,
-         "fillet": 20.0}
+FLARE = {"front_plain": -172.0, "front_drive": -211.0, "rear": (420.0, 492.0),
+         "z": 320.0, "z_plain": -236.0, "fillet": 20.0}
 STAND = {"deg": 10.0, "poses": (0, 50)}
 DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "post-inner", "thrust-mount", "tie",
               "drive-plate", "shoe", "shield", "rib-b", "rib-band", "link", "bell",
@@ -547,7 +547,11 @@ def flared(rail, z_out=None):
     """A runner with an outward lobe at each end reaching z `z_out` (holes and slots kept)."""
     z_out = FLARE["z"] if z_out is None else z_out
     z0, z1 = sorted((rail.bounds[1] if z_out > 0 else rail.bounds[3], z_out))
-    lobes = [box(x0, z0, x1, z1).buffer(-24).buffer(24) for x0, x1 in FLARE["x"]]
+    # Carry the front tipping edge forward on the drive side only. Growing
+    # both runners separates the nested halves in the LEVEL pack.
+    front = FLARE["front_drive" if z_out > 0 else "front_plain"]
+    lobes = [box(x0, z0, x1, z1).buffer(-24).buffer(24)
+             for x0, x1 in ((front, -100.0), FLARE["rear"])]
     body = f.join(Polygon(rail.exterior), *lobes, fillet=FLARE["fillet"])
     return f.orient_polygons(Polygon(th._one(body).exterior, list(rail.interiors)))
 

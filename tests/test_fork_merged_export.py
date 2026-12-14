@@ -120,6 +120,8 @@ def test_stability_uses_the_actual_contact_polygon_and_excludes_loose_items():
     assert result["step11"]["kg"] == pytest.approx(3 * kg)
     assert result["step11"]["cg_xyz_mm"][2] == pytest.approx(440 / 3 + centre[2])
     assert any("drive centre" in e for e in balance.faults(result))
+    result["rest"]["sf"].update(plain=1.5, drive=1.5, nearest=1.39)
+    assert any("rest empty toward nearest" in e for e in balance.faults(result))
 
 
 def test_bridge_slide_clearance_is_checked_through_the_full_closing_travel():

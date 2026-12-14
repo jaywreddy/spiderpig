@@ -2,7 +2,7 @@
 
 The overturning load acts across the table at the lip. A corner of a runner or
 a short foot only provides its full lever if the load path hits that corner.
-The other direction is reported separately as a handling sensitivity.
+The shortest distance to any edge screens every horizontal push direction.
 """
 
 from __future__ import annotations
@@ -74,6 +74,7 @@ def measure(scene):
         lateral = floor.intersection(LineString([(x, -2000), (x, 2000)]))
         longitudinal = floor.intersection(LineString([(-2000, z), (2000, z)]))
         arms = {"plain": z - lateral.bounds[1], "drive": lateral.bounds[3] - z}
+        arms["nearest"] = floor.boundary.distance(Point(x, z))
         if not longitudinal.is_empty:
             arms.update(front=x - longitudinal.bounds[0], rear=longitudinal.bounds[2] - x)
         return {
@@ -94,5 +95,5 @@ def faults(measurements):
         if view in ("plain", "drive"):
             continue
         out.extend(f"{view} empty toward {side} SF {data['sf'][side]:.4f}"
-                   for side in ("plain", "drive") if not data["sf"][side] >= 1.4)
+                   for side in ("plain", "drive", "nearest") if not data["sf"][side] >= 1.4)
     return out
