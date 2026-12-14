@@ -108,3 +108,70 @@ def previews(v, folder):
 
 # (part key, turn in degrees from the DXF, lower left in mm), by panel.
 PLAN = ()
+
+def pin_checks():
+    """Grade 8 pins in the stock 13 mm bores, proof 120 ksi (827 MPa).
+
+    Use a 12.3 mm smooth body, accept by gauge only. On the long journals
+    assume the ends share the bending moment (fixed at the two bearing centres).
+    O2 instead has both fixed supports. Its peak is at one of the two bell
+    centres. These are strength screens, not a model of ply edge compliance.
+    """
+    import numpy as np
+
+    area = math.pi * 12.3**2 / 4
+    modulus = math.pi * 12.3**3 / 32
+    out = []
+    for case in th.F_CASE:
+        st = th.statics(case)
+        for name, force, arm in [
+            ("Driven lip", "lip_drive", (224 - 137) / 2),
+            ("Plain lip", "lip_idle", (180 - 137) / 2),
+            ("X", "fX", (177.2 - 137) / 2),
+            ("K", "fK", (240 - 177.2) / 2),
+            ("O2", "fO2", max((344 - 293) * 28, (293 - 212) * 16) / (344 - 212)),
+        ]:
+            peak = float(np.linalg.norm(st[force], axis=-1).max())
+            bend = peak * arm / modulus
+            shear = 4 * peak / (3 * area)
+            out.append(th.Check(name + " pin", "combined bending and shear (MPa)", case,
+                                math.sqrt(bend**2 + 3 * shear**2), 827.0))
+    return out
+
+
+def index_holes(v):
+    """Use the same wing nut for transport, bridges and collar.
+
+    Reduce the two 8.2 mm park/level holes on each post and the matching single hole
+    on each rib. Leave the doubler's 16 mm clearances alone. Pins only park an empty rib.
+    """
+    from shapely import Polygon
+
+    def narrow(poly):
+        holes = []
+        for ring in poly.interiors:
+            hole = Polygon(ring)
+            if abs(hole.area - math.pi * 4.1**2) < 0.5:
+                ring = hole.centroid.buffer(3.4).exterior
+            holes.append(ring)
+        return th.f.orient_polygons(Polygon(poly.exterior, holes))
+
+    for part in v.profiles:
+        if part.key in ("rib-a", "rib-b", "frame-a", "frame-b"):
+            part.poly = narrow(part.poly)
+    for name in ("tower", "frame", "rib"):
+        v.shapes[name] = narrow(v.shapes[name])
+
+
+def wheel(v):
+    """Give the stock spinner its face hole. A solid wheel still needs a positive hold."""
+    disk = next(p for p in v.profiles if p.key == "wheel-large")
+    disk.poly = th.f.orient_polygons(disk.poly.difference(Point(34, 0).buffer(3.4)))
+    disk.part = "92 mm handwheel with spinner clearance"
+
+
+def wheel_check():
+    """Two N m at the handwheel, tangential at the spinner pin, using the shortest web."""
+    force = 2000 / 34
+    return th.Check("Handwheel", "spinner shear-out at 2 N m (MPa)", "jam",
+                    force / (2 * 12 * (46 - 34 - 3.4)), th.ALLOW["jam"]["shear"])
