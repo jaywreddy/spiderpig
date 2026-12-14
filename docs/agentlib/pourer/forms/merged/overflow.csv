@@ -1,0 +1,18 @@
+panel,number,copy,key,part,seq,mode,turn_deg,dx_mm,dy_mm,x0_mm,y0_mm,x1_mm,y1_mm,area_cm2,cut_m,holes,pockets,grain_locked,rule_trim_mm,rule_gap_mm,sha
+1,5,1,receiver-pad,Receiver pad glued on the landing bridge (keeps its height),10,x,67.5,659.1258443289,375.7480616177,581.37,298.00,736.88,453.50,190.3,0.490,0,0,False,12.7,8.0,b0da25439279
+1,6,1,rib-b,"Tray rib, drive side (tenon mortises, X bore)",3,x,7.951041,138.4231555500,159.6573569036,98.44,92.00,735.19,249.67,641.0,2.489,13,0,True,12.7,8.0,ac2e1b90c494
+1,17,1,tower-inner,"Plain post inner ply, y 300 to the lip (plain lip journal pair)",1,x,0,52.6838520263,-80.7980511012,12.70,219.20,132.68,509.19,295.6,0.918,2,0,False,12.7,8.0,4c2043d47796
+1,18,2,link,X-K link,4,x,0,136.3602056769,42.6877336756,106.37,12.70,473.34,72.68,175.8,0.888,2,0,True,12.7,8.0,75be180522b5
+1,25,1,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",9,x,0,289.2632732289,217.2499692754,491.59,230.25,577.26,428.75,138.6,0.925,5,0,False,12.7,8.0,4f19acf49fde
+1,25,3,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",0,x,0,-189.6285680365,-0.3001835520,12.70,12.70,98.37,211.20,138.6,0.925,5,0,False,12.7,8.0,4f19acf49fde
+1,25,4,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",11,x,270,509.6677797348,300.7000000000,522.67,12.70,721.17,98.37,138.6,0.925,5,0,False,12.7,8.0,4f19acf49fde
+1,25,5,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",12,x,0,532.0095016972,-0.3001835520,734.34,12.70,820.01,211.20,138.6,0.925,5,0,False,12.7,8.0,4f19acf49fde
+1,29,1,shoe,"Guard shoe over the column: counterhold jaws, keeper over the A bore, tie mortises, column bolt necks",2,x,0,-59.8291710550,361.6551487394,12.70,374.66,228.17,579.11,191.5,1.212,4,2,False,12.7,8.0,8343fa9548b6
+1,30,1,fork-block,"Fork block ply, plain (bonded face to face)",13,x,180,204.6859148842,335.3518713947,140.69,247.35,204.69,335.35,56.3,0.300,0,0,False,12.7,8.0,1f5f27536cef
+1,30,2,fork-block,"Fork block ply, plain (bonded face to face)",14,x,90,583.1943039504,439.9961775258,495.19,440.00,583.19,504.00,56.3,0.300,0,0,False,12.7,8.0,1f5f27536cef
+1,32,1,rib-band,"Rib band, lip to X (two plies, 64 mm neck)",6,x,262.096346,341.2236425473,528.9771343430,305.24,319.00,406.30,564.95,161.0,0.736,4,0,False,12.7,8.0,38d500e49a8f
+1,32,2,rib-band,"Rib band, lip to X (two plies, 64 mm neck)",7,x,82.096346,453.2824089609,256.0742119152,388.20,220.10,489.26,466.05,161.0,0.736,4,0,False,12.7,8.0,38d500e49a8f
+1,33,1,rib-band-a,"Plain rib band, lip to X (plain lip journal pair)",5,x,82.096346,294.6393872955,290.2377323022,229.56,254.26,330.62,500.21,163.0,0.653,1,0,False,12.7,8.0,3e685e32b7df
+1,34,2,bell-band,"Bell band, O2 to K (two plies, 68 mm, r36 eyes)",8,x,172.002123,591.1464047895,553.9709575842,381.17,517.99,627.13,589.95,156.8,0.656,2,0,True,12.7,8.0,144cf7dea272
+1,35,1,collar,"Lined shoulder ring, two bridle slots",15,x,55.75,667.9227853876,515.2644738255,612.59,459.93,709.92,577.92,40.0,0.683,3,0,False,12.7,8.0,068068d0681a
+1,36,1,drive-wheel,"Handwheel and hold disc: keyed over the outer thrust nut, 10 rim notches, spinner square",16,x,90,746.0494969963,468.4599161652,705.92,426.96,786.18,509.96,39.6,0.418,2,0,False,12.7,8.0,6889e5ab5f78

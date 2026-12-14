@@ -1,0 +1,59 @@
+panel,number,copy,key,part,seq,mode,turn_deg,dx_mm,dy_mm,x0_mm,y0_mm,x1_mm,y1_mm,area_cm2,cut_m,holes,pockets,grain_locked,rule_trim_mm,rule_gap_mm,sha
+1,1,1,runner-a,"Plain-side runner, tab slots 22 mm out, elevator head pockets underneath",2,bx,0,184.7000000000,456.7012047809,12.70,220.70,676.70,350.70,716.5,1.895,4,2,True,12.7,8.0,8a45d9465e9a
+1,2,1,runner-b,"Drive-side runner, tab slots, elevator head pockets underneath",0,bx,0,184.7000000000,-107.3000000000,12.70,12.70,676.70,212.70,827.4,2.361,5,2,True,12.7,8.0,26f09d1aacc8
+1,3,2,bridge,"Base bridge, side-entry slots and drive post relief",7,bx,90,892.2333746950,118.0000000000,397.23,496.00,1158.23,590.00,439.4,1.841,0,0,True,12.7,8.0,4b220e862da0
+1,7,1,rib-a,"Tray rib, plain side (no X bore)",4,bx,7.951041,52.6857014876,426.3585616845,12.70,358.70,649.45,516.37,642.3,2.448,12,0,True,12.7,8.0,9847a3eae762
+1,9,1,saddle-rear-b,"Rear saddle (V), plain ply (lip side)",20,bx,180,1027.3342472595,371.2380125669,896.33,440.01,1158.33,504.01,147.6,0.666,0,0,True,12.7,8.0,255fc1de85a8
+1,10,1,heel-rest,"Heel rest, tenons, 7 mm T-slots, 28 mm webbing slots",17,bx,0,327.7012047809,188.7050272551,188.70,130.71,466.70,230.71,249.5,1.141,2,0,False,12.7,8.0,7a626c231a16
+1,16,1,frame-a-dbl,"Plain-side tower, partial doubler",16,bx,180,1147.4274748755,391.9961775258,1057.43,92.00,1177.43,378.00,332.2,0.800,0,0,False,12.7,8.0,98395f91d90a
+1,18,1,link,X-K link,18,bx,0,42.6877336756,548.3716730994,12.70,518.38,379.67,578.36,175.8,0.888,2,0,True,12.7,8.0,75be180522b5
+1,19,1,bell,Lower bell,14,bx,39.044827,903.2161560094,292.6594370161,867.27,150.00,1057.72,455.95,321.3,1.256,4,1,False,12.7,8.0,3d9cc7d282dd
+1,20,1,bell-outer,"Outer bell, fork bridge land",13,bx,81.064386,719.6782811251,63.7124262560,684.70,12.70,916.60,114.70,144.8,1.020,4,0,False,12.7,8.0,04948d518fab
+1,22,1,cheek,"Inner cheek, fork bridge land",22,bx,351.064386,718.3214044319,504.9275148001,667.31,308.00,769.31,483.69,112.4,0.897,3,0,False,12.7,8.0,0a3a58de7f02
+1,23,1,swivel-plate,"Swivel nut block plate (pair, mirror-identical): nut window, rod and pin channels",30,bx,0,1069.0575408827,45.7000000000,1033.06,12.70,1105.06,73.70,37.6,0.438,5,7,False,12.7,8.0,f892f75db49c
+1,23,2,swivel-plate,"Swivel nut block plate (pair, mirror-identical): nut window, rod and pin channels",31,bx,0,1149.0605173540,45.7000000000,1113.06,12.70,1185.06,73.70,37.6,0.438,5,7,False,12.7,8.0,f892f75db49c
+1,24,2,thrust-plate,"Thrust case plate (pair, mirror-identical): rod and pin channels",33,bx,90,609.2932498162,383.7012047809,577.29,358.70,645.29,408.70,32.4,0.320,4,7,False,12.7,8.0,36b666d72b65
+1,26,2,tie,"Drive tie, shouldered and through-tenoned both ends (upper, lower)",26,bx,225,928.6637157309,490.8263497232,870.99,40.00,1027.35,196.36,115.8,0.510,0,0,False,12.7,8.0,6a8bc0337629
+1,27,1,drive-plate,"Outer drive plate: O2 and A bores (24 mm outer thrust journal with the cap), column, tie mortises, column bolts",12,bx,283.087616,618.3320004836,420.3452176943,679.32,143.99,888.33,511.89,330.7,1.433,6,0,False,12.7,8.0,57c9d9ff5f66
+1,31,1,fork-block-tenon,"Fork block ply, tenoned through both bell plates",27,bx,90,562.7012047809,154.7050272551,474.70,130.71,562.70,230.71,75.9,0.376,0,0,False,12.7,8.0,a4744adc2d58
+1,31,3,fork-block-tenon,"Fork block ply, tenoned through both bell plates",15,bx,90,180.7012047809,154.7012047809,92.70,130.70,180.70,230.70,75.9,0.376,0,0,False,12.7,8.0,a4744adc2d58
+1,37,1,spinner-knob,"Spinner knob, spins on its carriage bolt",40,bx,76.5,25.6522573993,480.9815527270,12.70,468.03,38.60,493.93,4.9,0.104,1,0,False,12.7,8.0,52afa78013e0
+1,38,1,fuse-washer,"Thrust collar fuse washer (plug on four bridges), one per collar",34,bx,0,711.2935585685,263.9289352856,684.70,237.34,737.89,290.52,16.0,0.396,5,1,False,12.7,8.0,8269caa2324d
+2,3,1,bridge,"Base bridge, side-entry slots and drive post relief",5,bx,90,822.1836825307,118.0000000000,327.18,496.00,1088.18,590.00,439.4,1.841,0,0,True,12.7,8.0,4b220e862da0
+2,4,1,bridge-foot,"Outrigger foot, glued under each bridge end",36,bx,0,34.6999924708,12.7000000000,12.70,12.70,56.70,30.20,7.1,0.109,0,0,False,12.7,8.0,2241b495057d
+2,4,2,bridge-foot,"Outrigger foot, glued under each bridge end",37,bx,0,34.6999924708,301.6827346429,12.70,301.68,56.70,319.18,7.1,0.109,0,0,False,12.7,8.0,2241b495057d
+2,4,3,bridge-foot,"Outrigger foot, glued under each bridge end",38,bx,0,84.5941679746,24.0000000000,62.59,24.00,106.59,41.50,7.1,0.109,0,0,False,12.7,8.0,2241b495057d
+2,4,4,bridge-foot,"Outrigger foot, glued under each bridge end",39,bx,0,134.4879847003,12.7000000000,112.49,12.70,156.49,30.20,7.1,0.109,0,0,False,12.7,8.0,2241b495057d
+2,8,1,saddle-rear-a,"Rear saddle (V), tenon ply, 7 mm T-slots",19,bx,0,151.7000000000,649.5612920771,12.70,516.79,290.70,580.79,141.0,0.922,0,0,True,12.7,8.0,f01b8c2d611c
+2,11,1,saddle-neck,"Neck blade, tenons, 7 mm T-slots, end ears",24,bx,180,836.3170306641,467.2809662434,697.32,459.00,975.32,510.30,91.5,0.926,0,0,True,12.7,8.0,a2d4dde2f47c
+2,12,1,frame-b,"Drive-side frame, solid at A, tabs into the runner",1,bx,90,602.6869621170,92.6999657122,12.70,12.70,602.19,380.70,857.1,2.601,6,1,False,12.7,8.0,2dac382a55b6
+2,13,1,frame-b-dbl,"Drive-side frame, partial doubler",8,bx,90,1177.6491480555,406.0000000000,587.66,336.00,1163.65,451.00,557.8,1.417,2,0,True,12.7,8.0,1e1654e0ee42
+2,14,1,post-inner,"Drive post inner ply, lip to below O2 (held on both axles)",9,bx,90,1188.8050140583,112.0000000000,598.83,42.00,1161.81,157.00,542.0,1.397,2,0,True,12.7,8.0,328a5a748d68
+2,15,1,frame-a,"Plain-side tower, screw window, tabs into the runner",3,bx,268.916625,14.8007815806,479.2103360963,12.70,328.45,604.68,508.79,697.2,1.652,2,0,True,12.7,8.0,09e5cab73bd8
+2,18,3,link,X-K link,6,bx,0,42.6877336756,175.6912726950,12.70,145.70,379.67,205.68,175.8,0.888,2,0,True,12.7,8.0,75be180522b5
+2,21,1,bell-boss,Outer bell boss round N (outer swivel pin's blind seat),35,bx,67.5,323.3796763536,245.6765336945,459.91,188.00,499.77,227.86,12.5,0.125,0,1,False,12.7,8.0,4f9771d3c33a
+2,24,1,thrust-plate,"Thrust case plate (pair, mirror-identical): rod and pin channels",32,bx,90,419.6691367518,170.7035390194,387.67,145.70,455.67,195.70,32.4,0.320,4,7,False,12.7,8.0,36b666d72b65
+2,25,2,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",11,bx,90,224.1992828337,5.6807689175,12.70,208.01,211.20,293.68,138.6,0.925,5,0,False,12.7,8.0,4f19acf49fde
+2,26,1,tie,"Drive tie, shouldered and through-tenoned both ends (upper, lower)",25,bx,270,-15.6351729471,583.6538468551,178.36,291.65,346.36,378.65,115.8,0.510,0,0,False,12.7,8.0,6a8bc0337629
+2,28,1,shield,Stationary screw shield with the hold pawl ear,10,bx,180,915.7284283751,390.0390718331,598.69,170.04,1043.73,314.04,559.7,1.183,1,0,True,12.7,8.0,f4d1ac2e4d76
+2,31,2,fork-block-tenon,"Fork block ply, tenoned through both bell plates",28,bx,90,1139.7302963387,189.0031802413,1051.73,165.00,1139.73,265.00,75.9,0.376,0,0,False,12.7,8.0,a4744adc2d58
+2,31,4,fork-block-tenon,"Fork block ply, tenoned through both bell plates",29,bx,90,1184.1851707664,483.0031802413,1096.19,459.00,1184.19,559.00,75.9,0.376,0,0,False,12.7,8.0,a4744adc2d58
+2,34,1,bell-band,"Bell band, O2 to K (two plies, 68 mm, r36 eyes)",21,bx,172.002123,429.1808070571,247.6744966036,219.20,211.69,465.16,283.65,156.8,0.656,2,0,True,12.7,8.0,144cf7dea272
+2,38,2,fuse-washer,"Thrust collar fuse washer (plug on four bridges), one per collar",23,bx,0,143.7704909154,328.2729579619,117.18,301.68,170.36,354.87,16.0,0.396,5,1,False,12.7,8.0,8269caa2324d
+,5,1,receiver-pad,Receiver pad glued on the landing bridge (keeps its height),,bx,,,,,,,,,,,,False,12.7,8.0,b0da25439279
+,6,1,rib-b,"Tray rib, drive side (tenon mortises, X bore)",,bx,,,,,,,,,,,,True,12.7,8.0,ac2e1b90c494
+,17,1,tower-inner,"Plain post inner ply, y 300 to the lip (plain lip journal pair)",,bx,,,,,,,,,,,,False,12.7,8.0,4c2043d47796
+,18,2,link,X-K link,,bx,,,,,,,,,,,,True,12.7,8.0,75be180522b5
+,25,1,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",,bx,,,,,,,,,,,,False,12.7,8.0,4f19acf49fde
+,25,3,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",,bx,,,,,,,,,,,,False,12.7,8.0,4f19acf49fde
+,25,4,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",,bx,,,,,,,,,,,,False,12.7,8.0,4f19acf49fde
+,25,5,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",,bx,,,,,,,,,,,,False,12.7,8.0,4f19acf49fde
+,29,1,shoe,"Guard shoe over the column: counterhold jaws, keeper over the A bore, tie mortises, column bolt necks",,bx,,,,,,,,,,,,False,12.7,8.0,8343fa9548b6
+,30,1,fork-block,"Fork block ply, plain (bonded face to face)",,bx,,,,,,,,,,,,False,12.7,8.0,1f5f27536cef
+,30,2,fork-block,"Fork block ply, plain (bonded face to face)",,bx,,,,,,,,,,,,False,12.7,8.0,1f5f27536cef
+,32,1,rib-band,"Rib band, lip to X (two plies, 64 mm neck)",,bx,,,,,,,,,,,,False,12.7,8.0,38d500e49a8f
+,32,2,rib-band,"Rib band, lip to X (two plies, 64 mm neck)",,bx,,,,,,,,,,,,False,12.7,8.0,38d500e49a8f
+,33,1,rib-band-a,"Plain rib band, lip to X (plain lip journal pair)",,bx,,,,,,,,,,,,False,12.7,8.0,3e685e32b7df
+,34,2,bell-band,"Bell band, O2 to K (two plies, 68 mm, r36 eyes)",,bx,,,,,,,,,,,,True,12.7,8.0,144cf7dea272
+,35,1,collar,"Lined shoulder ring, two bridle slots",,bx,,,,,,,,,,,,False,12.7,8.0,068068d0681a
+,36,1,drive-wheel,"Handwheel and hold disc: keyed over the outer thrust nut, 10 rim notches, spinner square",,bx,,,,,,,,,,,,False,12.7,8.0,6889e5ab5f78
