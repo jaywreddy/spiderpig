@@ -20,6 +20,7 @@ from shapely import Polygon, box
 from spiderpig import cradle_forms as f
 from spiderpig import fork_merged_scene_parts as sp
 from spiderpig import fork_thin as th
+from spiderpig.fork_merged_identity import O2_NUT_STACK
 from spiderpig.fork_merged_scene_parts import (
     ITEMS,
     LOCK,
@@ -253,7 +254,8 @@ def pivots(z):
     # merged: the post's doubler is bored at O2 (A's has a 30 mm relief there)
     o2_lo = z["post_inner"][0] if "post_inner" in z else (
         z["doubler"][0] if "doubler" in z else z["frame"][0])
-    o2_long = sp.inches(ITEMS["bolt8"]) >= 9.0      # the 9 in bolt: a spacer under the lock
+    if sp.inches(ITEMS["bolt8"]) != 9.0:
+        raise ValueError("O2 needs the 9 in Grade 8 bolt for full nut engagement")
     t = z["tower"]
     plain_gap = [(z["tower_inner"][1], z["rib_band_a"][0], ["wash"] * 3)] if (
         "tower_inner" in z) else [(t[1], -rib[0] - sp.T, ["spacer", "wash", "wash", "wash"])]
@@ -271,7 +273,7 @@ def pivots(z):
          [(z["frame"][1], bell_lo, ["wash", "wash"]),
           (z["cheek"][1], z["outer_bell"][0], ["spacer"] * 2 + ["wash"] * 7),
           (z["outer_bell"][1], z["plate"][0], ["wash", "wash"])],
-         ["spacer", "wash"] if o2_long else ["wash"] * 3),
+         list(O2_NUT_STACK)),
     ]
 
 

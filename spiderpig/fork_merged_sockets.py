@@ -215,12 +215,10 @@ def _ring(xy, od, idia):
 
 def o2_nut_stack():
     """The O2 bolt's pieces under its nut, the wood's first (the scene's own order)."""
-    try:
-        from spiderpig import fork_merged_scene_hw as hw
-        row = next(x for x in hw.pivots(_geom().Z) if x[0] == "O2")
-        return list(row[-1])
-    except (ImportError, StopIteration, KeyError):       # pragma: no cover
-        return ["spacer", "wash"]
+    from spiderpig import fork_merged_scene_hw as hw
+
+    row = next(x for x in hw.pivots(_geom().Z) if x[0] == "O2")
+    return list(row[-1])
 
 
 def o2_faces(v, nut_first=None):
@@ -303,7 +301,7 @@ def _column_supports(v, d, case, fix=None):
                "head washer on the plate": face * of["head"],
                f"{'washer' if of['nut_piece'] == 'wash' else 'spacer'} under the nut on "
                "the post's inner ply": face * of["nut"]}
-    if of["nut_piece"] != "wash":
+    if "spacer" in o2_nut_stack():
         o2_caps["spacer"] = SPACER_ALLOW * math.pi / 4 * (O2_SPACER[0]**2 - O2_SPACER[1]**2)
     return {"a": a_pt, "o2": o2, "bolts": bolts, "pads": pads, "hull": pts - a_pt,
             "patch_caps": face * areas, "o2_caps": o2_caps, "o2_faces": of,

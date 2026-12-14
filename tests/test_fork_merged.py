@@ -29,6 +29,7 @@ def holes_at(poly, xy):
     return [Polygon(r) for r in poly.interiors if Polygon(r).contains(Point(xy))]
 
 
+@pytest.mark.slow
 def test_geometry_passes(v):
     assert m.faults(v) == []
     assert m.unplaced(v) == []
@@ -190,6 +191,7 @@ def test_fork_tenon_mortises_clear_the_bell_arm(v):
         assert band.intersection(mort).area < 1.0
 
 
+@pytest.mark.slow
 def test_with_the_drive_only_its_own_placements_are_open(full):
     """Everything geometric passes with the drive owner's parts in; what is left is the
     drive pieces it has not yet placed (`v.place`), listed, not hidden."""

@@ -470,7 +470,7 @@ ITEMS = {
     "nut": "1/2-13 zinc hex nut",
     "lock": "1/2-13 zinc nylon lock nut",
     "bolt45": "1/2-13 x 4-1/2 in Grade 8 hex bolt",
-    "bolt8": "1/2-13 x 8 in Grade 8 hex bolt",
+    "bolt8": "1/2-13 x 9 in Grade 8 hex bolt",
     "wash": "1/2 in SAE flat washer",
     "fender": "1/2 x 2 in fender washer",
     "nylon": "1/2 in nylon washer 4-pack",

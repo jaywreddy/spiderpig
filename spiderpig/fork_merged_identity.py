@@ -8,12 +8,15 @@ from pathlib import Path
 
 import shapely
 
+# Nut side of the 9 in Grade 8 axle, starting against the post. The washer carries
+# the column reaction around a 16 mm bore. A spacer alone bears on too little wood.
+O2_NUT_STACK = ("wash", "spacer")
 BASKET = Path(__file__).resolve().parents[1] / "docs/agentlib/pourer/forms/merged/hardware.csv"
 
 
 def geometry(v):
     """Identify all through cuts, pocket faces and floors, copies and hardware counts."""
-    digest = hashlib.sha256()
+    digest = hashlib.sha256(",".join(O2_NUT_STACK).encode())
     for p in v.profiles:
         digest.update(f"{p.key}:{p.qty}:".encode())
         digest.update(shapely.to_wkb(shapely.normalize(p.poly), byte_order=1))

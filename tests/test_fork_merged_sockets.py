@@ -135,8 +135,9 @@ def test_backed_faces(merged):
     assert not any(t_.intersection(region).area > 1e-6 for t_ in m.tie_mortises())
     assert not any(h.intersection(region).area > 1e-6 for h in m.column_bolt_holes())
     of = ms.o2_faces(v)
-    if of["nut_piece"] == "wash":
-        assert of["nut"] == pytest.approx(363.0, abs=3.0)
+    assert ms.o2_nut_stack() == ["wash", "spacer"]
+    assert of["nut_piece"] == "wash"
+    assert of["nut"] == pytest.approx(363.0, abs=3.0)
     assert ms.o2_faces(v, "spacer")["nut"] < 90.0       # 3/4 OD on a 16 mm hole
 
 
