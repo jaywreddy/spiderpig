@@ -93,7 +93,6 @@ def faults(measurements):
             out.append(f"{view} centre of mass lies outside its supports")
         if view in ("plain", "drive"):
             continue
-        for side in ("plain", "drive"):
-            if not data["sf"][side] >= 1.4:
-                out.append(f"{view} empty toward {side} SF {data['sf'][side]:.4f}")
+        out.extend(f"{view} empty toward {side} SF {data['sf'][side]:.4f}"
+                   for side in ("plain", "drive") if not data["sf"][side] >= 1.4)
     return out

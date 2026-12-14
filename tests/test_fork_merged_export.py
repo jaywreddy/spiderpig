@@ -11,13 +11,15 @@ pytestmark = pytest.mark.construction
 
 def test_gate_rejects_absent_load_cases_and_bad_values(monkeypatch):
     work = Check("tenon", "bearing", "work", 5, 15)
+    screen = Check("tenon", "bearing", "screen", 6, 15)
     jam = Check("tenon", "bearing", "jam", 10, 14)
-    assert not export.screen([work, jam])
-    assert export.screen([work])
-    assert export.screen([jam])
+    assert not export.screen([work, screen, jam])
+    assert export.screen([work, jam])
+    assert export.screen([work, screen])
+    assert export.screen([screen, jam])
     for demand in (10.00001, float("nan"), -1):
         bad = Check("pin", "bending", "jam", demand, 14)
-        assert export.screen([work, jam, bad])
+        assert export.screen([work, screen, jam, bad])
     monkeypatch.setattr(export, "write", lambda _: {"faults": ["jam failure"]})
     assert export.main([]) != 0
 

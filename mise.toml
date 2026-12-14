@@ -61,6 +61,14 @@ run         = "uv run python -m spiderpig.fork_merged_export"
 description = "Compare the generated viewer kit and packed extent with the CNC export and basket"
 run         = "uv run python -m spiderpig.fork_merged_audit"
 
+[tasks."fork-merged-nest"]
+description = "Rebuild both numbered panel drawings and check their true margins"
+run         = "uv run python -m spiderpig.fork_merged_nest"
+
+[tasks."fork-merged-scene"]
+description = "Measure the assembled and packed solids and write the overlap report"
+run         = "uv run python -m spiderpig.fork_merged_scene --module spiderpig.fork_merged --output viewer/public/fork.json --check"
+
 [tasks."test-fork-merged"]
 description = "Test Fork studies on the offload runner, including slow geometry and DXF checks"
 run         = '~/tools/offload.sh --timeout 225 --wait 25 -- bash -c "uv run pytest -p no:warnings -n 4 --dist worksteal tests/test_fork*.py"'

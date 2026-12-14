@@ -80,13 +80,14 @@ def metrics(v, hardware: Path) -> dict:
         "installed_skus": skus,
         "installed_pieces": count,
         "upstate_usd": thin.upstate_usd(v),
+        "below_upstate_minimum": thin.under_minimum(v),
         **prices(cut, cost),
     }
 
 
 def screen(rows: list[thin.Check]) -> list[str]:
     """Gate on original values. Never compare rounded SFs or silently accept NaN."""
-    faults = [f"Missing {case} calculations" for case in ("work", "jam")
+    faults = [f"Missing {case} calculations" for case in ("work", "screen", "jam")
               if not any(c.case == case and c.demand > 0 for c in rows)]
     faults.extend(
         f"{c.case} / {c.part} / {c.check} / SF {c.sf:.6g}" for c in rows
@@ -126,34 +127,40 @@ def write(folder: Path) -> dict:
     folder.mkdir(exist_ok=True, parents=True)
     v = design.variant()
     rows = [*structure.checks(v), *drive.checks(v), *collar.checks(v)]
+    path = structure.report(v)
+    path.pop("rows")
+    (folder / "load-path.json").write_text(json.dumps(path, default=float, allow_nan=False,
+                                                      indent=2))
     faults = screen(rows)
     ring = next(p.poly for p in v.profiles if p.key == "collar")
     faults.extend(collar.faults(ring))
     fits = mount.fit(v)
     faults.extend(mount.faults(fits))
     # design.faults includes both through cuts and face-aware pocket checks.
-    faults.extend(structure.faults(v))
+    faults.extend(path["faults"])
     faults.extend(drive.faults(v))
-    faults.extend(nest.faults(v))
     faults.extend(design.faults(v))
     hardware = DOCS / "hardware.csv"
     shutil.copyfile(hardware, folder / hardware.name)
     audit = [asdict(c) | {"sf": float(c.sf)} for c in rows]
     (folder / "checks.json").write_text(json.dumps(audit, default=float, allow_nan=False, indent=2))
+    drawings(v, folder / "parts")
+    faults.extend(nest.faults(v))
+    layout = nest.write(v, folder)
     summary = {
         "gate": "HOLD" if faults else "SCREEN PASS",
         "qualification": "Study only. Physical proof and a firm quote remain outstanding.",
         "faults": list(dict.fromkeys(faults)),
         "mounts": fits,
         "collar": collar.settings(ring),
+        "nest": layout,
+        "tipping": v.dims["tipping"],
         "governing_jam": min((r for r in audit if r["case"] == "jam"),
                              key=lambda r: r["sf"], default=None),
         **metrics(v, hardware),
     }
     (folder / "report.json").write_text(json.dumps(summary, default=float, allow_nan=False,
                                                    indent=2))
-    drawings(v, folder / "parts")
-    nest.write(v, folder)
     return summary
 
 
