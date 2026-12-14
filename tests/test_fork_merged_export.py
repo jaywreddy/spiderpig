@@ -32,3 +32,22 @@ def test_cost_counts_all_packs_and_prices_the_longer_path():
     assert export.prices(61, total)["scaled_wood_usd"] == [166.67, 241.67]
     ceiling = Decimal(str(base["wood_ceiling_usd"]))
     assert (ceiling + total) * export.TAX <= 300 < (ceiling + total + export.CENT) * export.TAX
+
+
+@pytest.mark.slow
+def test_every_mount_and_web_gauge_fits_both_ribs():
+    from shapely import box
+
+    from spiderpig import fork_merged as design
+    from spiderpig import fork_merged_fit as mount
+    from spiderpig import fork_mounts
+
+    v = design.variant()
+    fits = mount.fit(v)
+    assert set(fits) == set(fork_mounts.WINE_L)
+    assert not mount.faults(fits)
+    # Close one mortise. A point-only check of its centre would miss a blocked corner.
+    rib = next(p for p in v.profiles if p.key == "rib-a")
+    u, depth = fits["magnum"]["tenon_centres_uv_mm"][1]
+    rib.poly = rib.poly.union(box(u + 4, depth + 5, u + 9, depth + 8))
+    assert any("magnum / both_ribs" in s for s in mount.faults(mount.fit(v)))

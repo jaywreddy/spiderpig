@@ -119,12 +119,15 @@ def write(folder: Path) -> dict:
     from spiderpig import fork_merged as design
     from spiderpig import fork_merged_checks as structure
     from spiderpig import fork_merged_drive as drive
+    from spiderpig import fork_merged_fit as mount
     from spiderpig import fork_merged_nest as nest
 
     folder.mkdir(exist_ok=True, parents=True)
     v = design.variant()
     rows = [*structure.checks(v), *drive.checks(v)]
     faults = screen(rows)
+    fits = mount.fit(v)
+    faults.extend(mount.faults(fits))
     for key, errors in base.fabrication_faults(v).items():
         faults.extend(f"{key} / {e}" for e in errors)
     faults.extend(structure.faults(v))
@@ -139,6 +142,7 @@ def write(folder: Path) -> dict:
         "gate": "HOLD" if faults else "SCREEN PASS",
         "qualification": "Study only. Physical proof and a firm quote remain outstanding.",
         "faults": list(dict.fromkeys(faults)),
+        "mounts": fits,
         "governing_jam": min((r for r in audit if r["case"] == "jam"),
                              key=lambda r: r["sf"], default=None),
         **metrics(v, hardware),
