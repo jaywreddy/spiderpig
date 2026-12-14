@@ -315,7 +315,7 @@ def doubler(frame):
     park = [Polygon(r).centroid for r in frame.interiors
             if Polygon(r).area < 100 and all(Polygon(r).centroid.distance(Point(b)) > 3
                                               for b in bores)]
-    park = [p for p in park if Polygon(dbl.exterior).contains(p)]
+    park = [p for p in park if Polygon(cast(Polygon, dbl).exterior).contains(p)]
     if park:
         dbl = f.holes(dbl, *[(p.x, p.y) for p in park], r=POST["park_clear"])
     return f.orient_polygons(th._one(dbl))
@@ -424,7 +424,7 @@ def drive_plate():
     """The outer drive plate: A's plate, the column, the O2 bore and now the A bore (the
     outer half of the 24 mm thrust journal), the tie mortises."""
     g = th.mech()
-    body = f.join(Polygon(A.drive_plate().exterior), column(), fillet=8)
+    body = f.join(Polygon(cast(Polygon, A.drive_plate()).exterior), column(), fillet=8)
     body = f.holes(Polygon(th._one(body).exterior), tuple(g["O2"]), tuple(g["A"]))
     return f.orient_polygons(body.difference(unary_union(tie_mortises()
                                                          + column_bolt_holes())))
@@ -538,21 +538,23 @@ def structure(v):
     # Arms: bands at full depth, hosts grown under them.
     rb, bb = rib_band(), bell_band()
     rib = v.shapes["rib"]
-    rib = Polygon(f.join(Polygon(rib.exterior), Polygon(rb.exterior), fillet=4).exterior,
+    rib = Polygon(cast(Polygon, f.join(Polygon(rib.exterior), Polygon(rb.exterior),
+                                       fillet=4)).exterior,
                   list(rib.interiors))
     v.shapes["rib"] = f.orient_polygons(rib)
     bell = v.shapes["bell"]
-    bell = Polygon(f.join(Polygon(bell.exterior), Polygon(bb.exterior), fork_land(),
-                          fillet=4).exterior, list(bell.interiors))
+    bell = Polygon(cast(Polygon, f.join(Polygon(bell.exterior), Polygon(bb.exterior),
+                                        fork_land(), fillet=4)).exterior,
+                   list(bell.interiors))
     v.shapes["bell"] = f.orient_polygons(bell.difference(unary_union(fork_mortises())))
     for member in ("cheek", "bell_outer"):
         s = v.shapes[member]
-        s = Polygon(f.join(Polygon(s.exterior), fork_land(), fillet=4).exterior,
-                    list(s.interiors))
+        s = Polygon(cast(Polygon, f.join(Polygon(s.exterior), fork_land(),
+                                         fillet=4)).exterior, list(s.interiors))
         v.shapes[member] = f.orient_polygons(s.difference(unary_union(fork_mortises())))
     _set(v, "rib-band", "Rib band, lip to X (two plies, 64 mm neck)", rb, 2)
     _set(v, "bell-band", "Bell band, O2 to K (two plies, 68 mm, r36 eyes)", bb, 2)
-    # Fork block: four plain plies and two tenoned ones.
+    # Fork block: plain plies and the double-tenoned ones.
     _set(v, "fork-block", "Fork block ply, plain (bonded face to face)", fork_ply(False),
          FORK["plies"] - len(FORK["tenon_plies"]))
     _set(v, "fork-block-tenon", "Fork block ply, tenoned through both bell plates",
