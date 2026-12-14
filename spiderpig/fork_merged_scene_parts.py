@@ -359,18 +359,21 @@ def wood(mod, v):
                     role="drive")
         elif key == "thrust-bridge":
             d = th.LEAN_DIMS
+            y0, y1 = d["bridge_y"]
             add(key, 1, prof.part, "drive", "frame",
                 translate(poly, ax + d["tab_dx"] - d["tab"] / 2, z["mount"][1]),
-                *d["bridge_y"], "y", role="drive")
+                y0, y1, "y", role="drive")
         elif key == "shoe":
             add(key, 1, prof.part, "guard", "frame", lay.shoe_position(poly), 350.0, 362.0,
                 role="guard")
         elif key in DRIVE_KEYS:
             st = drive_mod().stack()
             if key == "drive-wheel":
-                add(key, 1, prof.part, "drive", "screw", poly, *st["wheel"], "s", role="drive")
+                lo, hi = st["wheel"]
+                add(key, 1, prof.part, "drive", "screw", poly, lo, hi, "s", role="drive")
             elif key == "spinner-knob":     # centred; `spinner_axis` moves it onto its hole
-                add(key, 1, prof.part, "drive", "screw", poly, *st["knob"], "s", role="drive")
+                lo, hi = st["knob"]
+                add(key, 1, prof.part, "drive", "screw", poly, lo, hi, "s", role="drive")
             elif key == "fuse-washer":
                 # the recess faces the case: the outer one's low face, the inner one turned
                 lo, hi = st["fuse"]

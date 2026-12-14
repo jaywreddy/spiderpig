@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
+from functools import partial
 from itertools import pairwise
 
 import numpy as np
@@ -49,7 +50,7 @@ class Shop:
         self.solids: list[Solid] = []
         self.issues: list[str] = []
 
-    def take(self, key, name, body, prisms, place, where, group=None, finish="zinc",
+    def take(self, key: str, name, body, prisms, place, where, group=None, finish="zinc",
              material="steel", role="pivot", label=None):
         item = ITEMS.get(key, key)
         if group is None:
@@ -59,8 +60,10 @@ class Shop:
         if n > self.basket.get(item, 0):
             self.issues.append(f"{item}: piece {n} needed ({where}), basket has "
                                f"{self.basket.get(item, 0)}")
-        s = Solid(f"h:{item}#{n}", name, label or LABELS.get(key, item), "hardware", item,
-                  group, body, material, finish, role, prisms, place, item=item, where=where)
+        s = Solid(f"h:{item}#{n}", name, str(label or LABELS.get(key, item)), "hardware",
+                  str(item),
+                  group, body, material, finish, role, prisms, place, item=str(item),
+                  where=where)
         self.solids.append(s)
         return s
 
@@ -71,8 +74,7 @@ class Shop:
                 key = next((k for k, v in ITEMS.items() if v == item), item)
                 shape = LOOSE.get(key)
                 if shape is None and "dowel pin" in item:
-                    def shape(item=item):
-                        return dowel_shape(sp.inches(item) * INCH)
+                    shape = partial(dowel_shape, sp.inches(item) * INCH)
                 if shape is None:
                     self.issues.append(f"{item}: no drawable shape")
                     continue
@@ -163,9 +165,9 @@ def hex14_bolt(length):
     return [Prism(hexa(Q["af"]), -Q["head_h"], 0.0), Prism(disc(R14), 0.0, length)]
 
 
-def lock14_shape():
+def lock14_shape(height=Q["lock_h"]):
     return [Prism(hexa(Q["af"]).difference(disc(R14)), 0.0, 5.6),
-            Prism(ring(5.0, R14), 5.6, Q["lock_h"])]
+            Prism(ring(5.0, R14), 5.6, height)]
 
 
 def spring_shape():
@@ -489,19 +491,24 @@ def column(shop, mod, v):
         nominal = float(r.get("len_in", 7.0)) * INCH
         length = float(r.get("min_length_mm", nominal))
         key = "carriage7" if abs(nominal - 7 * INCH) < 1e-6 else ITEMS["carriage"]
+        od, bore, head_shim = r["head_washer"]
+        fender, nut = r["nut_washer_t"], r["nut_height"]
+        shop.take("3/8 in SAE washer", "3/8 SAE head washer", "frame",
+                  washer_shape(od, bore, head_shim), along("z", (x, y, z1)),
+                  "drive column, under head", role="drive")
         shop.take(key, "column bolt", "frame", carriage_shape(length),
-                  along("z", (x, y, z1), flip=True), "drive column, shoe to frame",
+                  along("z", (x, y, z1 + head_shim), flip=True), "drive column, shoe to frame",
                   role="drive")
         shop.take("fender14", "1/4 x 1 fender washer", "frame",
-                  washer_shape(Q["fender_od"], 7.1, Q["fender_t"]),
-                  along("z", (x, y, z0 - Q["fender_t"])), "drive column, inside the frame",
+                  washer_shape(Q["fender_od"], 7.1, fender),
+                  along("z", (x, y, z0 - fender)), "drive column, inside the frame",
                   role="drive")
-        shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(),
-                  along("z", (x, y, z0 - Q["fender_t"]), flip=True),
+        shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(nut),
+                  along("z", (x, y, z0 - fender), flip=True),
                   "drive column, inside the frame", role="drive")
-        tip = z1 - length
-        nut_end = z0 - Q["fender_t"] - Q["lock_h"]
-        if tip > nut_end - 1.0:
+        tip = z1 + head_shim - length
+        nut_end = z0 - fender - nut
+        if tip > nut_end - INCH / 20:
             shop.issues.append(f"column bolt at ({x:g}, {y:g}): tip z {tip:.1f} short of the "
                                f"lock nut's far face {nut_end:.1f} (needs a thread past it)")
 

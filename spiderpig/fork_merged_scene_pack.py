@@ -9,6 +9,7 @@ the carafe) take no part in the checks; the scene says so.
 from __future__ import annotations
 
 import math
+from typing import Any, cast
 
 import numpy as np
 import shapely
@@ -59,11 +60,9 @@ def clashes(entries, pitch=PITCH, erode=ERODE, ignore=None, cache=None):
     entries: [(solid, world)]. ignore(a, b) -> bool skips a pair."""
     ks, ids = [], []
     for n, (s, w) in enumerate(entries):
-        ck = None
-        if cache is not None:
-            ck = (s.id, w.round(6).tobytes())
-            vox = cache.get(ck)
-        if ck is None or vox is None:
+        ck = (s.id, w.round(6).tobytes())
+        vox = cache.get(ck) if cache is not None else None
+        if vox is None:
             vox = keys(voxels(s, w, pitch, erode))
             if cache is not None:
                 cache[ck] = vox
@@ -100,7 +99,7 @@ def flat_rotation(solid: Solid):
         r = np.array([[0, 0, 1.0], [1, 0, 0], [0, 1, 0]])       # own z -> x, own x -> up
     pts = v @ r.T
     hull = shapely.MultiPoint(pts[:, [0, 2]]).convex_hull
-    rect = hull.minimum_rotated_rectangle
+    rect = cast(Polygon, hull.minimum_rotated_rectangle)
     c = np.array(rect.exterior.coords)[:4]
     e = c[1] - c[0]
     ang = math.degrees(math.atan2(e[1], e[0]))
@@ -142,7 +141,7 @@ def kit_layout(solids, gap=14.0, wood_w=2000.0, hw_w=1100.0):
                  default=0)
     wood_w = float(max(wood_w, widest))
     pk.add_bin(int(wood_w), 100000)
-    pk.pack()
+    pk.pack()  # pyright: ignore[reportAttributeAccessIssue]
     zmax = 0.0
     for _b, x, z, _w, h, n in pk.rect_list():
         put(wood[n], float(x), float(z))
@@ -194,15 +193,15 @@ class Height:
         from scipy.ndimage import grey_dilation
         t = np.where(np.isfinite(top), top, -1e6)
         b = np.where(np.isfinite(bot), bot, 1e6)
-        self.top = grey_dilation(t, size=(3, 3)) + 1
-        self.bot = -grey_dilation(-b, size=(3, 3)) - 1
+        self.top: Any = grey_dilation(t, size=(3, 3)) + 1
+        self.bot: Any = -grey_dilation(-b, size=(3, 3)) - 1
         self.size = np.array([nx, v[:, 1].max() + 1, nz]) * pitch
         self.origin = self.lo * pitch          # world mm of cell (0, 0, 0)
 
 
-def rest_at(base_top, h: Height, ox, oz, g):
-    bx, bz = base_top.shape
-    hx, hz = h.bot.shape
+def rest_at(base_top: Any, h: Height, ox, oz, g):
+    bx, bz = base_top.shape[0], base_top.shape[1]
+    hx, hz = h.bot.shape[0], h.bot.shape[1]
     x1, z1 = min(bx, ox + hx), min(bz, oz + hz)
     if x1 <= ox or z1 <= oz:
         return 0.0
@@ -211,12 +210,12 @@ def rest_at(base_top, h: Height, ox, oz, g):
     return max(0.0, float(np.max(t - b)) + g)
 
 
-def drop(base_top, h: Height, gap=2.0, step=8, limit=None, refine=True):
+def drop(base_top: Any, h: Height, gap=2.0, step=8, limit=None, refine=True):
     """Lowest resting y (cells) for h over the base's top map at plan offsets inside
     `limit` cells: a `step` grid, then every cell round the best few;
     [(height, ox, oz, rest)]."""
-    bx, bz = base_top.shape
-    hx, hz = h.bot.shape
+    bx, bz = base_top.shape[0], base_top.shape[1]
+    hx, hz = h.bot.shape[0], h.bot.shape[1]
     lx, lz = limit if limit is not None else (max(bx, hx), max(bz, hz))
     g = math.ceil(gap / h.pitch)
     top = float(h.top.max())
@@ -238,8 +237,8 @@ def drop(base_top, h: Height, gap=2.0, step=8, limit=None, refine=True):
     return out
 
 
-def stamp(base_top, h: Height, ox, oz, rest):
-    hx, hz = h.top.shape
+def stamp(base_top: Any, h: Height, ox, oz, rest):
+    hx, hz = h.top.shape[0], h.top.shape[1]
     need = (max(base_top.shape[0], ox + hx), max(base_top.shape[1], oz + hz))
     if need != base_top.shape:
         nb = np.full(need, -1e6)

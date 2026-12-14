@@ -18,6 +18,7 @@ import sys
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import shapely
@@ -81,6 +82,7 @@ class Scene:
     pins: list
     issues: list = field(default_factory=list)
     wheel: tuple | None = None          # spinner (y', z), a notch's angle, rim radius
+    variant: object = None
 
     @property
     def solids(self):
@@ -157,7 +159,7 @@ def build(module=None, size="methuselah"):
     if mod.__name__ != "spiderpig.fork_merged":
         issues.insert(0, note or f"source is {mod.__name__}, not fork_merged")
     return Scene(mod.__name__, wood, shop.solids, context(size), pins, issues,
-                 wheel=wheel)
+                 wheel=wheel, variant=v)
 
 
 # ---- where each part is at each step ------------------------------------------------------
@@ -321,10 +323,11 @@ def pack(scene, order=None, pad=200):
     placed: dict[str, np.ndarray] = {}
     d = pk.Height(entries("drive", UP))
     pc = int(pad / d.pitch)
-    top = np.full((d.top.shape[0] + 2 * pc, d.top.shape[1] + 2 * pc), -1e6)
+    nx, nz = np.shape(d.top)[0], np.shape(d.top)[1]
+    top: Any = np.full((nx + 2 * pc, nz + 2 * pc), -1e6)
     top = pk.stamp(top, d, pc, pc, 0)
     placed["drive"] = mat4(None, pk.world_of(d, pc, pc, 0)) @ mat4(UP)
-    box_ = [pc, pc, pc + d.top.shape[0], pc + d.top.shape[1], float(d.top.max())]
+    box_ = [pc, pc, pc + nx, pc + nz, float(d.top.max())]
     report = {"order": ["drive"], "rests_mm": {"drive": 0.0}}
     for g in order:
         rots = lay_downs("zZ", YAW4) if g == "plain" else lay_downs(ALL, YAW4) \
@@ -335,14 +338,15 @@ def pack(scene, order=None, pad=200):
             h = pk.Height(entries(g, r))
             for height, ox, oz, rest in pk.drop(top, h, FLOOR_GAP, 8, top.shape):
                 x0, z0 = min(box_[0], ox), min(box_[1], oz)
-                x1 = max(box_[2], ox + h.top.shape[0])
-                z1 = max(box_[3], oz + h.top.shape[1])
+                x1 = max(box_[2], ox + int(h.top.shape[0]))
+                z1 = max(box_[3], oz + int(h.top.shape[-1]))
                 hgt = max(height, box_[4])
                 cost = ((x1 - x0) * (z1 - z0) * hgt, hgt, height)
                 if best is None or cost < best[0]:
                     best = (cost, r, h, ox, oz, rest, (x0, z0, x1, z1, hgt))
-        _c, r, h, ox, oz, rest, box_ = best
-        box_ = list(box_)
+        assert best is not None
+        _c, r, h, ox, oz, rest, found = best
+        box_ = list(found)
         top = pk.stamp(top, h, ox, oz, rest)
         placed[g] = mat4(None, pk.world_of(h, ox, oz, rest)) @ mat4(r)
         report["order"].append(g)
@@ -623,7 +627,7 @@ def metrics(scene, frames, prep, table):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     ap.add_argument("--output", type=Path, default=Path("viewer/public/fork.json"))
     ap.add_argument("--module", default=None, help="variant module (default fork_merged, "
                     "else fork_onetool)")
