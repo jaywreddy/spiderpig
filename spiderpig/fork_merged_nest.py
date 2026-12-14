@@ -642,10 +642,24 @@ def _cut(poly):
     return sum(r.length for r in (poly.exterior, *poly.interiors))
 
 
+def area_bound(v, trim, gap):
+    """Lower bound independent of the placement heuristic, including holes.
+
+    Inflating all material by half the clearance yields disjoint interiors.
+    The buffers are contained by the trimmed blanks expanded by the same radius.
+    Round offsets are polygonal chords so computed material area errs low.
+    """
+    required = sum(p.qty * p.poly.buffer(gap / 2, quad_segs=24).area for p in profiles_of(v))
+    available = PANELS * math.prod(x - 2 * trim + gap for x in PANEL)
+    return {"required_mm2": math.floor(required), "available_mm2": math.ceil(available),
+            "deficit_mm2": max(0, math.floor(required) - math.ceil(available))}
+
+
 def stats(v, n=None):
     n = n or nest(v, OUT)
     trim, gap = margins(n)
-    out = {"panel_mm": list(PANEL), "bit_in": 0.25, "rule_trim_mm": n.trim,
+    out = {"area_bound": area_bound(v, n.trim, n.gap),
+           "panel_mm": list(PANEL), "bit_in": 0.25, "rule_trim_mm": n.trim,
            "rule_gap_mm": n.gap, "trim_mm": round(trim, 2), "gap_mm": round(gap, 2),
            "pieces": len(n.places) + len(n.unplaced), "unplaced": len(n.unplaced),
            "profiles": len(profiles_of(v)), "mode": n.mode, "evals": n.evals,

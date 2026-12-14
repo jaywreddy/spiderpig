@@ -119,8 +119,10 @@ def test_oversize_part_is_a_fault_and_written_as_left_over(tmp_path):
     order, _ = nm._warm_order(nm.pieces(v), tmp_path)
     assert sorted(order) == [0, 1, 2]
     assert st["overflow"] is None
-    restored = nm._from_csv(nm.pieces(v), {p.key: p.poly for p in v.profiles}, tmp_path / "nest.csv")
-    assert restored is not None and restored.cached
+    polys = {p.key: p.poly for p in v.profiles}
+    restored = nm._from_csv(nm.pieces(v), polys, tmp_path / "nest.csv")
+    assert restored is not None
+    assert restored.cached
     assert nm.nest_faults(restored, nm.pieces(v)) == st["faults"]
 
 
@@ -223,8 +225,17 @@ def test_committed_nest_matches_the_merged_profiles():
     if not n.unplaced:
         assert errors == []
         return
-    assert len(errors) == len(n.unplaced) and all("not placed" in e for e in errors)
+    assert len(errors) == len(n.unplaced)
+    assert all("not placed" in e for e in errors)
     assert nm.faults(v) == errors
     extra = nm._from_csv(n.unplaced, polys, path.with_name("overflow.csv"))
-    assert extra is not None and not nm.nest_faults(extra, n.unplaced)
+    assert extra is not None
+    assert not nm.nest_faults(extra, n.unplaced)
     assert all(p.panel == 1 for p in extra.places)
+
+
+def test_area_lower_bound_accounts_for_cutter_clearance_and_internal_material():
+    v = variant(("sheet", "Flat rectangle", box(0, 0, 1200, 590), 2))
+    assert 2 * 1200 * 590 < 2 * math.prod(nm.PANEL)
+    assert nm.area_bound(v, *nm.FLOOR)["deficit_mm2"] > 0
+    assert nm.area_bound(small_set(), *nm.FLOOR)["deficit_mm2"] == 0

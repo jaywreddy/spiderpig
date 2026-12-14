@@ -68,8 +68,8 @@ HEX_ARM = 4.0                # mm, a flat's contact strip off the nut's centre l
 
 # ---- wheel, spinner, pawl -------------------------------------------------------------------
 WHEEL_R = 41.5
-NOTCH = {"n": 10, "w": 14.4, "depth": 6.0}
-SPINNER_R = 27.0
+NOTCH = {"n": 10, "w": 15.6, "depth": 6.8}
+SPINNER_R = 26.0
 KNOB_R = 13.0
 HOLE_14 = 7.0                # 1/4-20 clearance and square neck
 SHIELD_Z = (362.0, 374.0)    # A's shield plane (fork_onetool_layout.shoe_position)
@@ -205,8 +205,9 @@ def wheel():
     nut, the rim notches, the spinner's square-neck hole."""
     disc = Point(0, 0).buffer(WHEEL_R, quad_segs=64).difference(th.hex_pocket(19.55))
     w, n = NOTCH["w"], NOTCH["n"]
-    bottom = WHEEL_R - NOTCH["depth"] + w / 2
-    notch = f.capsule((0, bottom), (0, WHEEL_R + 10), w / 2)
+    # The pawl enters end-first. A semicircular floor clashes with its flat end.
+    bottom = WHEEL_R - NOTCH["depth"] + 3.2
+    notch = box(-w / 2 + 3.2, bottom, w / 2 - 3.2, WHEEL_R + 10).buffer(3.2, quad_segs=32)
     cuts = [rotate(notch, 360 * k / n, origin=(0, 0)) for k in range(n)]
     sq = rotate(th.dog_rect(0, 0, HOLE_14, HOLE_14, r=ot.R_BONE), 180 / n, origin=(0, 0))
     cuts.append(translate(sq, *spinner_xy()))

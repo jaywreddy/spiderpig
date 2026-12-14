@@ -87,7 +87,7 @@ def faults(v):
     # Every post layer, clipped at bridge height, must clear along the insertion slide.
     sketches = {p.key: p.poly for p in v.profiles}
     for name, _, m, lo, hi, axis, _ in design.pieces(v):
-        if axis != "z" or not name.startswith("frame-"):
+        if axis != "z" or not name.startswith(("frame-", "post-inner", "tower-inner")):
             continue
         slab = sketches[name].intersection(box(-500, 12.01, 500, 23.99))
         if slab.is_empty:

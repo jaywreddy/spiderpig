@@ -154,3 +154,14 @@ def test_merged_variant():
     assert m.unplaced(w) == []
     knob = drive._knob_place(w)
     assert knob[0][3] == "shaft"
+
+
+def test_flat_pawl_tip_clears_notch_floor_at_an_angle():
+    from shapely import box
+    from shapely.affinity import rotate
+
+    r = drive.WHEEL_R
+    tip = box(-6.35, r - drive.pawl()["engage"], 6.35, r + 12)
+    wood = drive.wheel()
+    for angle in range(-9, 10):
+        assert wood.distance(rotate(tip, angle, origin=(0, r))) > 0.5

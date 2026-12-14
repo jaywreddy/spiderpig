@@ -344,9 +344,10 @@ O2_CLEAR = 16.0     # the post inner ply's O2 hole: clearance, so the O2 pin bea
 def post_inner(dbl):
     """Third post ply (z 170-182), foot to lip: the doubler's outline, bored at the lip
     (bearing) and cleared at O2 (the O2 pin bears only in the doubler and frame, nearer the
-    bell: less bending); the post is three plies over its height. Replaces A's lip ring."""
+    bell: less bending). The lower end clears the bridge by 3 mm."""
     o2 = th.mech()["O2"]
-    body = th._one(Polygon(dbl.exterior).buffer(-6).buffer(6))
+    body = Polygon(dbl.exterior).intersection(box(-1e4, 27.0, 1e4, 1e4))
+    body = th._one(body.buffer(-6).buffer(6))
     out = Polygon(body.exterior, [r for r in dbl.interiors
                                   if Polygon(body.exterior).contains(Polygon(r))
                                   and Polygon(r).distance(Point(o2)) > 1.0])
@@ -496,7 +497,7 @@ def drive_plate():
 # runners (A's slots and wing washers), 44 mm beyond the drive runner; each end sits on a
 # glued 12 mm foot so the bridge's underside stays coplanar with the runners.
 BASE = {"bridge_x": (-72.0, 440.0), "bridge_w": 64.0, "arm_w": 44.0, "arm_from": 246.0,
-        "z": (-266.0, 495.0), "foot": 40.0}
+        "z": (-266.0, 495.0), "foot": 17.5}
 LATERAL_SF = 1.4
 
 
@@ -770,8 +771,8 @@ def checks_dims(v):
                           "note": "the shoe: third ply of the ties' outer sockets"},
         "clamp_washer": (14.3, 7.0),   # 1/4-20 carriage head (ASME B18.5 min), the smaller face
         "frame_tabs": FRAME_TABS,
-        "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "z": (Z["frame"][0],
-                                                                       Z["shoe"][1]),
+        "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "min_length_mm": 179.5,
+                          "z": (Z["frame"][0], Z["shoe"][1]),
                           "kind": "1/4-20 carriage, square neck in the shoe, fender + nylon "
                                   "lock nut on the frame"} for c in COLUMN_BOLTS],
         "lip_play": round(lip["gap"] - lip["washer_mm"][1], 2) if lip["stocked"] else None,
