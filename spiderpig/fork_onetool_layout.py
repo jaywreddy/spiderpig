@@ -7,7 +7,6 @@ from itertools import combinations
 
 from shapely import Point, box
 from shapely.affinity import rotate, translate
-from shapely.ops import unary_union
 
 from spiderpig import fork_thin as th
 
@@ -23,11 +22,7 @@ def shield():
     """
     face = box(-190, 25, 280, 232).buffer(-12).buffer(12)
     shoe = box(-68, -21, 68, 21).buffer(-8).buffer(8)
-    af = 19.45
-    rv = af / math.sqrt(3)
-    reliefs = [Point((rv - 3.1) * math.cos(a), (rv - 3.1) * math.sin(a)).buffer(3.3)
-               for a in (math.radians(30 + 60 * k) for k in range(6))]
-    big = translate(unary_union([th.hexagon(af), *reliefs]), -48)
+    big = th.rrect(-60, 0, 45, 19.45, 3.3)
     small = th.rrect(64, 0, 36, 11.45, 3.3)
     shoe = th.finish_corners(shoe.difference(big).difference(small))
     return [th.Profile("shield", "Stationary screw shield, outer face", face, 1),
@@ -106,8 +101,62 @@ def previews(v, folder):
     return stats
 
 
-# (part key, turn in degrees from the DXF, lower left in mm), by panel.
-PLAN = ()
+# (part key, turn in degrees from rot_min, lower left in mm), by panel.
+PLAN = (
+    (
+        ("runner-b", 0, 16.0, 16.0),
+        ("runner-a", 0, 16.0, 186.0),
+        ("shield", 0, 16.0, 328.0),
+        ("frame-a", 0, 498.0, 328.0),
+        ("drive-plate", 0, 708.0, 290.0),
+        ("bridge", 90, 494.0, 526.0),
+        ("bridge", 90, 730.0, 148.0),
+        ("link", 0, 736.0, 16.0),
+        ("saddle-rear-b", 0, 830.0, 520.0),
+        ("saddle-rear-a", 0, 876.0, 224.0),
+        ("saddle-neck", 0, 768.0, 84.0),
+        ("shoe", 0, 16.0, 548.0),
+        ("cheek", 0, 1064.0, 84.0),
+        ("thrust-mount", 180, 1054.0, 300.0),
+        ("thrust-mount", 180, 1096.0, 426.0),
+        ("swivel-plate", 0, 1120.0, 16.0),
+        ("thrust-plate", 90, 736.0, 224.0),
+        ("thrust-plate", 0, 1146.0, 142.0),
+        ("journal", 0, 164.0, 548.0),
+        ("journal", 0, 218.0, 548.0),
+        ("journal", 0, 272.0, 548.0),
+        ("journal", 0, 326.0, 548.0),
+        ("journal", 0, 380.0, 548.0),
+        ("journal", 0, 434.0, 548.0),
+        ("journal", 0, 816.0, 224.0),
+        ("journal", 0, 1104.0, 550.0),
+        ("journal", 0, 1144.0, 322.0),
+        ("journal", 0, 1158.0, 544.0),
+    ),
+    (
+        ("rib-b", 0, 16.0, 16.0),
+        ("rib-a", 180, 16.0, 150.0),
+        ("frame-b", 90, 500.0, 234.0),
+        ("frame-b-dbl", 90, 16.0, 366.0),
+        ("bell-outer", 0, 16.0, 302.0),
+        ("receiver-pad", 0, 604.0, 346.0),
+        ("frame-a-dbl", 270, 122.0, 472.0),
+        ("bell", 180, 596.0, 16.0),
+        ("heel-rest", 180, 828.0, 100.0),
+        ("thrust-mount", 90, 420.0, 486.0),
+        ("thrust-mount", 180, 820.0, 362.0),
+        ("wheel-large", 0, 16.0, 488.0),
+        ("thrust-bridge", 90, 826.0, 502.0),
+        ("wheel-small", 0, 1090.0, 294.0),
+        ("swivel-plate", 90, 546.0, 514.0),
+        ("fork-block", 0, 260.0, 310.0),
+        ("fork-block", 90, 842.0, 16.0),
+        ("journal", 0, 16.0, 236.0),
+        ("journal", 0, 336.0, 308.0),
+        ("journal", 0, 390.0, 302.0),
+    ),
+)
+
 
 def pin_checks():
     """Grade 8 pins in the stock 13 mm bores, proof 120 ksi (827 MPa).
@@ -125,10 +174,10 @@ def pin_checks():
     for case in th.F_CASE:
         st = th.statics(case)
         for name, force, arm in [
-            ("Driven lip", "lip_drive", (224 - 137) / 2),
+            ("Driven lip", "lip_drive", 51 / 2),
             ("Plain lip", "lip_idle", (180 - 137) / 2),
-            ("X", "fX", (177.2 - 137) / 2),
-            ("K", "fK", (240 - 177.2) / 2),
+            ("X", "fX", 40.2 / 2),
+            ("K", "fK", 38.8 / 2),
             ("O2", "fO2", max((344 - 293) * 28, (293 - 212) * 16) / (344 - 212)),
         ]:
             peak = float(np.linalg.norm(st[force], axis=-1).max())
@@ -175,3 +224,70 @@ def wheel_check():
     force = 2000 / 34
     return th.Check("Handwheel", "spinner shear-out at 2 N m (MPa)", "jam",
                     force / (2 * 12 * (46 - 34 - 3.4)), th.ALLOW["jam"]["shear"])
+
+
+# A continuous pad carries the transverse share of N. Its broad axis is
+# perpendicular to O2–N, across the force, and the long edges run along z.
+PAD_ANGLE = math.degrees(math.atan2(25, 159))
+PAD_CENTRE = (14.0, -88.0)
+PAD_W = 58.0
+
+
+def pad(poly):
+    return translate(rotate(poly, PAD_ANGLE, origin=(0, 0)), *PAD_CENTRE)
+
+
+def joints(v):
+    """Replace the fork tie and extend each bearing into the unused axial gap."""
+    profiles = {p.key: p for p in v.profiles}
+    for key, member in [("bell", "bell"), ("bell-outer", "bell_outer"), ("cheek", "cheek")]:
+        part = profiles[key]
+        poly = part.poly
+        if key != "bell":
+            land = pad(box(-31, -14, 31, 14).buffer(2))
+            poly = poly.union(land)
+        part.poly = v.shapes[member] = th.finish_corners(poly)
+        part.part = {"bell": "Lower bell", "bell-outer": "Outer bell, fork bridge land",
+                     "cheek": "Inner cheek, fork bridge land"}[key]
+    v.profiles.append(th.Profile("fork-block", "Bonded fork bridge, two plies",
+                                 box(0, 0, 64, PAD_W), 2))
+    # 2 each at the 4 X/K lands. 3 on the rib and 2 inside the driven tower
+    # at the lip. A 21 mm radius clears the empty-tray index at radius 27.
+    boss = Point(0, 0).buffer(21).difference(Point(0, 0).buffer(6.5))
+    v.profiles.append(th.Profile("journal", "Identical pin bearing rings", boss, 13))
+    dbl = profiles["frame-b-dbl"]
+    x, y = th.mech()["O2"]
+    slot = th.f.capsule((x, y), (x - 150, y), 14.0)
+    dbl.poly = v.ply2["frame"] = th.finish_corners(dbl.poly.difference(slot))
+
+
+def bearing_checks(v):
+    """Include direct bearing plus end moment on the same loaded edge.
+
+    The two bonded journal lands at each pivot have equal thickness. Assume equal
+    rotational restraint. Each sees half the offset couple. O2 is double supported.
+    """
+    import numpy as np
+
+    out = []
+    for case in th.F_CASE:
+        st = th.statics(case)
+        for name, force, offset, width in [
+            ("Driven lip", "lip_drive", 51, 48), ("Plain lip", "lip_idle", 43, 12),
+            ("X", "fX", 40.2, 36), ("K", "fK", 38.8, 36),
+        ]:
+            peak = float(np.linalg.norm(st[force], axis=-1).max())
+            stress = peak / (12.3 * width) * (1 + 3 * offset / width)
+            out.append(th.Check(name + " journal", "edge bearing with eccentric couple (MPa)",
+                                case, stress, th.ALLOW[case]["bear"]))
+        g = th.mech()
+        force = th.to_local(st["fN"], g["tilt"])
+        u = th.unit(g["N_loc"])
+        load = float(np.max(np.abs(force @ np.array([-u[1], u[0]])))) * (1 - v.share("swivel"))
+        # Charge each 12 mm shelf half, fixed at both ends, across 64 mm.
+        moment = load * 32
+        out.append(th.Check("Fork bridge", "normal stress on end bonds (MPa)", case,
+                            moment * 6 / (24 * PAD_W**2), 5))
+        out.append(th.Check("Fork bridge", "rectangular shear (MPa)", case,
+                            1.5 * load / (24 * PAD_W), th.ALLOW[case]["shear"]))
+    return out

@@ -16,7 +16,7 @@ def test_shoe_fits_both_heads_and_stops_rotation():
     fixed = layout.shoe_position(shoe.poly)
     assert th.drive_plate(pilots=False).covers(fixed)
     assert face.poly.covers(fixed)
-    for x, nominal, angle in [(-48, 19.05, 0), (56, 11.125, 30)]:
+    for x, nominal, angle in [(-52, 19.05, 30), (56, 11.125, 30)]:
         large = translate(rotate(th.hexagon(nominal), angle), x)
         small = translate(rotate(th.hexagon(nominal - 0.45), angle + 30), x)
         assert shoe.poly.disjoint(large)
@@ -29,6 +29,7 @@ def test_strength_of_catalog_pivot_bodies():
     assert min(c.sf for c in jam) >= 1.4
 
 
+@pytest.mark.slow
 def test_five_settings_clear_the_new_hand_locks():
     """At level the washer goes straight in. In motion the heads run inside the posts."""
     import math
@@ -57,6 +58,7 @@ def test_five_settings_clear_the_new_hand_locks():
                    for r in parts[part].interiors) == count
 
 
+@pytest.mark.slow
 def test_wood_order_is_complete(tmp_path):
     from spiderpig import fork_onetool as one
 
@@ -65,3 +67,45 @@ def test_wood_order_is_complete(tmp_path):
     assert len(stats) == 2
     assert sum(p["count"] for p in stats) == sum(p.qty for p in v.profiles)
     assert all(p["margin_mm"] >= 15 and p["gap_mm"] >= 10 for p in stats)
+
+
+@pytest.mark.slow
+def test_journal_bonds_and_bridge_have_matching_lands():
+    import numpy as np
+    from shapely import box
+
+    from spiderpig import fork_onetool as one
+
+    v = one.variant()
+    parts = {p.key: p.poly for p in v.profiles}
+    g = th.mech()
+    length = np.linalg.norm(g["X"][0] - g["K"][0])
+    for name, at in [("rib-b", (0, 0)), ("frame-b", th.LIP_XY),
+                     ("rib-b", g["K_loc"]), ("bell", g["K_loc"]),
+                     ("link", (0, 0)), ("link", (length, 0))]:
+        assert translate(parts["journal"], *at).difference(parts[name]).area < 0.01
+    land = layout.pad(box(-layout.PAD_W / 2, -12, layout.PAD_W / 2, 12))
+    for name in ("cheek", "bell-outer"):
+        assert parts[name].covers(land)
+    assert layout.shoe_position(parts["shoe"]).difference(parts["drive-plate"]).is_empty
+
+
+def test_basket_includes_all_pins_and_reserve():
+    import csv
+    from decimal import Decimal
+    from pathlib import Path
+
+    from spiderpig import fork_onetool as one
+
+    root = Path(__file__).resolve().parents[1]
+    with (root / "docs/agentlib/pourer/forms/onetool/hardware.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    items = [r for r in rows if r["evidence"] != "allowance"]
+    assert len({(r["vendor"], r["product"]) for r in items}) == len(items) == 33
+    assert all(r["source"].startswith("https://") for r in items)
+    assert sum(int(r["pieces_used"]) for r in items) == 146
+    pins = [r for r in items if r["vendor"] == "WDS"]
+    assert sum(int(r["pieces_used"]) for r in pins) == len(one.PINS)
+    total = sum(Decimal(r["usd_extended"]) for r in rows)
+    assert total == Decimal("123.06")
+    assert (total + 145) * Decimal("1.07") <= 300
