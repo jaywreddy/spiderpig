@@ -47,3 +47,26 @@ def test_jam_safety_factors(variant):
     for part, least in JAM[variant.name].items():
         assert sf[part] >= least - 0.005, (part, sf[part])
     assert min(sf.values()) >= 1.45
+
+
+def test_lean_t12l():
+    """T12L: the Upstate-priced list. Every part at least the shop's 88.9 x 50.8 mm minimum
+    and within the router rules, every jam safety factor at or above 1.4, prices pinned."""
+    v = th.variant("T12L")
+    assert (sum(p.qty for p in v.profiles), len(v.profiles)) == (35, 30)
+    assert len({p.key for p in v.profiles}) == len(v.profiles)
+    assert th.under_minimum(v) == []
+    sf = th.min_sf(v, "jam")
+    assert min(sf.values()) >= 1.4, min(sf.items(), key=lambda kv: kv[1])
+    assert th.upstate_usd(v) == pytest.approx(187.33, abs=0.5)
+    assert th.upstate_usd(v, "tools") == pytest.approx(172.34, abs=0.5)
+    # Nothing calls Upstate's 1/8 in cutter (slots under ~7 mm, r3.3 dog-bones, small holes).
+    assert not [p.key for p in v.profiles
+                if th.tool_features(th.rot_min(p.poly))["uses_small"]]
+    # Router rules: holes and slots >= 6.5 mm, walls and hole edge distances >= 5 mm, inside
+    # corners >= the 1/4 in bit's radius, no outline touching itself.
+    assert {p.key: th.router_faults(p.poly) for p in v.profiles
+            if th.router_faults(p.poly)} == {}
+    # Every piece on one 5 x 5 ft sheet, 10 mm apart inside a 15 mm margin (a box packing,
+    # looser than build/fork/sheets/nest.py's true-shape nest, which also fits two 24 x 48).
+    assert th.shelf_fits(v, 1525.0, 1525.0)
