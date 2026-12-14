@@ -199,7 +199,10 @@ async function plate(data: ForkData, id: string): Promise<void> {
   document.documentElement.dataset.theme = theme;
   const samples = Math.min(512, Math.max(1, Number(q.get('samples')) || 96));
   await document.fonts.ready;
-  await renderPlate(data, id, { theme, samples });
+  // ?dir=x,y,z: try another camera direction (tuning only; the stills use the plate's own)
+  const dir = q.get('dir')?.split(',').map(Number);
+  const opts = dir?.length === 3 && dir.every(Number.isFinite) ? { dir: dir as [number, number, number] } : {};
+  await renderPlate(data, id, { theme, samples, ...opts });
   document.body.dataset.plate = 'ready';
 }
 

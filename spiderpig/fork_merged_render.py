@@ -42,12 +42,15 @@ def name(plate: str, theme: str) -> str:
     return plate if theme == "light" else f"{plate}-{theme}"
 
 
-def shoot(page, html: Path, plate: str, theme: str, samples: int, timeout_s: float):
+def shoot(page, html: Path, plate: str, theme: str, samples: int, timeout_s: float,
+          view_dir: str = ""):
     """One plate: the screenshot's PNG bytes and whether the plate says it is provisional."""
     errors: list[str] = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
     url = f"{html.as_uri()}?plate={plate}&theme={theme}&samples={samples}"
+    if view_dir:
+        url += f"&dir={view_dir}"
     page.goto(url)
     page.wait_for_function(
         "() => ['ready', 'error'].includes(document.body.dataset.plate)", timeout=timeout_s * 1000)
@@ -90,6 +93,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--scale", type=float, default=1.5, help="device pixels per CSS pixel")
     ap.add_argument("--quality", type=int, default=90)
     ap.add_argument("--timeout", type=float, default=240, help="seconds per plate")
+    ap.add_argument("--dir", default="", help="x,y,z camera direction override (tuning only)")
     ap.add_argument("--strict", action="store_true",
                     help="fail on a provisional plate (a scene step missing)")
     args = ap.parse_args(argv)
@@ -120,7 +124,8 @@ def main(argv: list[str] | None = None) -> int:
                     t0 = time.monotonic()
                     stem = name(plate, theme)
                     try:
-                        png, prov = shoot(page, html, plate, theme, args.samples, args.timeout)
+                        png, prov = shoot(page, html, plate, theme, args.samples, args.timeout,
+                                          args.dir)
                     except Exception as e:  # noqa: BLE001 - report every plate, then fail
                         failed.append(stem)
                         print(f"FAIL {stem}: {e}", flush=True)

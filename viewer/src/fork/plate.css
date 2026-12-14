@@ -55,6 +55,8 @@ html.plate-mode body > :not(.plate) { display: none !important; }
 .plate-head {
   position: absolute; left: 72px; top: 64px; max-width: 470px; min-width: 0;
 }
+.plate-head.wide { max-width: 900px; }
+.plate-head.wide .lede { max-width: none; }
 .plate-head .kicker {
   margin: 0 0 16px; font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink-2);
 }
@@ -91,6 +93,7 @@ html.plate-mode body > :not(.plate) { display: none !important; }
   transform: translateY(-50%);
   background: var(--plate-chip); padding: 4px 8px; border-radius: 3px;
 }
+.callout { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .callout.left { transform: translate(-100%, -50%); text-align: right; }
 .callout small { display: block; font-weight: 400; font-size: 13px; color: var(--plate-ink-3); margin-top: 2px; }
 
@@ -133,9 +136,10 @@ html.plate-mode body.forms { display: block; height: auto; overflow: visible; }
   background: var(--plate-chip); box-shadow: 0 0 0 1px var(--plate-ink-3);
 }
 .kitkey { position: absolute; overflow: hidden; font-size: 14px; color: var(--plate-ink); }
-.kitkey section + section { margin-top: 1.2em; }
-.kitkey h2 { margin: 0 0 0.5em; font: 400 1.6em/1.1 var(--plate-serif); color: var(--plate-ink); }
-.kitkey ol { list-style: none; margin: 0; padding: 0; column-count: 2; column-gap: 1.6em; }
+.kitkey { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; }
+.kitkey h2 { margin: 0 0 0.4em; font: 400 1.5em/1.1 var(--plate-serif); color: var(--plate-ink); }
+.kitkey ol { list-style: none; margin: 0; padding: 0; column-count: 3; column-gap: 1.6em; }
+.kitkey section + section ol { column-count: 2; }
 .kitkey li {
   break-inside: avoid; display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 0.4em;
   padding: 0.18em 0; border-top: 1px solid var(--plate-rule); line-height: 1.25;

@@ -43,8 +43,8 @@ export interface PlateSpec {
 // Directions: y up; the scene's x runs along the runners (the pour), z across the machine
 // with the drive side toward +z.
 export const DIRS = {
-  hero: [-0.92, 0.5, 1.0] as Vec3,
-  side: [0, 0.035, 1] as Vec3,
+  hero: [-0.95, 0.42, -1.0] as Vec3,
+  side: [0, 0.035, -1] as Vec3,
   drive: [0.55, 0.42, 1.0] as Vec3,
   kit: [0, 1.0, 0.32] as Vec3,
   packed: [-0.85, 0.72, 1.0] as Vec3,

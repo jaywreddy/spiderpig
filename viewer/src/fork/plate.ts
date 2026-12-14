@@ -70,6 +70,23 @@ function foot(spec: PlateSpec, measure = ''): HTMLElement {
   return f;
 }
 
+/** A scene label shortened for a callout or the kit's key: up to the first comma, colon or bracket. */
+export function shortLabel(s: string, max = 34, parts = 1): string {
+  const bits = s.replace(/\s*\([^)]*\)/g, '').split(/,|:|;/).map((b) => b.trim()).filter(Boolean);
+  const cut = bits.slice(0, parts).join(', ') || s.trim();
+  const t = cut.length > max ? `${cut.slice(0, max - 1).trimEnd()}…` : cut;
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+const bare = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/** The plate's lede and note from its step: the title unless it only repeats the head. */
+function words(spec: PlateSpec, st: { title: string; body: string }): [string, string] {
+  const t = bare(st.title);
+  if (!t || bare(spec.head).includes(t) || t.includes(bare(spec.head))) return [sentence(st.body), ''];
+  return [sentence(st.title), st.body];
+}
+
 function sentence(s: string): string {
   const t = s.trim();
   return t && !/[.!?]$/.test(t) ? `${t}.` : t;
@@ -104,6 +121,7 @@ function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, spl
     const xs = live.map((c) => mid(c)[0]).sort((a, b) => a - b);
     split = (xs[Math.floor((xs.length - 1) / 2)]! + xs[Math.floor(xs.length / 2)]!) / 2 + 0.5;
   }
+  const taken: [number, number][] = [];
   const placed = live.map((c) => {
     const [cx, cy] = mid(c);
     const side = cx < split ? 'left' : 'right';
@@ -112,7 +130,10 @@ function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, spl
     edge.sort((a, b) => Math.abs(a[1] - cy) - Math.abs(b[1] - cy));
     // a third of the way from the middle to the silhouette: on the part, leader short
     const goal: [number, number] = [cx + (edge[0]![0] - cx) * 0.65, cy];
-    const at = c.pts.reduce((best, q) => (Math.hypot(q[0] - goal[0], q[1] - goal[1]) < Math.hypot(best[0] - goal[0], best[1] - goal[1]) ? q : best));
+    // nearest the goal, but never on top of another callout's anchor
+    const byGoal = [...c.pts].sort((a, b) => Math.hypot(a[0] - goal[0], a[1] - goal[1]) - Math.hypot(b[0] - goal[0], b[1] - goal[1]));
+    const at = byGoal.find((q) => taken.every((t) => Math.hypot(t[0] - q[0], t[1] - q[1]) >= 40)) ?? byGoal[0]!;
+    taken.push(at);
     return { ...c, side, at };
   });
   for (const side of ['left', 'right'] as const) {
@@ -129,7 +150,8 @@ function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, spl
     }
     list.forEach((c, i) => {
       const y = ys[i]!;
-      const lx = side === 'left' ? leftX : rightX;
+      // the right column never runs past the plate (labels cap at 260 px)
+      const lx = side === 'left' ? leftX : Math.min(rightX, p.w - 64 - 260);
       const dx = side === 'left' ? -1 : 1;
       // out from the part, then level to the label
       const knee = Math.abs(y - c.at[1]) < 2 ? c.at[0] + dx * 24 : c.at[0] + dx * Math.max(24, Math.abs(y - c.at[1]) * 0.6);
@@ -154,14 +176,14 @@ function projected(studio: Studio, shot: Shot, p: Panel, test: (q: ForkPart) => 
 
 // ---- the plates -------------------------------------------------------------------------
 
-export interface PlateOptions { theme: ThemeName; samples: number }
+export interface PlateOptions { theme: ThemeName; samples: number; dir?: Vec3 }
 
 function sharedShot(studio: Studio, views: readonly PlateView[], w: number, hh: number, safe: Safe,
   hide: (p: ForkPart) => boolean): Shot {
   const pts: number[] = [];
   for (const v of views) {
     studio.pose(v.step, hide);
-    pts.push(...studio.points(v.focus ? (q) => v.focus!.includes(q.role) : undefined, 3));
+    for (const x of studio.points(v.focus ? (q) => v.focus!.includes(q.role) : undefined, 3)) pts.push(x);
   }
   return studio.fit(pts, views[0]!.dir, views[0]!.fov, w, hh, safe);
 }
@@ -178,6 +200,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
   const parts = data.parts as PlatePart[];
   const none = (): boolean => false;
   const step = (v: PlateView): ForkData['steps'][number] => data.steps[v.step]!;
+  if (opts.dir) for (const v of spec.views) v.dir = opts.dir;
 
   if (id === 'hero' || id === 'rest' || id === 'pour' || id === 'drive' || id === 'packed' || id === 'kit') {
     const v = spec.views[0]!;
@@ -187,7 +210,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const safe: Safe = id === 'hero' ? { x0: 0.3, y0: 0.06, x1: 0.84, y1: 0.93 }
       : id === 'drive' ? { x0: 0.36, y0: 0.1, x1: 0.8, y1: 0.88 }
         : id === 'packed' ? { x0: 0.4, y0: 0.16, x1: 0.92, y1: 0.84 }
-          : id === 'kit' ? { x0: 0.03, y0: 0.3, x1: 0.63, y1: 0.9 }
+          : id === 'kit' ? { x0: 0.04, y0: 0.2, x1: 0.96, y1: 0.63 }
             : { x0: 0.34, y0: 0.12, x1: 0.95, y1: 0.86 };
     const focus = v.focus ? (q: ForkPart): boolean => v.focus!.includes(q.role) : undefined;
     let fitPts = studio.points(focus, 2);
@@ -195,7 +218,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     let shot: Shot;
     if (v.shareKey === 'side') {
       // rest and pour share one camera and scale: the swing plate's
-      const both = plateSpec('swing', data).views;
+      const both = plateSpec('swing', data).views.map((w) => ({ ...w, dir: v.dir }));
       shot = sharedShot(studio, both, W, H, safe, hide);
       studio.pose(v.step, hide);
     } else {
@@ -206,7 +229,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const visible = parts.filter((q) => studio.points((r) => r === q, 50).length > 0);
 
     if (id === 'hero') {
-      const hd = head(spec, sentence(st.title), st.body);
+      const hd = head(spec, ...words(spec, st));
       root.append(hd);
       const items: Callout[] = notes(studio, shot, p, st);
       if (!items.length) {
@@ -218,25 +241,25 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       callouts(p, items, W * 0.27, W * 0.9, W * (safe.x0 + safe.x1) / 2, 46, hd.offsetTop + hd.offsetHeight + 48);
       root.append(foot(spec));
     } else if (id === 'rest' || id === 'pour') {
-      root.append(head(spec, sentence(st.title), st.body), foot(spec, 'Side elevation, drive side'));
+      root.append(head(spec, ...words(spec, st)), foot(spec, `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`));
     } else if (id === 'drive') {
-      const hd = head(spec, sentence(st.title), st.body);
+      const hd = head(spec, ...words(spec, st));
       root.append(hd);
       const seen = new Set<string>();
       const items: Callout[] = notes(studio, shot, p, st);
       for (const q of visible) {
         if (q.role !== 'drive' && !/thrust|nut|screw|wheel|spinner/i.test(q.name)) continue;
-        const text = q.label ?? q.name;
+        const text = calloutText(q);
         if (seen.has(text) || items.length >= 7 || st.notes?.length) continue;
         seen.add(text);
-        const pts = projected(studio, shot, p, (r) => (r.label ?? r.name) === text, visible);
+        const pts = projected(studio, shot, p, (r) => calloutText(r) === text, visible);
         if (pts.length) items.push({ text, pts });
       }
       callouts(p, items, W * 0.33, W * 0.86, W * (safe.x0 + safe.x1) / 2, 46, hd.offsetTop + hd.offsetHeight + 48);
       root.append(foot(spec));
     } else if (id === 'packed') {
       const b = boxAt(parts, v.step, parts.map((_, i) => i).filter((i) => visible.includes(parts[i]!)));
-      root.append(head(spec, sentence(st.title), st.body));
+      root.append(head(spec, ...words(spec, st)));
       let measure = '';
       if (b) {
         const d = dimsOf(b);
@@ -251,8 +274,13 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       } else {
         const lines = kitLines(parts, v.step);
         const t = kitTotals(lines);
-        root.append(head(spec, `${t.wood} wood pieces and ${t.hardware} pieces of hardware, laid out.`, st.body));
-        kitLegend(root, studio, shot, p, lines.map((l) => ({ text: l.label, qty: l.qty, kind: l.kind, parts: l.parts.map((i) => parts[i]!) })), W, H);
+        const hd = head(spec, `${t.wood} wood pieces and ${t.hardware} pieces of hardware, laid out.`);
+        hd.classList.add('wide');
+        root.append(hd);
+        const shorts = lines.map((l) => shortLabel(l.label, 36));
+        // two lines that shorten alike keep their second clause ("Tray rib, drive side")
+        const twice = new Set(shorts.filter((t, i) => shorts.indexOf(t) !== i));
+        kitLegend(root, studio, shot, p, lines.map((l, i) => ({ text: twice.has(shorts[i]!) ? shortLabel(l.label, 36, 2) : shorts[i]!, qty: l.qty, kind: l.kind, parts: l.parts.map((i) => parts[i]!) })), W, H);
         root.append(foot(spec, `${t.woodLines} wood lines, ${t.hardwareLines} hardware lines`));
       }
     }
@@ -267,7 +295,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       await draw(studio, ps[i]!, shot, opts.samples);
       const tilt = tiltText(step(v).tilt_deg);
       const lab = h('div', 'viewlabel', `${v.label ?? step(v).title}${tilt ? `, ${tilt}` : ''}`);
-      lab.append(h('small', '', step(v).title));
+      lab.append(h('small', '', step(v).body));
       Object.assign(lab.style, { left: `${padX + i * (pw + gap)}px`, top: `${top + ph + 14}px`, bottom: 'auto' });
       root.append(lab);
     }
@@ -290,14 +318,15 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const capH = 40, numW = 0;
     const safe: Safe = { x0: 0.03, y0: 0.05, x1: 0.97, y1: 0.97 };
     const pw = cw - numW, ph = ch - capH;
-    const shot = sharedShot(studio, spec.views, pw, ph, safe, none);
     for (const [i, v] of spec.views.entries()) {
       const [x, y] = cell(i + 1);
       const c = h('div', 'cell');
       Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${cw}px`, height: `${ch}px` });
       root.append(c);
       const p = panel(c, numW, 0, pw, ph);
+      // each step fitted on its own (loose parts spread far in some), one direction and lens
       studio.pose(v.step, none);
+      const shot = studio.fit(studio.points(undefined, 3), v.dir, v.fov, pw, ph, safe);
       await draw(studio, p, shot, Math.max(32, Math.round(opts.samples / 2)));
       c.append(h('span', 'num', String(i + 1)), h('p', 'cap', step(v).title));
       const cap = c.lastElementChild as HTMLElement;
@@ -366,6 +395,11 @@ function dimLine(p: Panel, A: XY, B: XY, EA: XY | null, EB: XY | null, text: str
   p.labels.append(t);
 }
 
+/** A callout's words: hardware by what it does there (its name), wood by its short label. */
+function calloutText(q: ForkPart): string {
+  return shortLabel(q.kind === 'hardware' ? q.name : (q.label ?? q.name), 30);
+}
+
 /** The step's own callouts (``step.notes``), as callouts at one point each. */
 function notes(studio: Studio, shot: Shot, p: Panel, st: ForkData['steps'][number]): Callout[] {
   return (st.notes ?? []).map((n) => ({ text: n.text, pts: [studio.project(shot, p.w, p.h, n.at)] }));
@@ -378,7 +412,7 @@ function notes(studio: Studio, shot: Shot, p: Panel, st: ForkData['steps'][numbe
 function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
   lines: { text: string; qty: number; kind: string; parts: ForkPart[] }[], W: number, H: number): void {
   const key = h('div', 'kitkey');
-  Object.assign(key.style, { left: `${Math.round(W * 0.655)}px`, top: '72px', width: `${Math.round(W * 0.31)}px`, height: `${H - 150}px` });
+  Object.assign(key.style, { left: '72px', top: `${Math.round(H * 0.665)}px`, width: `${W - 144}px`, height: `${Math.round(H * 0.265)}px` });
   const marks: [number, number][] = [];
   let n = 0;
   for (const kind of ['wood', 'hardware']) {
