@@ -51,3 +51,21 @@ def test_every_mount_and_web_gauge_fits_both_ribs():
     u, depth = fits["magnum"]["tenon_centres_uv_mm"][1]
     rib.poly = rib.poly.union(box(u + 4, depth + 5, u + 9, depth + 8))
     assert any("magnum / both_ribs" in s for s in mount.faults(mount.fit(v)))
+
+
+def test_readback_distinguishes_pocket_floor_from_through_cut(tmp_path):
+    from shapely import box
+
+    from spiderpig import cradle_forms, fork_onetool
+    from spiderpig import fork_merged_audit as audit
+
+    path = tmp_path / "slot.dxf"
+    shape = box(0, 0, 100, 50).difference(box(10, 10, 20, 20))
+    slot = box(50, 10, 60, 20)
+    pocket = fork_onetool.Pocket(slot, 7, "mating", "test slot")
+    fork_onetool.dxf(shape, [pocket], path)
+    assert audit.dxf_volume(path) == pytest.approx(4900 * 12 - 100 * 7)
+    model = cradle_forms.Model("test", [])
+    model.panel("floor", "drive", shape, 0, 5)
+    model.panel("top", "drive", shape.difference(slot), 5, 12)
+    assert sum(map(audit.mesh_volume, model.parts)) == pytest.approx(audit.dxf_volume(path))
