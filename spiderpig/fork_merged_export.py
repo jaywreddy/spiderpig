@@ -118,18 +118,20 @@ def drawings(v, folder: Path) -> None:
 def write(folder: Path) -> dict:
     from spiderpig import fork_merged as design
     from spiderpig import fork_merged_checks as structure
+    from spiderpig import fork_merged_collar as collar
     from spiderpig import fork_merged_drive as drive
     from spiderpig import fork_merged_fit as mount
     from spiderpig import fork_merged_nest as nest
 
     folder.mkdir(exist_ok=True, parents=True)
     v = design.variant()
-    rows = [*structure.checks(v), *drive.checks(v)]
+    rows = [*structure.checks(v), *drive.checks(v), *collar.checks(v)]
     faults = screen(rows)
+    ring = next(p.poly for p in v.profiles if p.key == "collar")
+    faults.extend(collar.faults(ring))
     fits = mount.fit(v)
     faults.extend(mount.faults(fits))
-    for key, errors in base.fabrication_faults(v).items():
-        faults.extend(f"{key} / {e}" for e in errors)
+    # design.faults includes both through cuts and face-aware pocket checks.
     faults.extend(structure.faults(v))
     faults.extend(drive.faults(v))
     faults.extend(nest.faults(v))
@@ -143,6 +145,7 @@ def write(folder: Path) -> dict:
         "qualification": "Study only. Physical proof and a firm quote remain outstanding.",
         "faults": list(dict.fromkeys(faults)),
         "mounts": fits,
+        "collar": collar.settings(ring),
         "governing_jam": min((r for r in audit if r["case"] == "jam"),
                              key=lambda r: r["sf"], default=None),
         **metrics(v, hardware),

@@ -34,6 +34,26 @@ def test_cost_counts_all_packs_and_prices_the_longer_path():
     assert (ceiling + total) * export.TAX <= 300 < (ceiling + total + export.CENT) * export.TAX
 
 
+def test_closed_ring_slides_over_every_mouth_and_intercepts_every_shoulder():
+    from shapely import Polygon
+
+    from spiderpig import fork_merged_collar as collar
+    from spiderpig import fork_mounts as mounts
+
+    ring = collar.profile()
+    assert not collar.faults(ring)
+    stats = collar.settings(ring)
+    assert set(stats) == set(mounts.WINE_L)
+    for key, row in stats.items():
+        assert row["mouth_clearance_mm"] > 4
+        assert row["capture_without_pad_mm"] > 5
+        assert row["leg_inclination_deg"] < 27
+        assert mounts._bottle(key).radius_at(row["ring_end_mm"]) == pytest.approx(
+            collar.BORE - collar.PAD)
+    closed = ring.union(min(map(Polygon, ring.interiors), key=lambda p: p.area))
+    assert any("webbing" in e for e in collar.faults(closed))
+
+
 @pytest.mark.slow
 def test_every_mount_and_web_gauge_fits_both_ribs():
     from shapely import box
