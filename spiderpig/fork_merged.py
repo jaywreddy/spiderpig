@@ -2,17 +2,17 @@
 
 Keep A's planar linkage, routed split blocks, one-tool base and seats. Change:
 
-- **Outer drive plane closed.** Two identical shouldered ties (`TIE`), 160 mm apart, one
+- **Outer drive plane closed.** Two identical shouldered ties (`TIE`), 165 mm apart, one
   above the screw and one below, replace A's butt-bonded thrust bridge. Each tie is a
   horizontal 12 mm plate whose tenons run through the four mounts and the frame (inner
-  end) and through the cap and drive plate (outer end); the shoulders bear on the mount
-  top and the cap. The mounts, cap, drive plate and frame grow a column at A to host
+  end) and through the cap, drive plate and shoe (outer end). The shoulders bear on
+  the mount top and the cap. The mounts, cap, drive plate and frame grow a column at A to host
   them (`COLUMN`).
 - **Fork block tenoned.** A's six-ply bonded block keeps its plies; five keyed plies
   carry through tenons into the cheek and lower bell and through the outer bell (`FORK`),
   so torque and shear reach the bell plates in bearing, not through edge bonds.
 - **Arms.** The bell band is a 68 mm capsule with r36 eyes at O2 and K, the lower bell grown
-  under it; the rib band's neck is 64 mm or more, the rib grown under it (`BANDS`). The
+  under it; the rib band has a 63.6 mm neck over a widened rib (`BANDS`). The
   link moves to z 170.6-206.6 so the X and K spans are under 40 mm (`JOURNALS`).
 - **Outer thrust journal.** The cap and drive plate are bored at A as one 24 mm journal;
   the guard shoe grows over the bore as the outer pin's keeper (`PINS`, `shoe`).

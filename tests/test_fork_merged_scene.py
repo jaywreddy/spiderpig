@@ -142,3 +142,31 @@ def test_setup_order(scene, framed):
     radius = {st["name"]: st["camera"]["radius"] for st in data["steps"]}
     for n in range(4, 12):
         assert S.FOCUS_MIN_R <= radius[f"step{n}"] < 0.75 * radius["step3"], n
+
+
+@pytest.mark.slow
+def test_indexed_wheel_and_flat_pawl_tip_share_the_same_frame(scene):
+    """Check the placed wheel, including its sketch axes, throughout the swing."""
+    from shapely import box
+    from shapely.affinity import affine_transform
+
+    from spiderpig import fork_merged_drive as drive
+
+    wheel = next(p for p in scene.wood if p.key == "drive-wheel")
+    knob = next(p for p in scene.wood if p.key == "spinner-knob")
+    spin, _, _ = scene.wheel
+    assert knob.place[1:3, 3] == pytest.approx(spin, abs=0.01)
+    assert np.linalg.norm(spin) == pytest.approx(drive.SPINNER_R, abs=0.01)
+    radius = drive.PAWL["d"] / 2
+    tip = np.array([[*drive.pawl_point(), drive.pawl()["tip_z"]]])
+    for angle in range(-50, 31):
+        bodies = sp.bodies(sp.tilt_index(angle), S.phase(scene, angle))
+        to_shaft = np.linalg.inv(bodies["shaft"])
+        transform = to_shaft @ bodies["screw"] @ wheel.place
+        # The sketch is perpendicular to the shaft. Project both parts onto its yz plane.
+        assert np.allclose(transform[0, :2], 0)
+        profile = affine_transform(wheel.prisms[0].poly,
+                                   [*transform[1, :2], *transform[2, :2], *transform[1:3, 3]])
+        _, y, z = sp.apply(tip, to_shaft)[0]
+        pawl = box(y - radius, z, y + radius, z + 2 * radius)
+        assert profile.distance(pawl) > 0.5, angle
