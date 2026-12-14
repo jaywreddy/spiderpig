@@ -10,6 +10,29 @@ export const PLATE_IDS = ['hero', 'rest', 'pour', 'swing', 'drive', 'kit', 'pack
 export type PlateId = (typeof PLATE_IDS)[number];
 
 export const SETUP_STEPS = 11;
+/** Setup steps from this one on zoom on what they change (the scene's step camera). */
+export const SETUP_ZOOM_FROM = 4;
+
+/** The setup step's number from its scene name (``step7`` -> 7), else 0. */
+export function setupNumber(name: string): number {
+  const m = /^step(\d+)$/.exec(name);
+  return m ? Number(m[1]) : 0;
+}
+
+/**
+ * Points round the scene's focus for a zoomed setup step (its camera target and radius), for
+ * the studio to fit; null when the step is not zoomed or names no radius. None below the
+ * table (y 0): a focus on the base frames what stands on it, not the floor under it.
+ */
+export function focusPoints(name: string, camera?: { target: Vec3; radius?: number }): number[] | null {
+  if (setupNumber(name) < SETUP_ZOOM_FROM || !camera?.radius) return null;
+  const [x, y, z] = camera.target, r = camera.radius, c = r / Math.sqrt(3);
+  const out: number[] = [];
+  for (const a of [-1, 1]) out.push(x + a * r, y, z, x, y + a * r, z, x, y, z + a * r);
+  for (const a of [-1, 1]) for (const b of [-1, 1]) for (const d of [-1, 1]) out.push(x + a * c, y + b * c, z + d * c);
+  for (let i = 1; i < out.length; i += 3) out[i] = Math.max(0, out[i]!);
+  return out;
+}
 
 /** Where a view looks from (toward the target), and what it fits. */
 export interface PlateView {
@@ -45,6 +68,8 @@ export interface PlateSpec {
 export const DIRS = {
   hero: [-0.95, 0.42, -1.0] as Vec3,
   side: [0, 0.035, -1] as Vec3,
+  /** Front three-quarter, low: the bottle's mouth over the funnel, clear of the plain post. */
+  pour: [-1, 0.12, -0.35] as Vec3,
   drive: [1.35, 0.62, 1.0] as Vec3,
   kit: [0, 1.0, 0.32] as Vec3,
   packed: [-0.85, 0.72, 1.0] as Vec3,
@@ -93,8 +118,11 @@ export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provision
       views = [{ ...pick(data, 'hero', ['ready'], missing), dir: DIRS.hero, fov: 18 }];
       break;
     case 'rest':
-    case 'pour':
       views = [{ ...pick(data, id, ['ready'], missing), dir: DIRS.side, fov: 12, shareKey: 'side' }];
+      break;
+    case 'pour':
+      // the side elevation hides the mouth behind the plain post: the swing plate keeps it
+      views = [{ ...pick(data, id, ['ready'], missing), dir: DIRS.pour, fov: 18 }];
       break;
     case 'swing':
       views = [
@@ -218,8 +246,12 @@ export function mm(x: number): string {
   return Math.round(x).toLocaleString('en-US');
 }
 
-/** The callouts a plate tries: the first visible part whose name or label matches, or material. */
-export interface CalloutRule { re: RegExp; text: string; material?: ForkMaterial }
+/**
+ * The callouts a plate tries: the visible parts whose name or label matches, or material, or
+ * (``key``) only the wood pieces whose profile key matches: a name such as "tabs into the
+ * runner" must not pull the Runner callout onto a frame.
+ */
+export interface CalloutRule { re: RegExp; text: string; material?: ForkMaterial; key?: RegExp }
 
 export const CALLOUTS: Partial<Record<PlateId, CalloutRule[]>> = {
   hero: [
@@ -227,12 +259,13 @@ export const CALLOUTS: Partial<Record<PlateId, CalloutRule[]>> = {
     { re: /shoulder (collar|ring)/i, text: 'Shoulder ring' },
     { re: /^$/, text: 'Stained crosspieces', material: 'walnut' },
     { re: /tray rib|rib face|\brib\b/i, text: 'Tray' },
-    { re: /runner/i, text: 'Runner' },
+    { re: /runner/i, key: /^runner(-|$)/, text: 'Runner' },
   ],
 };
 
-export function matches(rule: CalloutRule, p: Pick<ForkPart, 'name' | 'material' | 'label' | 'role'>): boolean {
+export function matches(rule: CalloutRule, p: Pick<ForkPart, 'name' | 'material' | 'label' | 'role' | 'key'>): boolean {
   if (rule.material) return p.material === rule.material && p.role === 'cradle';
+  if (rule.key && p.key !== undefined) return rule.key.test(p.key);
   return rule.re.test(p.name) || (!!p.label && rule.re.test(p.label));
 }
 

@@ -24,17 +24,9 @@ def variant(scene):
     return scene.variant
 
 
-# Shared volume the scene has found and reported to the pieces' owners (scene.md,
-# "Checks"); any other pair fails. Ids without their instance numbers.
-KNOWN = {("w:runner-a", "w:bridge-foot"): "geometry: a bridge foot in the plain runner",
-         ("w:bridge", "w:post-inner"): "geometry: landing bridge touches the third post ply",
-         ("w:drive-wheel", "h:1/2-13 x 2 in hex bolt, zinc"):
-             "drive: the pawl's flat tip in the notch's round bottom"}
-
-
-def unknown(clashes):
-    return [c for c in clashes if tuple(sorted((c[1].split("#")[0], c[2].split("#")[0])))
-            not in {tuple(sorted(k)) for k in KNOWN}]
+@pytest.fixture(scope="module")
+def framed(scene):
+    return S.frames_for(scene)
 
 
 def test_every_cut_piece_once(scene, variant):
@@ -86,8 +78,8 @@ def test_drive_blocks_clear_at_hero(scene):
 
 
 @pytest.mark.slow
-def test_export(scene, tmp_path):
-    frames, anim, info = S.frames_for(scene)
+def test_export(scene, framed, tmp_path):
+    frames, anim, info = framed
     meta = S.metrics(scene, frames, info["pack"], info["table"])
     data = json.loads(json.dumps(S.export(scene, frames, anim, meta, {})))
     assert [s["name"] for s in data["steps"]] == S.NAMES
@@ -110,4 +102,46 @@ def test_export(scene, tmp_path):
     assert meta["packed_litres"] > 0
     rep = S.check(scene, frames)
     for name, clashes in rep.items():
-        assert unknown(clashes) == [], name
+        assert not clashes, name
+
+
+@pytest.mark.slow
+def test_setup_order(scene, framed):
+    """The drive half stands first; the plain half lies down until the landing bridge is on
+    the drive side; step4 stands both halves apart on their own runners (the balance frame);
+    nothing floats or shares volume on the way; steps 4-11 zoom on what they change."""
+    frames, anim, _info = framed
+    by = {s.id: s for s in scene.solids}
+    lvl = S.assembled(scene, S.LEVEL, bottle=False, pins_in=True)
+    plain = [s for s in scene.wood if s.group == "plain"]
+    drive = [s for s in scene.wood if s.group == "drive"]
+    landing = [s for s in scene.wood if S.half(s) == "landing"]
+
+    def at(n, s):
+        return frames[f"step{n}"][s.id]
+
+    def same(a, b):
+        return a is not None and b is not None and np.allclose(a, b, atol=1e-6)
+
+    for n in range(1, 12):
+        assert all(same(at(n, s), lvl[s.id]) for s in drive), n
+    in_ten = sp.mat4(None, (0.0, 0.0, -10.0))
+    for n in (1, 2, 3):
+        assert not any(same(at(n, s), lvl[s.id]) for s in plain), n
+    assert not any(same(at(2, s), lvl[s.id]) for s in landing)
+    assert all(same(at(3, s), lvl[s.id]) for s in landing)
+    for n in (4, 5, 6):
+        assert all(same(at(n, s), in_ten @ lvl[s.id]) for s in plain), n
+    assert all(same(at(7, s), lvl[s.id]) for s in plain)
+    # nothing left in the air once the drive half is out: the plain half lies on the table
+    for n in (1, 2):
+        v = np.vstack([sp.apply(s.own_mesh()[0], at(n, s) @ s.place) for s in plain])
+        assert v[:, 1].min() == pytest.approx(0.0, abs=0.05), n
+    for n in (1, 2, 3, 4):
+        ents = [(by[i], w) for i, w in frames[f"step{n}"].items()
+                if w is not None and by[i].prisms]
+        assert not pk.clashes(ents), n
+    data = S.export(scene, frames, anim, {}, {})
+    radius = {st["name"]: st["camera"]["radius"] for st in data["steps"]}
+    for n in range(4, 12):
+        assert S.FOCUS_MIN_R <= radius[f"step{n}"] < 0.75 * radius["step3"], n

@@ -6,7 +6,7 @@
 import './plate.css';
 import type { ForkData, ForkDim, ForkPart, Vec3 } from './data';
 import {
-  CALLOUTS, boxAt, dimsOf, kitLines, kitTotals, matches, mm, plateSpec, tiltText, type PlateId, type PlatePart,
+  CALLOUTS, boxAt, dimsOf, focusPoints, kitLines, kitTotals, matches, mm, plateSpec, tiltText, type PlateId, type PlatePart,
   type PlateSpec, type PlateView,
 } from './plates';
 import { FULL, Studio, type Safe, type Shot, type ThemeName } from './studio';
@@ -255,7 +255,9 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       callouts(p, items, W * 0.27, W * 0.9, W * (safe.x0 + safe.x1) / 2, 46, hd.offsetTop + hd.offsetHeight + 48);
       root.append(foot(spec));
     } else if (id === 'rest' || id === 'pour') {
-      root.append(head(spec, ...words(spec, st)), foot(spec, `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`));
+      root.append(head(spec, ...words(spec, st)), foot(spec, v.shareKey === 'side'
+        ? `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`
+        : 'From the front, plain side: the mouth over the funnel'));
     } else if (id === 'drive') {
       const hd = head(spec, 'Drive detail with the guard, posts and long link removed. The screw moves the travelling nut between the two bell plates.');
       root.append(hd);
@@ -330,7 +332,8 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     Object.assign(box.style, { left: `${hx}px`, top: `${hy}px`, width: `${cw}px`, height: `${ch}px` });
     box.append(head(spec, `${spec.views.length} steps, two people, no tools.`));
     root.append(box);
-    const capH = 40, numW = 0;
+    // the step number in its own column: a zoomed render runs to the panel's edges
+    const capH = 40, numW = 44;
     const safe: Safe = { x0: 0.03, y0: 0.05, x1: 0.97, y1: 0.97 };
     const pw = cw - numW, ph = ch - capH;
     for (const [i, v] of spec.views.entries()) {
@@ -339,11 +342,16 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       Object.assign(c.style, { left: `${x}px`, top: `${y}px`, width: `${cw}px`, height: `${ch}px` });
       root.append(c);
       const p = panel(c, numW, 0, pw, ph);
-      // each step fitted on its own (loose parts spread far in some), one direction and lens
-      // Once the kit is laid out, keep each new joint large enough to see.
-      studio.pose(v.step, (q) => i > 2 && (q.group === 'loose' || Math.abs(q.frames[v.step]?.[2] ?? 0) > 525 ||
-        (q.frames[v.step]?.[0] ?? 0) > 660 || (q.frames[v.step]?.[0] ?? 0) < -420));
-      const shot = studio.fit(studio.points(undefined, 3), v.dir, v.fov, pw, ph, safe);
+      // each step fitted on its own (loose parts spread far in some), one direction and lens.
+      // Step 3 drops the parts set aside on the far table; from step 4 the view zooms on what
+      // the step changes (the scene's step camera), the rest of the machine as context.
+      const at = (q: ForkPart): number => q.frames[v.step]?.[0] ?? 0;
+      studio.pose(v.step, (q) => (i === 2 && at(q) < -420) || (i > 2 && (q.group === 'loose' ||
+        Math.abs(q.frames[v.step]?.[2] ?? 0) > 525 || at(q) > 660 || at(q) < -420)));
+      const zoom = focusPoints(v.stepName, step(v).camera);
+      // a zoomed step looks from the scene's own direction for it (a joint the drive box hides)
+      const dir = zoom && !opts.dir ? step(v).camera!.dir : v.dir;
+      const shot = studio.fit(zoom ?? studio.points(undefined, 3), dir, v.fov, pw, ph, safe);
       await draw(studio, p, shot, Math.max(32, Math.round(opts.samples / 2)));
       c.append(h('span', 'num', String(i + 1)), h('p', 'cap', step(v).title));
       const cap = c.lastElementChild as HTMLElement;

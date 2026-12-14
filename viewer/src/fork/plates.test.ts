@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFork, type ForkData, type Frame } from './data';
-import { boxAt, CALLOUTS, dimsOf, isPlate, kindOf, kitLines, kitTotals, matches, mm, plateSpec, PLATE_IDS, SETUP_STEPS, tiltText } from './plates';
+import { boxAt, CALLOUTS, dimsOf, focusPoints, isPlate, kindOf, kitLines, kitTotals, matches, mm, plateSpec, PLATE_IDS, setupNumber, SETUP_STEPS, tiltText } from './plates';
 import { plyGeometry, sheetAxes, sheetOf } from './wood';
 
 const I: Frame = [0, 0, 0, 0, 0, 0, 1, 1];
@@ -172,6 +172,28 @@ describe('words', () => {
     expect(matches(ring!, { name: 'w:collar#1', label: 'Shoulder ring', material: 'birch', role: 'cradle' })).toBe(true);
     expect(matches(stain!, { name: 'Neck blade', material: 'walnut', role: 'cradle' })).toBe(true);
     expect(matches(stain!, { name: 'Handwheel', material: 'walnut', role: 'drive' })).toBe(false);
+  });
+  it('puts the Runner callout on the runners only, never a frame that names them', () => {
+    const runner = CALLOUTS.hero!.find((c) => c.text === 'Runner')!;
+    expect(matches(runner, { name: 'Drive-side runner, tab slots', key: 'runner-b', material: 'birch', role: 'base' })).toBe(true);
+    expect(matches(runner, { name: 'Drive-side frame, solid at A, tabs into the runner', label: 'Drive frame', key: 'frame-b', material: 'birch', role: 'drive' })).toBe(false);
+    // Travel parts carry no key: their names decide
+    expect(matches(runner, { name: 'Runner', material: 'birch', role: 'base' })).toBe(true);
+  });
+  it('zooms setup steps 4 to 11 on the scene camera, the first three fit everything', () => {
+    const cam = { target: [100, 50, -20] as [number, number, number], dir: [0, 0, 1] as [number, number, number], radius: 200 };
+    expect(setupNumber('step11')).toBe(11);
+    expect(setupNumber('hero')).toBe(0);
+    expect(focusPoints('step3', cam)).toBeNull();
+    expect(focusPoints('step4', { target: cam.target })).toBeNull();
+    const pts = focusPoints('step4', cam)!;
+    expect(pts.length).toBe(14 * 3);
+    // round the target, never under the table
+    for (let i = 0; i < pts.length; i += 3) {
+      expect(pts[i + 1]!).toBeGreaterThanOrEqual(0);
+      if (pts[i + 1]! > 0) expect(Math.hypot(pts[i]! - 100, pts[i + 1]! - 50, pts[i + 2]! + 20)).toBeCloseTo(200, 6);
+    }
+    expect(Math.max(...pts.filter((_, i) => i % 3 === 1))).toBeCloseTo(250, 6);
   });
   it('marks every plate provisional when the scene says its geometry is', () => {
     const raw = {

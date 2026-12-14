@@ -27,6 +27,7 @@ from scipy.spatial.transform import Rotation
 from spiderpig import fork_merged_scene_hw as hw
 from spiderpig import fork_merged_scene_pack as pk
 from spiderpig import fork_merged_scene_parts as sp
+from spiderpig.fork_merged_identity import geometry
 from spiderpig.fork_merged_scene_parts import Solid, apply, mat4, rx, ry
 
 OUT = Path("build/fork/merged")
@@ -46,15 +47,17 @@ STEPS = [
      "Each cut part and each piece of installed hardware, laid out."),
     ("packed", "scene", LEVEL, "Packed",
      "Both sides travel at LEVEL. The loose seats and bridges fit between them."),
-    ("step1", "setup", LEVEL, "Stand the plain half",
-     "Lift out the plain half and stand it on its runner."),
-    ("step2", "setup", LEVEL, "Stand the drive half",
-     "Lift out the drive half and stand it facing the plain half, 10 mm apart."),
-    ("step3", "setup", LEVEL, "Unstrap the loose parts",
-     "Release the cam strap; set aside the three crosspieces and two bridges."),
-    ("step4", "setup", LEVEL, "Landing bridge",
-     "Slide the landing bridge, with the receiver pad, in sideways under the two front "
-     "wing nuts (open slots)."),
+    ("step1", "setup", LEVEL, "Stand the drive half",
+     "Lift the drive half out and stand it on its runner. A helper steadies it from now "
+     "until the base is locked."),
+    ("step2", "setup", LEVEL, "Unstrap the loose parts",
+     "Release the cam strap; lay out the plain half, three crosspieces and two bridges."),
+    ("step3", "setup", LEVEL, "Landing bridge",
+     "Slide the landing bridge, with the receiver pad, in sideways under the drive "
+     "runner's front wing nut (open slot)."),
+    ("step4", "setup", LEVEL, "Bring the plain half",
+     "Stand the plain half on the landing bridge, 10 mm out, its front wing nut over the "
+     "slot. Steady both halves."),
     ("step5", "setup", LEVEL, "Rear bridge",
      "Slide the rear bridge in under the two rear wing nuts. Leave all four loose."),
     ("step6", "setup", LEVEL, "Hang the seats",
@@ -396,7 +399,11 @@ def frames_for(scene, checks=True):
 
 
 def setup(scene, packed, groups):
-    """step1 .. step11, from the opened bundle (set 1.3 m along +x) to ready to load."""
+    """step1 .. step11, from the opened bundle (set 1.3 m along +x) to ready to load. The
+    drive half stands first (a helper steadies it); what it leaves in the bundle settles
+    onto the table; the landing bridge goes on the drive side, then the plain half comes
+    to it. step4 is the first step with both halves standing apart, each on its own
+    runner (the frame `fork_merged_balance` measures each half alone in)."""
     lvl = assembled(scene, LEVEL, bottle=False, pins_in=True)
     away = mat4(None, (1300.0, 0.0, 0.0))
     bundle = {k: away @ w for k, w in packed.items()}
@@ -404,20 +411,24 @@ def setup(scene, packed, groups):
     loose = ("neck", "rear", "heel", "landing", "stretcher", "funnel")
     aside = table_spots(scene, {s.id for g in loose for s in groups[g]}, (-1250.0, -950.0))
     bag = table_spots(scene, {s.id for s in groups["bag"]}, (-1250.0, 420.0), width=300.0)
+    rest = [g for g in groups if g != "drive"]
+    # the bundle without the drive half (step1), and the plain half alone (steps 2-3)
+    opened = settle([[(s, bundle[s.id]) for s in groups[g]] for g in rest])
+    plain_out = settle([[(s, bundle[s.id]) for s in groups["plain"]]])
     out_pins = pins_out(scene)
-    fit = {"landing": 4, "stretcher": 5, "neck": 6, "rear": 6, "heel": 6, "funnel": 99}
+    fit = {"landing": 3, "stretcher": 5, "neck": 6, "rear": 6, "heel": 6, "funnel": 99}
     seat = {s.id for s in groups["bag"] if s.name == "seat thumb screw" or (
         s.name == "1/4 x 1 fender washer" and "seat" in s.where)}
     out = {}
     for n in range(1, 12):
         st = {}
-        dz = -150.0 if n == 1 else (-10.0 if n < 7 else 0.0)
+        dz = -10.0 if n < 7 else 0.0
         for s in scene.solids:
             g = gid.get(s.id, "context")
             w = None
             if g in ("drive", "plain"):
-                if g == "drive" and n == 1:
-                    w = bundle[s.id]
+                if g == "plain" and n < 4:
+                    w = opened[s.id] if n == 1 else plain_out[s.id]
                 elif s in scene.pins and n >= 10:
                     w = out_pins[s.id]
                 else:
@@ -427,12 +438,36 @@ def setup(scene, packed, groups):
                     if w is not None and g == "plain":
                         w = mat4(None, (0.0, 0.0, dz)) @ w
             elif g in loose:
-                w = bundle[s.id] if n < 3 else (aside[s.id] if n < fit[g] else lvl[s.id])
+                w = opened[s.id] if n < 2 else (aside[s.id] if n < fit[g] else lvl[s.id])
             elif g == "bag":
-                w = bundle[s.id] if n < 3 else (lvl[s.id] if s.id in seat and n >= 9
+                w = opened[s.id] if n < 2 else (lvl[s.id] if s.id in seat and n >= 9
                                                  else bag[s.id])
             st[s.id] = w
         out[f"step{n}"] = st
+    return out
+
+
+def settle(groups, pitch=2.5, gap=FLOOR_GAP):
+    """Rigid groups [(solid, world)] dropped straight down, lowest first, onto the table
+    and onto each other (the plan grid of `pack`); {id: world}. A group that reaches the
+    table rests with its lowest vertex at y 0."""
+    hs = sorted(((pk.Height(e, pitch), e) for e in groups if any(s.prisms for s, _ in e)),
+                key=lambda t: t[0].lo[1])
+    x0 = min(int(h.lo[0]) for h, _ in hs) - 2
+    z0 = min(int(h.lo[2]) for h, _ in hs) - 2
+    nx = max(int(h.lo[0]) + h.top.shape[0] for h, _ in hs) - x0 + 2
+    nz = max(int(h.lo[2]) + h.top.shape[1] for h, _ in hs) - z0 + 2
+    top: Any = np.full((nx, nz), -1e6)
+    out = {}
+    for h, ents in hs:
+        ox, oz = int(h.lo[0]) - x0, int(h.lo[2]) - z0
+        rest = pk.rest_at(top, h, ox, oz, math.ceil(gap / pitch))
+        top = pk.stamp(top, h, ox, oz, rest)
+        dy = (rest - h.lo[1]) * pitch
+        if rest == 0.0:             # on the table: its mesh, not its voxels, touches it
+            dy = -min(float(apply(s.own_mesh()[0], w @ s.place)[:, 1].min()) for s, w in ents)
+        for s, w in ents:
+            out[s.id] = mat4(None, (0.0, dy, 0.0)) @ w
     return out
 
 
@@ -505,9 +540,45 @@ def bounds_of(scene, st):
     return lo, hi
 
 
+# What each later setup step changes: the plate zooms its view on these (the step's camera
+# target and radius); every other step's camera fits all it shows.
+SEATS = ("heel", "rear", "neck")
+FOCUS = {
+    "step4": lambda s, g: g == "landing" or (is_wing(s) and front(s)),
+    "step5": lambda s, g: g == "stretcher" or (is_wing(s) and not front(s)),
+    "step6": lambda s, g: g in SEATS or s.key in ("rib-a", "rib-b"),
+    "step7": lambda s, g: g in SEATS or s.key in ("rib-a", "rib-band-a"),
+    "step8": lambda s, g: g in ("landing", "stretcher") or is_wing(s),
+    "step9": lambda s, g: g in SEATS or (s.kind == "hardware" and "seat" in s.where),
+    "step10": lambda s, g: s.body == "tray" and s.kind == "wood" and g != "bag",
+    "step11": lambda s, g: (s.body == "tray" and s.kind == "wood" and g != "bag")
+    or s.key in ("drive-wheel", "spinner-knob"),
+}
+def front(s):
+    """Whether a base piece sits at the landing (front) end of the runners."""
+    return bool(s.body_vertices()[:, 0].mean() < 184.0)
+
+
+FOCUS_MIN_R = 160.0       # mm: a zoomed view never closes in tighter than this
+
+
+def focus_box(scene, name, st):
+    """The bounds of what step `name` is about, or None (fit everything)."""
+    test = FOCUS.get(name)
+    if test is None:
+        return None
+    ids = {s.id for s in scene.solids if test(s, half(s))}
+    lo, hi = bounds_of(scene, {i: w for i, w in st.items() if i in ids})
+    return (lo, hi) if np.all(np.isfinite(lo)) else None
+
+
 CAMERA = {"hero": (-0.62, 0.42, 0.66), "rest": (0.0, 0.05, 1.0), "pour": (0.0, 0.05, 1.0),
           "drive": (0.55, 0.35, 0.76), "kit": (-0.25, 0.92, 0.3),
-          "packed": (-0.6, 0.55, 0.58)}
+          "packed": (-0.6, 0.55, 0.58),
+          # setup: the plate's one direction (viewer/src/fork/plates.ts DIRS.setup), but the
+          # rear bridge from behind the plain side, where the drive box does not hide it
+          **{f"step{n}": (-0.9, 0.62, 1.0) for n in range(1, 12)},
+          "step5": (0.35, 0.9, -1.0)}
 
 
 def export(scene, frames, anim, meta, rep):
@@ -515,12 +586,16 @@ def export(scene, frames, anim, meta, rep):
     for name, kind, tilt, title, body in STEPS:
         lo, hi = bounds_of(scene, frames[name])
         d = np.array(CAMERA.get(name, (-0.62, 0.42, 0.66)))
+        flo, fhi = focus_box(scene, name, frames[name]) or (lo, hi)
+        r = float(np.linalg.norm(fhi - flo)) / 2
+        if flo is not lo:
+            r = max(FOCUS_MIN_R, 1.1 * r)
         st = {"name": name, "title": title, "body": body, "kind": kind,
               "tilt_deg": tilt, "bounds": {"min": lo.round(1).tolist(),
                                             "max": hi.round(1).tolist()},
-              "camera": {"target": ((lo + hi) / 2).round(1).tolist(),
+              "camera": {"target": ((flo + fhi) / 2).round(1).tolist(),
                          "dir": (d / np.linalg.norm(d)).round(4).tolist(),
-                         "radius": round(float(np.linalg.norm(hi - lo)) / 2, 1)}}
+                         "radius": round(r, 1)}}
         if name in anim:
             st["anim"] = {"tilt_deg": SWEEP, "seconds": 6, "loop": "pingpong"}
         if name == "packed":
@@ -554,7 +629,8 @@ def export(scene, frames, anim, meta, rep):
         parts.append(p)
     lo, hi = bounds_of(scene, frames["packed"])
     return {"version": "fork-merged-scene/1",
-            "source": {"module": scene.module, "commit": commit(), "size": "methuselah",
+            "source": {"geometry": geometry(scene.variant),
+                       "module": scene.module, "commit": commit(), "size": "methuselah",
                        "provisional": provisional(scene, rep)},
             "steps": steps, "box": (hi - lo).round(1).tolist(), "parts": parts,
             "metrics": meta, "issues": scene.issues + rep_issues(rep)}
