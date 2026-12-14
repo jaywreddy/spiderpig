@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--samples", type=int, default=128, help="frames averaged per view")
     ap.add_argument("--scale", type=float, default=1.5, help="device pixels per CSS pixel")
     ap.add_argument("--quality", type=int, default=90)
-    ap.add_argument("--timeout", type=float, default=240, help="seconds per plate")
+    ap.add_argument("--timeout", type=float, default=90, help="seconds per plate attempt")
     ap.add_argument("--dir", default="", help="x,y,z camera direction override (tuning only)")
     ap.add_argument("--strict", action="store_true",
                     help="fail on a provisional plate (a scene step missing)")
@@ -117,21 +117,25 @@ def main(argv: list[str] | None = None) -> int:
         try:
             for plate in plates:
                 for theme in themes:
-                    ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=args.scale,
-                                              reduced_motion="reduce", offline=True,
-                                              color_scheme=theme)
-                    page = ctx.new_page()
                     t0 = time.monotonic()
                     stem = name(plate, theme)
-                    try:
-                        png, prov = shoot(page, html, plate, theme, args.samples, args.timeout,
-                                          args.dir)
-                    except Exception as e:  # noqa: BLE001 - report every plate, then fail
+                    png = prov = None
+                    for attempt in (1, 2):   # one retry: a GPU stall on a busy VM is transient
+                        ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=args.scale,
+                                                  reduced_motion="reduce", offline=True,
+                                                  color_scheme=theme)
+                        try:
+                            png, prov = shoot(ctx.new_page(), html, plate, theme, args.samples,
+                                              args.timeout, args.dir)
+                        except Exception as e:  # noqa: BLE001 - report every plate, then fail
+                            print(f"{'FAIL' if attempt == 2 else 'retry'} {stem}: {e}", flush=True)
+                        finally:
+                            ctx.close()
+                        if png is not None:
+                            break
+                    if png is None:
                         failed.append(stem)
-                        print(f"FAIL {stem}: {e}", flush=True)
-                        ctx.close()
                         continue
-                    ctx.close()
                     path, size = save(png, args.out, thumbs, stem, args.quality)
                     if prov:
                         provisional.append(stem)

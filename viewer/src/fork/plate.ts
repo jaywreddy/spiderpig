@@ -166,11 +166,21 @@ function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, spl
   }
 }
 
-/** The projected points of the parts matching ``re`` (every few vertices). */
+/**
+ * The projected points of the parts matching ``test`` that the camera actually sees (a ray
+ * test per sampled vertex), so a leader never ends on a hidden part; none when all are hidden.
+ */
 function projected(studio: Studio, shot: Shot, p: Panel, test: (q: ForkPart) => boolean, parts: readonly ForkPart[]): [number, number][] {
-  const pts = studio.points((q) => test(q) && parts.includes(q), 2);
   const out: [number, number][] = [];
-  for (let i = 0; i < pts.length; i += 3) out.push(studio.project(shot, p.w, p.h, [pts[i]!, pts[i + 1]!, pts[i + 2]!]));
+  for (const q of parts) {
+    if (!test(q)) continue;
+    const all = studio.points((r) => r === q, 1);
+    const stride = Math.max(1, Math.floor(all.length / 3 / 80));
+    const some: number[] = [];
+    for (let i = 0; i < all.length; i += 3 * stride) some.push(all[i]!, all[i + 1]!, all[i + 2]!);
+    const vis = studio.seen(shot, p.w, p.h, q, some);
+    for (let i = 0; i < vis.length; i += 3) out.push(studio.project(shot, p.w, p.h, [vis[i]!, vis[i + 1]!, vis[i + 2]!]));
+  }
   return out;
 }
 

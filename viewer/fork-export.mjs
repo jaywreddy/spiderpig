@@ -1,11 +1,13 @@
 // The Fork's assembly and packing as one offline file: Three.js bundled once, the data
 // (public/fork.json) inlined as <script id="fork-data">, the link back to the online forms
-// page dropped. Writes build/fork/assembly.html.
+// page dropped. Writes build/fork/assembly.html, or the second argument's path:
+//   node fork-export.mjs [data.json] [out.html]
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { build } from 'vite';
 
-const out = '../build/fork';
 const src = process.argv[2] ?? 'public/fork.json';
+const target = process.argv[3] ?? '../build/fork/assembly.html';
 const result = await build({
   configFile: false, base: './', logLevel: 'warn',
   build: {
@@ -25,6 +27,6 @@ const html = (await readFile('fork.html', 'utf8'))
   .replace(/<script type="module" src=".*?"><\/script>/,
     () => '<script type="application/json" id="fork-data">' + data.replaceAll('<', '\\u003c') +
       '</script><script>' + js.replaceAll('</script', '<\\/script') + '</script>');
-await mkdir(out, {recursive: true});
-await writeFile(out + '/assembly.html', html);
-console.log(`${out}/assembly.html (${(html.length / 1e6).toFixed(1)} MB)`);
+await mkdir(dirname(target), {recursive: true});
+await writeFile(target, html);
+console.log(`${target} (${(html.length / 1e6).toFixed(1)} MB)`);

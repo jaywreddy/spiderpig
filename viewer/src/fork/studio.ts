@@ -301,6 +301,28 @@ export class Studio {
     c.updateMatrixWorld();
   }
 
+  /**
+   * The world points (of ``pts``, flat xyz) the camera of ``shot`` sees: the first opaque
+   * surface along the ray to each is the point's own part (within a millimetre or two).
+   */
+  seen(shot: Shot, w: number, h: number, part: ForkPart, pts: readonly number[]): number[] {
+    this.place(shot, w, h);
+    const own = this.nodes.find((n) => n.part === part);
+    const meshes = this.nodes.filter((n) => n.node.visible && !n.transparent).map((n) => n.meshes[0]!);
+    const ray = new THREE.Raycaster();
+    const out: number[] = [];
+    const o = this.camera.position, v = new THREE.Vector3(), d = new THREE.Vector3();
+    for (let i = 0; i < pts.length; i += 3) {
+      v.set(pts[i]!, pts[i + 1]!, pts[i + 2]!);
+      const dist = d.subVectors(v, o).length();
+      ray.set(o, d.normalize());
+      ray.far = dist + 2;
+      const hit = ray.intersectObjects(meshes, false)[0];
+      if (!hit || hit.distance >= dist - 2 || (own && hit.object.parent === own.node)) out.push(v.x, v.y, v.z);
+    }
+    return out;
+  }
+
   /** Screen position, px from the frame's top left, of a world point under ``shot``. */
   project(shot: Shot, w: number, h: number, p: Vec3): [number, number] {
     this.place(shot, w, h);
