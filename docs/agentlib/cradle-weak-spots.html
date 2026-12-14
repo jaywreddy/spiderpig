@@ -1,0 +1,232 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What loads the acrylic? • 6 L pourer</title>
+<style>
+html{--foreground:#15324d;--muted-foreground:#48657a;--background:white;--border:#cad6df;--font-sans:system-ui,Arial,sans-serif;--chart-1:#377cad;--chart-2:#0b806c;--secondary:#e8f0f5;--card:white;--ring:#39759a;--radius:10px;padding:12px;max-width:900px;margin:auto}
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 var(--font-sans);color:var(--foreground)}[hidden]{display:none!important}
+nav,.choices{display:flex;align-items:stretch;gap:3px;flex-wrap:wrap}
+button,select{font:inherit;font-size:13px;color:var(--foreground);background:transparent;cursor:pointer;line-height:1.3}button{border:none}
+nav{border-bottom:1px solid var(--border);margin:0 0 14px}nav button{padding:10px 4px;flex:1;border-bottom:2px solid transparent;color:var(--muted-foreground);white-space:nowrap}
+nav button[aria-pressed=true]{font-weight:640;border-color:var(--chart-1);color:var(--foreground)}
+.choices{gap:6px;margin:0 0 12px}.choices button, select{border:1px solid var(--border);border-radius:7px;padding:6px 9px;background:var(--card)}
+.choices button[aria-pressed=true]{background:var(--secondary);border-color:var(--chart-1);font-weight:600}
+button:hover{color:var(--foreground);background:var(--secondary)}button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+h2,h3,p{margin:0}h2{font-size:18px;line-height:1.26;letter-spacing:-.35px;margin-bottom:6px;font-weight:660}p{margin:6px 0 11px}
+small,.sub{display:block;font-size:12px;line-height:1.48;color:var(--muted-foreground)}
+svg{display:block;width:100%;overflow:hidden;font:14px var(--font-sans);border-radius:var(--radius)}
+.graphic{background:#f2f6fa;border-radius:var(--radius);color:#203952}svg text{fill:currentColor}
+.two{display:grid;grid-template-columns:minmax(0,1.44fr) minmax(0,1fr);gap:17px;align-items:center}
+.key{display:grid;gap:10px}.key>div{display:grid;grid-template-columns:21px auto;gap:7px}
+.num{display:inline-grid;place-items:center;width:21px;height:21px;border-radius:50%;font:600 12px var(--font-sans);color:#fff;background:#a23b21}
+.key strong{font-size:13px}.key small{font-size:12.5px}.note{padding-top:9px;margin-top:12px;border-top:1px solid var(--border);font-size:13px}
+strong,b{font-weight:640}.stat{font-size:21px;line-height:1.1;font-weight:640;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.box{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px;text-align:left}.box small{margin-top:4px}
+.barset{display:grid;gap:9px;margin-top:12px}.row{display:grid;grid-template-columns:154px 1fr 80px;gap:11px;align-items:center;font-size:13px}
+.track{height:12px;border-radius:3px;background:var(--secondary);overflow:hidden}.fill{height:100%;min-width:2px;background:var(--chart-1);border-radius:3px}
+.row b{text-align:right;font-variant-numeric:tabular-nums}.row.active .fill{background:var(--chart-2)}.row.active span{font-weight:650}
+.splits{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:10px}.splits>div{padding-top:7px;border-top:1px solid var(--border)}
+.side{display:grid;gap:6px}.side h3{font-size:15px}.side p{font-size:13px;margin:0 0 4px}.side select{width:100%}
+.map{width:100%;display:block;border-radius:var(--radius)} .zoom{overflow:auto}
+@media(max-width:570px){body{font-size:13px}nav{gap:0}nav button{font-size:11.5px;padding:9px 2px}nav button[aria-pressed=true]{font-weight:600}.choices{gap:4px}.choices button{font-size:12px;padding:5px 7px}
+.two{grid-template-columns:1fr;gap:10px}.key{grid-template-columns:repeat(2,minmax(0,1fr))}.key strong{font-size:12.5px}.key small{font-size:12px}.key>div{gap:5px}
+.graphic{max-width:430px;margin:auto;width:100%}.row{grid-template-columns:105px 1fr 67px;gap:6px;font-size:12px}.box{gap:8px}.stat{font-size:17px}.note{font-size:12px}.map{min-width:540px}
+.splits{gap:11px}h2{font-size:17px}.key .num{font-size:11px;width:19px;height:19px}}
+</style></head><body>
+<nav aria-label="Engineering illustrations"><button data-page="loads">Pourer</button><button data-page="ties">Pads</button><button data-page="base">Base</button><button data-page="tower">Buckling</button><button data-page="pivot">Stress</button><button data-page="clamp">Joint</button></nav>
+<section id="loads">
+<div id="scenes" class="choices" aria-label="Pouring and jam conditions"></div>
+<div class="two"><div class="graphic"><svg id="machine" role="img" aria-label="Pourer side view with loads at the connecting rod, pivots and gearbox." viewBox="0 0 418 371"></svg></div>
+<div><h2 id="lt"></h2><p id="why"></p><div class="key" id="items" aria-live="polite"></div></div></div>
+<div class="note" id="formula"></div>
+<small>Static calculations for an 11.1 kg full bottle. The jam cases assume the clutch reaches its limit. Positions within 30° of either reversal are outside this screen.</small>
+</section>
+<section id="ties" hidden>
+<h2>How much do wider standoff feet help?</h2>
+<p>Two ¼-inch acrylic strips, 369 mm span, 32 mm between centers, five connections. The same 10 N sideways push acts at midspan in every test.</p>
+<div id="jointchoices" class="choices"></div>
+<div class="two">
+<div class="graphic"><svg id="foot" role="img" aria-label="Cutaway through two acrylic strips and one connection, with the bearing footprint highlighted" viewBox="0 0 410 240"></svg></div>
+<div class="side"><h3 id="footname"></h3><p id="footdetail"></p>
+<label class="sub" for="slip">Resistance to sliding at each face</label><select id="slip"><option value="0">Very compliant · 0.2 kN/mm</option><option value="1">Compliant · 2 kN/mm</option><option value="2" selected>Reference · 20 kN/mm</option><option value="3">Stiff · 203 kN/mm</option></select>
+<div class="stat" id="gain"></div><small>Stiffness compared with the narrow post at the selected fit</small></div></div>
+<div class="barset" id="bars" aria-live="polite"></div>
+<div class="note">Shorter bars mean less deflection. The independent sheets deflect <b>0.865 mm</b>. This local 3D model assumes seated faces and a rigid connection between each pad and its post. Actual fit and print properties need testing.</div>
+</section>
+<section id="base" hidden>
+<h2>Give the inner plate a path to the base</h2>
+<p>The two side plates already share five posts. The smaller inner plate hangs from them. Capturing its lower edge lets it resist the frame tipping sideways.</p>
+<div id="feetchoices" class="choices"></div>
+<div class="two"><div class="graphic"><svg id="anchor" role="img" aria-label="Cutaway of the side frame and new captured base shoe" viewBox="0 0 430 292"></svg></div>
+<div class="side" id="foottext"></div></div>
+<div class="box" id="basevalues"></div>
+<div class="note">All three trials use 15 mm acrylic, a 40 mm wide member just below the lower pivot, and the same assumed end stiffness. New feet resist uplift and shear. Assumed base play adds 2.63 mm in every trial. Local holes, clearances and fastener strength remain open.</div>
+</section>
+<section id="tower" hidden>
+<h2>Why a tower can stand and a connecting rod can bow</h2>
+<p>Both examples use cast acrylic. The load on each piece and its resistance to bending are different.</p>
+<div class="graphic"><svg id="column" viewBox="0 0 660 228" role="img" aria-label="Acrylic tower carrying a centered bottle compared with a slender rod buckling under compression"></svg></div>
+<div class="splits"><div><strong>Two 88 mm wide walls</strong><p>Each 369 mm tall, 6.35 mm thick wall carries <b>54 N</b> under the centered bottle. Its ideal buckling load is <b>436 N</b>, about 8 times the demand. At 1/16 inch it drops to only 7 N per wall.</p></div>
+<div><strong>One 26 mm wide rod</strong><p>The 336 mm long, 12.7 mm thick rod has an ideal limit of <b>1,240 N</b>. A normal pour puts up to 410 N into it. A forward jam reaches <b>1,680 N compression</b>. The rod can buckle sideways.</p></div></div>
+<small>Ideal straight members, pinned ends, E = 3.2 GPa. Bowing is exaggerated. The jam load comes from the metal machine, held fixed to test an acrylic substitution. The current connecting rod is aluminum.</small>
+</section>
+<section id="pivot" hidden>
+<div class="zoom"><img src="cradle-pivot-stress.png" class="map" alt="Plane stress around the 16 mm lower pivot bore. Adding a tapered shoulder lowers the local jam peak from 32.6 to 9.2 MPa."></div>
+<div class="note">The 16 mm bore leaves only <strong>4.8 mm to the nearest edge</strong> on the original inner profile. Adding about 27 g of acrylic shifts the highest stress into the bar. Across the whole plate, peak tension falls from <strong>32.6 to 15.9 MPa</strong>.</div>
+<small>Separate 19.05 mm inner-plate calculation under in-plane loads. The map includes concentration around the hole. The bright regions show calculated tension. No hardware test has been performed. Pin tilt and through-thickness pressure remain unmodeled.</small>
+</section>
+<section id="clamp" hidden>
+<h2>Give the pressure somewhere to spread</h2>
+<p>Same 3,000 N clamp force and 4.4 N·m bending moment on each joint. A wider face gives the moment a longer lever and distributes the squeeze over more acrylic.</p>
+<div class="graphic"><svg id="jointview" viewBox="0 0 660 240" role="img" aria-label="Contact pressure comparison at a narrow post end and a broad two-sided joint. A stiff spreader backs up the printed pads."></svg></div>
+<div class="splits"><div><strong>Narrow end · 56 MPa peak</strong><p>The edge takes a high pressure. Plastic can slowly indent under that load and let the joint work loose.</p></div>
+<div><strong>Backed pad · 2.0 MPa peak</strong><p>A thin print alone can dish under the post. A stiff flange supports it. A fitted shoulder carries shear after friction runs out.</p></div></div>
+<small>Illustrative closed-contact calculation, 12.7 / 6.6 mm and 50 / 12.9 mm outer / inner diameters. The 5 MPa sustained face limit is a creep screen. A 50 mm pad cannot fit the upper inner pivot. The assumed load is for comparison only.</small>
+</section>
+<script>
+const [poses,profile]=[{"70walk":{"pts":{"O":[0.0,0.0],"L":[-366.0,322.0],"O1":[-366.916,217.004],"O2":[-368.679,15.012],"M":[31.979,87.861],"P":[-299.389,144.657],"K":[-194.798,8.567],"J":[-193.036,210.559],"X":[-192.119,315.555],"J2":[-476.841,221.078],"Y":[-475.925,326.074],"Lc":[-366.0,322.0],"Ax":[-267.557,304.424],"Tf1":[-320.284,265.13],"Tf2":[-300.595,261.615],"Tr1":[-119.351,138.849],"Tr2":[-35.674,123.91],"Br":[17.793,127.519]},"angle":-10.12,"crank":70,"rod":363,"upper":142,"lower":429,"torque":33.45,"arm":92.0},"70jam":{"pts":{"O":[0.0,0.0],"L":[-366.0,322.0],"O1":[-366.916,217.004],"O2":[-368.679,15.012],"M":[31.979,87.861],"P":[-299.389,144.657],"K":[-194.798,8.567],"J":[-193.036,210.559],"X":[-192.119,315.555],"J2":[-476.841,221.078],"Y":[-475.925,326.074],"Lc":[-366.0,322.0],"Ax":[-267.557,304.424],"Tf1":[-320.284,265.13],"Tf2":[-300.595,261.615],"Tr1":[-119.351,138.849],"Tr2":[-35.674,123.91],"Br":[17.793,127.519]},"angle":-10.12,"crank":70,"rod":692,"upper":406,"lower":816,"torque":63.7,"arm":92.0},"13jam":{"pts":{"O":[0.0,0.0],"L":[-366.0,322.0],"O1":[-366.916,217.004],"O2":[-368.679,15.012],"M":[91.104,21.033],"P":[-239.075,84.378],"K":[-227.631,-86.878],"J":[-225.868,115.114],"X":[-224.952,220.11],"J2":[-456.085,281.417],"Y":[-455.168,386.413],"Lc":[-366.0,322.0],"Ax":[-293.876,252.731],"Tf1":[-359.547,249.319],"Tf2":[-345.122,235.465],"Tr1":[-262.524,32.737],"Tr2":[-201.219,-26.142],"Br":[-154.745,-52.822]},"angle":-43.84,"crank":13,"rod":1680,"upper":945,"lower":1833,"torque":63.7,"arm":37.8},"312jam":{"pts":{"O":[0.0,0.0],"L":[-366.0,322.0],"O1":[-366.916,217.004],"O2":[-368.679,15.012],"M":[62.564,-69.484],"P":[-237.701,81.749],"K":[-229.716,-89.704],"J":[-227.953,112.289],"X":[-227.037,217.285],"J2":[-454.766,283.203],"Y":[-453.85,388.199],"Lc":[-366.0,322.0],"Ax":[-295.289,251.29],"Tf1":[-361.015,249.203],"Tf2":[-346.872,235.061],"Tr1":[-268.383,30.708],"Tr2":[-208.279,-29.396],"Br":[-162.352,-57.009]},"angle":-45.0,"crank":312,"rod":-1874,"upper":1739,"lower":1844,"torque":63.7,"arm":33.9},"312block":{"pts":{"O":[0.0,0.0],"L":[-366.0,322.0],"O1":[-366.916,217.004],"O2":[-368.679,15.012],"M":[62.564,-69.484],"P":[-237.701,81.749],"K":[-229.716,-89.704],"J":[-227.953,112.289],"X":[-227.037,217.285],"J2":[-454.766,283.203],"Y":[-453.85,388.199],"Lc":[-366.0,322.0],"Ax":[-295.289,251.29],"Tf1":[-361.015,249.203],"Tf2":[-346.872,235.061],"Tr1":[-268.383,30.708],"Tr2":[-208.279,-29.396],"Br":[-162.352,-57.009]},"angle":-45.0,"crank":312,"rod":-1874,"upper":6045,"lower":2117,"torque":63.7,"arm":33.9}},"M500.87 167.82 A20.00 20.00 0 0 0 503.83 180.71 A56.80 56.80 0 0 1 443.34 266.43 A20.00 20.00 0 0 0 428.80 268.72 L106.90 458.58 A36.00 36.00 0 0 1 67.81 398.19 A20.00 20.00 0 0 0 76.26 381.71 L75.50 281.09 A20.00 20.00 0 0 0 65.37 263.85 A44.00 44.00 0 0 1 51.06 200.31 A20.00 20.00 0 0 0 53.89 183.23 L19.21 64.40 A20.00 20.00 0 0 0 12.00 54.00 A30.00 30.00 0 0 1 30.04 0.00 L442.87 0.49 A20.00 20.00 0 0 0 447.02 0.06 A3.00 3.00 0 0 1 447.64 0.00 L500.79 0.06 A3.00 3.00 0 0 1 502.80 0.84 A40.00 40.00 0 0 1 515.75 34.99 L500.87 167.82 Z M86.31 60.07 A20.00 20.00 0 0 0 67.08 85.67 L90.60 166.24 A20.00 20.00 0 0 0 110.59 180.62 L129.65 179.86 A20.00 20.00 0 0 0 137.83 177.76 L296.49 98.19 A20.00 20.00 0 0 0 287.55 60.31 L86.31 60.07 Z M426.60 112.25 A20.00 20.00 0 0 0 397.75 92.15 L313.62 134.35 A20.00 20.00 0 0 0 323.37 172.21 L403.14 169.06 A20.00 20.00 0 0 0 422.22 151.30 L426.60 112.25 Z M118.77 268.36 A20.00 20.00 0 0 0 99.56 288.50 L99.98 344.21 A20.00 20.00 0 0 0 130.14 361.28 L231.41 301.56 A20.00 20.00 0 0 0 220.46 264.34 L118.77 268.36 Z M27.25 30.00a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M49.63 108.23a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M246.80 30.26a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M83.89 225.58a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M306.80 30.34a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M473.25 30.53a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M421.47 180.92a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.57 180.99a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M436.78 211.01a19.00 19.00 0 1 0 38.00 0a19.00 19.00 0 1 0 -38.00 0Z M85.41 427.57a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M421.40 241.03a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.50 241.10a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z"];
+const $=id=>document.getElementById(id), red='#a23b21', green='#006c62', navy='#183a56', ink='#45627a', pale='#c9edf8';
+const line=(a,b,col,w=1.5,extra='')=>'<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round" '+extra+'/>';
+const circle=(a,r,fill,stroke='none',w=1)=>'<circle cx="'+a[0]+'" cy="'+a[1]+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+w+'"/>';
+const label=(x,y,t,s=13,c=navy,anchor='start',bold=500)=>'<text x="'+x+'" y="'+y+'" style="fill:'+c+'" text-anchor="'+anchor+'" font-size="'+s+'" font-weight="'+bold+'">'+t+'</text>';
+const rect=(x,y,w,h,f,s='none',r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" stroke="'+s+'"/>';
+const path=(d,f,s='none',w=1,extra='')=>'<path d="'+d+'" fill="'+f+'" stroke="'+s+'" stroke-width="'+w+'" '+extra+'/>';
+const poly=(p,f,c,w=1)=>path('M'+p.join('L')+'Z',f,c,w);
+function arrow(a,b,c=red,w=2,r=7){let th=Math.atan2(b[1]-a[1],b[0]-a[0]);let v=[-1,1].map(z=>[b[0]-r*Math.cos(th+z*.45),b[1]-r*Math.sin(th+z*.45)]);return line(a,[(v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2],c,w)+poly([b,...v],c,c,.4)}
+function choice(id,names,fn,i=0){let div=$(id);div.innerHTML=names.map(n=>'<button>'+n+'</button>').join('');let bs=Array.from(div.children);bs.forEach((b,k)=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x==b));fn(k)});bs[i].click()}
+const nav=Array.from(document.querySelectorAll('nav button'));nav.forEach(b=>b.onclick=()=>nav.forEach(q=>{q.setAttribute('aria-pressed',q===b);$(q.dataset.page).hidden=q!==b}));nav[0].click();
+const scenes=['70walk','70jam','13jam','312jam','312block'];
+function drawMachine(i){
+ const d=poses[scenes[i]],J=d.pts, pos=([x,y])=>[268+x*.506,228-y*.506],p=k=>pos(J[k]);
+ let m='<defs><linearGradient id="wine" x2="0" y2="1"><stop stop-color="#174c48"/><stop offset=".23" stop-color="#386e61"/><stop offset=".62" stop-color="#21584f"/><stop offset="1" stop-color="#0b3b39"/></linearGradient></defs>';
+ m+=label(14,21,'SIDE VIEW',11,ink,'start',700)+label(402,21,'Crank '+d.crank+'°',12,ink,'end',600);
+ m+='<g transform="translate(268 228) scale(.506 -.506)"><g transform="translate(-366 322) rotate('+d.angle+')">';
+ m+=path('M0 -23H121C174 -23 172 -87 238 -87H548Q571 -87 571 -66V66Q571 87 548 87H238C172 87 174 23 121 23H0Z','url(#wine)','#123f35',3);
+ m+=rect(0,-25,22,50,'#712e40','#491b28',4)+rect(4,-22,68,44,'#933f50','#692034',2)+line([77,14],[130,14],'#82aba0',4)+rect(308,-75,155,150,'#f4e7cc','#b49b6b',4)+rect(320,-62,131,124,'#fffae9','#c6b188',1);
+ m+='<g transform="scale(1 -1)">'+label(386,9,'6 L',34,'#76463a','middle',700)+'</g>';
+ m+=line([237,69],[522,69],'#93bfab',4)+line([508,-81],[508,81],'#123a35',6);
+ for(const [x,y,w,h] of [[42,-53,50,30],[248,-137,137,50]])m+=rect(x,y,w,h,'#d2a266','#7a563c',6);
+ m+='</g>';
+ m+=path(profile,'#bce3f2','#547f98',2,'fill-rule="evenodd" transform="rotate(-.068) translate(-455.78 -211.01)" opacity=".89"');
+ function link(names,color,w){let pts=names.map(k=>J[k]);for(let j=1;j<pts.length;j++){m+=line(pts[j-1],pts[j],navy,w+3)+line(pts[j-1],pts[j],color,w)}}
+ link(['Y','Tf1','Tf2','X','Tr1','Tr2','Br'],'#89a09f',18);
+ link(['J2','O1','J'],'#91a9be',22);link(['Y','J2'],'#91a9be',17);link(['K','J','X'],'#bed0dc',22);
+ link(['P','O2','K'],'#809cb3',25);
+ m+=circle(J.O,44,'#7e95a7',navy,3)+circle(J.O,26,'#edf4f8',navy,3);
+ link(['O','M'],'#6385a0',27);link(['P','M'],'#ed9c55',22);
+ for(let k of ['O','O1','O2','X','J','J2','Y','K','P','M','Tf1','Tf2','Tr1','Tr2'])m+=circle(J[k],9,'#f0f5f7',navy,2)+circle(J[k],3.6,navy);
+ m+=rect(-469,-227,574,16,'#cea878','#916d49',2);
+ for(let x of [-426,20])m+=rect(x-19,-211,38,35,'#627a90',navy,4)+circle([x,-192],6,'white',navy,2);
+ m+='</g>';
+ const mix=(a,b,r)=>[a[0]*(1-r)+b[0]*r,a[1]*(1-r)+b[1]*r];
+ let hot=[mix(p('M'),p('P'),.49),p('O2'),p('O'),p(i===4?'Tf1':'O1')];
+ function badge(q,k,offset){let [x,y]=q,X=x+offset[0],Y=y+offset[1];return line([x,y],[X,Y],red,1.3)+circle([x,y],3.2,red,'white',1.2)+circle([X,Y],11.5,red,'#fff',2)+label(X,Y+4,k,12,'#fff','middle',700)}
+ m+=badge(hot[0],1,[9,29])+badge(hot[1],2,[-37,5])+badge(hot[2],3,i===2?[59,18]:[43,-17])+badge(hot[3],4,[-40,-5]);
+ if(i===4){let [x,y]=p('Tf1');m+=arrow([x-57,y+23],[x-4,y+4],red,3,10)+label(10,166,'Blocked',12,red,'start',650)}
+ m+=label(14,362,'Orange · connecting rod',12,ink)+label(404,362,'Blue · fixed frame',12,ink,'end');
+ $('machine').innerHTML=m;
+ $('lt').textContent=['A normal pour','Same pose, stalled','The rod can bow','The rod pulls hard','A stop under the neck'][i];
+ $('why').textContent=['The bottle weighs 109 N. The short crank already puts more than three times that into the rod.','The hand drive reaches its assumed torque limit. The rod carries almost twice the normal force at this angle.','Near one reversal the effective lever shrinks. A thin acrylic rod could buckle under compression.','Here the linkage pulls the rod. The bore and its narrow edge take the load.','Blocking the cradle near the mouth introduces a concentrated 3,527 N reaction. The upper pivot carries much more load.'][i];
+ let nf=v=>v.toLocaleString('en-US')+' N',list=[['Rod · '+nf(Math.abs(d.rod)),d.rod>0?'Compression can bow the strip.':'Tension pulls on the eyes.'],['Lower pivot · '+nf(d.lower),'Load concentrates at the hole.'],['Drive · '+d.torque.toFixed(1)+' N·m','The shaft also bends the plate.'],[i===4?'Front saddle · 3,527 N':'Upper pivot · '+nf(d.upper),i===4?'Upper pivot reaction ≈ 6,045 N.':'Little room for a wider pad.']];
+ $('items').innerHTML=list.map(([title,n],k)=>'<div><span class="num">'+(k+1)+'</span><div><strong>'+title+'</strong><small>'+n+'</small></div></div>').join('');
+ $('formula').innerHTML='<b>Torque ÷ perpendicular distance ≈ rod force.</b> '+d.torque.toFixed(1)+' N·m ÷ '+(d.arm/1000).toFixed(4)+' m ≈ '+nf(Math.round(d.torque*1000/d.arm))+'. Small differences come from the moving parts’ weight and rounding.';
+}
+choice('scenes',['Pour','Mid-stroke jam','Compression','Tension','Front blocked'],drawMachine);
+// Parallel projection of the joint and a short span of the two sheets.
+function block(x,y,z,w,d,h,mat){
+ const pt=(a,b,c)=>[202+2.15*a-1.42*b,119+.44*a+.63*b-3.1*c];
+ let A=pt(x,y,z),B=pt(x+w,y,z),C=pt(x+w,y+d,z),D=pt(x,y+d,z),a=pt(x,y,z+h),b=pt(x+w,y,z+h),c=pt(x+w,y+d,z+h),e=pt(x,y+d,z+h);
+ let [top,left,right,edge]=mat;
+ return poly([B,C,c,b],right,edge)+poly([D,C,c,e],left,edge)+poly([a,b,c,e],top,edge)
+}
+const glass=['#a9e4f0','#5fb8d0','#4699b1','#286983'],print=['#9bdccc','#51b39d','#227d6d','#0b554b'],metal=['#c4d0df','#8a9eb5','#566f86','#3a536b'];
+const names=['Narrow post','Printed feet','Full spacer'];
+const bends=[[.35016,.1286,.09108,.08492],[.33302,.10623,.06294,.05212],[.30104,.08684,.04610,.03958]];
+let active=1;
+function drawPad(i){
+ active=i; let k=$('slip').selectedIndex;
+ let h=block(-48,-44,-19.175,96,88,6.35,glass);
+ const shoe=z=>block(-18,-18,z,36,36,6,print);
+ if(i==1)h+=shoe(-12.825)+block(-6,-6,-6.825,12,12,13.65,metal)+shoe(6.825);
+ if(i==0)h+=block(-6,-6,-12.825,12,12,25.65,metal);
+ if(i==2)h+=block(-18,-18,-12.825,36,36,25.65,print);
+ h+='<g opacity=".48">'+block(-48,-44,12.825,96,88,6.35,glass)+'</g>';
+ h+=path('M202 14V222','none',ink,1,'stroke-dasharray="3 4" opacity=".65"')+arrow([202,12],[202,51],red,2.6,10)+arrow([202,226],[202,187],red,2.6,10);
+ h+=arrow([97,62],[149,73],navy,2.2,9)+arrow([216,205],[165,194],navy,2.2,9);
+ h+=label(14,21,'One connection',13,navy,'start',670)+label(396,21,'Section in perspective',11,ink,'end')+label(13,227,'Acrylic · 6.35 mm',12,ink);
+ let w=i==0?12:36;
+ h+=line(i==0?[217,121]:[251,144],[318,192],green,1.25)+circle(i==0?[217,121]:[251,144],3,green,'white',1.5)+label(396,208,w+' × '+w+' mm',14,green,'end',650)+label(396,224,'bearing face',12,ink,'end');
+ $('foot').innerHTML=h;
+ $('footname').textContent=names[i];
+ $('footdetail').textContent=['A 12 mm square aluminum post is already quite stiff if both faces stay seated. A pivoting post allows sliding.','Two 36 mm square printed feet, 6 mm thick, spread the reaction. They must turn with the metal core and grip the acrylic.','A 36 mm square printed block fills the gap. It carries shear through its full depth. A hollow print may flex more.'][i];
+ $('gain').textContent=(bends[0][k]/bends[i][k]).toFixed(2)+'×';
+ $('bars').innerHTML=names.map((n,j)=>'<div class="row '+(i==j?'active':'')+'"><span>'+n+'</span><div class="track"><div class="fill" style="width:'+100*bends[j][k]/bends[0][k]+'%"></div></div><b>'+bends[j][k].toFixed(3)+' mm</b></div>').join('');
+}
+choice('jointchoices',names,drawPad,1);$('slip').onchange=()=>drawPad(active);
+function base(i){
+ const a=[[4.03,1.70,14.5],[3.51,2.55,18.2],[3.24,3.41,22.9]][i];
+ const pts=[[88,50],[88,119],[78,140],[66,178],[58,213],[221,213],[266,213],[387,213]];
+ let h=label(16,21,'DRIVE SIDE · INNER PLATE',11,ink,'start',670);
+ h+=rect(25,238,381,12,'#c79c69','#885d32',2)+rect(25,239,381,3,'#e7c591');
+ h+=line([88,50],[88,119],'#386881',22)+line([88,50],[88,119],'#b1deed',20);
+ const beam=(a,b,w,c='#afdeee')=>line(pts[a],pts[b],'#386881',w+2)+line(pts[a],pts[b],c,w);
+ h+=beam(1,2,28)+beam(2,3,31)+beam(3,5,40)+beam(5,6,40);
+ if(i==2)h+=beam(3,4,29,'#80cbbd')+beam(4,5,40,'#80cbbd');
+ h+=label(111,55,'Upper pivot',13,ink)+label(112,112,'Lower pivot',13,ink)+label(112,130,'Wider shoulder',12,green);
+ h+=path('M101 139H175','none',green,1.5);
+ for(let j of [0,1,3,5,6])h+=circle(pts[j],j==1?6:4.8,'#f2f6fa',navy,1.3);
+ if(i){
+  let ax=i==1?221:58;
+  for(let x of [ax,266]){
+   h+=rect(x-17,225,34,13,'#57ae99',green,2)+rect(x-13,199,26,35,'#78c5b1',green,4)+circle([x,213],6.4,'#f0f5f7',navy,1.2)+circle([x,213],3,navy);
+   h+=rect(x-3,234,6,22,'#6d8294',navy)+rect(x-16,251,32,5,'#7e96a8',navy,1);
+  }
+  h+=arrow([ax,159],[ax,192],red,2.3,9)+arrow([266,193],[266,159],red,2.3,9);
+  h+=label(285,168,'Uplift',13,red,'start',650);
+  h+=line([ax,257],[ax,272],ink,1)+line([266,257],[266,272],ink,1)+line([ax,270],[266,270],ink,1);
+  h+=label((ax+266)/2,286,(i==1?'60':'280')+' mm',13,navy,'middle',650);
+  h+=path('M286 253H334V263','none',navy)+label(314,277,'Backing strip',12,navy);
+ }else h+=arrow([268,187],[268,158],red,2,8)+label(285,171,'Free to lift',13,red,'start',600)+label(211,275,'Only the outer plate has feet',13,navy,'middle');
+ h+=label(397,43,'Schematic',11,ink,'end');
+ $('anchor').innerHTML=h;
+ const txt=[['Hanging inner plate','The two outer feet hold the frame. The inside sheet cannot deliver its share of the overturning force directly to the board.','1.40 mm of the sway comes from frame flex.'],['Capture both post ends','A printed shoe captures the sheet at both lower post ends. Through-bolts and a backing strip take uplift into the base.','A forward jam pulls one seat up by 544 N while pushing its neighbor down by 423 N.'],['Spread the supports','Extending the inner sheet gives the anchors more leverage. The frame sways less but jam stress rises above the nominal 20.8 MPa target.','The extended plate also needs clearance around the decanter locator.']][i];
+ $('foottext').innerHTML='<h3>'+txt[0]+'</h3><p>'+txt[1]+'</p><p><strong>'+txt[2]+'</strong></p>';
+ $('basevalues').innerHTML=[[' mm','Total sway',a[0].toFixed(2)],['×','Jam buckling factor',a[1].toFixed(2)],[' MPa','Jam stress, gross section',a[2].toFixed(1)]].map(q=>'<div><div class="stat">'+q[2]+q[0]+'</div><small>'+q[1]+'</small></div>').join('');
+}
+choice('feetchoices',['Hanging','60 mm span','280 mm span'],base,1);
+function column(){
+ let h=line([323,14],[323,214],'#d4dee6',1);
+ h+=label(20,25,'CENTERED WEIGHT',13,ink,'start',680)+label(348,25,'CRANK JAM',13,ink,'start',680);
+ h+=rect(77,88,156,11,'#92a8bc',navy,2)+rect(77,196,156,10,'#92a8bc',navy,2);
+ for(let x of [106,192]){
+  h+=rect(x,99,12,97,'#a9dfeb','#35758c',2)+arrow([x+6,107],[x+6,150],green,2.2,9)+arrow([x+6,191],[x+6,160],green,2.2,9);
+ }
+ h+=path('M145 39H165V53Q165 58 176 65V87H134V65Q145 58 145 53Z','#215a50',navy,1.4)+rect(143,35,24,8,'#883c50',navy,2)+rect(137,68,36,15,'#eee6ce')+label(155,80,'6 L',11,navy,'middle',600);
+ h+=arrow([206,46],[206,84],red,2.3,9)+label(218,65,'109 N',16,red,'start',650)+label(16,155,'54 N',15,green,'start',650)+label(230,155,'54 N',15,green,'start',650);
+ h+=line([389,108],[604,108],ink,1.6,'stroke-dasharray="4 5"')+path('M389 108Q496 196 604 108','none',navy,14)+path('M389 108Q496 196 604 108','none','#ed9c55',11);
+ for(let x of [389,604])h+=circle([x,108],11,'#e3eaf1',navy,2)+circle([x,108],4,navy);
+ h+=arrow([346,108],[374,108],red,3,10)+arrow([647,108],[618,108],red,3,10)+label(495,62,'1,680 N',21,red,'middle',680)+label(495,82,'compression',14,ink,'middle')+label(495,188,'Long rod bows sideways',15,navy,'middle',580);
+ $('column').innerHTML=h;
+}
+column();
+function jointview(){
+ let h=line([330,15],[330,222],'#cedae5',1.3);
+ for(let high of [false,true]){
+  let x=high?495:162,w=high?150:38,side=high?green:red;
+  h+=label(x,24,high?'PRINTED PADS + BACKING':'NARROW POST',13,ink,'middle',680);
+  h+=rect(x-105,124,210,42,glass[0],glass[3],3);
+  h+=rect(x-19,49,38,high?52:75,metal[1],navy,1);
+  if(high){
+   for(let y of [101,176])h+=rect(x-75,y,150,13,metal[2],navy,1);
+   for(let y of [114,166])h+=rect(x-75,y,150,10,print[1],green,2);
+   h+=rect(x-19,101,38,88,metal[0],navy);
+  }
+  h+=rect(x-8,70,16,high?120:96,'#9eaebe',navy)+rect(x-16,high?189:166,32,12,'#5d7387',navy,3);
+  h+=arrow([x,32],[x,63],navy,2.2,8);
+  h+=path('M'+(x-39)+' 93 q-23 -25 8 -37','none',ink,2)+poly([[x-35,51],[x-25,54],[x-32,62]],ink,ink);
+  for(let z of [-1,1])h+=line([x+z*(high?21:11),124],[x+z*w/2,124],side,4);
+  if(high){h+=label(405,65,'Stiff metal',12,navy,'middle')+line([404,71],[436,107],navy,1.3)+label(600,82,'Print',13,green,'middle',600)+line([600,87],[558,119],green)+label(395,203,'Shoulder',12,navy,'middle')+line([421,196],[482,151],navy,1.3)}
+  else h+=label(78,82,'Edge load',13,red,'middle',600)+arrow([85,89],[142,122],red,1.4)+label(244,150,'Acrylic',13,navy,'middle');
+  h+=label(x,227,high?'50 mm across':'12.7 mm across',15,side,'middle',680)
+ }
+ $('jointview').innerHTML=h
+}
+jointview();
+</script></body></html>

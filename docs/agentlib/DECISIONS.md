@@ -5372,3 +5372,13 @@ post face and bore center. This supersedes the earlier sleeve estimate.
 A 16 mm sleeve falls short in 18 mm birch with the original crank.
 The next wood coupon would use measured 21 mm stock. Its price and
 clearance are unverified.
+
+### 2026-12-13 — Recheck load paths with broad pads and captive feet
+
+[Illustrations](cradle-weak-spots.html) and [recheck](CRADLE-FEET.md).
+Test the two original profiles on each side before duplicating the outer
+wall. Capture the lower inner edge against uplift and use a stiff backing
+behind broad removable pads. A fitted shoulder must carry shear when a
+pad slips. A narrow foot, a loose spacer and a stiff sandwich behave
+differently. The old 6.02 MPa gearbox strip calculation cannot establish
+fracture of the real boss. No production geometry or rating changed.

@@ -1,19 +1,14 @@
 # Acrylic for the 6 L fixed-mouth pourer
 
-**Design study, 13 December 2026.** A pair of acrylic plates can make a stiff
-beam. To use that stiffness, carry the drive reaction into both plates, give
-the loaded pins metal seats and shorten the long compressed spans. The first
-experiment worth paying for is a short assembly containing the gearbox
-mount, a real pivot and both acrylic supports. Keep the aluminum links,
-especially the rod and the arms nearest the bottle. No acrylic variant has
-been cleared for a loaded pour.
-
-**The choice depends on the goal.** For cost, weight and quick packing,
-retain the aluminum structure. For structural transparency, [test a second
-wall inside each side](#a-second-wall-inside-the-frame) with a metal inner
-plate. An extra wall outside hits the existing gearbox. A window around
-the crank allows the second wall to sit farther in. Both arrangements
-need new feet and a test of the load transfer around the drive.
+**Design study, 13 December 2026.** Start with the [interactive load and
+joint illustrations](cradle-weak-spots.html) and [the joint and base
+recheck](CRADLE-FEET.md). A pair of acrylic walls can make a stiff beam.
+The first experiment now uses the existing two profiles on each side,
+with a captured foot under the smaller plate, more material below the
+lower pivot and wide, backed contact pads where they fit. Test the feet
+and the actual post joints before adding a third wall. Keep the aluminum
+links and check the drive mount separately. No acrylic variant has been
+cleared for a loaded pour. Aluminum retains the advantage for cost and packing.
 
 * **Thicker stock is available.** Cast acrylic is sold to at least 1½ inches.
   At 1/16 inch the modeled stand buckles under the ordinary gravity case.
@@ -23,11 +18,10 @@ need new feet and a test of the load transfer around the drive.
   cut sway only from 6.34 to 6.26 mm on 9.52 mm acrylic. Adding a post
   halfway along a long compressed member of a double wall can prevent a
   local buckling mode even when sway changes very little.
-* **The 15 mm pair is a bench trial.** At a 15 mm clear gap and three
-  enlarged rim seats the side model predicts 2.96 mm sway. A separate
-  check through the central opening raises the nominal sustained stress to
-  6.02 MPa against 5 MPa. Test a local metal reinforcement around that
-  opening. The sheets alone add about 5.5 kg and 50.5 mm of stack.
+* **The [extra wall](#a-second-wall-inside-the-frame) is a separate option.**
+  At a 15 mm clear gap and three enlarged rim seats the side model predicts
+  2.96 mm sway. The shared drive boss remains unresolved by a beam model.
+  That extra-wall trial adds about 5.5 kg and 50.5 mm of loose sheet stack.
 
 The [supplier study](CRADLE-STUDY.md) covers the current aluminum order and
 the obstruction problem. **A stop at the front saddle is still dangerous.**
@@ -48,8 +42,10 @@ fixture before loaded use. None of the regular jam results below clears this cas
   other sense. These are static cases.
 * A safety factor of 1.00 sustained and 1.30 in a regular jam are the study
   thresholds. The project's acrylic stress limits are 5 and 27 MPa. Contact
-  pressure is a different check, with working ceilings of 7.41 and 30.77 MPa
-  after the jam margin. Creep, a loose bore, contact peaks, thermal movement,
+  pressure in a bore has working ceilings of 7.41 MPa (40 × 5/27) and
+  30.77 MPa (40/1.30) from the [material assumptions](../../spiderpig/hardware/sheet_catalog.py).
+  The 5 MPa sustained face-pressure criterion screens creep under a clamp.
+  Creep, a loose bore, contact peaks, thermal movement,
   impact and environmental cracking require separate evidence.
 * Sway is limited to 5 mm under a 20 N side push shared between the two sides.
   At the upper pivot O1, 2.63 mm comes from the feet rocking in the cleats.
@@ -69,7 +65,10 @@ Run `mise run cradle-study -- --acrylic` for the full thickness sweep.
 These are **actual** thicknesses. The frame solver couples plate bending,
 post loading and geometric stiffness. Its plate column uses the strip roots
 at junctions. The last column rechecks one vulnerable section through a
-16 mm bore. Each pair is sustained / regular jam.
+16 mm bore. Each pair is sustained / regular jam. Use the [actual outline
+calculation](#what-the-actual-outline-changes) for in-plane tension near
+the pivots. The last column illustrates how a beam approximation changes
+when a hole is deducted. It cannot establish that the plate breaks.
 
 | Thickness | Regular jam buckling factor | Total sway, mm | Plate factors in the frame model | O2 net strip sensitivity |
 |---|---:|---:|---:|---:|
@@ -486,7 +485,9 @@ and drive interface together. It cannot isolate the effect of spacing alone.
 
 All four rows use α = 1, 16 mm bearing diameters, original crank direction
 and 30 mm centers. The gross calculation at O omits its central shaft
-opening and stud holes. **The 12 mm case fails even before those holes.**
+opening and stud holes. At 12 mm, the seat bearing estimate of 34.35 MPa
+exceeds the 30.77 MPa jam criterion. The gross figure at the drive alone
+cannot establish whether the shared boss would crack.
 At 15 mm the joints matter. Very stiff seats (α = 100) raise contact
 pressure to 9.35 / 37.73 MPa, above both limits.
 
