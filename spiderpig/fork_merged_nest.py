@@ -725,6 +725,11 @@ def panel_svg(v, n, k, st):
         'Numbers as in nest.csv and the key; pockets hatched, depths in the DXFs.</text>',
         f'<text x="{w}" y="{-top + 48}" font-size="12.5" fill="#5b5146" text-anchor="end">'
         'grain runs left to right</text>',
+        *([f'<text x="0" y="{-top + 66}" font-size="13" font-weight="700" fill="{CUT}">'
+           f'Does not fit: {len(n.unplaced)} pieces left over ('
+           + ", ".join(f"{pc.number} {pc.key}" for pc in n.unplaced[:8])
+           + (", …" if len(n.unplaced) > 8 else "") + '). Not a cutting file.</text>']
+          if n.unplaced else []),
         f'<rect id="panel" x="0" y="0" width="{w}" height="{h}" fill="#f4ecdc" '
         'stroke="#7d8a86" stroke-width="0.8"/>',
         f'<rect id="trim" x="{n.trim}" y="{n.trim}" width="{w - 2 * n.trim:.1f}" '
@@ -761,7 +766,7 @@ CSV_FIELDS = ["panel", "number", "copy", "key", "part", "seq", "mode", "turn_deg
 def csv_rows(v, n):
     """One row per piece. The piece on the panel is the profile (as in v.profiles, the DXF
     before its origin shift) turned `turn_deg` about (0, 0), then moved (dx, dy); panel
-    origin at its lower left, x along the 48 in."""
+    origin at its lower left, x along the 48 in. A piece left over has no panel."""
     digests = {p.key: _digest(p.poly)[:12] for p in profiles_of(v)}
     pockets = getattr(v, "pockets", {})
     rows = []
@@ -776,19 +781,23 @@ def csv_rows(v, n):
             "cut_m": f"{_cut(p.poly) / 1000:.3f}", "holes": len(p.poly.interiors),
             "pockets": len(pockets.get(p.piece.key, [])), "grain_locked": p.piece.locked,
             "rule_trim_mm": n.trim, "rule_gap_mm": n.gap, "sha": digests[p.piece.key]})
+    rows += [{"panel": "", "number": pc.number, "copy": pc.copy, "key": pc.key,  # left over
+              "part": pc.part, "seq": "", "mode": n.mode, "grain_locked": pc.locked,
+              "rule_trim_mm": n.trim, "rule_gap_mm": n.gap, "sha": digests[pc.key]}
+             for pc in n.unplaced]
     return rows
 
 
 def write(v, folder, image=True):
     """panel_24x48_{1,2}.svg, nest.csv and (`image`) panels.webp in `folder`; the stats,
-    with the placements' file and the plate's path."""
+    with the placements' file, the plate's path and the faults. A cut list that does not fit
+    is written as nested, its left-over pieces listed (nest.csv rows with no panel, a
+    banner on the plate and the SVGs), never squeezed: `faults(v)` stays non-empty."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     n = nest(v, folder)
-    bad = nest_faults(n, pieces(v))
-    if bad:
-        raise ValueError("nest faults: " + "; ".join(bad[:6]))
     st = stats(v, n)
+    st["faults"] = nest_faults(n, pieces(v))
     files = []
     for k in range(1, PANELS + 1):
         path = folder / f"panel_24x48_{k}.svg"
@@ -818,6 +827,9 @@ TOKENS = {"paper": "#fdfaf4", "panel": "#f2e9d8", "wood": WOOD, "cut": CUT, "hol
 
 def _where(n, number):
     on = [p.panel for p in n.places if p.piece.number == number]
+    left = sum(pc.number == number for pc in n.unplaced)
+    if left:
+        return f"×{left + len(on)}, {left} not placed" + (f", {len(on)} cut" if on else "")
     counts = {k: on.count(k) for k in sorted(set(on))}
     qty = len(on)
     if len(counts) == 1:
@@ -869,11 +881,21 @@ def render(v, n, st, path, dpi=230):
         """The artist's right edge in drawing units, measured without a full draw."""
         return artist.get_window_extent(renderer).transformed(ax.transData.inverted()).x1
 
-    total = len(n.places)
-    text(m, m + 34, "Fork merged: the cut list on two 24 × 48 in panels", 34,
-         weight="bold", va="baseline")
-    text(m, m + 68, f"{total} pieces of 12 mm birch plywood from {len(profs)} profiles, cut "
-         "with a 1/4 in bit. Grain runs left to right.", 17, color=t["muted"], va="baseline")
+    total = len(n.places) + len(n.unplaced)
+    if n.unplaced:
+        text(m, m + 34, f"Fork merged: does not fit on two 24 × 48 in panels, "
+             f"{len(n.unplaced)} of {total} pieces left over", 34, weight="bold",
+             color=t["cut"], va="baseline")
+        text(m, m + 68, "Left over: " + ", ".join(f"{pc.number} {pc.key}"
+                                                  for pc in n.unplaced[:12])
+             + (", …" if len(n.unplaced) > 12 else "") + ". Not a cutting layout.", 17,
+             color=t["cut"], va="baseline")
+    else:
+        text(m, m + 34, "Fork merged: the cut list on two 24 × 48 in panels", 34,
+             weight="bold", va="baseline")
+        text(m, m + 68, f"{total} pieces of 12 mm birch plywood from {len(profs)} profiles, "
+             "cut with a 1/4 in bit. Grain runs left to right.", 17, color=t["muted"],
+             va="baseline")
     text(m, m + 94, f"Trim at least {n.trim:g} mm and gaps at least {n.gap:g} mm between parts "
          f"(measured {st['trim_mm']:.1f} and {st['gap_mm']:.1f}). Numbers match nest.csv and "
          "the panel drawings.", 17, color=t["muted"], va="baseline")

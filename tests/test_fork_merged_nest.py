@@ -103,9 +103,19 @@ def test_faults_catch_overlap_trim_and_missing():
     assert any("not placed" in f for f in nm.nest_faults(short, items))
 
 
-def test_oversize_part_is_a_fault():
-    v = variant(("huge", "Too long", box(0, 0, 1300, 100), 1))
+def test_oversize_part_is_a_fault_and_written_as_left_over(tmp_path):
+    v = variant(("huge", "Too long", box(0, 0, 1300, 100), 1),
+                ("tab", "Tab", box(0, 0, 80, 60), 2))
     assert any("not placed" in f for f in nm.faults(v, None))
+    st = nm.write(v, tmp_path, image=False)
+    assert st["unplaced"] == 1
+    assert st["faults"]
+    assert "Does not fit: 1 pieces left over (1 huge)" in (
+        tmp_path / "panel_24x48_1.svg").read_text()
+    with (tmp_path / "nest.csv").open() as fh:
+        rows = list(csv.DictReader(fh))
+    assert [r["key"] for r in rows if not r["panel"]] == ["huge"]
+    assert nm._where(nm.nest(v, workers=0), 1) == "×1, 1 not placed"
 
 
 def test_csv_rebuilds_the_panels_and_seeds_the_next_search(tmp_path):
