@@ -272,3 +272,13 @@ def test_three_frame_tabs_in_three_runner_slots(v):
         mid = ((x0 + x1) / 2, bottom - 6.0)
         assert frame.contains(Point(mid))                          # the tab
         assert holes_at(runner, ((x0 + x1) / 2, sum(m.Z["frame"]) / 2))   # its slot
+
+
+def test_mortises_take_the_thickest_sheet():
+    """Every tenon (n plies of up to 12.7 mm) enters its mortise."""
+    for mort in m.fork_mortises():
+        r = mort.minimum_rotated_rectangle
+        xy = np.asarray(r.exterior.coords)
+        sides = sorted(np.hypot(*np.diff(xy[:3], axis=0).T))
+        assert sides[0] >= 2 * 12.7, sides                  # double tenons
+    assert m.TIE["mortise"] >= 12.7 + 0.3

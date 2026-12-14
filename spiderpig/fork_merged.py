@@ -161,7 +161,8 @@ def tie():
 # tenons), `w` wide, through the cheek and lower bell (24 mm) and the outer bell (12). No
 # tenon on ply 5: its mortise would cut the lower bell's O2-K arm root near O2.
 FORK = {"plies": 6, "tenon_plies": (0, 1, 3, 4), "broad": 88.0, "w": 56.0, "land": 7.0,
-        "fit": 0.3, "inner": (Z["bell"][0], Z["cheek"][1]),
+        "fit": 0.3, "mortise_per_ply": 13.0,      # A's rule: 12.0-12.7 mm sheet per ply
+        "inner": (Z["bell"][0], Z["cheek"][1]),
         "outer": (Z["outer_bell"][0], Z["outer_bell"][1])}
 PAD_T = FORK["plies"] * T
 
@@ -209,7 +210,8 @@ def fork_mortises():
     for run in tenon_groups():
         y0 = -PAD_T / 2 + run[0] * T
         y1 = -PAD_T / 2 + (run[-1] + 1) * T
-        out.append(pad(th.dog_rect(0.0, (y0 + y1) / 2, w, y1 - y0 + 1.0, r=R_BONE)))
+        out.append(pad(th.dog_rect(0.0, (y0 + y1) / 2, w, len(run) * FORK["mortise_per_ply"],
+                                   r=R_BONE)))
     return out
 
 
