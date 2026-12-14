@@ -119,6 +119,9 @@ def test_oversize_part_is_a_fault_and_written_as_left_over(tmp_path):
     order, _ = nm._warm_order(nm.pieces(v), tmp_path)
     assert sorted(order) == [0, 1, 2]
     assert st["overflow"] is None
+    restored = nm._from_csv(nm.pieces(v), {p.key: p.poly for p in v.profiles}, tmp_path / "nest.csv")
+    assert restored is not None and restored.cached
+    assert nm.nest_faults(restored, nm.pieces(v)) == st["faults"]
 
 
 def test_extra_stock_keeps_its_original_part_numbers_and_fails_two_panel_gate(tmp_path):
@@ -203,30 +206,25 @@ def test_the_plate_renders(tmp_path):
 
 @pytest.mark.slow
 def test_committed_nest_matches_the_merged_profiles():
-    """docs/.../merged/nest.csv rebuilds a valid nest of today's fork_merged profiles."""
-    import importlib
+    """Validate the exact two panels and any separately declared extra stock."""
     from pathlib import Path
 
+    from spiderpig import fork_merged
+
     path = Path(nm.OUT) / "nest.csv"
-    try:
-        mod = importlib.import_module("spiderpig.fork_merged")
-    except ModuleNotFoundError:
-        pytest.skip("fork_merged not built yet")
     if not path.exists():
         pytest.skip("no committed nest yet")
-    v = mod.variant()
-    items = {(pc.key, pc.copy): pc for pc in nm.pieces(v)}
+    v = fork_merged.variant()
+    items = nm.pieces(v)
     polys = {p.key: p.poly for p in v.profiles}
-    digests = {p.key: nm._digest(p.poly)[:12] for p in v.profiles}
-    with path.open() as fh:
-        rows = list(csv.DictReader(fh))
-    assert {(r["key"], int(r["copy"])) for r in rows} == set(items)
-    assert all(r["sha"] == digests[r["key"]] for r in rows), "profiles changed: re-nest"
-    places = [nm.Place(items[(r["key"], int(r["copy"]))], int(r["panel"]),
-                       float(r["turn_deg"]), float(r["dx_mm"]), float(r["dy_mm"]),
-                       translate(rotate(polys[r["key"]], float(r["turn_deg"]), origin=(0, 0)),
-                                 float(r["dx_mm"]), float(r["dy_mm"])), int(r["seq"]))
-              for r in rows]
-    n = nm.Nest(float(rows[0]["rule_trim_mm"]), float(rows[0]["rule_gap_mm"]), places, [],
-                rows[0]["mode"])
-    assert nm.nest_faults(n, list(items.values())) == []
+    n = nm._from_csv(items, polys, path)
+    assert n is not None, "profiles or clearances changed, re-nest"
+    errors = nm.nest_faults(n, items)
+    if not n.unplaced:
+        assert errors == []
+        return
+    assert len(errors) == len(n.unplaced) and all("not placed" in e for e in errors)
+    assert nm.faults(v) == errors
+    extra = nm._from_csv(n.unplaced, polys, path.with_name("overflow.csv"))
+    assert extra is not None and not nm.nest_faults(extra, n.unplaced)
+    assert all(p.panel == 1 for p in extra.places)

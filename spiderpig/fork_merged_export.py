@@ -146,6 +146,12 @@ def write(folder: Path) -> dict:
     shutil.copyfile(hardware, folder / hardware.name)
     audit = [asdict(c) | {"sf": float(c.sf)} for c in rows]
     (folder / "checks.json").write_text(json.dumps(audit, default=float, allow_nan=False, indent=2))
+    with (folder / "checks.csv").open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["case", "part", "check", "demand", "allow",
+                                                "sf", "rating", "source", "provisional", "note"],
+                                lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(audit)
     drawings(v, folder / "parts")
     faults.extend(nest.faults(v))
     layout = nest.write(v, folder)

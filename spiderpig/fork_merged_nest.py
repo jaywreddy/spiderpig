@@ -499,7 +499,11 @@ def _from_csv(items, polys, path):
         if {(r["key"], int(r["copy"])) for r in rows} != set(index) or len(rows) != len(index) \
                 or any(r["sha"] != digests.get(r["key"]) for r in rows):
             return None
-        rows.sort(key=lambda r: int(r["seq"]))
+        if any(bool(r["panel"]) != bool(r["seq"]) for r in rows):
+            return None
+        rows = sorted((r for r in rows if r["panel"]), key=lambda r: int(r["seq"]))
+        if not rows:
+            return None
         raw = [(index[(r["key"], int(r["copy"]))], int(r["panel"]), float(r["turn_deg"]),
                 float(r["dx_mm"]), float(r["dy_mm"])) for r in rows]
         n = _build(items, polys, float(rows[0]["rule_trim_mm"]),
@@ -507,7 +511,9 @@ def _from_csv(items, polys, path):
     except (KeyError, ValueError):
         return None
     n.cached = True
-    return None if nest_faults(n, items) else n
+    # Keep the precise layout of a failed attempt reproducible, too. The release
+    # gate still checks the entire cut list and reports every missing piece.
+    return None if len(nest_faults(n, items)) != len(n.unplaced) else n
 
 
 def nest(v, folder=None, workers=None):
@@ -576,7 +582,7 @@ def nest_faults(n, items):
         out.append(f"rules {n.trim} / {n.gap} mm under the floor {FLOOR}")
     seen = [(p.piece.key, p.piece.copy) for p in n.places]
     want = [(pc.key, pc.copy) for pc in items]
-    if sorted(seen) != sorted(want) and not n.unplaced:
+    if sorted(seen + [(p.key, p.copy) for p in n.unplaced]) != sorted(want):
         out.append("placed pieces differ from the cut list")
     if len(set(seen)) != len(seen):
         out.append("a piece is placed twice")
@@ -780,7 +786,7 @@ def csv_rows(v, n):
         rows.append({
             "panel": p.panel, "number": p.piece.number, "copy": p.piece.copy,
             "key": p.piece.key, "part": p.piece.part, "seq": p.seq, "mode": n.mode,
-            "turn_deg": f"{p.angle:.6g}", "dx_mm": f"{p.dx:.3f}", "dy_mm": f"{p.dy:.3f}",
+            "turn_deg": f"{p.angle:.13g}", "dx_mm": f"{p.dx:.10f}", "dy_mm": f"{p.dy:.10f}",
             "x0_mm": f"{x0:.2f}", "y0_mm": f"{y0:.2f}", "x1_mm": f"{x1:.2f}",
             "y1_mm": f"{y1:.2f}", "area_cm2": f"{p.poly.area / 100:.1f}",
             "cut_m": f"{_cut(p.poly) / 1000:.3f}", "holes": len(p.poly.interiors),
