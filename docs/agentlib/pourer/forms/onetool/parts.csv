@@ -5,10 +5,10 @@ bridge.dxf,Base bridge (landing and stretcher alike),2,64.0,324.0,199.7,84.4,0,,
 receiver-pad.dxf,Receiver pad glued on the landing bridge (keeps its height),1,220.0,220.0,378.5,69.0,0,,3.46
 rib-b.dxf,"Tray rib, drive side (tenon mortises, X bore)",1,641.0,164.9,579.8,250.2,14,,14.82
 rib-a.dxf,"Tray rib, plain side (no X bore)",1,641.0,164.9,581.1,246.1,13,,14.41
-saddle-rear-a.dxf,"Rear saddle (V), tenon ply, 7 mm T-slots",1,278.0,64.0,141.5,90.8,0,,1.8
+saddle-rear-a.dxf,"Rear saddle (V), tenon ply, 7 mm T-slots",1,278.0,64.0,141.0,92.2,0,,1.81
 saddle-rear-b.dxf,"Rear saddle (V), plain ply (lip side)",1,262.0,64.0,147.6,66.6,0,,1.54
-heel-rest.dxf,"Heel rest, tenons, 7 mm T-slots, 28 mm webbing slots",1,278.0,100.0,250.0,112.7,2,,5.14
-saddle-neck.dxf,"Neck blade, tenons, 7 mm T-slots, end ears",1,278.0,51.3,92.0,91.2,0,,1.59
+heel-rest.dxf,"Heel rest, tenons, 7 mm T-slots, 28 mm webbing slots",1,278.0,100.0,249.5,114.1,2,,5.15
+saddle-neck.dxf,"Neck blade, tenons, 7 mm T-slots, end ears",1,278.0,51.3,91.5,92.6,0,,1.6
 frame-b.dxf,"Drive-side frame, solid at A, tabs into the runner",1,358.0,589.5,732.1,213.7,4,,17.81
 frame-b-dbl.dxf,"Drive-side frame, partial doubler",1,110.0,576.0,452.8,158.2,3,,8.03
 frame-a.dxf,"Plain-side tower, screw window, tabs into the runner",1,190.0,589.5,696.5,169.5,4,,11.13

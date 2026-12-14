@@ -90,6 +90,7 @@ PINS: dict[str, tuple[str, str, float, float, str]] = {
 
 DIMS: dict[str, Any] = dict(th.LEAN_DIMS,
             slot=7.0,                 # 1/4-20 shank 6.35; the square nut keeps 2 mm shoulders
+            slot_end=88.5,            # clear the square end of a full 2 in thumb screw
             nut=(11.8, 7.0),          # 7/16 in square nut (11.13 x 6.43 max) pocket (v, z)
             nut_z=103.0,              # pocket's inner face: the bearing face stays at z 110
             tower_shift=22.0,         # plain tower outboard of T12L's z -164..-152

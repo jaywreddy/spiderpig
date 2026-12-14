@@ -1,6 +1,6 @@
 # Fork · One tool
 
-**Study only. Hold fabrication and use with glass.** Keep both sides assembled. The shop uses one adjustable wrench and the guard shoe as a counterhold. The user fits the five crosspieces by hand. The design saves nine purchases and removes edge drilling, at the cost of six more glue-ups.
+**Study only. Hold fabrication and use with glass.** Keep both sides assembled. The shop uses one adjustable wrench and the guard shoe as a counterhold. The user fits the five crosspieces by hand. The design removes nine SKUs and removes edge drilling, at the cost of six more glue-ups.
 
 ![Assembled machine at 16 degrees with the guard omitted](assembled.png)
 
@@ -14,7 +14,7 @@
 | Two-person setup, estimate | 6–9 min | 5–7 min |
 | Least calculated jam SF, 2 kN | 1.46¹ | 1.45 |
 | Two locally routed panels, pickup | $100–145 | $100–145 |
-| Upstate per-piece law, before freight | $187.33 | $245.82 |
+| Upstate per-piece law, before freight | $187.33 | $245.85 |
 | Hardware and consumables | $122.81 | $98.06 |
 | Extra guard blank / shipping reserve | $18.98 / $0 | $0 / $25 |
 | **Local total with 7% tax** | **$258.72–306.87** | **$238.67–286.82** |
@@ -46,7 +46,7 @@ Start with one washer at each head and three at each lock. Eleven inside the gap
 
 The 708 × 810 × 272 mm bundle uses the original two-half arrangement. Check actual stack clearance, packing restraints and hardware projections. The illustration simplifies hardware and omits loose items.
 
-Keep the bridge bolts with the runners. Fit both bridges loosely. Pin the empty ribs level, sling the three seats, bring the sides together and tighten four wing nuts and six thumb screws by hand. Match the two neck marks. Remove pins before movement. Check each size empty.
+Keep the bridge bolts with the runners. Fit both bridges loosely. Pin the empty ribs level. The wing nuts on the long park pins act only as keepers and can stand off the posts. Sling the three seats, bring the sides together and tighten four wing nuts and six thumb screws by hand. Match the two neck marks. Remove pins before movement. Check each size empty.
 
 A shop operation sets one joint or subassembly. T12L has two doublers, two runner joints, receiver pad, rear saddle, cheek, swivel, case, mount, cap and bridge glue-ups. Drop the swivel and case, add six journal lands, fork bridge and guard. The other operations count ten pins or pivots, one rod, one traveller, four stop or thrust pairs, two hub faces, spinner, pawl, four shield screws, four eyes, four tee nuts and six seat fittings. This arm drops one pin, shield screws, eyes and tee nuts, adds four clamp bolts and four recessed base bolts. Setup counts two lifts, unwrap, two bridges, six pin moves, one crank adjustment, three seats, one slide, four wing locks and six seat screws. Estimates exclude bottle fitting and need timing trials.
 

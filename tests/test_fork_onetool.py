@@ -138,3 +138,22 @@ def test_write(v: ot.OnetoolVariant, tmp_path):
     assert "POCKET_4_6MM_UNDERSIDE" in runner
     assert (tmp_path / "parts.csv").exists()
     assert (tmp_path / "checks.json").exists()
+
+
+@slow
+def test_all_six_slots_pass_the_whole_screw_and_square_nut(v: ot.OnetoolVariant):
+    """Use a square-ended screw, without counting any washer or chamfer as clearance."""
+    from shapely import box
+    from shapely.affinity import translate
+
+    parts = {p.key: p.poly for p in v.profiles}
+    for key, group in zip(("saddle-neck", "saddle-rear-a", "heel-rest"),
+                          th.lean_stations(), strict=True):
+        y = group[-1][1]
+        for sign in (-1, 1):
+            nut = translate(box(-6.43 / 2, -11.13 / 2, 6.43 / 2, 11.13 / 2), sign * 106.5, y)
+            end = sign * (143 - ot.SEAT_SCREW["length"])
+            x0, x1 = sorted((end, 143 * sign))
+            screw = box(x0, y - 3.175, x1, y + 3.175)
+            assert parts[key].disjoint(nut)
+            assert parts[key].disjoint(screw)
