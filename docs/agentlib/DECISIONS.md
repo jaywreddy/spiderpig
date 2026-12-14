@@ -5404,3 +5404,12 @@ The [cost inputs](pourer/cost.csv) give a US planning range of approximately
 $2,000–3,300 with makerspace machining and $2,900–4,900 with shop machining.
 Both assume owner printing and assembly. The custom work has no supplier
 quote. No production drawings, order files or operating limits changed.
+
+### 2026-12-13 — $300 maximum for the complete pourer
+
+The [cost reset](pourer/budget.md) supersedes the acrylic build recommendation.
+The existing mechanism exceeds $300 even before the frame. The next concept
+to evaluate is a real mouth-axis hinge with a hand-driven screw. Preserve
+the 6 L design case in any checks. A steel price reference does not change
+the structural material preference. Require a complete cost check before
+any detailed build. No production part changed.
