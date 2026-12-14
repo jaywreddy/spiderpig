@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lower pivot and base mounts · 6 L pourer</title>
+<style>
+html{--foreground:#1c344c;--muted-foreground:#53697b;--border:#ccd7e1;--font-sans:system-ui,Arial,sans-serif;--secondary:#e3edf4;--card:white;--chart-1:#3275a3;--chart-2:#027569;--ring:#4085b2;--radius:10px;max-width:870px;margin:auto;padding:16px}
+*{box-sizing:border-box}body{margin:0;color:var(--foreground);font:14px/1.46 var(--font-sans)}
+[hidden]{display:none!important}button,select{font:inherit;cursor:pointer;color:var(--foreground);background:transparent}
+nav{display:flex;gap:3px;border-bottom:1px solid var(--border);margin:0 0 13px}
+button{border:0;padding:8px 10px}button:hover{background:var(--secondary)}
+nav button{flex:1;font-size:13px;padding:10px 3px;white-space:nowrap;color:var(--muted-foreground);border-bottom:2px solid transparent}
+nav button[aria-pressed=true]{border-color:var(--chart-1);font-weight:650;color:var(--foreground)}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.chips button,select{font-size:12.5px;padding:5px 9px;border:1px solid var(--border);border-radius:6px;background:var(--card)}
+.chips button[aria-pressed=true]{border-color:var(--chart-1);background:var(--secondary);font-weight:620}
+button:focus-visible,select:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+h2,h3,p{margin:0}h2{font-size:17px;letter-spacing:-.32px;font-weight:650}h3{font-size:14.5px;line-height:1.35}
+p{font-size:13.5px;margin:.5em 0}small,.note{font-size:12px;line-height:1.5;color:var(--muted-foreground);display:block}.note{border-top:1px solid var(--border);padding-top:8px;margin-top:10px}
+section{min-width:0}.drawing{margin:0 auto;position:relative;overflow:hidden;border-radius:var(--radius);width:100%}.drawing img{width:100%;display:block}.drawing svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.pin{position:absolute;border:2px solid #fff;color:white;background:#143850;border-radius:50%;height:24px;width:24px;font:650 12px var(--font-sans);padding:0;transform:translate(-50%,-50%);box-shadow:0 1px 3px #33547455}
+.pin[aria-pressed=true],.pin:hover{background:#096957}.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+.legend button{font-size:13px;text-align:left;padding:7px 5px;line-height:1.25;border-radius:6px;display:flex;align-items:center;gap:5px}
+.legend button[aria-pressed=true]{background:var(--secondary);font-weight:650}
+.tag{display:inline-grid;place-items:center;flex:none;color:#fff;background:#143850;font-size:11px;border-radius:50%;width:18px;height:18px}
+[aria-pressed=true] .tag{background:#096957}
+.detail{line-height:1.45;font-size:13.5px;margin-top:8px}
+.slab{display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:center}.slab .drawing{border-radius:9px}
+.slab h2{margin-bottom:5px}.slab p{font-size:13px}
+#options .chips{margin-bottom:12px}#options .drawing{max-width:625px}
+#options .pairtext{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px}
+#base .legend{grid-template-columns:repeat(3,1fr)}
+#base .drawing{max-width:610px}.controls{display:grid;grid-template-columns:1.4fr 1fr .9fr;gap:10px;margin:12px 0 18px}
+.controls label{font:12px var(--font-sans);color:var(--muted-foreground);display:grid;gap:5px}
+select{width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+.bar{display:grid;grid-template-columns:148px 1fr 63px 66px;align-items:center;gap:10px;margin:13px 0;font-size:13px}
+.track{height:13px;background:var(--secondary);border-radius:3px;overflow:hidden}.val{height:100%;background:var(--chart-1);border-radius:3px;min-width:2px}.focus .val{background:var(--chart-2)}
+.bar b,.bar em{text-align:right;font-style:normal;font-variant-numeric:tabular-nums}.bar em{color:var(--muted-foreground)}
+.bar.head{font-size:11.5px;color:var(--muted-foreground);border-bottom:1px solid var(--border);padding-bottom:7px}
+.bar.head span:nth-last-child(-n+2){text-align:right}
+.call{border-left:3px solid var(--chart-2);padding-left:10px;font-size:13.2px;margin-top:17px}.call strong{font-size:15px}
+@media(max-width:560px){nav button{font-size:12px;padding:9px 1px}h2{font-size:16px}.legend,#base .legend{grid-template-columns:1fr 1fr}.legend button{font-size:12px}.pin{width:21px;height:21px;font-size:11px}
+.slab{grid-template-columns:1fr}.chips button{padding:5px 7px;font-size:12px}.controls{gap:7px;grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}
+.bar{grid-template-columns:88px 1fr 47px 50px;font-size:12px;gap:6px}.bar.head{font-size:11px}.detail{font-size:13px}
+#options .pairtext{grid-template-columns:1fr;gap:3px}#options h3{font-size:14px}p{font-size:13px}}
+</style></head>
+<body>
+<nav aria-label="Joint drawings"><button data-key="pivot">Lower pivot</button><button data-key="options">Three trials</button><button data-key="base">Base shoe</button><button data-key="slip">Slip test</button></nav>
+<section id="pivot">
+<div class="row"><h2>One-piece post with a removable socket</h2><div class="chips" id="pview"></div></div>
+<div class="drawing" id="pivotdrawing">
+<img src="mounts/bushed_cut.webp" alt="Section through a one-piece gold journal, flanged green bearing and gray outer socket, with bedding around both pilots">
+<img hidden src="mounts/bushed_exploded.webp" alt="Pivot stack separated for inspection, including the flanged bushing between the arm and the journal">
+<img hidden src="mounts/paired_assembled.webp" alt="Two acrylic coupons and an arm on the original plain eye for comparison">
+</div>
+<div class="legend" id="pivotlegend"></div><div id="pivotdetail" class="detail" aria-live="polite"></div>
+<small class="note" id="pnote"></small>
+</section>
+<section id="options" hidden>
+<div class="row"><h2>What locates the post?</h2><div class="chips" id="oview"></div></div>
+<div class="chips" id="otype"></div>
+<div class="drawing" id="optiondrawing">
+<img hidden src="mounts/dry_cut.webp" alt="Cross section of the dry close-fit pilot and straight metal socket">
+<img hidden src="mounts/dry_exploded.webp" alt="Separated stack showing the dry socket">
+<img hidden src="mounts/bedded_cut.webp" alt="Section showing the red bedding around the locating sleeve">
+<img hidden src="mounts/bedded_exploded.webp" alt="Exploded view of the bedded socket with the cured filler shown separately">
+<img hidden src="mounts/cone_cut.webp" alt="Cross section of the internal metal cone, with its smaller tip clear of the socket floor">
+<img hidden src="mounts/cone_exploded.webp" alt="Exploded view of the seated cone and socket">
+</div>
+<div class="pairtext" id="odesc" aria-live="polite"></div>
+<small class="note">One end of the stationary pivot. The gold socket and gray reaction disc back up the green pads. Red shows the bedding layer as a separate volume for inspection. Spring and screw details are schematic.</small>
+</section>
+<section id="base" hidden>
+<div class="row"><h2>Release the side at the board</h2><div class="chips" id="bview"></div></div>
+<div id="shoe3d"><div class="drawing" id="basedrawing">
+<img src="mounts/foot_exploded.webp" alt="Two printed cheeks around the acrylic, two gold locating sleeves at the front, four studs, a wood board and a backing plate beneath">
+<img hidden src="mounts/foot_assembled.webp" alt="Captured inner rail above a plywood board. The two mounting positions are 60 mm apart.">
+</div>
+<div class="legend" id="baselegend"></div><div class="detail" id="basedetail" aria-live="polite"></div></div>
+<div id="plan" hidden>
+<svg viewBox="0 0 660 325" role="img" aria-label="Foot from above. A round locator and slot on the left capture shear. Right studs can accommodate movement." style="width:100%;display:block;background:#eef4fa;border-radius:10px;font-family:system-ui">
+<defs><g id="key"><circle r="18" fill="#de9c46" stroke="#955117" stroke-width="1.6"/><circle r="9" fill="#284765"/></g><g id="stud"><circle r="12" fill="#edf4fa" stroke="#244961" stroke-width="1.5"/><circle r="9" fill="#385770"/></g></defs>
+<g transform="translate(330,156)"><rect x="-185" y="-126" width="370" height="252" rx="10" fill="#ccd8e2" stroke="#7b93a2"/>
+<path d="M-180 -106.5H180V-52.5H-180ZM-180 52.5H180V106.5H-180Z" fill="#73c4ad" stroke="#0d7461"/>
+<path d="M-180 -52.5H180V-22.5H-180ZM-180 22.5H180V52.5H-180Z" fill="#20877b" stroke="#0a5d56"/>
+<rect x="-171" y="-22.5" width="342" height="45" rx="3" fill="#b2e5f1" stroke="#386781"/>
+<rect x="-175" y="-103" width="38" height="47" rx="19" fill="#f8fbff" stroke="#264355" stroke-width="2"/>
+<use href="#key" x="-156" y="-79.5"/><use href="#key" x="-156" y="79.5"/>
+<use href="#stud" x="156" y="-79.5"/><use href="#stud" x="156" y="79.5"/>
+<g font-size="14" text-anchor="middle" fill="#173950" font-weight="600"><text y="5">Acrylic rail · 15 mm</text><text y="-74">104 mm between stud centers</text><text y="84">Removable shoe</text></g>
+<g stroke="#294965" stroke-width="1.4" fill="none"><path d="M-175 -90L-203 -110H-307M-173 76L-206 51H-307M169 -80L212 -100H308M169 80L212 60H308"/></g>
+<g font-size="15" fill="#173750"><text x="-305" y="-118">Short slot</text><text x="-305" y="42">Round seat</text><text x="305" y="-108" text-anchor="end">Clearance</text><text x="305" y="51" text-anchor="end">Clearance</text></g>
+<text y="154" font-size="13" text-anchor="middle" fill="#466077">Top bars removed for clarity · slot travel exaggerated</text></g></svg>
+<p>The forward pair fixes the rail along its length. A slot across the rail allows small spacing errors between the cheeks. The rear studs resist uplift and have clearance for length changes.</p></div>
+<small class="note">Study of the lower inner rail with 60 mm between the two seats and a 9 mm board. The isolated sample omits the two full-length posts, handle access and the rest of the base.</small>
+</section>
+<section id="slip" hidden>
+<h2>Sliding and total travel are different</h2><p>The face can stay stuck while the acrylic flexes. Change the load, temperature and friction to compare movement at one inner pivot seat as the force reverses.</p>
+<div class="controls">
+<label>Load at this seat<select id="demand"><option value="0">Pour · 222 N</option><option value="1" selected>Forward jam · 1,113 N</option><option value="2">Reverse jam · 1,072 N</option></select></label>
+<label>Temperature<select id="temp"><option>0 °C</option><option>10 °C</option><option selected>20 °C</option><option>35 °C</option><option>45 °C</option></select></label>
+<label>Friction coefficient<select id="mu"><option value="0">0 · no grip</option><option>0.10</option><option>0.15</option><option selected>0.20</option><option>0.30</option></select></label></div>
+<div class="bar head"><span>Joint</span><span>Total travel</span><span>Total µm</span><span>Slip µm</span></div>
+<div id="chart"></div><div class="call" aria-live="polite" id="finding"></div>
+<small class="note">Total includes plate and filler deformation, plus full clearance at any detachable metal socket. Slip is the sliding part at the acrylic face. The two columns overlap. The loose reference is a 12.7 mm pin in a 12.9 mm hole. The comparison omits bending and play in the moving bearing. One micrometer is 0.001 mm.</small>
+</section>
+<script>
+const $=id=>document.getElementById(id);
+const nav=Array.from(document.querySelectorAll('nav button'));
+for(const b of nav)b.onclick=()=>nav.forEach(x=>{x.setAttribute('aria-pressed',x===b);$(x.dataset.key).hidden=x!==b});
+function switches(id,labels,fn,index=0){
+ const box=$(id);box.innerHTML=labels.map(l=>'<button>'+l+'</button>').join('');
+ let buttons=Array.from(box.children);buttons.forEach((x,i)=>x.onclick=()=>{for(const b of buttons)b.setAttribute('aria-pressed',b===x);fn(i)});buttons[index].click();
+}
+function annotate(group,view,items){
+ const frame=$(group+'drawing'),preset=Array.from(frame.querySelectorAll('img'));
+ preset.forEach((x,i)=>x.hidden=i!==view);frame.querySelectorAll('.pin,svg').forEach(x=>x.remove());
+ let paths='',buttons='',leg='';
+ items.forEach(([title,detail,positions],i)=>{
+  let [x,y,a,b]=positions[view],tag=i+1;
+  paths+='<path d="M'+a+','+b+'L'+x+','+y+'" stroke="#153650" stroke-width="1.5" vector-effect="non-scaling-stroke"/><circle cx="'+x+'" cy="'+y+'" r=".62" fill="#153650" stroke="white" stroke-width="1.2" vector-effect="non-scaling-stroke"/>';
+  buttons+='<button class="pin" aria-label="'+title+'" style="left:'+a+'%;top:'+b+'%">'+tag+'</button>';
+  leg+='<button><span class="tag">'+tag+'</span>'+title+'</button>';
+ });
+ frame.insertAdjacentHTML('beforeend','<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">'+paths+'</svg>'+buttons);
+ const legend=$(group+'legend');legend.innerHTML=leg;
+ let pins=Array.from(frame.querySelectorAll('.pin')),keys=Array.from(legend.children);
+ function set(index){[pins,keys].forEach(g=>g.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))); $(group+'detail').textContent=items[index][1]}
+ pins.forEach((x,i)=>x.onclick=keys[i].onclick=()=>set(i));set(0);
+}
+const pivotItems=[
+ ['Integral post','The inner flange and shaft are one piece of aluminum. They cannot slide against each other. The 16 mm pilot transfers side load into a filled 18 mm opening in the acrylic.',[[37,44,30,17],[42,54,39,19],[42.2,43,37,15]]],
+ ['Moving eye','The arm must turn. The green bearing reduces nominal diametral clearance from 0.35 to 0.06 mm. The arm still has 0.30 mm of axial running space. Binding and bearing retention need a physical check.',[[41.5,51,51,18],[48.5,51,54.5,78],[45.8,46,52,17]]],
+ ['Outer socket','The straight socket accepts 17 mm of shaft and gives the arm a service route. The right flange is 68 mm across to spread the larger bending load. Its nominal metal clearance is 0.02 mm.',[[63.5,40,58,78],[70.3,48,66,16],[64,53,61,85]]],
+ ['Face support','The green pads sit between stiff metal discs and the sheet. The screw and spring hold the faces together. A red bedding layer around the pilot fills machining error. The spring stack is an envelope only.',[[75.6,47,89,24],[85.4,43,82,14],[76,40,84,17]]]
+];
+switches('pview',['Section','Exploded','Plain eye'],i=>{
+ const notes=pivotItems.map(a=>a.slice());
+ if(i===2)notes[1][1]='The original journal has 0.35 mm of diametral play. Open Section to see the proposed 0.06 mm running fit. Its installed fit and retention need testing.';
+ annotate('pivot',i,notes);
+ $('pnote').textContent=i===2?'Earlier version with the original plain moving eye. The section and exploded views include the replacement bearing.':'Lower pivot test assembly · two 15 mm acrylic samples · 71.45 mm between faces. Select a number to inspect the load path.';
+});
+const baseItems=[
+ ['Locating keys','Gold sleeves in the exploded view take horizontal shear. One round hole locates the shoe. The opposite hole is elongated across the width to accommodate spacing error. The two back studs have clearance.',[[25.5,57,12,43],[24.5,62,10,75]]],
+ ['Printed cheeks','Two cheeks capture the panel. Aluminum discs and transverse sleeves spread the post loads. The two lower attachment points can carry both upward and downward force.',[[53,36,45,15],[53,47,46,14]]],
+ ['Backing plate','Four retainers pull the load bars toward an aluminum plate beneath the board. Leave the precision pivots assembled. The keys engage pockets in the backing plate. Retention and corner flex need a bench test.',[[65,85,88,74],[66,83,87,80]]]
+];
+switches('bview',['Exploded','Assembled','Top view'],i=>{
+ $('shoe3d').hidden=i===2;$('plan').hidden=i!==2;if(i!==2)annotate('base',i,baseItems);
+});
+let option=1,oview=1;
+const descriptions=[
+ ['A · Dry fit','A 16 mm pilot fits a finished 16.04 mm acrylic hole. The straight metal socket adds 0.02 mm of clearance.','First control sample','Easy to remove. Clearance can reopen on reversal. Temperature and mismatched hole positions matter.'],
+ ['B · Bedded socket','A 1 mm radial layer fills the space around a 16 mm metal pilot. The removable shaft enters a straight socket.','Simplest serviceable trial','Bed the socket in alignment. Check cure shrinkage, cracking and repeatability. The shaft retains a small metal fit allowance.'],
+ ['C · Draw taper','The screw seats a metal cone inside the thicker flange. Its nose stays clear of the socket floor.','Set aside','The worst modeled residual bending moment is about 21 N·m. The cone alone can carry at most 13 N·m in a frictionless model. The pilot or bolt would have to help.']
+];
+function renderOptions(){
+ Array.from($('optiondrawing').children).forEach((x,i)=>x.hidden=i!==option*2+oview);
+ const d=descriptions[option];$('odesc').innerHTML='<div><h3>'+d[0]+'</h3><p>'+d[1]+'</p></div><div><h3>'+d[2]+'</h3><p>'+d[3]+'</p></div>';
+}
+switches('oview',['Section','Exploded'],i=>{oview=i;renderOptions()},1);
+switches('otype',['A · Dry fit','B · Bedded socket','C · Draw taper'],i=>{option=i;renderOptions()},1);
+const values=[[0,0,0.0,"clearance",206.43,206.43,187.93,0,0],[0,0,0.0,"dry",64.23,44.23,45.1,0,0],[0,0,0.0,"bushing",39.9,19.9,20.0,0,0],[0,0,0.0,"integral",19.9,19.9,0.0,0,0],[0,0,0.1,"clearance",22.2,0.0,187.93,322,322],[0,0,0.1,"dry",42.2,0.0,45.1,405,322],[0,0,0.1,"bushing",30.49,0.0,20.0,682,322],[0,0,0.1,"integral",10.49,0.0,0.0,682,322],[0,0,0.15,"clearance",22.2,0.0,187.93,483,483],[0,0,0.15,"dry",42.2,0.0,45.1,753,483],[0,0,0.15,"bushing",30.49,0.0,20.0,1022,483],[0,0,0.15,"integral",10.49,0.0,0.0,1022,483],[0,0,0.2,"clearance",22.2,0.0,187.93,644,644],[0,0,0.2,"dry",42.2,0.0,45.1,1101,644],[0,0,0.2,"bushing",30.49,0.0,20.0,1363,644],[0,0,0.2,"integral",10.49,0.0,0.0,1363,644],[0,0,0.3,"clearance",22.2,0.0,187.93,967,967],[0,0,0.3,"dry",42.2,0.0,45.1,1797,967],[0,0,0.3,"bushing",30.49,0.0,20.0,2045,967],[0,0,0.3,"integral",10.49,0.0,0.0,2045,967],[0,10,0.0,"clearance",212.47,212.47,193.97,0,0],[0,10,0.0,"dry",71.69,51.69,52.55,0,0],[0,10,0.0,"bushing",39.9,19.9,20.0,0,0],[0,10,0.0,"integral",19.9,19.9,0.0,0,0],[0,10,0.1,"clearance",22.2,0.0,193.97,322,322],[0,10,0.1,"dry",42.2,0.0,52.55,322,322],[0,10,0.1,"bushing",30.49,0.0,20.0,682,322],[0,10,0.1,"integral",10.49,0.0,0.0,682,322],[0,10,0.15,"clearance",22.2,0.0,193.97,483,483],[0,10,0.15,"dry",42.2,0.0,52.55,666,483],[0,10,0.15,"bushing",30.49,0.0,20.0,1022,483],[0,10,0.15,"integral",10.49,0.0,0.0,1022,483],[0,10,0.2,"clearance",22.2,0.0,193.97,644,644],[0,10,0.2,"dry",42.2,0.0,52.55,1014,644],[0,10,0.2,"bushing",30.49,0.0,20.0,1363,644],[0,10,0.2,"integral",10.49,0.0,0.0,1363,644],[0,10,0.3,"clearance",22.2,0.0,193.97,967,967],[0,10,0.3,"dry",42.2,0.0,52.55,1710,967],[0,10,0.3,"bushing",30.49,0.0,20.0,2045,967],[0,10,0.3,"integral",10.49,0.0,0.0,2045,967],[0,20,0.0,"clearance",218.5,218.5,200.0,0,0],[0,20,0.0,"dry",79.14,59.14,60.0,0,0],[0,20,0.0,"bushing",44.9,24.9,25.0,0,0],[0,20,0.0,"integral",24.9,24.9,5.0,0,0],[0,20,0.1,"clearance",22.2,0.0,200.0,322,322],[0,20,0.1,"dry",42.2,0.0,60.0,322,322],[0,20,0.1,"bushing",33.13,0.0,25.0,626,322],[0,20,0.1,"integral",13.13,0.0,5.0,626,322],[0,20,0.15,"clearance",22.2,0.0,200.0,483,483],[0,20,0.15,"dry",42.2,0.0,60.0,580,483],[0,20,0.15,"bushing",33.13,0.0,25.0,967,483],[0,20,0.15,"integral",13.13,0.0,5.0,967,483],[0,20,0.2,"clearance",22.2,0.0,200.0,644,644],[0,20,0.2,"dry",42.2,0.0,60.0,928,644],[0,20,0.2,"bushing",33.13,0.0,25.0,1307,644],[0,20,0.2,"integral",13.13,0.0,5.0,1307,644],[0,20,0.3,"clearance",22.2,0.0,200.0,967,967],[0,20,0.3,"dry",42.2,0.0,60.0,1624,967],[0,20,0.3,"bushing",33.13,0.0,25.0,1989,967],[0,20,0.3,"integral",13.13,0.0,5.0,1989,967],[0,35,0.0,"clearance",227.55,227.55,209.05,0,0],[0,35,0.0,"dry",90.32,70.32,71.18,0,0],[0,35,0.0,"bushing",56.94,36.94,37.04,0,0],[0,35,0.0,"integral",36.94,36.94,17.04,0,0],[0,35,0.1,"clearance",22.2,0.0,209.05,322,322],[0,35,0.1,"dry",42.2,0.0,71.18,322,322],[0,35,0.1,"bushing",39.48,0.0,37.04,492,322],[0,35,0.1,"integral",19.48,0.0,17.04,492,322],[0,35,0.15,"clearance",22.2,0.0,209.05,483,483],[0,35,0.15,"dry",42.2,0.0,71.18,483,483],[0,35,0.15,"bushing",39.48,0.0,37.04,832,483],[0,35,0.15,"integral",19.48,0.0,17.04,832,483],[0,35,0.2,"clearance",22.2,0.0,209.05,644,644],[0,35,0.2,"dry",42.2,0.0,71.18,798,644],[0,35,0.2,"bushing",39.48,0.0,37.04,1173,644],[0,35,0.2,"integral",19.48,0.0,17.04,1173,644],[0,35,0.3,"clearance",22.2,0.0,209.05,967,967],[0,35,0.3,"dry",42.2,0.0,71.18,1494,967],[0,35,0.3,"bushing",39.48,0.0,37.04,1855,967],[0,35,0.3,"integral",19.48,0.0,17.04,1855,967],[0,45,0.0,"clearance",233.58,233.58,215.08,0,0],[0,45,0.0,"dry",97.77,77.77,78.63,0,0],[0,45,0.0,"bushing",64.96,44.96,45.06,0,0],[0,45,0.0,"integral",44.96,44.96,25.06,0,0],[0,45,0.1,"clearance",22.2,0.0,215.08,322,322],[0,45,0.1,"dry",42.2,0.0,78.63,322,322],[0,45,0.1,"bushing",42.2,0.0,45.06,402,322],[0,45,0.1,"integral",22.2,0.0,25.06,402,322],[0,45,0.15,"clearance",22.2,0.0,215.08,483,483],[0,45,0.15,"dry",42.2,0.0,78.63,483,483],[0,45,0.15,"bushing",42.2,0.0,45.06,743,483],[0,45,0.15,"integral",22.2,0.0,25.06,743,483],[0,45,0.2,"clearance",22.2,0.0,215.08,644,644],[0,45,0.2,"dry",42.2,0.0,78.63,712,644],[0,45,0.2,"bushing",42.2,0.0,45.06,1084,644],[0,45,0.2,"integral",22.2,0.0,25.06,1084,644],[0,45,0.3,"clearance",22.2,0.0,215.08,967,967],[0,45,0.3,"dry",42.2,0.0,78.63,1408,967],[0,45,0.3,"bushing",42.2,0.0,45.06,1765,967],[0,45,0.3,"integral",22.2,0.0,25.06,1765,967],[1,0,0.0,"clearance",280.68,280.68,187.93,0,0],[1,0,0.0,"dry",141.04,121.04,45.1,0,0],[1,0,0.0,"bushing",119.78,99.78,20.0,0,0],[1,0,0.0,"integral",99.78,99.78,0.0,0,0],[1,0,0.1,"clearance",254.41,222.88,187.93,315,315],[1,0,0.1,"dry",113.86,62.33,45.1,390,315],[1,0,0.1,"bushing",91.51,39.98,20.0,667,315],[1,0,0.1,"integral",71.51,39.98,0.0,667,315],[1,0,0.15,"clearance",241.27,193.98,187.93,473,473],[1,0,0.15,"dry",100.27,32.98,45.1,730,473],[1,0,0.15,"bushing",77.38,10.09,20.0,1000,473],[1,0,0.15,"integral",57.38,10.09,0.0,1000,473],[1,0,0.2,"clearance",228.13,165.07,187.93,631,631],[1,0,0.2,"dry",86.68,3.62,45.1,1071,631],[1,0,0.2,"bushing",72.61,0.0,20.0,1334,631],[1,0,0.2,"integral",52.61,0.0,0.0,1334,631],[1,0,0.3,"clearance",201.86,107.27,187.93,946,946],[1,0,0.3,"dry",85.01,0.0,45.1,1752,946],[1,0,0.3,"bushing",72.61,0.0,20.0,2001,946],[1,0,0.3,"integral",52.61,0.0,0.0,2001,946],[1,10,0.0,"clearance",286.72,286.72,193.97,0,0],[1,10,0.0,"dry",148.5,128.5,52.55,0,0],[1,10,0.0,"bushing",119.78,99.78,20.0,0,0],[1,10,0.0,"integral",99.78,99.78,0.0,0,0],[1,10,0.1,"clearance",260.44,228.91,193.97,315,315],[1,10,0.1,"dry",121.32,69.79,52.55,315,315],[1,10,0.1,"bushing",91.51,39.98,20.0,667,315],[1,10,0.1,"integral",71.51,39.98,0.0,667,315],[1,10,0.15,"clearance",247.3,200.01,193.97,473,473],[1,10,0.15,"dry",107.72,40.43,52.55,644,473],[1,10,0.15,"bushing",77.38,10.09,20.0,1000,473],[1,10,0.15,"integral",57.38,10.09,0.0,1000,473],[1,10,0.2,"clearance",234.17,171.11,193.97,631,631],[1,10,0.2,"dry",94.13,11.07,52.55,985,631],[1,10,0.2,"bushing",72.61,0.0,20.0,1334,631],[1,10,0.2,"integral",52.61,0.0,0.0,1334,631],[1,10,0.3,"clearance",207.89,113.3,193.97,946,946],[1,10,0.3,"dry",89.01,0.0,52.55,1666,946],[1,10,0.3,"bushing",72.61,0.0,20.0,2001,946],[1,10,0.3,"integral",52.61,0.0,0.0,2001,946],[1,20,0.0,"clearance",292.75,292.75,200.0,0,0],[1,20,0.0,"dry",155.95,135.95,60.0,0,0],[1,20,0.0,"bushing",124.78,104.78,25.0,0,0],[1,20,0.0,"integral",104.78,104.78,5.0,0,0],[1,20,0.1,"clearance",266.48,234.95,200.0,315,315],[1,20,0.1,"dry",128.77,77.24,60.0,315,315],[1,20,0.1,"bushing",96.51,44.98,25.0,611,315],[1,20,0.1,"integral",76.51,44.98,5.0,611,315],[1,20,0.15,"clearance",253.34,206.04,200.0,473,473],[1,20,0.15,"dry",115.18,47.88,60.0,558,473],[1,20,0.15,"bushing",82.38,15.09,25.0,945,473],[1,20,0.15,"integral",62.38,15.09,5.0,945,473],[1,20,0.2,"clearance",240.2,177.14,200.0,631,631],[1,20,0.2,"dry",101.59,18.53,60.0,898,631],[1,20,0.2,"bushing",75.25,0.0,25.0,1278,631],[1,20,0.2,"integral",55.25,0.0,5.0,1278,631],[1,20,0.3,"clearance",213.93,119.34,200.0,946,946],[1,20,0.3,"dry",93.01,0.0,60.0,1579,946],[1,20,0.3,"bushing",75.25,0.0,25.0,1945,946],[1,20,0.3,"integral",55.25,0.0,5.0,1945,946],[1,35,0.0,"clearance",301.8,301.8,209.05,0,0],[1,35,0.0,"dry",167.13,147.13,71.18,0,0],[1,35,0.0,"bushing",136.82,116.82,37.04,0,0],[1,35,0.0,"integral",116.82,116.82,17.04,0,0],[1,35,0.1,"clearance",275.52,243.99,209.05,315,315],[1,35,0.1,"dry",139.95,88.42,71.18,315,315],[1,35,0.1,"bushing",108.55,57.02,37.04,477,315],[1,35,0.1,"integral",88.55,57.02,17.04,477,315],[1,35,0.15,"clearance",262.39,215.09,209.05,473,473],[1,35,0.15,"dry",126.35,59.06,71.18,473,473],[1,35,0.15,"bushing",94.42,27.12,37.04,810,473],[1,35,0.15,"integral",74.42,27.12,17.04,810,473],[1,35,0.2,"clearance",249.25,186.19,209.05,631,631],[1,35,0.2,"dry",112.76,29.7,71.18,768,631],[1,35,0.2,"bushing",81.6,0.0,37.04,1144,631],[1,35,0.2,"integral",61.6,0.0,17.04,1144,631],[1,35,0.3,"clearance",222.97,128.38,209.05,946,946],[1,35,0.3,"dry",99.01,0.0,71.18,1449,946],[1,35,0.3,"bushing",81.6,0.0,37.04,1811,946],[1,35,0.3,"integral",61.6,0.0,17.04,1811,946],[1,45,0.0,"clearance",307.83,307.83,215.08,0,0],[1,45,0.0,"dry",174.58,154.58,78.63,0,0],[1,45,0.0,"bushing",144.84,124.84,45.06,0,0],[1,45,0.0,"integral",124.84,124.84,25.06,0,0],[1,45,0.1,"clearance",281.56,250.03,215.08,315,315],[1,45,0.1,"dry",147.4,95.87,78.63,315,315],[1,45,0.1,"bushing",116.57,65.04,45.06,387,315],[1,45,0.1,"integral",96.57,65.04,25.06,387,315],[1,45,0.15,"clearance",268.42,221.12,215.08,473,473],[1,45,0.15,"dry",133.81,66.51,78.63,473,473],[1,45,0.15,"bushing",102.44,35.15,45.06,721,473],[1,45,0.15,"integral",82.44,35.15,25.06,721,473],[1,45,0.2,"clearance",255.28,192.22,215.08,631,631],[1,45,0.2,"dry",120.22,37.16,78.63,682,631],[1,45,0.2,"bushing",88.31,5.25,45.06,1054,631],[1,45,0.2,"integral",68.31,5.25,25.06,1054,631],[1,45,0.3,"clearance",229.01,134.42,215.08,946,946],[1,45,0.3,"dry",103.01,0.0,78.63,1363,946],[1,45,0.3,"bushing",85.83,0.0,45.06,1721,946],[1,45,0.3,"integral",65.83,0.0,25.06,1721,946],[2,0,0.0,"clearance",277.27,277.27,187.93,0,0],[2,0,0.0,"dry",137.51,117.51,45.1,0,0],[2,0,0.0,"bushing",116.11,96.11,20.0,0,0],[2,0,0.0,"integral",96.11,96.11,0.0,0,0],[2,0,0.1,"clearance",250.87,219.19,187.93,317,317],[2,0,0.1,"dry",110.2,58.52,45.1,393,317],[2,0,0.1,"bushing",87.7,36.02,20.0,670,317],[2,0,0.1,"integral",67.7,36.02,0.0,670,317],[2,0,0.15,"clearance",237.67,190.15,187.93,475,475],[2,0,0.15,"dry",96.54,29.02,45.1,735,475],[2,0,0.15,"bushing",73.5,5.98,20.0,1005,475],[2,0,0.15,"integral",53.5,5.98,0.0,1005,475],[2,0,0.2,"clearance",224.47,161.11,187.93,634,634],[2,0,0.2,"dry",83.11,0.0,45.1,1077,634],[2,0,0.2,"bushing",70.67,0.0,20.0,1340,634],[2,0,0.2,"integral",50.67,0.0,0.0,1340,634],[2,0,0.3,"clearance",198.07,103.03,187.93,950,950],[2,0,0.3,"dry",83.11,0.0,45.1,1762,950],[2,0,0.3,"bushing",70.67,0.0,20.0,2011,950],[2,0,0.3,"integral",50.67,0.0,0.0,2011,950],[2,10,0.0,"clearance",283.3,283.3,193.97,0,0],[2,10,0.0,"dry",144.96,124.96,52.55,0,0],[2,10,0.0,"bushing",116.11,96.11,20.0,0,0],[2,10,0.0,"integral",96.11,96.11,0.0,0,0],[2,10,0.1,"clearance",256.9,225.22,193.97,317,317],[2,10,0.1,"dry",117.65,65.97,52.55,317,317],[2,10,0.1,"bushing",87.7,36.02,20.0,670,317],[2,10,0.1,"integral",67.7,36.02,0.0,670,317],[2,10,0.15,"clearance",243.7,196.18,193.97,475,475],[2,10,0.15,"dry",104.0,36.48,52.55,649,475],[2,10,0.15,"bushing",73.5,5.98,20.0,1005,475],[2,10,0.15,"integral",53.5,5.98,0.0,1005,475],[2,10,0.2,"clearance",230.5,167.14,193.97,634,634],[2,10,0.2,"dry",90.34,6.98,52.55,991,634],[2,10,0.2,"bushing",70.67,0.0,20.0,1340,634],[2,10,0.2,"integral",50.67,0.0,0.0,1340,634],[2,10,0.3,"clearance",204.1,109.06,193.97,950,950],[2,10,0.3,"dry",87.11,0.0,52.55,1675,950],[2,10,0.3,"bushing",70.67,0.0,20.0,2011,950],[2,10,0.3,"integral",50.67,0.0,0.0,2011,950],[2,20,0.0,"clearance",289.33,289.33,200.0,0,0],[2,20,0.0,"dry",152.41,132.41,60.0,0,0],[2,20,0.0,"bushing",121.11,101.11,25.0,0,0],[2,20,0.0,"integral",101.11,101.11,5.0,0,0],[2,20,0.1,"clearance",262.93,231.25,200.0,317,317],[2,20,0.1,"dry",125.1,73.42,60.0,317,317],[2,20,0.1,"bushing",92.7,41.02,25.0,614,317],[2,20,0.1,"integral",72.7,41.02,5.0,614,317],[2,20,0.15,"clearance",249.73,202.21,200.0,475,475],[2,20,0.15,"dry",111.45,43.93,60.0,562,475],[2,20,0.15,"bushing",78.5,10.98,25.0,949,475],[2,20,0.15,"integral",58.5,10.98,5.0,949,475],[2,20,0.2,"clearance",236.53,173.17,200.0,634,634],[2,20,0.2,"dry",97.79,14.43,60.0,905,634],[2,20,0.2,"bushing",73.31,0.0,25.0,1285,634],[2,20,0.2,"integral",53.31,0.0,5.0,1285,634],[2,20,0.3,"clearance",210.13,115.09,200.0,950,950],[2,20,0.3,"dry",91.11,0.0,60.0,1589,950],[2,20,0.3,"bushing",73.31,0.0,25.0,1955,950],[2,20,0.3,"integral",53.31,0.0,5.0,1955,950],[2,35,0.0,"clearance",298.38,298.38,209.05,0,0],[2,35,0.0,"dry",163.59,143.59,71.18,0,0],[2,35,0.0,"bushing",133.14,113.14,37.04,0,0],[2,35,0.0,"integral",113.14,113.14,17.04,0,0],[2,35,0.1,"clearance",271.98,240.3,209.05,317,317],[2,35,0.1,"dry",136.28,84.6,71.18,317,317],[2,35,0.1,"bushing",104.74,53.06,37.04,480,317],[2,35,0.1,"integral",84.74,53.06,17.04,480,317],[2,35,0.15,"clearance",258.78,211.26,209.05,475,475],[2,35,0.15,"dry",122.63,55.11,71.18,475,475],[2,35,0.15,"bushing",90.54,23.02,37.04,815,475],[2,35,0.15,"integral",70.54,23.02,17.04,815,475],[2,35,0.2,"clearance",245.58,182.22,209.05,634,634],[2,35,0.2,"dry",108.97,25.61,71.18,775,634],[2,35,0.2,"bushing",79.66,0.0,37.04,1150,634],[2,35,0.2,"integral",59.66,0.0,17.04,1150,634],[2,35,0.3,"clearance",219.18,124.14,209.05,950,950],[2,35,0.3,"dry",97.11,0.0,71.18,1459,950],[2,35,0.3,"bushing",79.66,0.0,37.04,1820,950],[2,35,0.3,"integral",59.66,0.0,17.04,1820,950],[2,45,0.0,"clearance",304.42,304.42,215.08,0,0],[2,45,0.0,"dry",171.04,151.04,78.63,0,0],[2,45,0.0,"bushing",141.17,121.17,45.06,0,0],[2,45,0.0,"integral",121.17,121.17,25.06,0,0],[2,45,0.1,"clearance",278.02,246.34,215.08,317,317],[2,45,0.1,"dry",143.73,92.05,78.63,317,317],[2,45,0.1,"bushing",112.76,61.08,45.06,391,317],[2,45,0.1,"integral",92.76,61.08,25.06,391,317],[2,45,0.15,"clearance",264.82,217.3,215.08,475,475],[2,45,0.15,"dry",130.08,62.56,78.63,475,475],[2,45,0.15,"bushing",98.56,31.04,45.06,726,475],[2,45,0.15,"integral",78.56,31.04,25.06,726,475],[2,45,0.2,"clearance",251.62,188.26,215.08,634,634],[2,45,0.2,"dry",116.42,33.06,78.63,688,634],[2,45,0.2,"bushing",84.36,1.0,45.06,1061,634],[2,45,0.2,"integral",64.36,1.0,25.06,1061,634],[2,45,0.3,"clearance",225.22,130.18,215.08,950,950],[2,45,0.3,"dry",101.12,0.0,78.63,1373,950],[2,45,0.3,"bushing",83.89,0.0,45.06,1731,950],[2,45,0.3,"integral",63.89,0.0,25.06,1731,950]];
+function bars(){
+ const force=[222,1113,1072][+$('demand').value],temp=parseFloat($('temp').value),mu=+$('mu').value;
+ const v=values.filter(r=>r[0]===+$('demand').value&&r[1]===temp&&r[2]===mu);
+ const fmt=n=>n<.005?'0':n.toFixed(1);
+ const names=['Loose fit','A · Dry socket','B · Bedded socket','One-piece post'];
+ $('chart').innerHTML=v.map((r,i)=>'<div class="bar '+(i===3?'focus':'')+'"><span>'+names[i]+'</span><div class="track"><div class="val" style="width:'+r[4]/320*100+'%"></div></div><b>'+fmt(r[4])+'</b><em>'+fmt(r[5])+'</em></div>').join('');
+ const row=v[3];
+ $('finding').innerHTML='<strong>'+(row[5]<.005?'No predicted face slip':'Predicted face slip of '+fmt(row[5])+' µm')+' at the one-piece post</strong><p>Friction alone carries '+row[8]+' N. The model predicts sliding above '+row[7].toLocaleString('en-US')+' N. The selected force is '+force.toLocaleString('en-US')+' N.</p>';
+}
+document.querySelectorAll('select').forEach(s=>s.onchange=bars);bars();nav[0].click();
+</script></body></html>

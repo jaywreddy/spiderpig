@@ -5382,3 +5382,12 @@ behind broad removable pads. A fitted shoulder must carry shear when a
 pad slips. A narrow foot, a loose spacer and a stiff sandwich behave
 differently. The old 6.02 MPa gearbox strip calculation cannot establish
 fracture of the real boss. No production geometry or rating changed.
+
+### 2026-12-13 — Positive location at the lower pivot and base
+
+The [joint study](CRADLE-MOUNTS.md) moves the service split to a straight
+socket on the outer plate and integrates the inner flange into the post.
+The larger outer disc controls opening under bending. Two keys resist
+base shear. The low-clamp trial shows why a bedded pilot helps and why
+a hot or less grippy joint can still slide. The lower pivot and base
+samples remain separate CAD studies. No product dimension has changed.

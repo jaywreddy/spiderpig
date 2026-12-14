@@ -24,6 +24,7 @@ MODULE_OF_FILE: dict[str, str] = {
     "test_cradle.py": "construction",
     "test_cradle_study.py": "construction",
     "test_cradle_skins.py": "construction",
+    "test_cradle_mounts.py": "construction",
     "test_arm.py": "linkage",
     "test_walk.py": "linkage",
     "test_viewer_parity.py": "linkage",

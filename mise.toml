@@ -49,6 +49,14 @@ description = "A second acrylic skin on B's strut O2-O as an isolated strip: con
 run         = "uv run python -m spiderpig.cradle_skins"
 env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }   # small matrices: threads only contend
 
+[tasks."cradle-mounts"]
+description = "Compare positive-location pivot joints under reversing load"
+run         = "uv run python -m spiderpig.cradle_mounts"
+
+[tasks."cradle-mount-cad"]
+description = "Build and inspect assembled and exploded lower pivot study coupons"
+run         = "uv run python -m spiderpig.cradle_mount_cad"
+
 [tasks."cradle-whatif"]
 description = "Screen cradle materials, member widths, drive changes and obstructions"
 run         = "uv run python -m spiderpig.cradle_whatif"
@@ -88,7 +96,7 @@ run         = "uv run pytest -p no:warnings -m 'not slow and not e2e' -n 4 --dis
 
 [tasks."test-cradle"]
 description = "Fast decanting cradle and material study tests (docs/agentlib/TESTING.md, Chunks)"
-run         = "uv run pytest tests/test_cradle.py tests/test_cradle_study.py tests/test_cradle_skins.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
+run         = "uv run pytest tests/test_cradle.py tests/test_cradle_study.py tests/test_cradle_skins.py tests/test_cradle_mounts.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
 
 # The module tiers (docs/agentlib/TESTING.md): -m "<module> and not slow and not e2e" -n 4,
 # on the fabrication cache (tests/cache.py); pass pytest args after --.

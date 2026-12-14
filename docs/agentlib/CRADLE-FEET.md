@@ -2,6 +2,8 @@
 
 [Open the interactive illustrations](cradle-weak-spots.html) · [Original acrylic study](CRADLE-ACRYLIC.md)
 
+[Next iteration](CRADLE-MOUNTS.md) · [Explore the pivot and base designs](cradle-mounts.html)
+
 **The first test should be a short section of one side with two captured feet
 and a removable post.** Keep the two profiles already on each side of the
 6 L machine. Use broad pads with stiff backing where there is room. Give
