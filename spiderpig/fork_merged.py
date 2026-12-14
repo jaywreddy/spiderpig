@@ -156,11 +156,13 @@ def tie():
 
 # ---- the fork block ----------------------------------------------------------------------
 
-# Six plies 64 (z) x `broad` stacked along the radial pad axis (A's pad centre and angle,
-# broadened from A's 72 mm); plies 0-1 and 3-4 carry tenons each end (two 24 mm double
-# tenons), `w` wide, through the cheek and lower bell (24 mm) and the outer bell (12). No
-# tenon on ply 5: its mortise would cut the lower bell's O2-K arm root near O2.
-FORK = {"plies": 6, "tenon_plies": (0, 1, 3, 4), "broad": 88.0, "w": 56.0, "land": 7.0,
+# Six plies 64 (z) x `broad` stacked along the radial pad axis (A's angle, broadened from
+# A's 72 mm, moved `drop` mm toward N so the outer double tenon's mortise clears the lower
+# bell's O2-K arm root; the screw then passes 3.5 mm from the block); plies 0-1 and 4-5
+# carry tenons each end (two 24 mm double tenons, 48 mm apart), `w` wide, through the
+# cheek and lower bell (24 mm) and the outer bell (12).
+FORK = {"plies": 6, "tenon_plies": (0, 1, 4, 5), "drop": 12.0, "broad": 88.0, "w": 56.0,
+        "land": 7.0,
         "fit": 0.3, "mortise_per_ply": 13.0,      # A's rule: 12.0-12.7 mm sheet per ply
         "inner": (Z["bell"][0], Z["cheek"][1]),
         "outer": (Z["outer_bell"][0], Z["outer_bell"][1])}
@@ -168,8 +170,9 @@ PAD_T = FORK["plies"] * T
 
 
 def pad(poly):
-    """Pad frame (broad along x, plies stacked along y) into the bell frame (A's pad)."""
-    return L.pad(poly)
+    """Pad frame (broad along x, plies stacked along y) into the bell frame: A's pad,
+    moved `drop` mm away from O2 (toward N) so the outer double tenon clears the arm root."""
+    return L.pad(translate(poly, 0.0, -FORK["drop"]))
 
 
 def fork_box():
@@ -262,8 +265,8 @@ def neck_width(band, start=40.0, stop=140.0):
 
 # ---- post --------------------------------------------------------------------------------
 
-# The drive frame's tabs into the drive runner: A's two and a third between them.
-FRAME_TABS = ((-60.0, -10.0), (95.0, 145.0), (215.0, 265.0))
+# The drive frame's tabs into the drive runner: A's two, lengthened to 60 mm, and a third.
+FRAME_TABS = ((-70.0, -10.0), (90.0, 150.0), (210.0, 270.0))
 
 
 def frame_tabs(poly):
@@ -339,12 +342,11 @@ O2_CLEAR = 16.0     # the post inner ply's O2 hole: clearance, so the O2 pin bea
 
 
 def post_inner(dbl):
-    """Third post ply (z 170-182), the lip down past O2: the doubler's outline from 40 mm
-    below O2 up, bored at the lip (bearing) and cleared at O2 (the O2 pin bears only in the
-    doubler and frame, nearer the bell: less bending); it replaces A's lip ring."""
+    """Third post ply (z 170-182), foot to lip: the doubler's outline, bored at the lip
+    (bearing) and cleared at O2 (the O2 pin bears only in the doubler and frame, nearer the
+    bell: less bending); the post is three plies over its height. Replaces A's lip ring."""
     o2 = th.mech()["O2"]
-    body = Polygon(dbl.exterior).intersection(box(-1e4, o2[1] - 40.0, 1e4, 1e4))
-    body = th._one(body.buffer(-6).buffer(6))
+    body = th._one(Polygon(dbl.exterior).buffer(-6).buffer(6))
     out = Polygon(body.exterior, [r for r in dbl.interiors
                                   if Polygon(body.exterior).contains(Polygon(r))
                                   and Polygon(r).distance(Point(o2)) > 1.0])
@@ -361,7 +363,9 @@ def doubler(frame):
     dbl = th._one(region.buffer(-2).buffer(2))
     dbl = Polygon(dbl.exterior)
     bores = [tuple(g["O2"]), th.LIP_XY]
-    dbl = f.holes(dbl, *bores)
+    for b in bores:       # the frame's own bore at each axle (13 mm, or a sleeve's bore)
+        own = [Polygon(r) for r in frame.interiors if Polygon(r).contains(Point(b))]
+        dbl = dbl.difference(own[0] if own else f.disc(b, 6.5))
     park = [Polygon(r).centroid for r in frame.interiors
             if Polygon(r).area < 100 and all(Polygon(r).centroid.distance(Point(b)) > 3
                                               for b in bores)]
@@ -402,6 +406,9 @@ THRUST_OUT_PLAY = 0.45
 # along s so its pocket keeps a 5 mm wall to the plate's end.
 NECK = {"w": 7.3, "flat": 6.6, "depth": 5.0,
         "holes": {"swivel": ((24.0, 18.0), "s"), "thrust": ((16.35, 18.0), "z")}}
+# Thrust holes stay at A's s 16.35: 0.8 mm in would leave 4.6 mm to the 3 in pin channel's
+# dog-bone. A 1/4 SAE washer (0.625 in OD) on the nut ends at s 24.3, clear of the 1/2 x 2 in
+# fender at the block's end face (s 25); a USS washer (0.734 in) would not be.
 
 
 def pin_stack(name):
@@ -687,6 +694,8 @@ def profiles(v):
     if rib_a is not None:
         _set(v, "rib-band-a", "Plain rib band, lip to X (plain lip journal pair)",
              rib_band_a(rib_a.poly), 1, after="rib-band")
+    from spiderpig import fork_merged_lip
+    fork_merged_lip.apply(v)
     return v.profiles
 
 
@@ -864,7 +873,7 @@ def scene_places(v):
     # The ply's sketch turned 90 deg and moved to (PAD_W / 2, cheek face) in its own plane
     # (as fork_merged_scene_parts does for A), carried through the "y" axes, then the pad.
     sketch = mat4(None, (FORK["broad"] / 2, Z["fork_block"][0], 0.0)) @ mat4(rz(90.0))
-    pad = mat4(rz(L.PAD_ANGLE), (*L.PAD_CENTRE, 0.0))
+    pad = mat4(rz(L.PAD_ANGLE), (*L.PAD_CENTRE, 0.0)) @ mat4(None, (0.0, -FORK["drop"], 0.0))
 
     def ply(j):
         pre = pad @ ay @ sketch @ ay
@@ -1152,7 +1161,9 @@ BORES = {   # profile key: pivots whose 13 mm bores it must have (world, at ever
 
 
 def pivot_faults(v):
-    """A bore of 13 mm (+-0.3) must sit on each pivot it carries at rest, level and pour."""
+    """Each pin or sleeve bore must align at rest, level and pour."""
+    from spiderpig import fork_merged_lip as insert
+
     g = th.mech()
     prof = {p.key: p.poly for p in v.profiles}
     out = []
@@ -1168,10 +1179,11 @@ def pivot_faults(v):
             for piv in BORES[key]:
                 c = Point(world[piv])
                 hit = [h for h in holes if h.contains(c)]
-                ok = any(abs(math.sqrt(4 * h.area / math.pi) - 13.0) < 0.6
+                dia = insert.BORE if piv == "LIP" and key in insert.PARTS else 13.0
+                ok = any(abs(math.sqrt(4 * h.area / math.pi) - dia) < 0.6
                          and h.centroid.distance(c) < 0.3 for h in hit)
                 if not ok:
-                    out.append(f"{key}#{n}: no 13 mm bore on {piv} at tilt index {i}")
+                    out.append(f"{key}#{n}: no {dia:g} mm bore on {piv} at tilt index {i}")
     return sorted(set(out))
 
 
@@ -1371,7 +1383,8 @@ def stand(v, i=0):
 def faults(v):
     """Everything geometric that fails: router and pocket rules, spans, lip stack, tie
     spacing, pivots, collisions, tipping, panel area."""
-    out = []
+    from spiderpig import fork_merged_lip
+    out = fork_merged_lip.faults(v)
     for key, fl in fabrication_faults(v).items():
         out += [f"{key}: {x}" for x in fl]
     for name, (span, gap) in spans().items():

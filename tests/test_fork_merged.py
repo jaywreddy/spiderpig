@@ -203,7 +203,7 @@ def test_with_the_drive_only_its_own_placements_are_open(full):
 def test_post_inner_ply_bears_at_the_lip_and_clears_o2(v):
     g = th.mech()
     ply = prof(v, "post-inner").poly
-    for c, d in ((th.LIP_XY, 13.0), (tuple(g["O2"]), m.O2_CLEAR)):
+    for c, d in ((th.LIP_XY, 19.25), (tuple(g["O2"]), m.O2_CLEAR)):
         (h,) = holes_at(ply, c)
         assert math.sqrt(4 * h.area / math.pi) == pytest.approx(d, abs=0.2)
     assert all(p.key != "lip-ring" for p in v.profiles)
