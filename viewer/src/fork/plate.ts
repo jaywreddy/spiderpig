@@ -205,7 +205,11 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
   if (id === 'hero' || id === 'rest' || id === 'pour' || id === 'drive' || id === 'packed' || id === 'kit') {
     const v = spec.views[0]!;
     const p = panel(root, 0, 0, W, H);
-    const hide = none;
+    const hide = id === 'drive' ? (q: ForkPart) => !!q.group && (
+      q.group !== 'drive' || q.role === 'base' || q.body === 'tray'
+      || /^(rib|frame|post-inner|runner|link)/.test(q.key ?? '')
+      || /^(driven lip|X,|X pivot)/i.test(q.where ?? '')
+    ) : none;
     studio.pose(v.step, hide);
     const safe: Safe = id === 'hero' ? { x0: 0.3, y0: 0.06, x1: 0.84, y1: 0.93 }
       : id === 'drive' ? { x0: 0.36, y0: 0.1, x1: 0.8, y1: 0.88 }
@@ -243,12 +247,13 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     } else if (id === 'rest' || id === 'pour') {
       root.append(head(spec, ...words(spec, st)), foot(spec, `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`));
     } else if (id === 'drive') {
-      const hd = head(spec, ...words(spec, st));
+      const hd = head(spec, 'Drive detail with the guard, posts and long link removed. The screw moves the travelling nut between the two bell plates.');
       root.append(hd);
       const seen = new Set<string>();
       const items: Callout[] = notes(studio, shot, p, st);
       for (const q of visible) {
-        if (q.role !== 'drive' && !/thrust|nut|screw|wheel|spinner/i.test(q.name)) continue;
+        if (!['drive-wheel', 'spinner-knob', 'thrust-plate', 'swivel-plate',
+          'bell-outer', 'drive-plate'].includes(q.key ?? '') && !/threaded rod/.test(q.key ?? '')) continue;
         const text = calloutText(q);
         if (seen.has(text) || items.length >= 7 || st.notes?.length) continue;
         seen.add(text);
@@ -302,7 +307,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const rule = h('div', 'rule');
     Object.assign(rule.style, { left: `${padX + pw + gap / 2}px`, top: `${top + 20}px`, width: '1px', height: `${ph - 40}px`, position: 'absolute' });
     root.append(rule);
-    root.append(head(spec, 'One crank swings the tray from rest to the pour; the base stays put. Both views share one camera and scale.'));
+    root.append(head(spec, 'The bottle turns through 80° around the lip. Both elevations use the same scale.'));
     root.append(foot(spec));
   } else {
     // setup: 4 x 3, the head in the first cell
@@ -325,7 +330,9 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       root.append(c);
       const p = panel(c, numW, 0, pw, ph);
       // each step fitted on its own (loose parts spread far in some), one direction and lens
-      studio.pose(v.step, none);
+      // Once the kit is laid out, keep each new joint large enough to see.
+      studio.pose(v.step, (q) => i > 2 && (q.group === 'loose' || Math.abs(q.frames[v.step]?.[2] ?? 0) > 525 ||
+        (q.frames[v.step]?.[0] ?? 0) > 660 || (q.frames[v.step]?.[0] ?? 0) < -420));
       const shot = studio.fit(studio.points(undefined, 3), v.dir, v.fov, pw, ph, safe);
       await draw(studio, p, shot, Math.max(32, Math.round(opts.samples / 2)));
       c.append(h('span', 'num', String(i + 1)), h('p', 'cap', step(v).title));

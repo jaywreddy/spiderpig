@@ -167,9 +167,9 @@ describe('words', () => {
     expect(tiltText(undefined)).toBe('');
   });
   it('matches hero callouts by name, label or the stained cradle wood', () => {
-    const [wheel, screw, stain] = CALLOUTS.hero!;
-    expect(matches(wheel!, { name: 'Handwheel ply 1', material: 'birch', role: 'drive' })).toBe(true);
-    expect(matches(screw!, { name: 'h:rod#1', label: '1/2-13 threaded rod', material: 'steel', role: 'drive' })).toBe(true);
+    const [funnel, ring, stain] = CALLOUTS.hero!;
+    expect(matches(funnel!, { name: '8 in funnel', material: 'black', role: 'receiver' })).toBe(true);
+    expect(matches(ring!, { name: 'w:collar#1', label: 'Shoulder ring', material: 'birch', role: 'cradle' })).toBe(true);
     expect(matches(stain!, { name: 'Neck blade', material: 'walnut', role: 'cradle' })).toBe(true);
     expect(matches(stain!, { name: 'Handwheel', material: 'walnut', role: 'drive' })).toBe(false);
   });

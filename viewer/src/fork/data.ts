@@ -36,6 +36,10 @@ export interface ForkPart {
   /** Optional (the merged scene): the kit's display name and line, wood or hardware, finish. */
   label?: string;
   qty_key?: string;
+  group?: string;
+  key?: string;
+  where?: string;
+  body?: string;
   kind?: string;
   finish?: string;
   vertices: number[];
@@ -117,7 +121,7 @@ function parsePart(v: unknown, i: number, steps: number, pour: number): ForkPart
     }
     part.swing = { start: pour - 1, samples: samples.map((f, k) => parseFrame(f, `${at}.sweep.pour[${k}]`)) };
   }
-  for (const k of ['label', 'qty_key', 'kind', 'finish'] as const) {
+  for (const k of ['label', 'qty_key', 'kind', 'finish', 'group', 'key', 'where', 'body'] as const) {
     if (o[k] !== undefined && o[k] !== null) part[k] = str(o, k, at);
   }
   return part;

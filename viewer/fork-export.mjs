@@ -20,7 +20,7 @@ if (!js || !css) throw new Error('Missing Fork viewer assets');
 const data = await readFile(src, 'utf8');
 JSON.parse(data);   // fail here, not in the browser
 const html = (await readFile('fork.html', 'utf8'))
-  .replace('./forms.html?design=travel', './pourer.html?design=travel')
+  .replace(/<a class="back"[^>]*>[^<]*<\/a>/, '')
   .replace('</head>', () => '<style>' + css + '</style></head>')
   .replace(/<script type="module" src=".*?"><\/script>/,
     () => '<script type="application/json" id="fork-data">' + data.replaceAll('<', '\\u003c') +

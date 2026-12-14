@@ -42,9 +42,10 @@ function fail(msg: string): void {
 function start(data: ForkData): void {
   if (data.steps.some(st => st.name === 'packed')) {
     document.title = 'The Fork · merged design study';
-    document.querySelector('.mast .sub')!.textContent = '· merged design study';
+    document.querySelector('.mast .sub')!.textContent = '· design review · HOLD';
     document.querySelector('#case dt')!.textContent = 'Bundle · L × W × H';
-    document.querySelector('.mast .back')!.textContent = 'Travel reference · five sizes';
+    const back = document.querySelector('.mast .back');
+    if (back) back.textContent = 'Travel reference · five sizes';
   }
   const n = data.steps.length;
   const last = n - 1;

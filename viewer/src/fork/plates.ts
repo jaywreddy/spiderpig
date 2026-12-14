@@ -45,7 +45,7 @@ export interface PlateSpec {
 export const DIRS = {
   hero: [-0.95, 0.42, -1.0] as Vec3,
   side: [0, 0.035, -1] as Vec3,
-  drive: [0.55, 0.42, 1.0] as Vec3,
+  drive: [1.35, 0.62, 1.0] as Vec3,
   kit: [0, 1.0, 0.32] as Vec3,
   packed: [-0.85, 0.72, 1.0] as Vec3,
   setup: [-0.9, 0.62, 1.0] as Vec3,
@@ -59,7 +59,7 @@ const HEADS: Record<PlateId, string> = {
   drive: 'The drive',
   kit: 'Everything in the kit',
   packed: 'Packed for travel',
-  setup: 'Setup, case to pour',
+  setup: 'Setting up',
 };
 
 function find(data: Pick<ForkData, 'steps'>, name: string): number {
@@ -223,8 +223,8 @@ export interface CalloutRule { re: RegExp; text: string; material?: ForkMaterial
 
 export const CALLOUTS: Partial<Record<PlateId, CalloutRule[]>> = {
   hero: [
-    { re: /handwheel/i, text: 'Handwheel' },
-    { re: /threaded rod|lead screw|acme screw/i, text: 'Lead screw' },
+    { re: /funnel/i, text: 'Funnel' },
+    { re: /shoulder (collar|ring)/i, text: 'Shoulder ring' },
     { re: /^$/, text: 'Stained crosspieces', material: 'walnut' },
     { re: /tray rib|rib face|\brib\b/i, text: 'Tray' },
     { re: /runner/i, text: 'Runner' },
