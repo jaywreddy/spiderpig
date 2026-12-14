@@ -95,14 +95,24 @@ interface Callout { text: string; sub?: string; pts: [number, number][] }
  * stay short and do not cross the machine. Sorted by height and spread apart.
  */
 function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, split: number, gap = 46, minLeftY = 0): void {
-  const placed = items.filter((c) => c.pts.length).map((c) => {
-    const cx = c.pts.reduce((n, q) => n + q[0], 0) / c.pts.length;
-    const cy = c.pts.reduce((n, q) => n + q[1], 0) / c.pts.length;
+  const mid = (c: Callout): [number, number] => [
+    c.pts.reduce((n, q) => n + q[0], 0) / c.pts.length, c.pts.reduce((n, q) => n + q[1], 0) / c.pts.length];
+  const live = items.filter((c) => c.pts.length);
+  // more than four: split at the callouts' own median, so the columns balance
+  if (live.length > 4) {
+    const xs = live.map((c) => mid(c)[0]).sort((a, b) => a - b);
+    split = (xs[Math.floor((xs.length - 1) / 2)]! + xs[Math.floor(xs.length / 2)]!) / 2 + 0.5;
+  }
+  const placed = live.map((c) => {
+    const [cx, cy] = mid(c);
     const side = cx < split ? 'left' : 'right';
     const sorted = [...c.pts].sort((a, b) => (side === 'left' ? a[0] - b[0] : b[0] - a[0]));
     const edge = sorted.slice(0, Math.max(1, Math.ceil(sorted.length * 0.04)));
     edge.sort((a, b) => Math.abs(a[1] - cy) - Math.abs(b[1] - cy));
-    return { ...c, side, at: edge[0]! };
+    // a third of the way from the middle to the silhouette: on the part, leader short
+    const goal: [number, number] = [cx + (edge[0]![0] - cx) * 0.65, cy];
+    const at = c.pts.reduce((best, q) => (Math.hypot(q[0] - goal[0], q[1] - goal[1]) < Math.hypot(best[0] - goal[0], best[1] - goal[1]) ? q : best));
+    return { ...c, side, at };
   });
   for (const side of ['left', 'right'] as const) {
     const list = placed.filter((c) => c.side === side);
@@ -176,7 +186,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     const safe: Safe = id === 'hero' ? { x0: 0.3, y0: 0.06, x1: 0.84, y1: 0.93 }
       : id === 'drive' ? { x0: 0.36, y0: 0.1, x1: 0.8, y1: 0.88 }
         : id === 'packed' ? { x0: 0.4, y0: 0.16, x1: 0.92, y1: 0.84 }
-          : id === 'kit' ? { x0: 0.05, y0: 0.27, x1: 0.95, y1: 0.9 }
+          : id === 'kit' ? { x0: 0.03, y0: 0.3, x1: 0.63, y1: 0.9 }
             : { x0: 0.34, y0: 0.12, x1: 0.95, y1: 0.86 };
     const focus = v.focus ? (q: ForkPart): boolean => v.focus!.includes(q.role) : undefined;
     let fitPts = studio.points(focus, 2);
@@ -241,8 +251,8 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
         const lines = kitLines(parts, v.step);
         const t = kitTotals(lines);
         root.append(head(spec, `${t.wood} wood pieces and ${t.hardware} pieces of hardware, laid out.`, st.body));
-        kitLabels(studio, shot, p, lines.map((l) => ({ text: l.label, qty: l.qty, parts: l.parts.map((i) => parts[i]!) })));
-        root.append(foot(spec, `${t.woodLines} wood profiles, ${t.hardwareLines} hardware lines`));
+        kitLegend(root, studio, shot, p, lines.map((l) => ({ text: l.label, qty: l.qty, kind: l.kind, parts: l.parts.map((i) => parts[i]!) })), W, H);
+        root.append(foot(spec, `${t.woodLines} wood lines, ${t.hardwareLines} hardware lines`));
       }
     }
   } else if (id === 'swing') {
@@ -359,32 +369,48 @@ function notes(studio: Studio, shot: Shot, p: Panel, st: ForkData['steps'][numbe
   return (st.notes ?? []).map((n) => ({ text: n.text, pts: [studio.project(shot, p.w, p.h, n.at)] }));
 }
 
-/** Each kit line's name under its pieces; a label that would overlap one placed is dropped. */
-function kitLabels(studio: Studio, shot: Shot, p: Panel, lines: { text: string; qty: number; parts: ForkPart[] }[]): number {
-  const placed: DOMRect[] = [];
-  let dropped = 0;
-  for (const l of lines) {
-    const pts = studio.points((q) => l.parts.includes(q), 2);
-    if (!pts.length) continue;
-    let sx0 = Infinity, sx1 = -Infinity, sy1 = -Infinity;
-    for (let i = 0; i < pts.length; i += 3) {
-      const [x, y] = studio.project(shot, p.w, p.h, [pts[i]!, pts[i + 1]!, pts[i + 2]!]);
-      sx0 = Math.min(sx0, x); sx1 = Math.max(sx1, x); sy1 = Math.max(sy1, y);
+/**
+ * The kit as a numbered key: a number on each line's pieces, and the key beside the
+ * render in two lists (wood, then hardware), set smaller until it fits.
+ */
+function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
+  lines: { text: string; qty: number; kind: string; parts: ForkPart[] }[], W: number, H: number): void {
+  const key = h('div', 'kitkey');
+  Object.assign(key.style, { left: `${Math.round(W * 0.655)}px`, top: '72px', width: `${Math.round(W * 0.31)}px`, height: `${H - 150}px` });
+  const marks: [number, number][] = [];
+  let n = 0;
+  for (const kind of ['wood', 'hardware']) {
+    const mine = lines.filter((l) => l.kind === kind);
+    if (!mine.length) continue;
+    const sec = h('section', '');
+    sec.append(h('h2', '', kind === 'wood' ? 'Wood' : 'Hardware'));
+    const ol = h('ol', '');
+    for (const l of mine) {
+      n += 1;
+      const li = h('li', '');
+      li.append(h('span', 'n', String(n)), h('span', 't', l.text));
+      if (l.qty > 1) li.append(h('span', 'q', `× ${l.qty}`));
+      ol.append(li);
+      const pts = studio.points((q) => l.parts.includes(q), 2);
+      if (!pts.length) continue;
+      let x = 0, y = 0;
+      for (let i = 0; i < pts.length; i += 3) {
+        const [px, py] = studio.project(shot, p.w, p.h, [pts[i]!, pts[i + 1]!, pts[i + 2]!]);
+        x += px; y += py;
+      }
+      x /= pts.length / 3; y /= pts.length / 3;
+      for (let k = 0; k < 8 && marks.some((m) => Math.hypot(m[0] - x, m[1] - y) < 22); k++) y += 22;
+      marks.push([x, y]);
+      const mk = h('span', 'kitnum', String(n));
+      Object.assign(mk.style, { left: `${x}px`, top: `${y}px` });
+      p.labels.append(mk);
     }
-    const lab = h('div', 'kitlabel');
-    lab.append(h('b', '', l.text));
-    if (l.qty > 1) lab.append(document.createTextNode(` × ${l.qty}`));
-    Object.assign(lab.style, { left: `${(sx0 + sx1) / 2}px`, top: `${sy1 + 6}px` });
-    p.labels.append(lab);
-    const r = lab.getBoundingClientRect();
-    if (placed.some((q) => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) {
-      lab.remove();
-      dropped++;
-    } else {
-      placed.push(r);
-    }
+    sec.append(ol);
+    key.append(sec);
   }
-  return dropped;
+  root.append(key);
+  // set smaller until the key fits its column
+  for (let fs = 14; fs >= 10 && key.scrollHeight > key.clientHeight + 1; fs -= 0.5) key.style.fontSize = `${fs}px`;
 }
 
 export function plateTheme(raw: string | null): ThemeName {

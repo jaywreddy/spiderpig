@@ -40,7 +40,7 @@ function materials(): Record<ForkMaterial, THREE.Material | [THREE.Material, THR
   return {
     birch: ply(lin(1, 1, 1), lin(1, 1, 1), 0.6),
     // a dark walnut stain on the same birch: the figure still shows through
-    walnut: ply(lin(0.105, 0.062, 0.042), lin(0.13, 0.078, 0.052), 0.48),
+    walnut: ply(lin(0.15, 0.072, 0.036), lin(0.17, 0.088, 0.046), 0.46),
     edge: ply(lin(0.93, 0.88, 0.8), lin(0.93, 0.88, 0.8), 0.62),
     bronze: std(0xb38b52, 0.34, 1, 1.1),
     steel: std(0xcfd2d6, 0.27, 1, 1.25),
