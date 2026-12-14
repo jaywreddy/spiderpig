@@ -17,6 +17,7 @@ from pathlib import Path
 
 from spiderpig import fork_onetool as base
 from spiderpig import fork_thin as thin
+from spiderpig.fork_merged_identity import geometry
 
 OUT = Path("build/fork/merged")
 DOCS = Path(__file__).resolve().parents[1] / "docs/agentlib/pourer/forms/merged"
@@ -99,11 +100,12 @@ def screen(rows: list[thin.Check]) -> list[str]:
 
 def drawings(v, folder: Path) -> None:
     """DXF CUT and named face pockets share a datum. One file per distinct profile."""
+    tag = geometry(v)
     folder.mkdir(exist_ok=True, parents=True)
     with (folder / "parts.csv").open("w", newline="") as fh:
         writer = csv.writer(fh, lineterminator="\n")
         writer.writerow(["file", "part", "qty", "bbox_w_mm", "bbox_h_mm", "area_cm2",
-                         "cut_length_cm", "holes", "pockets", "upstate_law_usd_each"])
+                         "cut_length_cm", "holes", "pockets", "upstate_law_usd_each", "geometry"])
         for p in v.profiles:
             path = folder / f"{p.key}.dxf"
             pockets = v.pockets.get(p.key, [])
@@ -113,7 +115,7 @@ def drawings(v, folder: Path) -> None:
                              round(p.poly.area / 100, 2), round(p.poly.length / 10, 2),
                              len(p.poly.interiors),
                              " | ".join(f"{q.label} {q.depth:g} mm ({q.face})" for q in pockets),
-                             round(thin.upstate_piece(thin.rot_min(p.poly)), 2)])
+                             round(thin.upstate_piece(thin.rot_min(p.poly)), 2), tag])
 
 
 def write(folder: Path) -> dict:
@@ -144,7 +146,8 @@ def write(folder: Path) -> dict:
     faults.extend(design.faults(v))
     hardware = DOCS / "hardware.csv"
     shutil.copyfile(hardware, folder / hardware.name)
-    audit = [asdict(c) | {"sf": float(c.sf)} for c in rows]
+    tag = geometry(v)
+    audit = [asdict(c) | {"geometry": tag, "sf": float(c.sf)} for c in rows]
     # A missing wall or an unsolvable reaction is an infinite demand. Preserve
     # the diagnosis on HOLD without emitting invalid JSON or losing the DXFs.
     for row in audit:
@@ -154,7 +157,8 @@ def write(folder: Path) -> dict:
     (folder / "checks.json").write_text(json.dumps(audit, default=float, allow_nan=False, indent=2))
     with (folder / "checks.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=["case", "part", "check", "demand", "allow",
-                                                "sf", "rating", "source", "provisional", "note"],
+                                                "sf", "rating", "source", "provisional", "note",
+                                                "geometry"],
                                 lineterminator="\n")
         writer.writeheader()
         writer.writerows(audit)
@@ -162,6 +166,7 @@ def write(folder: Path) -> dict:
     faults.extend(nest.faults(v))
     layout = nest.write(v, folder)
     summary = {
+        "geometry": tag,
         "gate": "HOLD" if faults else "SCREEN PASS",
         "qualification": "Study only. Physical proof and a firm quote remain outstanding.",
         "faults": list(dict.fromkeys(faults)),

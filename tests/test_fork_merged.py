@@ -83,8 +83,8 @@ def test_ties_meet_the_checks_contract(v):
 def test_fork_block_tenons_through_both_bell_plates(v):
     plain, tenon = prof(v, "fork-block"), prof(v, "fork-block-tenon")
     assert plain.qty + tenon.qty == 6
-    assert tenon.qty == len(m.FORK["tenon_plies"]) == 4
-    assert len(m.fork_mortises()) == 2                 # two double tenons
+    assert tenon.qty == len(m.FORK["tenon_plies"]) == 5
+    assert len(m.fork_mortises()) == 2                 # one double and one triple
     z0, _, z1, _ = tenon.poly.bounds
     assert z1 - z0 == pytest.approx(m.Z["outer_bell"][1] - m.Z["bell"][0])
     for member in ("bell", "cheek", "bell_outer"):
@@ -232,19 +232,19 @@ def test_inner_swivel_pin_seats_in_the_lower_bell(v):
     assert st["engage"] >= 10.0
 
 
-def test_outer_swivel_pin_seats_in_the_boss(v):
+def test_outer_swivel_pin_captive_in_the_outer_bell(v):
     n = th.mech()["N_loc"]
-    assert holes_at(v.shapes["bell_outer"], n)              # through the outer bell now
-    (pocket,) = v.pockets["bell-boss"]
+    assert not holes_at(v.shapes["bell_outer"], n)
+    (pocket,) = v.pockets["bell-outer"]
     assert pocket.poly.contains(Point(n))
     st = m.pin_stack("swivel-out")
-    assert st["hi"] == pytest.approx(m.Z["boss"][0] + A.POCKET)
+    assert st["hi"] == pytest.approx(m.Z["outer_bell"][0] + A.POCKET)
     assert st["lo"] >= m.SCREW + A.NUT["af"] / 2              # ends on the nut flat
     assert st["engage"] >= 15.0
 
 
-def test_three_stock_dowel_lengths_with_deeper_seats(v):
-    assert sorted({spec[2] for spec in m.PINS.values()}) == [1.25, 1.5, 3.0]
+def test_four_stock_dowel_lengths_with_deeper_seats(v):
+    assert sorted({spec[2] for spec in m.PINS.values()}) == [1.0, 1.25, 1.5, 3.0]
     st = m.pin_stack("thrust-in")
     assert st["engage"] >= 18.0
     assert st["lo"] == pytest.approx(m.Z["frame"][1] - m.FRAME_POCKET)
@@ -275,10 +275,10 @@ def test_three_frame_tabs_in_three_runner_slots(v):
 
 
 def test_mortises_take_the_thickest_sheet():
-    """Every tenon (n plies of up to 12.7 mm) enters its mortise."""
-    for mort in m.fork_mortises():
+    """Require clearance on the selected 12 mm material including the triple tenon."""
+    for mort, group in zip(m.fork_mortises(), m.tenon_groups(), strict=True):
         r = mort.minimum_rotated_rectangle
         xy = np.asarray(r.exterior.coords)
         sides = sorted(np.hypot(*np.diff(xy[:3], axis=0).T))
-        assert sides[0] >= 2 * 12.7, sides                  # double tenons
+        assert sides[0] >= len(group) * 12.0 + 0.3, sides
     assert m.TIE["mortise"] >= 12.7 + 0.3

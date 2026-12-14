@@ -39,7 +39,7 @@ def properties(p):
 
 
 def measure(scene):
-    """At setup step 2, on each runner alone. Then assembled, empty and unrestrained."""
+    """At setup step 4, on each runner alone. Then assembled, empty and unrestrained."""
     indices = {s["name"]: i for i, s in enumerate(scene["steps"])}
     components = []
     for p in scene["parts"]:
@@ -51,7 +51,7 @@ def measure(scene):
 
     def pose(which):
         separate = which in {"plain", "drive"}
-        idx = indices["step2" if separate else which]
+        idx = indices["step4" if separate else which]
         mass, moment, contacts = 0., np.zeros(3), []
         for p, kg, c, xyz in components:
             if separate and p["group"] not in (("plain",) if which == "plain"

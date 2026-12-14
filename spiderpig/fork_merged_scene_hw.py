@@ -489,7 +489,8 @@ def column(shop, mod, v):
     for r in recs:
         (x, y), (z0, z1) = r["at"], r["z"]
         nominal = float(r.get("len_in", 7.0)) * INCH
-        length = float(r.get("min_length_mm", nominal))
+        z1 -= r["recess"]
+        length = nominal
         key = "carriage7" if abs(nominal - 7 * INCH) < 1e-6 else ITEMS["carriage"]
         od, bore, head_shim = r["head_washer"]
         fender, nut = r["nut_washer_t"], r["nut_height"]
@@ -552,6 +553,8 @@ def drive(shop, mod, wheel=None):
                   "swivel window, traveller", role="drive")
     if wheel is not None:
         merged_drive(shop, wheel[0])
+        shop.take("lock", "Rod end nut", "screw", lock_shape(),
+                  along("x", (199.6 - LOCK["h"], 0, 0)), "flush at rod end", role="drive")
     else:
         a_drive(shop, blocks)
     for x in (-404.0, -393.0, -102.0, -91.0):

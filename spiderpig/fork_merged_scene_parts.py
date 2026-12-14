@@ -14,6 +14,7 @@ import csv
 import importlib
 import math
 from dataclasses import dataclass, field
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -139,22 +140,21 @@ def proper(poly, m):
 def plate(sid, name, key, group, body, poly, lo, hi, axis="z", pre=None, pockets=(),
           material="birch", role="frame", label=None):
     """One wood piece: the outline, its pockets cut `depth` from the named face ("lo" or
-    "hi" of the extrusion). One depth per face."""
+    "hi" of the extrusion). Split the extrusion at each pocket floor."""
     m = AXES[axis]
     mirror = np.linalg.det(m) < 0
     poly, m = proper(poly, m)
-    cuts: dict[str, list] = {"lo": [], "hi": []}
-    depth = {"lo": 0.0, "hi": 0.0}
+    cuts = []
+    levels = {lo, hi}
     for side, d, region in pockets:
-        cuts[side].append(scale(region, 1, -1, origin=(0, 0)) if mirror else region)
-        depth[side] = max(depth[side], d)
+        a, b = (lo, lo + d) if side == "lo" else (hi - d, hi)
+        levels.update((a, b))
+        cuts.append((a, b, scale(region, 1, -1, origin=(0, 0)) if mirror else region))
     prisms = []
-    a, b = lo + depth["lo"], hi - depth["hi"]
-    if cuts["lo"]:
-        prisms.append(Prism(poly.difference(unary_union(cuts["lo"])), lo, a))
-    prisms.append(Prism(poly, a, b))
-    if cuts["hi"]:
-        prisms.append(Prism(poly.difference(unary_union(cuts["hi"])), b, hi))
+    for a, b in pairwise(sorted(levels)):
+        active = [poly_ for start, end, poly_ in cuts if start <= a and b <= end]
+        section = poly.difference(unary_union(active)) if active else poly
+        prisms.append(Prism(section, a, b))
     place = mat4(m)
     if pre is not None:
         place = pre @ place

@@ -104,7 +104,7 @@ def test_stability_uses_the_actual_contact_polygon_and_excludes_loose_items():
     pad = model.parts[0]
     kg, centre, _ = balance.properties(dict(pad, kind="wood"))
     assert kg == pytest.approx(0.3264)
-    steps = [{"name": name} for name in ("step2", "step11", "rest", "pour")]
+    steps = [{"name": name} for name in ("step4", "step11", "rest", "pour")]
 
     def part(group, z, y):
         pose = [0, y, z, 0, 0, 0, 1, 1]
@@ -137,3 +137,31 @@ def test_bridge_slide_clearance_is_checked_through_the_full_closing_travel():
     part.poly = part.poly.union(box(bridge.X + 10, bridge.OPEN - 6,
                                     bridge.X + 16, bridge.OPEN + 6))
     assert any("blocks insertion" in e for e in bridge.faults(v))
+
+
+def test_revision_covers_nested_depths_and_quantity():
+    from types import SimpleNamespace
+
+    from shapely import box
+
+    from spiderpig.fork_merged_identity import geometry
+
+    p = SimpleNamespace(key="shoe", qty=1, poly=box(0, 0, 80, 60))
+    q = SimpleNamespace(face="outer", depth=3, poly=box(20, 20, 50, 50))
+    v = SimpleNamespace(profiles=[p], pockets={"shoe": [q]})
+    original = geometry(v)
+    q.depth = 6
+    recut = geometry(v)
+    p.qty = 2
+    assert len({original, recut, geometry(v)}) == 3
+
+
+def test_published_stills_and_sheet_keys_match_the_cut_list():
+    import csv
+
+    from spiderpig.fork_merged_identity import publication_errors
+
+    with (export.DOCS / "parts.csv").open() as f:
+        tag = next(csv.DictReader(f))["geometry"]
+    assert not publication_errors(export.DOCS, tag)
+    assert len(publication_errors(export.DOCS, "stale")) == 25

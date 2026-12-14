@@ -348,7 +348,8 @@ def installed():
                 "the wheel nut, three under the pawl head"},
         {"item": "1/2 in nylon washer", "qty": 2, "use": "one per collar under the nut"},
         {"item": "1/2-13 hex nut", "qty": 4, "use": "the two collar jam pairs"},
-        {"item": "1/2-13 nylon lock nut", "qty": 2, "use": "wheel keeper, pawl spring seat"},
+        {"item": "1/2-13 nylon lock nut", "qty": 3,
+         "use": "wheel keeper, pawl spring seat and rod tip"},
         {"item": "1/2-13 x 2 in hex bolt, zinc", "qty": 1, "use": "pawl"},
         {"item": "Compression spring, ID >= 13.2 mm, free 16-22 mm, solid <= 5 mm",
          "qty": 1, "use": "pawl"},
@@ -363,7 +364,7 @@ def hardware():
     return [
         {"item": "1/2 in SAE flat washer", "qty": 2 + SPACERS + 1 + PAWL["washers"],
          "sku": "existing"},
-        {"item": "1/2-13 nylon lock nut", "qty": 2, "sku": "existing"},
+        {"item": "1/2-13 nylon lock nut", "qty": 3, "sku": "existing"},
         {"item": "1/2-13 x 2 in hex bolt, zinc", "qty": 1, "sku": "new"},
         {"item": "Compression spring, ID >= 13.2 mm, free 16-22 mm, solid <= 5 mm",
          "qty": 1, "sku": "existing assortment (the only spring now)"},
@@ -616,8 +617,8 @@ def holds():
         "washers for 44.45 mm projection from the outer ear face. Reject threaded contact. "
         "Return spring chosen from the assortment by fit; bench the dead-man drop at every "
         "swivel angle and 8 N m against the engaged pawl.",
-        "Rod end: the uncut 24 in rod runs ~110 mm past the wheel nut (A's length); cut it or "
-        "cap it (manager).",
+        "Rod end: the uncut 24 in rod runs ~110 mm past the wheel nut with an end nut. "
+        "Check for snag and pinch hazards.",
     ]
 
 

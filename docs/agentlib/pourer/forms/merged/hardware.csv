@@ -1,7 +1,7 @@
 item,pieces_used,buy_units,usd_per_buy_unit,usd_extended,vendor,product,source,evidence,application,category
 1/2-13 x 24 in threaded rod,1,1,6.47,6.47,Home Depot (pickup),23043,https://www.homedepot.com/p/Everbilt-1-2-in-x-2-ft-Zinc-Plated-Steel-Coarse-Threaded-Rod-23043/332733658,basket,"Full length, no trimming",installed
 1/2-13 zinc hex nut,10,10,0.25,2.50,Bolt Depot,2652,https://boltdepot.com/Product-Details?product=2652,catalog,Two travellers plus four stop and thrust pairs,installed
-1/2-13 zinc nylon lock nut,7,7,0.31,2.17,Bolt Depot,2627,https://boltdepot.com/Product-Details?product=2627,catalog,"Lip pair, X, K, O2, wheel and pawl",installed
+1/2-13 zinc nylon lock nut,8,8,0.31,2.48,Bolt Depot,2627,https://boltdepot.com/Product-Details?product=2627,catalog,"Lip pair, X, K, O2, wheel, pawl and rod end",installed
 1/2-13 x 4-1/2 in Grade 8 hex bolt,4,4,2.22,8.88,Bolt Depot,651,https://boltdepot.com/Product-Details?product=651,catalog,"Both lips, X and K",installed
 1/2-13 x 9 in Grade 8 hex bolt,1,1,7.59,7.59,Bolt Depot,28658,https://boltdepot.com/Product-Details?product=28658,catalog,O2 full grip through the added doubler. Gauge 185.6 mm minimum smooth body and 12.50 mm minimum diameter,installed
 "1/2-13 x 2 in hex bolt, zinc",1,1,0.75,0.75,Bolt Depot,246,https://boltdepot.com/Product-Details?product=246,catalog,"Hold pawl, select plain grip and three washers for 44.45 mm projection",installed
@@ -13,7 +13,7 @@ item,pieces_used,buy_units,usd_per_buy_unit,usd_extended,vendor,product,source,e
 1/4-20 x 2 in zinc spade thumb screw,6,6,0.22,1.32,Bolt Depot,23996,https://boltdepot.com/Product-Details?product=23996,catalog,Six seat locks,installed
 1/4-20 zinc square nut,6,6,0.07,0.42,Bolt Depot,7310,https://boltdepot.com/Product-Details?product=7310,catalog,Captive seat T slots,installed
 1/4-20 x 1-1/2 in zinc carriage bolt,5,5,0.14,0.70,Bolt Depot,2752,https://boltdepot.com/Product-Details?product=2752,catalog,Four square-neck clamps and spinner,installed
-1/4-20 x 7 in zinc carriage bolt,2,2,0.47,0.94,Bolt Depot,2766,https://boltdepot.com/Product-Details?product=2766,catalog,Select at least 179.8 mm under head through each side of the thrust column,installed
+1/4-20 x 7 in zinc carriage bolt,2,2,0.47,0.94,Bolt Depot,2766,https://boltdepot.com/Product-Details?product=2766,catalog,Select at least 176.8 mm under head through each side of the thrust column,installed
 1/4-20 x 1-1/2 in zinc elevator bolt,4,4,0.27,1.08,Bolt Depot,14848,https://boltdepot.com/Product-Details?product=14848,catalog,Bridge locks. Square neck in runner slot,installed
 1/4-20 zinc wing nut,4,4,0.09,0.36,Bolt Depot,2689,https://boltdepot.com/Product-Details?product=2689,catalog,Four captive bridge locks,installed
 1/4 x 1 in fender washer,12,12,0.12,1.44,Bolt Depot,2965,https://boltdepot.com/Product-Details?product=2965,catalog,"Six seat locks, four bridges and two column keepers",installed
@@ -29,6 +29,7 @@ Abrasive sheets assortment 36 ct,4,1,1.50,1.50,Dollar Tree,25336680,https://same
 8 in funnel,1,1,11.15,11.15,Walmart (ships free),BE490,https://www.walmart.com/ip/Eagle-Brewing-BE490-Funnel-8-Diameter/146280510,basket,Check rim margin,installed
 Clasp-free elastic rings 30 ct,1,1,1.25,1.25,Dollar Tree,63788914,https://sameday.dollartree.com/store/dollar-tree/products/63788914-elastics-30-clasp-free,catalog,"Trial drip band, check fit and wicking",supplies
 1/2 in steel dowel pin x 1-1/4 in,1,1,1.33,1.33,WDS,662-11114,https://www.wdscomponents.com/en-us/1-2-inch-x-11-4-inch-steel-precision-dowel-pin,catalog,Inner swivel through cheek into 7 mm blind pocket,installed
-1/2 in steel dowel pin x 1-1/2 in,2,2,1.59,3.18,WDS,662-11112,https://www.wdscomponents.com/en-us/dowel-pin-inch,catalog,Outer swivel and outer thrust journal with keeper,installed
+1/2 in steel dowel pin x 1 in,1,1,1.13,1.13,WDS,662-111,https://www.wdscomponents.com/en-us/1-2-inch-x-1-inch-steel-precision-dowel-pin,catalog,Outer swivel blind seat,installed
+1/2 in steel dowel pin x 1-1/2 in,1,1,1.59,1.59,WDS,662-11112,https://www.wdscomponents.com/en-us/dowel-pin-inch,catalog,Outer thrust journal with keeper,installed
 1/2 in steel dowel pin x 3 in,1,1,3.16,3.16,WDS,662-113,https://www.wdscomponents.com/en-us/dowel-pin-inch,catalog,Inner thrust through four mounts into frame pocket,installed
 Shipping reserve,0,1,25.00,25.00,Online orders,,,allowance,"Fasteners, pins and spacers, unquoted",freight

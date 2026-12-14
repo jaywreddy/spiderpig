@@ -49,6 +49,8 @@ from shapely.affinity import rotate, translate
 from shapely.geometry.polygon import orient
 from shapely.ops import polylabel
 
+from spiderpig.fork_merged_identity import geometry
+
 PANEL = (1219.2, 609.6)          # 48 x 24 in, x along the 48 in (the face grain)
 PANELS = 2
 BIT = 6.35                       # 1/4 in
@@ -658,7 +660,7 @@ def area_bound(v, trim, gap):
 def stats(v, n=None):
     n = n or nest(v, OUT)
     trim, gap = margins(n)
-    out = {"area_bound": area_bound(v, n.trim, n.gap),
+    out = {"geometry": geometry(v), "area_bound": area_bound(v, n.trim, n.gap),
            "panel_mm": list(PANEL), "bit_in": 0.25, "rule_trim_mm": n.trim,
            "rule_gap_mm": n.gap, "trim_mm": round(trim, 2), "gap_mm": round(gap, 2),
            "pieces": len(n.places) + len(n.unplaced), "unplaced": len(n.unplaced),
@@ -741,6 +743,8 @@ def panel_svg(v, n, k, st):
         f'stroke="{CUT}" stroke-width="0.5" stroke-opacity="0.55"/></pattern></defs>',
         f'<rect x="{-pad}" y="{-top}" width="{w + 2 * pad:.1f}" height="{h + top + pad:.1f}" '
         'fill="#fdfaf4"/>',
+        f'<text x="{w}" y="{-top + 26}" font-size="12" fill="{INK}" text-anchor="end">'
+        f'Fork {geometry(v)}</text>',
         f'<text x="0" y="{-top + 26}" font-size="20" font-weight="700" fill="{INK}">'
         f'Fork merged, panel {k} of {PANELS}: {ps["pieces"]} pieces</text>',
         f'<text x="0" y="{-top + 48}" font-size="12.5" fill="#5b5146">'
@@ -785,7 +789,7 @@ def panel_svg(v, n, k, st):
 
 CSV_FIELDS = ["panel", "number", "copy", "key", "part", "seq", "mode", "turn_deg", "dx_mm",
               "dy_mm", "x0_mm", "y0_mm", "x1_mm", "y1_mm", "area_cm2", "cut_m",
-              "holes", "pockets", "grain_locked", "rule_trim_mm", "rule_gap_mm", "sha"]
+              "holes", "pockets", "grain_locked", "rule_trim_mm", "rule_gap_mm", "sha", "geometry"]
 
 
 def csv_rows(v, n):
@@ -810,6 +814,9 @@ def csv_rows(v, n):
               "part": pc.part, "seq": "", "mode": n.mode, "grain_locked": pc.locked,
               "rule_trim_mm": n.trim, "rule_gap_mm": n.gap, "sha": digests[pc.key]}
              for pc in n.unplaced]
+    tag = geometry(v)
+    for row in rows:
+        row["geometry"] = tag
     return rows
 
 
@@ -939,6 +946,8 @@ def render(v, n, st, path, dpi=230, dark=False):
         """The artist's right edge in drawing units, measured without a full draw."""
         return artist.get_window_extent(renderer).transformed(ax.transData.inverted()).x1
 
+    tag = geometry(v)
+    text(W - m, m + 34, f"Fork {tag}", 15, ha="right", color=t["muted"], va="baseline")
     total = len(n.places) + len(n.unplaced)
     if n.unplaced:
         warning = "#ffb497" if dark else t["cut"]
@@ -1039,7 +1048,9 @@ def render(v, n, st, path, dpi=230, dark=False):
     fig.savefig(png, dpi=dpi, facecolor=t["paper"])
     plt.close(fig)
     with Image.open(png) as im:
-        im.convert("RGB").save(path, "WEBP", lossless=True, method=6)
+        exif = Image.Exif()
+        exif[270] = f"Fork {geometry(v)}"
+        im.convert("RGB").save(path, "WEBP", lossless=True, method=6, exif=exif)
     png.unlink()
     return path
 

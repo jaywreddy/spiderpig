@@ -1,0 +1,49 @@
+"""Stable join key for the offline scene, cutting files and published images."""
+
+from __future__ import annotations
+
+import csv
+import hashlib
+from pathlib import Path
+
+import shapely
+
+BASKET = Path(__file__).resolve().parents[1] / "docs/agentlib/pourer/forms/merged/hardware.csv"
+
+
+def geometry(v):
+    """Identify all through cuts, pocket faces and floors, copies and hardware counts."""
+    digest = hashlib.sha256()
+    for p in v.profiles:
+        digest.update(f"{p.key}:{p.qty}:".encode())
+        digest.update(shapely.to_wkb(shapely.normalize(p.poly), byte_order=1))
+        for q in getattr(v, "pockets", {}).get(p.key, []):
+            digest.update(f"{q.face}:{q.depth}:".encode())
+            digest.update(shapely.to_wkb(shapely.normalize(q.poly), byte_order=1))
+    with BASKET.open() as f:
+        for item in csv.DictReader(f):
+            if item["category"] == "installed":
+                digest.update(f"{item['item']}:{item['pieces_used']}".encode())
+    return digest.hexdigest()[:12]
+
+
+def publication_errors(folder: Path, tag: str):
+    """Read back the identifiers, including WebP metadata independent of the footer."""
+    from PIL import Image
+
+    from spiderpig.fork_merged_render import PLATES, THEMES, name
+
+    bad = []
+    for file in ("parts", "nest", "overflow", "checks"):
+        with (folder / f"{file}.csv").open() as fh:
+            if {r.get("geometry") for r in csv.DictReader(fh)} != {tag}:
+                bad.append(f"{file}.csv")
+    bad.extend(f"{file}.svg" for file in ("panel_24x48_1", "panel_24x48_2", "overflow")
+               if f"Fork {tag}" not in (folder / f"{file}.svg").read_text())
+    for view in (*PLATES, "panels"):
+        for theme in THEMES:
+            file = name(view, theme) + ".webp"
+            with Image.open(folder / file) as im:
+                if im.getexif().get(270) != f"Fork {tag}":
+                    bad.append(file)
+    return [f"Geometry ID mismatch in {file}" for file in bad]

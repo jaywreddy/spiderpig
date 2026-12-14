@@ -21,7 +21,8 @@ from scipy.spatial.transform import Rotation
 from shapely import Polygon, union_all
 
 from spiderpig import fork_merged_balance as balance
-from spiderpig.fork_merged_export import OUT
+from spiderpig.fork_merged_export import DOCS, OUT
+from spiderpig.fork_merged_identity import publication_errors
 
 SCENE = Path("viewer/public/fork.json")
 STEPS = ("hero", "rest", "pour", "drive", "kit", "packed", *(f"step{i}" for i in range(1, 12)))
@@ -81,6 +82,9 @@ def audit(folder: Path, scene: dict) -> dict:
     errors = []
     if scene["source"]["module"] != "spiderpig.fork_merged" or scene["source"]["provisional"]:
         errors.append("The viewer did not load the final merged geometry")
+    tag = scene["source"].get("geometry")
+    if not tag:
+        errors.append("No geometry ID in the offline scene")
     steps = [step["name"] for step in scene["steps"]]
     if set(steps) != set(STEPS) or len(steps) != len(STEPS):
         raise ValueError(f"Expected all 17 Fork views, got {steps}")
@@ -88,6 +92,10 @@ def audit(folder: Path, scene: dict) -> dict:
     parts = scene["parts"]
     with (folder / "parts/parts.csv").open() as f:
         rows = list(csv.DictReader(f))
+    if {r["geometry"] for r in rows} != {tag}:
+        errors.append("Scene and parts list have different geometry IDs")
+    if {p.name for p in (folder / "parts").glob("*.dxf")} != {r["file"] for r in rows}:
+        errors.append("DXF directory and cutting list disagree")
     with (folder / "hardware.csv").open() as f:
         hardware = {p["item"]: int(p["pieces_used"]) for p in csv.DictReader(f)
                     if p["category"] == "installed"}
@@ -117,7 +125,7 @@ def audit(folder: Path, scene: dict) -> dict:
         errors.append(f"Bundle exceeds 150 L at {math.prod(packed) / 1e6:.2f} L")
     stability = balance.measure(scene)
     errors.extend(balance.faults(stability))
-    return {"faults": errors, "wood_count": sum(wood.values()),
+    return {"geometry": tag, "faults": errors, "wood_count": sum(wood.values()),
             "hardware_count": sum(hardware.values()), "packed_xyz_mm": packed,
             "balance": stability,
             "packed_litres": round(math.prod(packed) / 1e6, 3),
@@ -128,8 +136,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--folder", type=Path, default=OUT)
     parser.add_argument("--scene", type=Path, default=SCENE)
+    parser.add_argument("--published", action="store_true",
+                        help="Require the same geometry ID on the plates, panels and CSVs")
     args = parser.parse_args(argv)
     result = audit(args.folder, json.loads(args.scene.read_text()))
+    if args.published:
+        result["faults"].extend(publication_errors(DOCS, result["geometry"]))
     (args.folder / "parity.json").write_text(json.dumps(result, indent=2))
     print(json.dumps({k: v for k, v in result.items() if k != "volume_error_pct"}, indent=2))
     return int(bool(result["faults"]))

@@ -1361,7 +1361,8 @@ def rules(v, d):
     out.append(("ties tenoned and shouldered both ends", tenoned, True, tenoned))
     for j, bolt in enumerate(d.get("column_bolts", []), 1):
         lo, hi = bolt["z"]
-        stack = hi - lo + bolt["head_washer"][2] + bolt["nut_washer_t"] + bolt["nut_height"]
+        stack = (hi - lo - bolt["recess"] + bolt["head_washer"][2]
+                 + bolt["nut_washer_t"] + bolt["nut_height"])
         past = bolt["min_length_mm"] - stack
         out.append((f"column bolt {j} projection beyond lock nut (mm)", round(past, 3),
                     25.4 / 20, past >= 25.4 / 20))

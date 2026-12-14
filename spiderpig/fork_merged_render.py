@@ -44,7 +44,7 @@ def name(plate: str, theme: str) -> str:
 
 def shoot(page, html: Path, plate: str, theme: str, samples: int, timeout_s: float,
           view_dir: str = ""):
-    """One plate: the screenshot's PNG bytes and whether the plate says it is provisional."""
+    """Return the image, provisional flag and the identifier of its embedded geometry."""
     errors: list[str] = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -59,18 +59,27 @@ def shoot(page, html: Path, plate: str, theme: str, samples: int, timeout_s: flo
         status = page.evaluate("() => document.getElementById('status')?.textContent || ''")
         raise RuntimeError(f"{plate} ({theme}): {state}; {status}; {errors}")
     provisional = page.locator(".plate-foot .prov").count() > 0
+    tag = page.evaluate("""() => {
+        const tag = JSON.parse(document.getElementById('fork-data').textContent).source.geometry;
+        if (!tag) throw new Error('Missing geometry revision in offline scene');
+        const label = document.querySelector('.plate-foot > :last-child');
+        label.textContent = 'Fork ' + tag + '   ·   ' + label.textContent;
+        return tag;
+    }""")
     png = page.locator(".plate").screenshot(type="png", animations="disabled")
-    return png, provisional
+    return png, provisional, tag
 
 
 def save(png: bytes, out: Path, thumbs: Path | None, stem: str,
-         quality: int) -> tuple[Path, tuple[int, int]]:
+         quality: int, tag: str = "") -> tuple[Path, tuple[int, int]]:
     from PIL import Image
 
     im = Image.open(BytesIO(png)).convert("RGB")
     out.mkdir(parents=True, exist_ok=True)
     path = out / f"{stem}.webp"
-    im.save(path, "WEBP", quality=quality, method=6)
+    exif = Image.Exif()
+    exif[270] = f"Fork {tag}"
+    im.save(path, "WEBP", quality=quality, method=6, exif=exif)
     if thumbs is not None:
         thumbs.mkdir(parents=True, exist_ok=True)
         t = im.copy()
@@ -120,13 +129,14 @@ def main(argv: list[str] | None = None) -> int:
                     t0 = time.monotonic()
                     stem = name(plate, theme)
                     png = prov = None
+                    tag = ""
                     for attempt in (1, 2):   # one retry: a GPU stall on a busy VM is transient
                         ctx = browser.new_context(viewport=VIEWPORT, device_scale_factor=args.scale,
                                                   reduced_motion="reduce", offline=True,
                                                   color_scheme=theme)
                         try:
-                            png, prov = shoot(ctx.new_page(), html, plate, theme, args.samples,
-                                              args.timeout, args.dir)
+                            png, prov, tag = shoot(ctx.new_page(), html, plate, theme,
+                                                   args.samples, args.timeout, args.dir)
                         except Exception as e:  # noqa: BLE001 - report every plate, then fail
                             print(f"{'FAIL' if attempt == 2 else 'retry'} {stem}: {e}", flush=True)
                         finally:
@@ -136,7 +146,7 @@ def main(argv: list[str] | None = None) -> int:
                     if png is None:
                         failed.append(stem)
                         continue
-                    path, size = save(png, args.out, thumbs, stem, args.quality)
+                    path, size = save(png, args.out, thumbs, stem, args.quality, tag)
                     if prov:
                         provisional.append(stem)
                     print(f"{path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}  "
