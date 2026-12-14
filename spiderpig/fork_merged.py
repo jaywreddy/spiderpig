@@ -290,15 +290,20 @@ def grow_frame(frame):
                                                         + column_bolt_holes())))
 
 
+O2_CLEAR = 16.0     # the post inner ply's O2 hole: clearance, so the O2 pin bears 182-206
+
+
 def post_inner(dbl):
     """Third post ply (z 170-182), the lip down past O2: the doubler's outline from 40 mm
-    below O2 up, bored on both axles so it is held by bearing, not by its glue line (it
-    replaces A's lip ring)."""
+    below O2 up, bored at the lip (bearing) and cleared at O2 (the O2 pin bears only in the
+    doubler and frame, nearer the bell: less bending); it replaces A's lip ring."""
     o2 = th.mech()["O2"]
     body = Polygon(dbl.exterior).intersection(box(-1e4, o2[1] - 40.0, 1e4, 1e4))
     body = th._one(body.buffer(-6).buffer(6))
-    return f.orient_polygons(Polygon(body.exterior, [
-        r for r in dbl.interiors if Polygon(body.exterior).contains(Polygon(r))]))
+    out = Polygon(body.exterior, [r for r in dbl.interiors
+                                  if Polygon(body.exterior).contains(Polygon(r))
+                                  and Polygon(r).distance(Point(o2)) > 1.0])
+    return f.orient_polygons(f.holes(out, tuple(o2), r=O2_CLEAR / 2))
 
 
 def doubler(frame):
@@ -324,8 +329,10 @@ def doubler(frame):
 # ---- drive blocks, pins, keeper ----------------------------------------------------------
 
 # A's pins with deeper seats: the outer thrust pin through the 24 mm cap + plate journal to
-# the keeper (the shoe's inner face, z 350); the inner thrust pin 2-3/4 in (18.9 mm in the
-# block). Hardened stock 1/2 in dowel pins, three lengths: 1-1/4, 1-1/2, 2-3/4 in.
+# the keeper (the shoe's inner face, z 350); the inner thrust pin 3 in from a 6.35 mm blind
+# pocket in the frame (18.9 mm in the block). Hardened stock 1/2 in dowel pins (WDS), three
+# lengths: 1-1/4, 1-1/2 (two), 3 in.
+FRAME_POCKET = 6.35
 # The inner swivel pin runs through the cheek into a 7 mm blind pocket in the lower bell
 # (19 mm seat, the cheek's bond no longer the only path); 1-1/4 in, as 1-1/2 in would leave a
 # 3 mm wall between its channel stop and the nut window.
@@ -337,8 +344,9 @@ PINS: dict[str, tuple[str, str, float, float, str]] = dict(
                "swivel-out": ("swivel", "out", 1.5, Z["boss"][0] + A.POCKET,
                               "7 mm blind pocket in the outer bell boss, through the outer "
                               "bell (on the nut flat inside)"),
-               "thrust-in": ("thrust", "in", 2.75, Z["frame"][1],
-                             "frame face (solid at A), through the four mount bores")})
+               "thrust-in": ("thrust", "in", 3.0, Z["frame"][1] - FRAME_POCKET,
+                             "6.35 mm blind pocket in the frame at A, through the four "
+                             "mount bores")})
 # The outer swivel pin's seat: a boss glued on the outer bell round N, bored by the pin.
 BOSS_R = 20.0
 BELL_POCKET_FACE = "outer +z (toward the swivel)"
@@ -568,6 +576,9 @@ def structure(v):
     _set(v, "drive-plate", "Outer drive plate: O2 and A bores (24 mm outer thrust journal "
          "with the cap), column, tie mortises, column bolts", drive_plate(), 1)
     v.pockets["drive-plate"] = []
+    v.pockets["frame-b"] = [A.Pocket(f.disc(tuple(g["A"]), A.CHANNEL["pin"] / 2),
+                                     FRAME_POCKET, "outer +z (toward the mounts)",
+                                     "inner thrust pin, blind")]
     n_loc = tuple(g["N_loc"])
     v.pockets["bell"] = [A.Pocket(f.disc(n_loc, A.CHANNEL["pin"] / 2), A.POCKET,
                                   BELL_POCKET_FACE, "inner swivel pin, blind")]
@@ -635,7 +646,8 @@ def checks_dims(v):
         edge = SCREW + (b["z"][0] if side == "in" else b["z"][1])
         lever = {"swivel-in": (stop_z, Z["cheek"][1]),
                  "swivel-out": (Z["outer_bell"][0], stop_z),
-                 "thrust-in": Z["mount"], "thrust-out": (Z["cap"][0], Z["plate"][1])}[name]
+                 "thrust-in": (stop_z, Z["mount"][1]),
+                 "thrust-out": (Z["cap"][0], Z["plate"][1])}[name]
         blk = (edge, st["hi"]) if side == "in" else (st["lo"], edge)
         trun[name] = {"lever": lever, "block": blk, "d": A.PIN_D, "len": st["length"],
                       "spec": PIN_SPEC}
@@ -652,7 +664,7 @@ def checks_dims(v):
     lip = lip_stack(v.t)
     return {
         "z": {"rib": JOURNALS["X"]["tray"], "link": Z["link"], "bell": JOURNALS["K"]["bell"],
-              "post_lip": JOURNALS["lip"]["post"], "frame_o2": (Z["post_inner"][0], Z["frame"][1]),
+              "post_lip": JOURNALS["lip"]["post"], "frame_o2": (Z["doubler"][0], Z["frame"][1]),
               "outer_bell_o2": Z["outer_bell"], "plate_o2": Z["plate"],
               "plain_rib": Z["rib_a"], "plain_post": Z["tower"]},
         "trunnions": trun,
@@ -681,12 +693,13 @@ def checks_dims(v):
             "K": {"len_in": 4.5, "head_z": Z["bell"][1], "dir": -1, "grade": "G8",
                   "shank_d": 12.3},
             "O2": {"len_in": 9.0, "head_z": Z["plate"][1], "dir": -1, "grade": "G8",
-                   "shank_d": 12.3,
-                   "note": "wood grip 170-350 (180 mm: post inner ply, doubler, frame ... "
-                           "plate); length and spacer are the hardware owner's"},
+                   "shank_d": 12.5, "gauge_min": 12.5,
+                   "note": "bears in the doubler + frame (182-206), the bell (210-246), the "
+                           "outer bell and the plate; clears the post inner ply (16 mm); wood "
+                           "grip 170-350; length and spacer are the hardware owner's"},
         },
         "rings": [],            # no glued ring: the post inner ply is held on both axles
-        "post_inner": {"z": Z["post_inner"], "held_by": ("lip", "O2")},
+        "post_inner": {"z": Z["post_inner"], "held_by": ("lip",), "o2_clear": O2_CLEAR},
         "mount_poly": mount(), "cap_poly": mount(), "plate_poly": drive_plate(),
         "outer_doubler": {"poly": shoe(), "z": Z["shoe"],
                           "note": "the shoe: third ply of the ties' outer sockets"},
@@ -1071,7 +1084,7 @@ def clearances(v):
 # ---- kinematics: every bore on its pivot -------------------------------------------------
 
 BORES = {   # profile key: pivots whose 13 mm bores it must have (world, at every pose)
-    "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "post-inner": ("O2", "LIP"),
+    "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "post-inner": ("LIP",),
     "rib-b": ("LIP", "X"), "rib-band": ("LIP", "X"), "link": ("X", "K"),
     "bell-band": ("O2", "K"), "bell": ("O2", "K"), "bell-outer": ("O2", "N"),
     "cheek": ("N",),

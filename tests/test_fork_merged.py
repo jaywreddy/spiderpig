@@ -200,14 +200,14 @@ def test_with_the_drive_only_its_own_placements_are_open(full):
     assert min(m.collisions(full).values()) >= m.MIN_GAP
 
 
-def test_post_inner_ply_held_on_both_axles(v):
+def test_post_inner_ply_bears_at_the_lip_and_clears_o2(v):
     g = th.mech()
     ply = prof(v, "post-inner").poly
-    for c in (tuple(g["O2"]), th.LIP_XY):
+    for c, d in ((th.LIP_XY, 13.0), (tuple(g["O2"]), m.O2_CLEAR)):
         (h,) = holes_at(ply, c)
-        assert math.sqrt(4 * h.area / math.pi) == pytest.approx(13.0, abs=0.2)
+        assert math.sqrt(4 * h.area / math.pi) == pytest.approx(d, abs=0.2)
     assert all(p.key != "lip-ring" for p in v.profiles)
-    assert v.dims["checks"]["z"]["frame_o2"] == (170.0, 206.0)
+    assert v.dims["checks"]["z"]["frame_o2"] == (182.0, 206.0)
 
 
 def test_column_bolts_through_frame_mounts_cap_and_plate(v):
@@ -243,6 +243,11 @@ def test_outer_swivel_pin_seats_in_the_boss(v):
     assert st["engage"] >= 15.0
 
 
-def test_three_stock_dowel_lengths_with_deeper_seats():
-    assert len({spec[2] for spec in m.PINS.values()}) == 3
-    assert m.pin_stack("thrust-in")["engage"] >= 18.0
+def test_three_stock_dowel_lengths_with_deeper_seats(v):
+    assert sorted({spec[2] for spec in m.PINS.values()}) == [1.25, 1.5, 3.0]
+    st = m.pin_stack("thrust-in")
+    assert st["engage"] >= 18.0
+    assert st["lo"] == pytest.approx(m.Z["frame"][1] - m.FRAME_POCKET)
+    (pocket,) = v.pockets["frame-b"]
+    assert pocket.poly.contains(Point(th.mech()["A"]))
+    assert v.t - pocket.depth >= th.ROUTER["min_wall"]
