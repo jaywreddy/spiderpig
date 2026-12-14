@@ -67,7 +67,7 @@ def test_wood_order_is_complete(tmp_path):
     stats = layout.previews(v, tmp_path)
     assert len(stats) == 2
     assert sum(p["count"] for p in stats) == sum(p.qty for p in v.profiles)
-    assert all(p["margin_mm"] >= 15 and p["gap_mm"] >= 10 for p in stats)
+    assert all(p["margin_mm"] >= 13 and p["gap_mm"] >= 8 for p in stats)
 
 
 @pytest.mark.slow
@@ -81,8 +81,10 @@ def test_journal_bonds_and_bridge_have_matching_lands():
     assert parts["rib-band"].difference(parts["rib-b"]).area < 1.0
     assert parts["bell-band"].difference(parts["bell"]).area < 1.0
     assert translate(parts["lip-ring"], *th.LIP_XY).difference(parts["frame-b"]).area < 0.1
-    land = layout.pad(box(-layout.PAD_W / 2, -12, layout.PAD_W / 2, 12))
-    for name in ("cheek", "bell-outer"):
+    assert next(p.qty for p in v.profiles if p.key == "fork-block") * v.t == layout.PAD_T
+    land = layout.pad(box(-layout.PAD_W / 2, -layout.PAD_T / 2,
+                          layout.PAD_W / 2, layout.PAD_T / 2))
+    for name in ("cheek", "bell-outer", "bell"):
         assert parts[name].covers(land)
     assert layout.shoe_position(parts["shoe"]).difference(parts["drive-plate"]).is_empty
 
@@ -106,6 +108,7 @@ def test_basket_includes_all_pins_and_reserve():
     total = sum(Decimal(r["usd_extended"]) for r in rows)
     assert total == Decimal("122.21")
     assert (total + 145) * Decimal("1.07") <= 300
+
 
 def test_link_and_bell_balance_in_the_third_dimension():
     import numpy as np
@@ -147,4 +150,12 @@ def test_host_sections_and_clearance_of_all_three_link_plies():
         assert link.distance(p["frame-b"]) > 17
         assert link.distance(p["frame-b-dbl"]) > 17
         assert link.distance(p["thrust-mount"]) > 2
-    assert min(c.sf for c in layout.host_checks(v)) >= 1.4
+    assert np.allclose(g["X"] - g["LIP"], g["K"] - g["O2"])
+    force, torque = layout.bridge_load(v, "jam")
+    outer = th.to_local(layout.cross_plane("jam")[3], g["tilt"])
+    swivel = th.to_local(th.statics("jam")["fN"], g["tilt"]) * (1 - v.share("swivel"))
+    assert np.allclose(force + outer + swivel, 0)
+    assert np.allclose(torque + th.cross(g["N_loc"], swivel)
+                       + th.cross(np.array(layout.PAD_CENTRE), force), 0)
+    assert 165000 < np.max(np.abs(torque)) < 175000
+    assert min(c.sf for c in layout.host_checks(v, th.checks(v))) >= 1.4

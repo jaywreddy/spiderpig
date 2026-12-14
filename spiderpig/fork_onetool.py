@@ -466,7 +466,7 @@ def hardware():
         ("Six 1/4-20 x 2 in thumb screws, six 7/16 in square nuts, six 1 in OD fender "
          "washers at the seats", 0.0),
         ("Five 1/2-13 Grade 8 bolts, nylon locks and stock spacers. See hardware.csv", 0.0),
-        ("Plain lip bolt and park pin 22 mm longer; a spacer in the 31 mm rib-tower gap", 0.0),
+        ("Plain lip and park bolts both 4-1/2 in long, spacer in the 31 mm rib-tower gap", 0.0),
     ]
     steps = ["+ clamp each block pair round its nuts with two bolts (no glue-up)",
              "+ drop the four pins in as the bell and thrust sandwiches close",
@@ -611,7 +611,7 @@ def checks(v):
     base = [c for c in th.checks(v)
             if not any(c.part == p and c.check.startswith(k) for p, k in DROP)]
     return (base + onetool_checks(v) + layout.bearing_checks(v) + layout.pin_checks()
-            + layout.host_checks(v) + [layout.wheel_check()])
+            + layout.host_checks(v, base) + [layout.wheel_check()])
 
 
 def min_sf(v, case="jam"):
@@ -653,6 +653,12 @@ def clearances(v):
     sw, tc = block_envelope("swivel"), block_envelope("thrust")
     swivel = unary_union([translate(rotate(sw, a - t, origin=(0, 0)), *g["N_loc"])
                           for a, t in zip(rod, tilt, strict=True)])
+    # Extend the swept stop-nut envelope beyond both ends of the rod.
+    rod_env = box(-610, -11.1, 610, 11.1)
+    stops = unary_union([translate(rotate(rod_env, a - t, origin=(0, 0)), *g["N_loc"])
+                         for a, t in zip(rod, tilt, strict=True)])
+    fork = layout.pad(box(-layout.PAD_W / 2, -layout.PAD_T / 2,
+                          layout.PAD_W / 2, layout.PAD_T / 2))
     case = unary_union([translate(rotate(tc, a, origin=(0, 0)), *a_pt) for a in rod])
     y0, y1 = th.LEAN_DIMS["bridge_y"]
     half, dx = th.LEAN_DIMS["tab"] / 2, th.LEAN_DIMS["tab_dx"]
@@ -673,8 +679,8 @@ def clearances(v):
     inside = all(window.contains(Point(p)) for p in screw_points(v))
     return {k: round(float(x), 1) for k, x in {
         **rod_clearance(g),
-        "swivel_to_fork_bridge": swivel.distance(
-            layout.pad(box(-layout.PAD_W / 2, -12, layout.PAD_W / 2, 12))),
+        "swivel_to_fork_bridge": swivel.distance(fork),
+        "screw_and_stops_to_fork_bridge": stops.distance(fork),
         "thrust_case_and_collars_to_thrust_bridge": case.distance(bridge),
         "swivel_to_thrust_collar_along_screw": along,
         "bell_to_thrust_mount": bells.distance(mount),

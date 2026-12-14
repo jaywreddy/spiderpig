@@ -33,7 +33,7 @@ def test_list(v: ot.OnetoolVariant):
     assert qty["thrust-mount"] == 5                  # four mounts and the cap
     assert {"shield", "shoe", "rib-a", "rib-b", "frame-a", "frame-b",
             "wheel-large"} <= set(keys)
-    assert (sum(p.qty for p in v.profiles), len(v.profiles)) == (43, 31)
+    assert (sum(p.qty for p in v.profiles), len(v.profiles)) == (47, 31)
     t12l = th.variant("T12L")
     assert (sum(p.qty for p in t12l.profiles), len(t12l.profiles)) == (35, 30)
 
@@ -136,7 +136,8 @@ def test_seats_and_base(v: ot.OnetoolVariant):
 def test_clearances(v: ot.OnetoolVariant):
     c = ot.clearances(v)
     assert min(c.values()) > 0, c
-    for k in ("swivel_to_fork_bridge", "thrust_case_and_collars_to_thrust_bridge",
+    for k in ("swivel_to_fork_bridge", "screw_and_stops_to_fork_bridge",
+              "thrust_case_and_collars_to_thrust_bridge",
               "bell_to_thrust_mount", "hub_wheel_to_thrust_mount"):
         assert c[k] >= 3.0, (k, c[k])
 

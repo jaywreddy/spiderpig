@@ -11,7 +11,7 @@ from shapely.affinity import rotate, translate
 from spiderpig import fork_thin as th
 
 PANEL = (1219.2, 609.6)
-EDGE, GAP = 15.0, 10.0
+EDGE, GAP = 13.0, 8.0
 
 
 def shield():
@@ -104,51 +104,55 @@ def previews(v, folder):
 # (part key, turn in degrees from rot_min, lower left in mm), by panel.
 PLAN = (
     (
-        ("frame-b", 90, 16.15, 16.15),
-        ("runner-a", 0, 16.15, 386.15),
-        ("shield", 0, 16.15, 148.15),
-        ("frame-a", 180, 606.15, 76.15),
-        ("frame-b-dbl", 90, 436.15, 482.15),
-        ("bell", 180, 606.15, 208.15),
-        ("heel-rest", 180, 840.15, 302.15),
-        ("drive-plate", 0, 16.15, 504.15),
-        ("bridge", 90, 16.15, 304.15),
-        ("receiver-pad", 0, 1024.15, 414.15),
-        ("bell-band", 0, 852.15, 234.15),
-        ("saddle-neck", 180, 644.15, 16.15),
-        ("wheel-small", 0, 406.15, 150.15),
-        ("thrust-mount", 180, 1114.15, 268.15),
-        ("swivel-plate", 0, 352.15, 304.15),
-        ("shoe", 0, 834.15, 428.15),
-        ("lip-ring", 0, 692.15, 410.15),
-        ("thrust-plate", 0, 366.15, 504.15),
-        ("thrust-plate", 90, 934.15, 16.15),
+        ("frame-b", 90, 13.434, 13.339),
+        ("runner-a", 0, 13.339, 379.679),
+        ("shield", 0, 13.339, 141.674),
+        ("frame-a", 180, 599.769, 72.994),
+        ("frame-b-dbl", 90, 262.042, 486.255),
+        ("bell", 270, 711.002, 197.124),
+        ("heel-rest", 90, 905.117, 204.0),
+        ("frame-a-dbl", 0, 1013.459, 254.499),
+        ("bridge", 90, 20.644, 298.0),
+        ("rib-band", 180, 13.339, 494.022),
+        ("saddle-neck", 0, 611.271, 13.341),
+        ("wheel-small", 0, 406.914, 154.0),
+        ("wheel-large", 0, 599.769, 201.299),
+        ("thrust-mount", 270, 852.0, 502.0),
+        ("swivel-plate", 90, 356.0, 294.016),
+        ("fork-block", 90, 622.0, 301.344),
+        ("shoe", 0, 897.542, 13.38),
+        ("fork-block", 0, 685.681, 399.052),
+        ("thrust-bridge", 90, 1131.815, 460.0),
+        ("fork-block", 0, 1141.802, 270.414),
+        ("fork-block", 0, 1141.802, 356.0),
+        ("thrust-plate", 0, 699.814, 200.155),
+        ("thrust-plate", 90, 1041.885, 13.339),
     ),
     (
-        ("rib-b", 0, 16.15, 16.15),
-        ("runner-b", 0, 16.15, 176.15),
-        ("rib-a", 0, 16.15, 298.15),
-        ("frame-a-dbl", 270, 16.15, 456.15),
-        ("bridge", 90, 314.15, 458.15),
-        ("saddle-rear-b", 0, 626.15, 16.15),
-        ("link", 0, 596.15, 298.15),
-        ("link", 0, 606.15, 532.15),
-        ("saddle-rear-a", 0, 650.15, 448.15),
-        ("link", 0, 662.15, 364.15),
-        ("rib-band", 180, 664.15, 92.15),
-        ("rib-band", 0, 692.15, 174.15),
-        ("bell-outer", 90, 930.15, 62.15),
-        ("bell-band", 0, 314.15, 534.15),
-        ("wheel-large", 0, 940.15, 436.15),
-        ("cheek", 90, 1008.15, 192.15),
-        ("thrust-mount", 180, 1000.15, 38.15),
-        ("thrust-mount", 180, 1020.15, 340.15),
-        ("thrust-mount", 270, 1008.15, 504.15),
-        ("fork-block", 0, 1092.15, 138.15),
-        ("thrust-mount", 180, 1096.15, 222.15),
-        ("thrust-bridge", 90, 1100.15, 16.15),
-        ("swivel-plate", 90, 1118.15, 360.15),
-        ("fork-block", 0, 1134.15, 444.15),
+        ("rib-b", 0, 16.5, 13.574),
+        ("runner-b", 0, 13.574, 171.539),
+        ("rib-a", 0, 16.5, 290.238),
+        ("drive-plate", 0, 13.574, 436.995),
+        ("receiver-pad", 0, 357.996, 431.5),
+        ("bridge", 90, 16.5, 531.473),
+        ("saddle-rear-b", 0, 518.756, 531.826),
+        ("link", 0, 516.54, 442.214),
+        ("link", 0, 590.323, 13.574),
+        ("saddle-rear-a", 0, 605.977, 290.238),
+        ("link", 0, 657.498, 76.262),
+        ("rib-band", 180, 683.29, 138.95),
+        ("bell-outer", 270, 885.362, 258.792),
+        ("cheek", 180, 692.5, 358.825),
+        ("bell-band", 0, 789.455, 510.884),
+        ("bell-band", 0, 906.5, 193.555),
+        ("thrust-mount", 180, 965.499, 258.254),
+        ("thrust-mount", 0, 970.654, 380.508),
+        ("thrust-mount", 180, 1012.586, 53.5),
+        ("thrust-mount", 0, 1044.26, 346.5),
+        ("fork-block", 0, 1028.144, 506.5),
+        ("swivel-plate", 90, 1068.5, 259.5),
+        ("lip-ring", 0, 1102.5, 474.5),
+        ("fork-block", 0, 1108.5, 76.5),
     ),
 )
 
@@ -222,8 +226,9 @@ def wheel_check():
 # A continuous pad carries the transverse share of N. Its broad axis is
 # perpendicular to O2–N, across the force, and the long edges run along z.
 PAD_ANGLE = math.degrees(math.atan2(25, 159))
-PAD_CENTRE = (14.0, -88.0)
+PAD_CENTRE = (9.5, -60.5)
 PAD_W = 72.0
+PAD_T = 72.0
 
 
 def pad(poly):
@@ -253,14 +258,13 @@ def joints(v):
     for key, member in [("bell", "bell"), ("bell-outer", "bell_outer"), ("cheek", "cheek")]:
         part = profiles[key]
         poly = part.poly
-        if key != "bell":
-            land = pad(box(-PAD_W / 2 - 2, -14, PAD_W / 2 + 2, 14).buffer(2))
-            poly = poly.union(land)
+        land = pad(box(-PAD_W / 2, -PAD_T / 2, PAD_W / 2, PAD_T / 2).buffer(4))
+        poly = poly.union(land)
         part.poly = v.shapes[member] = th.finish_corners(poly)
         part.part = {"bell": "Lower bell", "bell-outer": "Outer bell, fork bridge land",
                      "cheek": "Inner cheek, fork bridge land"}[key]
-    v.profiles.append(th.Profile("fork-block", "Bonded fork bridge, two plies",
-                                 box(0, 0, 64, PAD_W), 2))
+    v.profiles.append(th.Profile("fork-block", "Bonded fork bridge, identical plies",
+                                 box(0, 0, 64, PAD_W), int(PAD_T / v.t)))
     rib, bell = bands()
     v.profiles.extend([th.Profile("rib-band", "Driven lip to X", rib, 2),
                        th.Profile("bell-band", "O2 to K, inside lower bell", bell, 2)])
@@ -319,18 +323,6 @@ def bearing_checks(v):
                                 float(max(moments)) * (r + shift) / inertia, 5.0))
             out.append(th.Check(name + " journal", "bond shear (MPa)", case,
                                 1.5 * float(max(forces)) / area, th.ALLOW[case]["shear"]))
-        g = th.mech()
-        force = th.to_local(st["fN"], g["tilt"])
-        u = th.unit(g["N_loc"])
-        load = float(np.max(np.abs(force @ np.array([-u[1], u[0]])))) * (1 - v.share("swivel"))
-        # The pad is closer to O2 than N. Its shear must balance the outer
-        # plate's entire transverse moment about O2.
-        load *= np.linalg.norm(g["N_loc"]) / np.dot(u, PAD_CENTRE)
-        moment = load * 32
-        out.append(th.Check("Fork bridge", "normal stress on end bonds (MPa)", case,
-                            moment * 6 / (24 * PAD_W**2), 5))
-        out.append(th.Check("Fork bridge", "rectangular shear (MPa)", case,
-                            1.5 * load / (24 * PAD_W), th.ALLOW[case]["shear"]))
     return out
 
 
@@ -356,7 +348,7 @@ def cross_plane(case):
     return axial, crank, rib, outer, inner, plate, st["fO2"] - plate
 
 
-def host_checks(v):
+def host_checks(v, base):
     """Nominal strip checks between the eyes, separate from local bore and bond checks."""
     import numpy as np
 
@@ -390,6 +382,13 @@ def host_checks(v):
             add(name, "out-of-plane bending plus direct load (MPa)",
                 np.max(bend + np.abs(st["Q"]) / (width * t)), th.ALLOW[case]["bend"])
 
+        # Add absolute stress maxima even if they occur at different cuts.
+        for part, moment in (("Lower bell", crank), ("Tray rib", rib)):
+            plane = max(c.demand for c in base if c.part == part and c.case == case
+                        and c.check.startswith("in-plane cut sweep"))
+            weak = np.max(np.abs(th.to_local(moment, g["tilt"]) @ u)) * 6 / (42 * t**2)
+            add(part, "combined in-plane and weak-axis bending (MPa)", plane + weak,
+                th.ALLOW[case]["bend"])
         # 56 wide less the 13 bore at K. The O-X band clears the neck mortise.
         check_arm("K arm", crank, 42)
         check_arm("X arm", rib, 42)
@@ -401,7 +400,7 @@ def host_checks(v):
             q / (width * t) + maximum * 6 / (width * t**2) / (1 - q / euler),
             th.ALLOW[case]["bend"])
         area = math.pi * ((1.055 * 25.4)**2 - (0.546 * 25.4)**2) / 4
-        add("X-K link", "axial load on washer (MPa)", side / area, 5)
+        add("X-K link", "washer pressure under head or lock (MPa)", side / area, 5)
         # The drive upright returns the side force from O2 to the lip.
         upright = v.shapes["frame"]
         worst = 0.0
@@ -419,9 +418,29 @@ def host_checks(v):
         add("O2 pin", "bending and shear from both bell reactions (MPa)",
             math.hypot(bend * 32 / (math.pi * 12.3**3),
                        math.sqrt(3) * 16 * shear / (3 * math.pi * 12.3**2)), 827)
-        # Also check both components transmitted by the full-depth fork pad.
-        bridge = th.to_local(outer + st["fN"] * (1 - v.share("swivel")), g["tilt"])
-        stress = 6 * 32 * (np.abs(bridge @ u) / (PAD_W * 24**2)
-                           + np.abs(bridge @ normal) / (24 * PAD_W**2))
-        add("Fork bridge", "biaxial end bond stress (MPa)", np.max(stress), 5)
+        # Force and moment must close on the SAME outer O2 reaction. The
+        # finite pad carries the remaining torque as shear about z.
+        force, torque = bridge_load(v, case)
+        radial = th.unit(g["N_loc"])
+        broad = np.array([-radial[1], radial[0]])
+        normal_stress = 6 * 32 * (np.abs(force @ radial) / (PAD_W * PAD_T**2)
+                                  + np.abs(force @ broad) / (PAD_T * PAD_W**2))
+        shear_stress = (1.5 * np.linalg.norm(force, axis=-1) / (PAD_W * PAD_T)
+                        + np.abs(torque) / (0.20 * PAD_W * PAD_T**2))
+        add("Fork bridge", "direct and torsional shear (MPa)", np.max(shear_stress),
+            th.ALLOW[case]["shear"])
+        add("Fork bridge", "bond bending plus direct and torsional shear (MPa)",
+            np.max(normal_stress + shear_stress), 5)
     return out
+
+
+def bridge_load(v, case):
+    """Force at the bridge and free couple at the same point, outer bell frame."""
+    import numpy as np
+
+    g = th.mech()
+    swivel = th.to_local(th.statics(case)["fN"], g["tilt"]) * (1 - v.share("swivel"))
+    outer = th.to_local(cross_plane(case)[3], g["tilt"])
+    force = -outer - swivel
+    torque = -th.cross(g["N_loc"], swivel) - th.cross(np.array(PAD_CENTRE), force)
+    return force, torque
