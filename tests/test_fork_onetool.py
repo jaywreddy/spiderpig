@@ -110,6 +110,21 @@ def test_seats_and_base(v: ot.OnetoolVariant):
         (a, b) = v.pockets[key]
         assert a.face == b.face == "underside"
         assert a.depth < 12.0 - 5.0
+    from shapely import box
+    from shapely.affinity import rotate, translate
+
+    for p in v.profiles:
+        if p.key not in ("runner-a", "runner-b"):
+            continue
+        for q in v.pockets[p.key]:
+            x, z = q.poly.centroid.coords[0]
+            assert q.poly.covers(Point(x, z).buffer(1.008 * 25.4 / 2))
+            assert q.depth > 0.098 * 25.4
+            large = 0.280 * 25.4 / 2
+            small = 0.245 * 25.4 / 2
+            assert p.poly.disjoint(translate(box(-large, -large, large, large), x, z))
+            turned = rotate(box(-small, -small, small, small), 45)
+            assert p.poly.intersects(translate(turned, x, z))
     c = ot.clearances(v)
     assert c["seat_washer_in_tower_window"] > 0
     assert c["rib_to_plain_tower_gap"] == pytest.approx(31.0)
@@ -135,7 +150,7 @@ def test_write(v: ot.OnetoolVariant, tmp_path):
               .modelspace()}
     assert layers == {"CUT", "POCKET_7_0MM_MATING"}
     runner = {e.dxf.layer for e in readfile(tmp_path / "runner-a.dxf").modelspace()}
-    assert "POCKET_4_6MM_UNDERSIDE" in runner
+    assert "POCKET_3_0MM_UNDERSIDE" in runner
     assert (tmp_path / "parts.csv").exists()
     assert (tmp_path / "checks.json").exists()
 

@@ -103,11 +103,11 @@ def test_basket_includes_all_pins_and_reserve():
     with (root / "docs/agentlib/pourer/forms/onetool/hardware.csv").open() as f:
         rows = list(csv.DictReader(f))
     items = [r for r in rows if r["evidence"] != "allowance"]
-    assert len({(r["vendor"], r["product"]) for r in items}) == len(items) == 33
+    assert len({(r["vendor"], r["product"]) for r in items}) == len(items) == 34
     assert all(r["source"].startswith("https://") for r in items)
     assert sum(int(r["pieces_used"]) for r in items) == 146
     pins = [r for r in items if r["vendor"] == "WDS"]
     assert sum(int(r["pieces_used"]) for r in pins) == len(one.PINS)
     total = sum(Decimal(r["usd_extended"]) for r in rows)
-    assert total == Decimal("123.06")
+    assert total == Decimal("123.66")
     assert (total + 145) * Decimal("1.07") <= 300

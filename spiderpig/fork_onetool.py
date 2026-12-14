@@ -20,7 +20,7 @@ T12L's mechanism, pivots, frames, rib and seats are kept (`fork_thin`); what cha
   bridge runs from the mount top (z 254) to the cap (z 326).
 - **Seats.** 7 mm T-slots and dog-boned pockets that hold a 7/16 in square nut (T12L's
   11 mm slot let it pull through), 1/4-20 x 2 in thumb screws.
-- **Base.** 1/4-20 hex bolts from below, heads in hex pockets under the runners, washers
+- **Base.** 1/4-20 elevator bolts, square necks held between two flats, washers
   and wing nuts above (no tee nuts).
 - **Plain tower.** 22 mm further out (tab slots z -186..-174) for the thumb screws and
   fingers, with a 27 mm window to pass a screw at the neck station, post grown to suit.
@@ -96,10 +96,10 @@ DIMS: dict[str, Any] = dict(th.LEAN_DIMS,
             tower_shift=22.0,         # plain tower outboard of T12L's z -164..-152
             tower_window=((58.0, 528.0), (58.0, 538.0), 13.5),
             post_x=(-30.0, 80.0), post_top=559.0,
-            head_pocket=(11.4, 4.6),  # 1/4-20 hex head (7/16 AF, 4.14 high max): AF, depth
-            base_hole=6.6)
+            head_pocket=(26.2, 3.0),  # elevator head up to 25.61 mm OD x 2.49 mm
+            base_hole=7.5)
 SEAT_SCREW = {"head_w": 21.1, "head_h": 13.21, "washer_od": 25.4, "length": 50.8}
-FINGER_PRELOAD = {"seat": 400.0, "base": 250.0}   # N: thumb screw / wing nut by hand
+FINGER_PRELOAD = {"seat": 400.0, "base": 400.0}   # N: thumb screw / wing nut by hand
 
 ASSUMPTIONS = [
     *th.ASSUMPTIONS,
@@ -113,8 +113,8 @@ ASSUMPTIONS = [
     "pin's reaction is taken anywhere in the 36 mm mount stack, the worse for each check.",
     "Steel dowels checked at 250 MPa. Distribute end moments to equal peak bore stress.",
     "Long journals assume equal rotational restraint. Bond continuity is essential.",
-    "Finger preload: 400 N from a thumb screw, 250 N from a wing nut (about 0.3 N m, "
-    "K 0.2); a wrench on the base wing nuts would crush the head pocket's floor.",
+    "Finger preload: 400 N from a thumb screw, 400 N from a wing nut (about 0.5 N m, "
+    "K 0.2). Require at least half the elevator head footprint to bear on the recess.",
 ]
 
 
@@ -306,18 +306,19 @@ def frame(v):
 
 
 def runner(member, v):
-    """T12L's runner with 6.6 mm bolt holes for tee nuts' 8.2, and the tab slots (the
-    plain tower's moved out). Returns (profile, [Pocket]) with the hex head pockets."""
+    """Capture square necks in straight-sided slots with room for the bit at each end.
+    The round recess locates the head. The two flats resist rotation."""
     z0, z1, zc = (-235, -106, -130) if member == "tower" else (120, 278, 151)
     rail = box(-192, z0, 516, z1).buffer(-39).buffer(39)
     at = ((-72.0, float(zc)), (440.0, float(zc)))
-    rail = f.holes(rail, *at, r=DIMS["base_hole"] / 2)
+    for x, z in at:
+        rail = rail.difference(f.capsule((x - 4, z), (x + 4, z), DIMS["base_hole"] / 2))
     zf = Z["tower"] if member == "tower" else (206.0, 206.0 + v.th("frame"))
     slots = [th.dog_rect((x0 + x1) / 2, sum(zf) / 2, x1 - x0 + 0.5, zf[1] - zf[0] + 0.5)
              for x0, x1 in th.LEAN_DIMS["frame_tabs"][member]]
-    af, depth = DIMS["head_pocket"]
-    pockets = [Pocket(translate(th.hex_pocket(af, r=R_BONE), *c), depth, "underside",
-                      "1/4-20 hex head, bolt dropped from below") for c in at]
+    dia, depth = DIMS["head_pocket"]
+    pockets = [Pocket(f.disc(c, dia / 2), depth, "underside",
+                      "1/4-20 elevator head, bolt dropped from below") for c in at]
     return rail.difference(unary_union(slots)), pockets
 
 
@@ -391,9 +392,9 @@ def profiles(v):
         if qty:
             q.append(th.Profile(key, part, finish(f.orient_polygons(poly)), qty, note))
 
-    add("runner-a", "Plain-side runner, tab slots 22 mm out, hex head pockets underneath",
+    add("runner-a", "Plain-side runner, tab slots 22 mm out, elevator head pockets underneath",
         v.shapes["Idle runner"], 1)
-    add("runner-b", "Drive-side runner, tab slots, hex head pockets underneath",
+    add("runner-b", "Drive-side runner, tab slots, elevator head pockets underneath",
         v.shapes["Drive runner"], 1)
     add("bridge", "Base bridge (landing and stretcher alike)", th.lean_bridge(), 2)
     add("receiver-pad", "Receiver pad glued on the landing bridge (keeps its height)",
@@ -452,8 +453,8 @@ def hardware():
     extra = [(f"1/2 in x {k:g} in steel dowel pin x{len(w)}: " + "; ".join(w), 0.0)
              for k, w in sorted(pins.items())]
     extra += [
-        ("1/4-20 x 1-1/2 in hex bolt x8: four block clamps (washers, nylon-insert nut) and "
-         "four base bolts (head in the runner's pocket, washer and wing nut above)", 0.0),
+        ("1/4-20 x 1-1/2 in hex bolt x4: four block clamps (washers, nylon-insert nut) and "
+         "four elevator bolts (head in the runner's pocket, washer and wing nut above)", 0.0),
         ("Two 1/2-13 hex nuts in the swivel window (as T12L)", 0.0),
         ("Six 1/4-20 x 2 in thumb screws, six 7/16 in square nuts, six 1 in OD fender "
          "washers at the seats", 0.0),
@@ -584,11 +585,15 @@ def onetool_checks(v):
             seg = r * r * math.acos(half / r) - half * math.sqrt(r * r - half * half)
             add("Seat tenon", "1 in washer on the rib beside the mortise (5 MPa face)",
                 case, pre / (2 * seg) * th.ALLOW[case]["bend"] / 5, "bend")
-            af = 11.11
-            ring = math.sqrt(3) / 2 * af**2 - math.pi * DIMS["base_hole"]**2 / 4
+            # B18.5 smallest head flat less a rectangle enclosing the slot.
+            # Allow for the shallow cone by requiring 50% contact on the bench.
+            w = DIMS["base_hole"]
+            ring = math.pi * (0.938 * 25.4 / 2)**2 - w * (w + 8)
             pre = FINGER_PRELOAD["base"]
-            add("Runner", "hex head on its pocket floor, wing nut finger-tight (5 MPa "
-                "face)", case, pre / ring * th.ALLOW[case]["bend"] / 5, "bend")
+            out.append(th.Check("Runner", "elevator head on pocket floor, half contact (MPa)",
+                                case, pre / (ring / 2), 5))
+            out.append(th.Check("Base bridge", "wing washer beside open slot (MPa)",
+                                case, pre / (math.pi * r**2 - 11 * 2 * r), 5))
     return out
 
 
@@ -609,6 +614,21 @@ def min_sf(v, case="jam"):
 
 
 # ---- clearances and fabrication rules ----------------------------------------------------
+
+def rod_clearance(g):
+    """End stop pairs fit the full uncut 24 inch screw. Check its overhang at both ends."""
+    unit = (g["A"] - g["N"]) / np.linalg.norm(g["A"] - g["N"], axis=1)[:, None]
+    ends = [g["A"] + dist * unit for dist in (-410, 199.6)]
+    reach = np.linalg.norm(g["A"] - g["N"], axis=1)
+    pair = 2 * NUT["t"]
+    half = BLOCKS["swivel"]["s"]
+    collar = BLOCKS["thrust"]["s"] + 27
+    return {
+        "far_stop_pair_to_rod_end": 410 - max(reach) - half - pair,
+        "near_stop_pair_to_collar": min(reach) - half - pair - collar,
+        "uncut_rod_to_table": min(min(end[:, 1]) for end in ends) - PIN_D / 2,
+    }
+
 
 def screw_points(v):
     """The seat screws' axes at the plain tower with the rib level (world x, y)."""
@@ -643,6 +663,7 @@ def clearances(v):
               if window.contains(Point(p))) if screw_points(v) else 0.0
     inside = all(window.contains(Point(p)) for p in screw_points(v))
     return {k: round(float(x), 1) for k, x in {
+        **rod_clearance(g),
         "swivel_to_fork_bridge": swivel.distance(
             layout.pad(box(-layout.PAD_W / 2, -12, layout.PAD_W / 2, 12))),
         "thrust_case_and_collars_to_thrust_bridge": case.distance(bridge),

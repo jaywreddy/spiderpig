@@ -1,6 +1,6 @@
 # Fork · One tool
 
-**Study only. Hold fabrication and use with glass.** Keep both sides assembled. The shop uses one adjustable wrench and the guard shoe as a counterhold. The user fits the five crosspieces by hand. The design removes nine SKUs and removes edge drilling, at the cost of six more glue-ups.
+**Study only. Hold fabrication and use with glass.** Keep both sides assembled. The shop uses one adjustable wrench and the guard shoe as a counterhold. The user fits the five crosspieces by hand. The design eliminates eight SKUs and edge drilling, at the cost of six more glue-ups.
 
 ![Assembled machine at 16 degrees with the guard omitted](assembled.png)
 
@@ -8,27 +8,28 @@
 |---|---:|---:|
 | 12 mm wood pieces / profiles | 35 / 30 | 48 / 30 |
 | Glue-ups | 12 | 18 |
-| Bought SKUs / pieces used | 42 / ≈156 | 33 / 146 |
+| Bought SKUs / pieces used | 42 / ≈156 | 34 / 146 |
 | Fastening tools, shop / user | 4+ / 1 | 1 plus shoe / 0 |
 | Shop operations / user operations | 50 / 26 | 51 / 26 |
 | Two-person setup, estimate | 6–9 min | 5–7 min |
-| Least calculated jam SF, 2 kN | 1.46¹ | 1.45 |
+| Least calculated jam SF, 2 kN | 1.46¹ | 1.48 |
 | Two locally routed panels, pickup | $100–145 | $100–145 |
-| Upstate per-piece law, before freight | $187.33 | $245.85 |
-| Hardware and consumables | $122.81 | $98.06 |
+| Upstate per-piece law, before freight | $187.33 | $245.91 |
+| Hardware and consumables | $122.81 | $98.66 |
 | Extra guard blank / shipping reserve | $18.98 / $0 | $0 / $25 |
-| **Local total with 7% tax** | **$258.72–306.87** | **$238.67–286.82** |
+| **Local total with 7% tax** | **$258.72–306.87** | **$239.32–287.47** |
 
 ¹ T12L’s published screen omits the couples at the offset pivots. The new screen includes them. Neither number qualifies a prototype.
 
-The [baseline tally](baseline.csv) uses the [original basket](../fork-basket.csv), T12L’s $7.32 net changes and the separate guard blank. The earlier $252–297 range omitted most of that increment. Both tallies count a distinct purchasable product once, individual parts used from packs, supplies by container and individual sanding sheets. The $3 extra washer allowance represents nine pieces. The [new basket](hardware.csv) includes source links, purchase quantities and an unquoted allowance for three shipments. The guard now comes from the panels. At those prices **$157.31 before tax caps the local wood job**, including pockets. Verify pickup, freight and small-part workholding. The per-piece law excludes pocket fees and several parts are below the shop minimum. Labor, tools, case and physical qualification are excluded.
+The [baseline tally](baseline.csv) uses the [original basket](../fork-basket.csv), T12L’s $7.32 net changes and the separate guard blank. The earlier $252–297 range omitted most of that increment. Both tallies count a distinct purchasable product once, individual parts used from packs, supplies by container and individual sanding sheets. The $3 extra washer allowance represents nine pieces. The [new basket](hardware.csv) includes source links, purchase quantities and an unquoted allowance for three shipments. The guard now comes from the panels. At those prices **$156.71 before tax caps the local wood job**, including pockets. Verify pickup, freight and small-part workholding. The per-piece law excludes pocket fees and several parts are below the shop minimum. Labor, tools, case and physical qualification are excluded.
 
 ## Shop changes
 
-- Keep the [five settings](../fork-settings.csv), T12L’s tenon locations and the 1/2-13 screw. Use the full 24 in rod, from −410 to +199.6 mm relative to A. Check hand access past its protruding end. Use 1/4-20 for all small fasteners. The 1/2 in pivots carry the bending load and would leave too little wood in the seat slots.
+- Keep the [five settings](../fork-settings.csv), T12L’s tenon locations and the 1/2-13 screw. Use the full 24 in rod, from −410 to +199.6 mm relative to A. The far stop pair leaves 6.0 mm to the end of the rod, the near pair clears the thrust collar by 28.7 mm and the free rod stays 43.4 mm above the table. Check hand access past its protruding end. Use 1/4-20 for all small fasteners. The 1/2 in pivots carry the bending load and would leave too little wood in the seat slots.
 - Turn each drive block so its two identical plates meet in the plane of the screw and trunnion. Route 7 mm deep from one face. Bolt each pair through diagonally opposite holes. The screw load now bears on plywood edges. Drop two [1 in pins](https://www.wdscomponents.com/en-us/1-2-inch-x-1-inch-steel-precision-dowel-pin) into the swivel, 2 in and 1¼ in pins into the thrust case. Solid backers and one blind pocket capture them. Use one mount pattern for all three layers and the cap. Check 0.45–1.08 mm nominal end play against the actual sheet and pin ends.
 - Glue two 64 × 72 mm plies across the fork gap. Their centre in the bell frame is (14, −88) mm, their broad axis turned 8.94°. The old tie has just 4 mm for each end fitting. Glue the bearing rings on the actual pivot bolts as alignment mandrels. Fit two Ø51.6 mm rings per side of X and K. Use three Ø72 mm rings on the drive rib at the lip and two inside its post. Line up the indexing bores with the park pins. Keep glue out of bores.
-- Slide the six [square nuts](https://boltdepot.com/Product-Details?product=7310) into face-cut slots. Check their retention before fitting [thumb screws](https://boltdepot.com/Product-Details?product=23996). The plain tower moves out 22 mm. Its 27 mm window passes the neck screw and washer at level. The base bolt heads recess into the runners. Tighten the wing nuts lightly. The limiting check assumes 250 N clamp force at a base head and 400 N per seat.
+- Slide the six [square nuts](https://boltdepot.com/Product-Details?product=7310) into face-cut slots. Check their retention before fitting [thumb screws](https://boltdepot.com/Product-Details?product=23996). The plain tower moves out 22 mm. Its 27 mm window passes the neck screw and washer at level.
+- An ordinary hex bolt head would crush the runner at 400 N. Four [elevator bolts](https://boltdepot.com/Product-Details?product=14848) cost $0.60 more. Each broad head fits a 26.2 mm recess. A 7.5 mm slot traps the [square neck](https://www.asmc.net/product_images/ASMC_reference_full/capscrewelevblt.pdf). At 400 N per wing nut or seat screw the X journal bond governs. Tighten by hand only. Confirm the shallow head cone bears across at least half the available footprint.
 
 | Pivot | Bolt | Wood-to-wood span | Spacers and washers inside the gap |
 |---|---:|---:|---|

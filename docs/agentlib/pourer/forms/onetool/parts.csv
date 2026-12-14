@@ -1,6 +1,6 @@
 file,part,qty,bbox_w_mm,bbox_h_mm,area_cm2,cut_length_cm,holes,pockets,upstate_law_usd_each
-runner-a.dxf,"Plain-side runner, tab slots 22 mm out, hex head pockets underneath",1,708.0,129.0,886.4,189.9,4,"1/4-20 hex head, bolt dropped from below 4.6 mm (underside); 1/4-20 hex head, bolt dropped from below 4.6 mm (underside)",10.36
-runner-b.dxf,"Drive-side runner, tab slots, hex head pockets underneath",1,708.0,158.0,1091.1,196.7,4,"1/4-20 hex head, bolt dropped from below 4.6 mm (underside); 1/4-20 hex head, bolt dropped from below 4.6 mm (underside)",11.66
+runner-a.dxf,"Plain-side runner, tab slots 22 mm out, elevator head pockets underneath",1,708.0,129.0,885.0,193.7,4,"1/4-20 elevator head, bolt dropped from below 3 mm (underside); 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",10.39
+runner-b.dxf,"Drive-side runner, tab slots, elevator head pockets underneath",1,708.0,158.0,1089.7,200.5,4,"1/4-20 elevator head, bolt dropped from below 3 mm (underside); 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",11.69
 bridge.dxf,Base bridge (landing and stretcher alike),2,64.0,324.0,199.7,84.4,0,,1.92
 receiver-pad.dxf,Receiver pad glued on the landing bridge (keeps its height),1,220.0,220.0,378.5,69.0,0,,3.46
 rib-b.dxf,"Tray rib, drive side (tenon mortises, X bore)",1,641.0,164.9,579.8,250.2,14,,14.82
