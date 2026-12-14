@@ -116,6 +116,23 @@ def test_oversize_part_is_a_fault_and_written_as_left_over(tmp_path):
         rows = list(csv.DictReader(fh))
     assert [r["key"] for r in rows if not r["panel"]] == ["huge"]
     assert nm._where(nm.nest(v, workers=0), 1) == "×1, 1 not placed"
+    order, _ = nm._warm_order(nm.pieces(v), tmp_path)
+    assert sorted(order) == [0, 1, 2]
+    assert st["overflow"] is None
+
+
+def test_extra_stock_keeps_its_original_part_numbers_and_fails_two_panel_gate(tmp_path):
+    v = variant(("half", "Full width", box(0, 0, 920, 480), 2),
+                ("extra", "Third blank", box(0, 0, 340, 360), 1))
+    st = nm.write(v, tmp_path, image=False)
+    assert st["unplaced"] == 1
+    assert st["faults"]
+    assert st["overflow"]["pieces"] == 1
+    with (tmp_path / "overflow.csv").open() as fh:
+        (entry,) = list(csv.DictReader(fh))
+    assert entry["number"] == "2"
+    assert entry["key"] == "extra"
+    assert "Additional stock" in (tmp_path / "overflow.svg").read_text()
 
 
 def test_csv_rebuilds_the_panels_and_seeds_the_next_search(tmp_path):

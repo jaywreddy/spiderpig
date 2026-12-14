@@ -454,7 +454,10 @@ def _warm_order(items, folder):
     d = _cache_dir()
     if folder is not None and (Path(folder) / "nest.csv").exists():
         with (Path(folder) / "nest.csv").open() as fh:
-            rows = sorted(csv.DictReader(fh), key=lambda r: int(r["seq"]))
+            rows = sorted((r for r in csv.DictReader(fh) if r["seq"]),
+                          key=lambda r: int(r["seq"]))
+        if not rows:
+            return None
         seq, mode = [(r["key"], int(r["copy"])) for r in rows], rows[0].get("mode", "x")
     elif d is not None and (d / "latest.json").exists():
         last = json.loads((d / "latest.json").read_text())
@@ -580,6 +583,8 @@ def nest_faults(n, items):
     inner = box(n.trim, n.trim, PANEL[0] - n.trim, PANEL[1] - n.trim).buffer(1e-6)
     for p in n.places:
         name = f"{p.piece.key} #{p.piece.copy}"
+        if not 1 <= p.panel <= PANELS:
+            out.append(f"{name}: invalid panel {p.panel}")
         if not p.poly.is_valid:
             out.append(f"{name}: invalid outline")
         if not inner.covers(p.poly):
@@ -788,6 +793,33 @@ def csv_rows(v, n):
     return rows
 
 
+def overflow(v, n, folder):
+    """Lay out omitted pieces separately, with the original numbers, for a quote.
+
+    The two-sheet result stays a failure. No overflow piece is added to its CSV.
+    """
+    if not n.unplaced:
+        return None
+    items = n.unplaced
+    shapes = {p.key: p.poly for p in profiles_of(v)}
+    (_, mode, order, raw), evals = _search(items, shapes, n.trim, n.gap, None, 2, False, 0)
+    extra = _build(items, shapes, n.trim, n.gap, mode, order, raw, evals)
+    if nest_faults(extra, items) or any(p.panel != 1 for p in extra.places):
+        return None
+    st = stats(v, extra)
+    length = math.ceil(max(p.poly.bounds[2] for p in extra.places) + n.trim)
+    path = folder / "overflow.svg"
+    title = f"Additional stock required · {length} mm minimum along grain · review only"
+    path.write_text(panel_svg(v, extra, 1, st).replace(f"Fork merged, panel 1 of {PANELS}", title)
+                    .replace("nest.csv", "overflow.csv"))
+    with (folder / "overflow.csv").open("w", newline="") as fh:
+        wr = csv.DictWriter(fh, CSV_FIELDS, lineterminator="\n")
+        wr.writeheader()
+        wr.writerows(csv_rows(v, extra))
+    return {"pieces": len(items), "length_mm": length, "width_mm": PANEL[1],
+            "trim_mm": st["trim_mm"], "gap_mm": st["gap_mm"]}
+
+
 def write(v, folder, image=True):
     """panel_24x48_{1,2}.svg, nest.csv and (`image`) panels.webp in `folder`; the stats,
     with the placements' file, the plate's path and the faults. A cut list that does not fit
@@ -809,8 +841,12 @@ def write(v, folder, image=True):
         wr.writeheader()
         wr.writerows(csv_rows(v, n))
     files.append(str(path))
+    st["overflow"] = overflow(v, n, folder)
+    if st["overflow"]:
+        files.extend(str(folder / fn) for fn in ("overflow.csv", "overflow.svg"))
     if image:
         files.append(str(render(v, n, st, folder / "panels.webp")))
+        files.append(str(render(v, n, st, folder / "panels-dark.webp", dark=True)))
     st["files"] = files
     st["placements"] = str(path)
     st["plate"] = str(folder / "panels.webp") if image else None
@@ -839,7 +875,7 @@ def _where(n, number):
     return f"×{qty}, panels {split}"
 
 
-def render(v, n, st, path, dpi=230):
+def render(v, n, st, path, dpi=230, dark=False):
     """panels.webp: both panels to one scale, every piece numbered, the full key below.
 
     Reproducible: matplotlib (Agg, DejaVu Sans) from the nest alone, then Pillow's lossless
@@ -853,7 +889,9 @@ def render(v, n, st, path, dpi=230):
     from matplotlib.path import Path as MPath
     from PIL import Image
 
-    t = TOKENS
+    t = (dict(TOKENS, paper="#1c1e1e", panel="#393b39", wood="#cfac7a", cut="#9f4d29",
+              ink="#fcf5e7", muted="#d3c8b9", chip="#f2dbb6", chip_text="#26201a",
+              hole="#20536e", pocket="#785b38") if dark else TOKENS)
     w, h = PANEL
     profs = profiles_of(v)
     cols = 3
@@ -883,15 +921,15 @@ def render(v, n, st, path, dpi=230):
 
     total = len(n.places) + len(n.unplaced)
     if n.unplaced:
-        text(m, m + 34, f"Fork merged: does not fit on two 24 × 48 in panels, "
-             f"{len(n.unplaced)} of {total} pieces left over", 34, weight="bold",
-             color=t["cut"], va="baseline")
-        text(m, m + 68, "Left over: " + ", ".join(f"{pc.number} {pc.key}"
-                                                  for pc in n.unplaced[:12])
-             + (", …" if len(n.unplaced) > 12 else "") + ". Not a cutting layout.", 17,
-             color=t["cut"], va="baseline")
+        warning = "#ffb497" if dark else t["cut"]
+        text(m, m + 34, f"Two 24 × 48 in panels hold {len(n.places)} of {total} pieces",
+             34, weight="bold", color=warning, va="baseline")
+        note = f"{len(n.unplaced)} pieces still need stock. Review only."
+        if st.get("overflow"):
+            note += f" See overflow.svg for the remaining {st['overflow']['length_mm']} × 610 mm."
+        text(m, m + 68, note, 17, color=warning, va="baseline")
     else:
-        text(m, m + 34, "Fork merged: the cut list on two 24 × 48 in panels", 34,
+        text(m, m + 34, "The Fork on two 24 × 48 in panels", 34,
              weight="bold", va="baseline")
         text(m, m + 68, f"{total} pieces of 12 mm birch plywood from {len(profs)} profiles, "
              "cut with a 1/4 in bit. Grain runs left to right.", 17, color=t["muted"],
