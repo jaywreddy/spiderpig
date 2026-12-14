@@ -44,7 +44,7 @@ STEPS = [
     ("kit", "scene", None, "Every piece",
      "Each cut part and each piece of installed hardware, laid out."),
     ("packed", "scene", LEVEL, "Packed",
-     "Both ribs pinned at LEVEL, the halves and loose parts strapped in one bundle."),
+     "Both sides travel at LEVEL. The loose seats and bridges fit between them."),
     ("step1", "setup", LEVEL, "Stand the plain half",
      "Lift out the plain half and stand it on its runner."),
     ("step2", "setup", LEVEL, "Stand the drive half",
@@ -62,8 +62,8 @@ STEPS = [
     ("step8", "setup", LEVEL, "Lock the base", "Tighten the four wing nuts by hand."),
     ("step9", "setup", LEVEL, "Lock the seats",
      "Fit and snug the six thumb screws, opposite pairs."),
-    ("step10", "setup", LEVEL, "Pull the level pins",
-     "Remove both LEVEL pins and their keepers."),
+    ("step10", "setup", LEVEL, "Release the transport strap",
+     "Support the tray and release the strap holding the plain rib at LEVEL."),
     ("step11", "setup", LEVEL, "Sweep empty",
      "Sweep the empty tray a few turns each way."),
 ]
@@ -463,7 +463,7 @@ def check(scene, frames, cache=None):
         st[bottle.id] = sp.bodies(sp.tilt_index(t))["tray"]
         rep[f"assembled {t:+.0f}"] = run("a", st)
     rep["packed"] = run("packed", frames["packed"])
-    rep["step7 (closed, level, pins in)"] = run("s7", frames["step7"])
+    rep["step7 (closed at LEVEL)"] = run("s7", frames["step7"])
     # kit: plan footprints must not overlap
     polys = []
     for s in scene.solids:

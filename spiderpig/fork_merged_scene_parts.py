@@ -490,6 +490,8 @@ ITEMS = {
     "strap": "One inch cam straps 4-pack",
     "spring": "Spring assortment",
     "funnel": "8 in funnel",
+    "dowel3": "1/2 in steel dowel pin x 3 in",
+    "pawl": "1/2-13 x 2 in hex bolt, zinc",
     "dowel1": "1/2 in steel dowel pin x 1 in",
     "dowel15": "1/2 in steel dowel pin x 1-1/2 in",
     "dowel125": "1/2 in steel dowel pin x 1-1/4 in",

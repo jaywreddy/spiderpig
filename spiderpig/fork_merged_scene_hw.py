@@ -94,10 +94,11 @@ LABELS = {"rod": "1/2-13 threaded rod, 24 in", "nut": "1/2-13 hex nut",
           "wing": "1/4-20 wing nut", "fender14": "1/4 x 1 fender washer",
           "lock14": "1/4-20 nylon lock nut", "wash14": "1/4 SAE washer",
           "strap": "1 in cam strap", "spring": "compression spring", "funnel": "8 in funnel",
+          "dowel3": "1/2 x 3 dowel pin", "pawl": "1/2 x 2 hold bolt",
           "dowel1": "1/2 x 1 dowel pin", "dowel15": "1/2 x 1-1/2 dowel pin",
           "dowel125": "1/2 x 1-1/4 dowel pin", "dowel25": "1/2 x 2-1/2 dowel pin"}
 FINISH = {"bolt45": "grade 8", "bolt8": "grade 8", "spacer": "aluminium", "nylon": "nylon",
-          "dowel1": "dowel", "dowel15": "dowel", "dowel125": "dowel", "dowel25": "dowel",
+          "dowel3": "dowel", "dowel1": "dowel", "dowel15": "dowel", "dowel125": "dowel", "dowel25": "dowel",
           "strap": "webbing", "funnel": "polypropylene", "spring": "music wire"}
 MATERIAL = {"nylon": "clear", "funnel": "black", "strap": "strap"}
 
@@ -228,6 +229,7 @@ LOOSE = {
     "strap": coil_shape, "spring": spring_shape, "funnel": funnel_shape,
     "rod": lambda: [Prism(disc(R12), 0.0, 24 * INCH)],
     "carriage7": lambda: carriage_shape(7 * INCH),
+    "dowel3": lambda: dowel_shape(3 * INCH), "pawl": lambda: hex_bolt(2 * INCH),
     "dowel1": lambda: dowel_shape(INCH), "dowel15": lambda: dowel_shape(1.5 * INCH),
     "dowel125": lambda: dowel_shape(1.25 * INCH), "dowel25": lambda: dowel_shape(2.5 * INCH),
 }
@@ -257,7 +259,7 @@ def pivots(z):
          [(t[1], -rib[0] - sp.T, ["spacer", "wash", "wash", "wash"])],
          ["spacer", "wash"]),
         ("X", "tray", k, (rib[0], link[1]), "lo", "bolt45", 0,
-         [(rib[1], link[0], ["wash", "wash"])], ["wash"] * 3),
+         [(rib[1], link[0], ["wash"])], ["wash"] * 3),
         ("K", "o2", k, (link[0], z["bell"][1] + sp.T), "hi", "bolt45", 1,
          [(link[1], bell_lo, ["wash"])], ["wash"] * 3),
         ("O2", "o2", (0.0, 0.0), (o2_lo, z["plate"][1]), "hi", "bolt8", 1,
@@ -379,7 +381,7 @@ def merged_drive(shop, spin_yz):
     """fork_merged_drive's stack (its `stack()`, s from A along the screw): each collar is
     fender | fuse washer (wood) | SAE | nylon | collar nut | keyed nut; the wheel keyed on
     the outer keyed nut, SAE and a lock nut; the spinner's carriage bolt, two 1/4 washers,
-    knob and lock nut; the pawl's carriage bolt, lock nut and spring on the shield ear."""
+    knob and lock nut; the pawl's hex bolt, lock nut and spring on the shield ear."""
     d = sp.drive_mod()
     st = d.stack()
 
@@ -429,34 +431,37 @@ def merged_drive(shop, spin_yz):
                   role="drive")
     shop.take("lock14", "1/4-20 nylon lock nut", "screw", lock14_shape(),
               along("x", (st["knob"][1], y, z)), "spinner knob keeper", role="drive")
-    # pawl: dome up on the ear (z 374), shank -z; lock nut as the spring seat
+    # The hex head and three washers lift together with the plunger.
     px, py = d.pawl_point()
     pw = d.pawl()
-    top = d.SHIELD_Z[1]
-    shop.take("carriage", "hold pawl", "frame", carriage_shape(),
+    top = pw["head_base_z"]
+    shop.take("pawl", "hold pawl", "frame", hex_bolt(d.PAWL["length"]),
               along("z", (px, py, top), flip=True), "hold pawl on the shield ear",
               role="drive")
+    shim = d.PAWL["shim"] / d.PAWL["washers"]
+    for i in range(d.PAWL["washers"]):
+        shop.take("wash", "1/2 SAE washer", "frame", washer_shape(WASH["od"], WASH["id"], shim),
+                  along("z", (px, py, d.SHIELD_Z[1] + i * shim)), "hold pawl head", role="drive")
     n0, n1 = pw["nut_z"]
-    shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(),
+    shop.take("lock", "1/2-13 nylon lock nut", "frame", lock_shape(h=n1 - n0),
               along("z", (px, py, n0)), "hold pawl spring seat", role="drive")
-    spring = [Prism(ring(4.6, 3.45), 0.0, d.SHIELD_Z[0] - n1)]
+    spring = [Prism(ring(8.0, 6.6), 0.0, d.SHIELD_Z[0] - n1)]
     shop.take("spring", "hold pawl spring", "frame", spring, along("z", (px, py, n1)),
               "hold pawl, nut to ear", finish="music wire", role="drive")
 
 
 def column(shop, mod):
-    """fork_merged's two 1/4-20 x 7 in column bolts: head in the frame's neck pocket at
-    z 194, through mounts, cap and plate; fender and lock nut outside the plate."""
+    """The shoe captures the neck. Both fender washers bear against the inner frame."""
+    z = sp.planes(mod)
     for x, y in getattr(mod, "COLUMN_BOLTS", ()):
-        z0 = sp.planes(mod)["frame"][0]
+        zp, z0 = z["shoe"][1], z["frame"][0]
         shop.take("carriage7", "column bolt", "frame", carriage_shape(7 * INCH),
-                  along("z", (x, y, z0)), "drive column, frame to outer plate", role="drive")
-        zp = sp.planes(mod)["plate"][1]
+                  along("z", (x, y, zp), flip=True), "drive column, shoe to frame", role="drive")
         shop.take("fender14", "1/4 x 1 fender washer", "frame",
                   washer_shape(Q["fender_od"], 7.1, Q["fender_t"]),
-                  along("z", (x, y, zp)), "drive column, outside the plate", role="drive")
+                  along("z", (x, y, z0), flip=True), "drive column, under nut", role="drive")
         shop.take("lock14", "1/4-20 nylon lock nut", "frame", lock14_shape(),
-                  along("z", (x, y, zp + Q["fender_t"])), "drive column, outside the plate",
+                  along("z", (x, y, z0 - Q["fender_t"]), flip=True), "drive column, on frame",
                   role="drive")
 
 
