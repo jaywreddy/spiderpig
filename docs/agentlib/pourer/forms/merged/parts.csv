@@ -1,39 +1,38 @@
-file,part,qty,bbox_w_mm,bbox_h_mm,area_cm2,cut_length_cm,holes,pockets,upstate_law_usd_each
-runner-a.dxf,"Plain-side runner, tab slots 22 mm out, elevator head pockets underneath",1,664.0,130.0,716.46,189.51,4,"1/4-20 elevator head, bolt dropped from below 3 mm (underside) | 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",10.05
-runner-b.dxf,"Drive-side runner, tab slots, elevator head pockets underneath",1,664.0,200.0,827.41,236.12,5,"1/4-20 elevator head, bolt dropped from below 3 mm (underside) | 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",13.62
-bridge.dxf,"Base bridge, side-entry slots and drive post relief",2,94.0,761.0,439.41,184.05,0,,5.79
-bridge-foot.dxf,"Outrigger foot, glued under each bridge end",4,44.0,17.5,7.15,10.92,0,,0.13
-receiver-pad.dxf,Receiver pad glued on the landing bridge (keeps its height),1,155.98,155.98,190.33,48.95,0,,1.85
-rib-b.dxf,"Tray rib, drive side (tenon mortises, X bore)",1,640.96,182.71,640.97,248.92,13,,14.79
-rib-a.dxf,"Tray rib, plain side (no X bore)",1,640.96,182.71,642.29,244.84,12,,14.38
-saddle-rear-a.dxf,"Rear saddle (V), tenon ply, 7 mm T-slots",1,278.0,64.0,140.99,92.23,0,,1.81
-saddle-rear-b.dxf,"Rear saddle (V), plain ply (lip side)",1,262.0,64.0,147.61,66.56,0,,1.54
-heel-rest.dxf,"Heel rest, tenons, 7 mm T-slots, 28 mm webbing slots",1,278.0,100.0,249.47,114.14,2,,5.15
-saddle-neck.dxf,"Neck blade, tenons, 7 mm T-slots, end ears",1,278.0,51.3,91.52,92.57,0,,1.6
-frame-b.dxf,"Drive-side frame, solid at A, tabs into the runner",1,368.0,589.49,857.1,260.1,6,"inner thrust pin, blind 6.35 mm (outer +z (toward the mounts))",19.29
-frame-b-dbl.dxf,"Drive-side frame, partial doubler",1,115.0,575.99,557.8,141.66,2,,7.7
-post-inner.dxf,"Drive post inner ply, lip to below O2 (held on both axles)",1,115.0,562.98,542.02,139.67,2,,7.59
-frame-a.dxf,"Plain-side tower, screw window, tabs into the runner",1,189.98,589.48,697.19,165.19,2,,10.34
-frame-a-dbl.dxf,"Plain-side tower, partial doubler",1,120.0,286.0,332.21,79.98,0,,2.71
-tower-inner.dxf,"Plain post inner ply, y 300 to the lip (plain lip journal pair)",1,119.98,289.98,295.64,91.83,2,,5.4
-link.dxf,X-K link,3,366.97,59.98,175.81,88.82,2,,4.6
-bell.dxf,Lower bell,1,252.98,254.15,321.26,125.62,4,"inner swivel pin, blind 7 mm (outer +z (toward the swivel))",7.85
-bell-outer.dxf,"Outer bell, fork bridge land",1,112.09,229.96,144.8,101.98,4,,5.56
-bell-boss.dxf,Outer bell boss round N (outer swivel pin's blind seat),1,39.98,39.98,12.51,12.55,0,"outer swivel pin, blind 7 mm (toward the swivel)",0.2
-cheek.dxf,"Inner cheek, fork bridge land",1,112.1,179.62,112.37,89.74,3,,4.74
-swivel-plate.dxf,"Swivel nut block plate (pair, mirror-identical): nut window, rod and pin channels",2,72.0,61.0,37.58,43.81,5,"rod channel 7 mm (mating) | trunnion pin channel, in 7 mm (mating) | trunnion pin channel, out 7 mm (mating) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer)",4.31
-thrust-plate.dxf,"Thrust case plate (pair, mirror-identical): rod and pin channels",2,50.0,68.0,32.42,31.95,4,"rod channel 7 mm (mating) | trunnion pin channel, in 7 mm (mating) | trunnion pin channel, out 7 mm (mating) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer)",3.78
-thrust-mount.dxf,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",5,85.67,198.5,138.58,92.52,5,,5.46
-tie.dxf,"Drive tie, shouldered and through-tenoned both ends (upper, lower)",2,87.0,168.0,115.79,50.96,0,,1.29
-drive-plate.dxf,"Outer drive plate: O2 and A bores (24 mm outer thrust journal with the cap), column, tie mortises, column bolts",1,324.65,263.98,330.72,143.31,6,,9.88
-shield.dxf,Stationary screw shield with the hold pawl ear,1,445.04,144.0,559.72,118.25,1,,7.0
-shoe.dxf,"Guard shoe over the column: counterhold jaws, keeper over the A bore, tie mortises, column bolt necks",1,215.47,204.45,191.54,121.23,4,column bolt square neck 5 mm (outer) | column bolt square neck 5 mm (outer),6.95
-fork-block.dxf,"Fork block ply, plain (bonded face to face)",2,64.0,88.0,56.27,29.98,0,,0.58
-fork-block-tenon.dxf,"Fork block ply, tenoned through both bell plates",4,100.0,88.0,75.87,37.56,0,,0.83
-rib-band.dxf,"Rib band, lip to X (two plies, 64 mm neck)",2,244.26,105.97,160.95,73.61,4,,5.41
-rib-band-a.dxf,"Plain rib band, lip to X (plain lip journal pair)",1,244.26,105.97,162.99,65.27,1,,4.2
-bell-band.dxf,"Bell band, O2 to K (two plies, 68 mm, r36 eyes)",2,244.27,96.18,156.82,65.62,2,,4.15
-collar.dxf,"Lined shoulder ring, two bridle slots",1,127.3,84.0,40.01,68.26,3,,4.12
-drive-wheel.dxf,"Handwheel and hold disc: keyed over the outer thrust nut, 10 rim notches, spinner square",1,83.0,80.26,39.63,41.79,2,,3.29
-spinner-knob.dxf,"Spinner knob, spins on its carriage bolt",1,25.97,25.97,4.9,10.35,1,,2.3
-fuse-washer.dxf,"Thrust collar fuse washer (plug on four bridges), one per collar",2,53.18,53.18,16.0,39.62,5,recess under the plug and bridges (the fuse stroke) 3 mm (case side),4.18
+file,part,qty,bbox_w_mm,bbox_h_mm,area_cm2,cut_length_cm,holes,pockets,upstate_law_usd_each,geometry
+runner-a.dxf,"Plain-side runner, tab slots 22 mm out, elevator head pockets underneath",1,664.0,130.0,716.46,189.51,4,"1/4-20 elevator head, bolt dropped from below 3 mm (underside) | 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",10.05,9d3714e13455
+runner-b.dxf,"Drive-side runner, tab slots, elevator head pockets underneath",1,703.0,200.0,905.41,243.92,5,"1/4-20 elevator head, bolt dropped from below 3 mm (underside) | 1/4-20 elevator head, bolt dropped from below 3 mm (underside)",14.15,9d3714e13455
+bridge.dxf,"Base bridge, side-entry slots and drive post relief",2,94.0,761.0,439.41,184.05,0,,5.79,9d3714e13455
+bridge-foot.dxf,"Outrigger foot, glued under each bridge end",4,44.0,17.5,7.15,10.92,0,,0.13,9d3714e13455
+receiver-pad.dxf,Receiver pad glued on the landing bridge (keeps its height),1,155.98,155.98,190.33,48.95,0,,1.85,9d3714e13455
+rib-b.dxf,"Tray rib, drive side (tenon mortises, X bore)",1,640.96,182.71,640.97,248.92,13,,14.79,9d3714e13455
+rib-a.dxf,"Tray rib, plain side (no X bore)",1,640.96,182.71,642.29,244.84,12,,14.38,9d3714e13455
+saddle-rear-a.dxf,"Rear saddle (V), tenon ply, 7 mm T-slots",1,278.0,64.0,140.99,92.23,0,,1.81,9d3714e13455
+saddle-rear-b.dxf,"Rear saddle (V), plain ply (lip side)",1,262.0,64.0,147.61,66.56,0,,1.54,9d3714e13455
+heel-rest.dxf,"Heel rest, tenons, 7 mm T-slots, 28 mm webbing slots",1,278.0,100.0,249.47,114.14,2,,5.15,9d3714e13455
+saddle-neck.dxf,"Neck blade, tenons, 7 mm T-slots, end ears",1,278.0,51.3,91.52,92.57,0,,1.6,9d3714e13455
+frame-b.dxf,"Drive-side frame, solid at A, tabs into the runner",1,368.0,589.49,859.18,256.9,6,"inner thrust pin, blind 6.35 mm (outer +z (toward the mounts))",19.27,9d3714e13455
+frame-b-dbl.dxf,"Drive-side frame, partial doubler",1,115.0,575.99,557.8,141.66,2,,7.7,9d3714e13455
+post-inner.dxf,"Drive post inner ply, lip to below O2 (held on both axles)",1,115.0,562.98,542.02,139.67,2,,7.59,9d3714e13455
+frame-a.dxf,"Plain-side tower, screw window, tabs into the runner",1,189.98,589.48,697.19,165.19,2,,10.34,9d3714e13455
+frame-a-dbl.dxf,"Plain-side tower, partial doubler",1,120.0,286.0,332.21,79.98,0,,2.71,9d3714e13455
+tower-inner.dxf,"Plain post inner ply, y 300 to the lip (plain lip journal pair)",1,119.98,289.98,295.64,91.83,2,,5.4,9d3714e13455
+link.dxf,X-K link,3,366.97,59.98,175.81,88.82,2,,4.6,9d3714e13455
+bell.dxf,Lower bell,1,252.98,254.15,316.05,127.47,4,"inner swivel pin, blind 7 mm (outer +z (toward the swivel))",7.86,9d3714e13455
+bell-outer.dxf,"Outer bell, fork bridge land",1,112.09,229.96,140.93,99.72,3,"outer swivel pin, blind 7 mm (toward the swivel)",5.16,9d3714e13455
+cheek.dxf,"Inner cheek, fork bridge land",1,112.1,179.62,107.16,91.59,3,,4.75,9d3714e13455
+swivel-plate.dxf,"Swivel nut block plate (pair, mirror-identical): nut window, rod and pin channels",2,72.0,61.0,37.58,43.81,5,"rod channel 7 mm (mating) | trunnion pin channel, in 7 mm (mating) | trunnion pin channel, out 7 mm (mating) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer)",4.31,9d3714e13455
+thrust-plate.dxf,"Thrust case plate (pair, mirror-identical): rod and pin channels",2,50.0,68.0,32.42,31.95,4,"rod channel 7 mm (mating) | trunnion pin channel, in 7 mm (mating) | trunnion pin channel, out 7 mm (mating) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer) | carriage bolt square neck 5 mm (outer)",3.78,9d3714e13455
+thrust-mount.dxf,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",5,85.67,198.5,140.66,89.32,5,,5.44,9d3714e13455
+tie.dxf,"Drive tie, shouldered and through-tenoned both ends (upper, lower)",2,87.0,168.0,108.11,50.96,0,,1.29,9d3714e13455
+drive-plate.dxf,"Outer drive plate: O2 and A bores (24 mm outer thrust journal with the cap), column, tie mortises, column bolts",1,324.65,263.98,332.8,140.11,6,,9.85,9d3714e13455
+shield.dxf,Stationary screw shield with the hold pawl ear,1,445.04,144.0,559.72,118.25,1,,7.0,9d3714e13455
+shoe.dxf,"Guard shoe over the column: counterhold jaws, keeper over the A bore, tie mortises, column bolt necks",1,215.47,204.45,193.62,118.03,4,column bolt square neck 6 mm (outer) | column bolt square neck 6 mm (outer) | column head washer seat 3 mm (outer) | column head washer seat 3 mm (outer),6.92,9d3714e13455
+fork-block.dxf,"Fork block ply, plain (bonded face to face)",1,64.0,88.0,56.27,29.98,0,,0.58,9d3714e13455
+fork-block-tenon.dxf,"Fork block ply, tenoned through both bell plates",5,100.0,88.0,75.87,37.56,0,,0.83,9d3714e13455
+rib-band.dxf,"Rib band, lip to X (two plies, 64 mm neck)",2,244.26,105.97,160.95,73.61,4,,5.41,9d3714e13455
+rib-band-a.dxf,"Plain rib band, lip to X (plain lip journal pair)",1,244.26,105.97,162.99,65.27,1,,4.2,9d3714e13455
+bell-band.dxf,"Bell band, O2 to K (two plies, 68 mm, r36 eyes)",2,244.27,96.18,156.82,65.62,2,,4.15,9d3714e13455
+collar.dxf,"Lined shoulder ring, two bridle slots",1,127.3,84.0,40.01,68.26,3,,4.12,9d3714e13455
+drive-wheel.dxf,"Handwheel and hold disc: keyed over the outer thrust nut, 10 rim notches, spinner square",1,83.0,80.26,39.63,41.79,2,,3.29,9d3714e13455
+spinner-knob.dxf,"Spinner knob, spins on its carriage bolt",1,25.97,25.97,4.9,10.35,1,,2.3,9d3714e13455
+fuse-washer.dxf,"Thrust collar fuse washer (plug on four bridges), one per collar",2,53.18,53.18,16.0,39.62,5,recess under the plug and bridges (the fuse stroke) 3 mm (case side),4.18,9d3714e13455

@@ -164,4 +164,4 @@ def test_published_stills_and_sheet_keys_match_the_cut_list():
     with (export.DOCS / "parts.csv").open() as f:
         tag = next(csv.DictReader(f))["geometry"]
     assert not publication_errors(export.DOCS, tag)
-    assert len(publication_errors(export.DOCS, "stale")) == 25
+    assert len(publication_errors(export.DOCS, "stale")) == 26

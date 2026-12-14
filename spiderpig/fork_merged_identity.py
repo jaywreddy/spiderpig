@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import json
 from pathlib import Path
 
 import shapely
@@ -37,6 +38,10 @@ def publication_errors(folder: Path, tag: str):
     from spiderpig.fork_merged_render import PLATES, THEMES, name
 
     bad = []
+    page = (folder / "assembly.html").read_text()
+    data = page.partition('id="fork-data">')[2].partition("</script>")[0]
+    if not data or json.loads(data)["source"].get("geometry") != tag:
+        bad.append("assembly.html")
     for file in ("parts", "nest", "overflow", "checks"):
         with (folder / f"{file}.csv").open() as fh:
             if {r.get("geometry") for r in csv.DictReader(fh)} != {tag}:
