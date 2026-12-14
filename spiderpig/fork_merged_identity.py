@@ -24,7 +24,8 @@ def geometry(v):
         for q in getattr(v, "pockets", {}).get(p.key, []):
             digest.update(f"{q.face}:{q.depth}:".encode())
             digest.update(shapely.to_wkb(shapely.normalize(q.poly), byte_order=1))
-    with BASKET.open() as f:
+    # A derivative can supply its own manifest without changing the original study.
+    with getattr(v, "basket_path", BASKET).open() as f:
         for item in csv.DictReader(f):
             if item["category"] == "installed":
                 digest.update(f"{item['item']}:{item['pieces_used']}".encode())

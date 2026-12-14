@@ -19,6 +19,7 @@
 *.png
 *.svg
 !/docs/agentlib/pourer/forms/merged/*.svg
+!/docs/agentlib/pourer/forms/fold/*.svg
 
 *.pyc
 __pycache__/

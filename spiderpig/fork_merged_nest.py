@@ -746,7 +746,7 @@ def panel_svg(v, n, k, st):
         f'<text x="{w}" y="{-top + 26}" font-size="12" fill="{INK}" text-anchor="end">'
         f'Fork {geometry(v)}</text>',
         f'<text x="0" y="{-top + 26}" font-size="20" font-weight="700" fill="{INK}">'
-        f'Fork merged, panel {k} of {PANELS}: {ps["pieces"]} pieces</text>',
+        f'Fork {getattr(v, "arm", "merged")}, panel {k} of {PANELS}: {ps["pieces"]} pieces</text>',
         f'<text x="0" y="{-top + 48}" font-size="12.5" fill="#5b5146">'
         f'48 × 24 in, 12 mm birch plywood, 1/4 in bit. Trim at least {n.trim:g} mm '
         f'(measured {st["trim_mm"]:.1f}), gaps at least {n.gap:g} mm (measured '
@@ -837,7 +837,8 @@ def overflow(v, n, folder):
     length = math.ceil(max(p.poly.bounds[2] for p in extra.places) + n.trim)
     path = folder / "overflow.svg"
     title = f"Additional stock required · {length} mm minimum along grain · review only"
-    path.write_text(panel_svg(v, extra, 1, st).replace(f"Fork merged, panel 1 of {PANELS}", title)
+    heading = f"Fork {getattr(v, 'arm', 'merged')}, panel 1 of {PANELS}"
+    path.write_text(panel_svg(v, extra, 1, st).replace(heading, title)
                     .replace("nest.csv", "overflow.csv"))
     with (folder / "overflow.csv").open("w", newline="") as fh:
         wr = csv.DictWriter(fh, CSV_FIELDS, lineterminator="\n")
@@ -847,14 +848,14 @@ def overflow(v, n, folder):
             "trim_mm": st["trim_mm"], "gap_mm": st["gap_mm"]}
 
 
-def write(v, folder, image=True):
+def write(v, folder, image=True, *, layout=None):
     """panel_24x48_{1,2}.svg, nest.csv and (`image`) panels.webp in `folder`; the stats,
     with the placements' file, the plate's path and the faults. A cut list that does not fit
     is written as nested, its left-over pieces listed (nest.csv rows with no panel, a
     banner on the plate and the SVGs), never squeezed: `faults(v)` stays non-empty."""
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
-    n = nest(v, folder)
+    n = layout if layout is not None else nest(v, folder)
     st = stats(v, n)
     st["faults"] = nest_faults(n, pieces(v))
     files = []

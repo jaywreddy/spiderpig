@@ -303,7 +303,16 @@ run         = "uv run python -m spiderpig.tools.engine_version"
 
 [tasks."test-fork-viewer"]
 description = "Check the Fork viewer on the offload runner, which has no mise installation"
-run         = '~/tools/offload.sh --timeout 245 --wait 20 -- bash -ec "cd viewer && node --version && npm ci && npm run typecheck && npm test"'
+run         = '''
+# The runner's rsync filter omits JSON, even tracked manifests and fixtures.
+stage=$(mktemp viewer/.fold-data-XXXXXX)
+trap 'rm -f "$stage"' EXIT
+tar -czf "$stage" viewer/package*.json viewer/tsconfig.json tests/fixtures
+~/tools/offload.sh --timeout 245 --wait 20 -- bash -ec '
+tar -xzf "$1"
+cd viewer && npm ci && npm run typecheck && npm test
+' bash "$stage"
+'''
 
 [tasks."test-fork-fold"]
 description = "Run the folding study tests on the offload runner"

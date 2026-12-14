@@ -78,16 +78,17 @@ def extent(parts, step: int) -> list[float]:
     return np.ptp(corners, axis=0).round(3).tolist()
 
 
-def audit(folder: Path, scene: dict) -> dict:
+def audit(folder: Path, scene: dict, *, module="spiderpig.fork_merged", expected_steps=STEPS,
+          views=None) -> dict:
     errors = []
-    if scene["source"]["module"] != "spiderpig.fork_merged" or scene["source"]["provisional"]:
-        errors.append("The viewer did not load the final merged geometry")
+    if scene["source"]["module"] != module or scene["source"]["provisional"]:
+        errors.append(f"The viewer did not load the final geometry from {module}")
     tag = scene["source"].get("geometry")
     if not tag:
         errors.append("No geometry ID in the offline scene")
     steps = [step["name"] for step in scene["steps"]]
-    if set(steps) != set(STEPS) or len(steps) != len(STEPS):
-        raise ValueError(f"Expected all 17 Fork views, got {steps}")
+    if set(steps) != set(expected_steps) or len(steps) != len(expected_steps):
+        raise ValueError(f"Expected all {len(expected_steps)} Fork views, got {steps}")
     kit = steps.index("kit")
     parts = scene["parts"]
     with (folder / "parts/parts.csv").open() as f:
@@ -123,7 +124,7 @@ def audit(folder: Path, scene: dict) -> dict:
         errors.append(f"Packed extent {packed} exceeds quoted {scene['box']}")
     if math.prod(packed) > 150e6:
         errors.append(f"Bundle exceeds 150 L at {math.prod(packed) / 1e6:.2f} L")
-    stability = balance.measure(scene)
+    stability = balance.measure(scene) if views is None else balance.measure(scene, views)
     errors.extend(balance.faults(stability))
     return {"geometry": tag, "faults": errors, "wood_count": sum(wood.values()),
             "hardware_count": sum(hardware.values()), "packed_xyz_mm": packed,

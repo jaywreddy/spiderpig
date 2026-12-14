@@ -38,7 +38,7 @@ def properties(p):
     return abs(float(vols.sum())) * density * 1e-9, center, xyz
 
 
-def measure(scene):
+def measure(scene, views=("plain", "drive", "rest", "step11", "pour")):
     """At setup step 4, on each runner alone. Then assembled, empty and unrestrained."""
     indices = {s["name"]: i for i, s in enumerate(scene["steps"])}
     components = []
@@ -84,7 +84,7 @@ def measure(scene):
             "sf": {k: mass * 9.81 * arm / (LATERAL * LIP_XY[1]) for k, arm in arms.items()},
         }
 
-    return {k: pose(k) for k in ("plain", "drive", "rest", "step11", "pour")}
+    return {k: pose(k) for k in views}
 
 
 def faults(measurements):
