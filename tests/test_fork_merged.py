@@ -165,3 +165,18 @@ def test_arm_a_is_untouched_by_the_merge(v):
     assert "thrust-bridge" in keys
     assert "tie" not in keys
     assert A.PINS["thrust-out"][2] == 1.25
+
+
+def test_each_half_stands_alone_for_setup(v):
+    for i in m.STAND["poses"]:
+        for half, st in m.stand(v, i).items():
+            assert min(st["tip_deg"].values()) >= m.STAND["deg"], (half, i)
+    # The drive half's CoG is outboard of A's runner: only the flare holds it up.
+    assert m.stand(v, 50)["drive"]["cg"][2] > 230.0
+    assert v.shapes["Drive runner"].bounds[3] == pytest.approx(m.FLARE["z"], abs=0.5)
+
+
+def test_fork_tenon_mortises_clear_the_bell_arm(v):
+    band = Polygon(m.bell_band().exterior)
+    for mort in m.fork_mortises():
+        assert band.intersection(mort).area < 1.0

@@ -35,12 +35,13 @@ import importlib
 import json
 import math
 from dataclasses import dataclass, field
+from functools import cache
 from itertools import pairwise
 from pathlib import Path
 from typing import Any, cast
 
 import numpy as np
-from shapely import LineString, Point, Polygon, box
+from shapely import LineString, MultiPoint, Point, Polygon, box
 from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
@@ -143,9 +144,10 @@ def tie():
 
 # ---- the fork block ----------------------------------------------------------------------
 
-# Six plies 64 (z) x 72 (broad) stacked along the radial pad axis (A); plies 0 and 5 carry a
+# Six plies 64 (z) x 72 (broad) stacked along the radial pad axis (A); plies 0 and 4 carry a
 # tenon each end, `w` wide, through the cheek and lower bell (24 mm) and the outer bell (12).
-FORK = {"plies": 6, "tenon_plies": (0, 5), "w": 44.0, "land": 7.0, "mortise": 13.0,
+# Not ply 5: its mortise would cut the lower bell's O2-K arm root (r34 band) near O2.
+FORK = {"plies": 6, "tenon_plies": (0, 4), "w": 44.0, "land": 7.0, "mortise": 13.0,
         "fit": 0.3, "inner": (Z["bell"][0], Z["cheek"][1]),
         "outer": (Z["outer_bell"][0], Z["outer_bell"][1])}
 
@@ -386,6 +388,27 @@ def foot_spots():
             for a, b in ((z0, z0 + BASE["foot"]), (z1 - BASE["foot"], z1))]
 
 
+# Each half stands alone during setup (steps 1-7, before the bridges), pinned at LEVEL or
+# parked: it must stand on its runner tilted `STAND["deg"]` either way across z (CoG over
+# the hull edge). The drive half's CoG sits outboard of A's runner (z 239 vs 230), so the
+# drive runner flares outward at both ends; the plain half stands on A's runner.
+FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "fillet": 20.0}
+STAND = {"deg": 10.0, "poses": (0, 50)}
+DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "lip-ring", "thrust-mount", "tie",
+              "drive-plate", "shoe", "shield", "rib-b", "rib-band", "link", "bell",
+              "bell-band", "cheek", "bell-outer", "fork-block", "fork-block-tenon",
+              "swivel-plate", "thrust-plate", "wheel-small", "wheel-large"}
+PLAIN_HALF = {"runner-a", "frame-a", "frame-a-dbl", "rib-a"}
+
+
+def flared(rail):
+    """The drive runner with an outward lobe at each end (holes and slots kept)."""
+    lobes = [box(x0, rail.bounds[1], x1, FLARE["z"]).buffer(-24).buffer(24)
+             for x0, x1 in FLARE["x"]]
+    body = f.join(Polygon(rail.exterior), *lobes, fillet=FLARE["fillet"])
+    return f.orient_polygons(Polygon(th._one(body).exterior, list(rail.interiors)))
+
+
 # ---- the variant -------------------------------------------------------------------------
 
 @dataclass
@@ -467,7 +490,8 @@ def structure(v):
         p = _set(v, f"{kind}-plate", cast(th.Profile, _profile(v, f"{kind}-plate")).part,
                  poly, 2)
         v.pockets[p.key] = pockets
-    # Base: outrigger bridges with feet.
+    # Base: the drive runner flared for standing alone, outrigger bridges with feet.
+    v.shapes["Drive runner"] = flared(v.shapes["Drive runner"])
     _set(v, "bridge", "Base bridge and outrigger (landing and stretcher alike)", bridge(), 2)
     _set(v, "bridge-foot", "Outrigger foot, glued under each bridge end", foot(), 4,
          after="bridge")
@@ -700,14 +724,18 @@ A_SIMPLE = {   # A's own keys this module does not move: (axis, [(lo, hi)], body
 }
 
 
+@cache
+def _stations():
+    return th.lean_stations()
+
+
 def pieces(v, i=50):
     """[(key, n, world 4x4 of the sketch frame, lo, hi, axis, body)] at tilt index i for
     every piece this module can place; the rest are listed in `unplaced(v)`."""
     places = scene_places(v)
     b = bodies(i)
     out = []
-    front, rear, heel = th.lean_stations()
-    g = th.mech()
+    front, rear, heel = _stations()
     for p in v.profiles:
         spots: list = []
         if p.key in places:
@@ -734,7 +762,6 @@ def pieces(v, i=50):
             if pre is not None:
                 m = pre @ m
             out.append((p.key, n, b[body] @ m, lo, hi, ax, body))
-    del g
     return out
 
 
@@ -764,9 +791,11 @@ def world_prism(poly, m, lo, hi):
     x0, y0, x1, y1 = poly.bounds
     if up is None:
         return [_box_prism(r, m, (x0, x1), (y0, y1), (lo, hi))]
-    levels = sorted({round(c[up], 1) for c in poly.exterior.coords})
     lo_up, hi_up = (x0, x1) if up == 0 else (y0, y1)
-    cuts = np.unique(np.clip(levels, lo_up, hi_up))
+    cuts = np.unique(np.round([c[up] for c in poly.exterior.coords]))
+    if len(cuts) > 16:                  # bands stay conservative: each is its own bounds
+        cuts = np.unique(np.r_[lo_up, np.quantile(cuts, np.linspace(0, 1, 15)), hi_up])
+    cuts = np.unique(np.clip(cuts, lo_up, hi_up))
     out = []
     for a, b in pairwise(cuts):
         if b - a < 0.5:
@@ -783,7 +812,7 @@ def world_prism(poly, m, lo, hi):
 def _box_prism(r, m, xs, ys, zs):
     corners = np.array([[a, b, c] for a in xs for b in ys for c in zs])
     w = corners @ r.T + m[:3, 3]
-    hull = unary_union([Point(p).buffer(0.01) for p in w[:, :2]]).convex_hull
+    hull = MultiPoint(w[:, :2]).convex_hull.buffer(0.01)
     return hull, (float(w[:, 2].min()), float(w[:, 2].max()))
 
 
@@ -845,11 +874,15 @@ def collisions(v, step=4):
                     continue
                 if min(za[1], zc[1]) - max(za[0], zc[0]) <= 0.2:
                     continue
+                key = tuple(sorted((na.split("#")[0], nc.split("#")[0])))
+                ax0, ay0, ax1, ay1 = pa.bounds
+                cx0, cy0, cx1, cy1 = pc.bounds
+                near = max(cx0 - ax1, ax0 - cx1, cy0 - ay1, ay0 - cy1)
+                if near >= min(best.get(key, 1e9), 30.0):
+                    continue                 # boxes apart: cannot be the least gap
                 if frozenset((ba, bc)) in JOINED and pa.intersects(pc):
                     continue                 # pinned or bonded neighbours (by design)
-                d = pa.distance(pc)
-                key = tuple(sorted((na.split("#")[0], nc.split("#")[0])))
-                best[key] = min(best.get(key, 1e9), d)
+                best[key] = min(best.get(key, 1e9), pa.distance(pc))
     return dict(sorted(best.items(), key=lambda kv: kv[1])[:12])
 
 
@@ -923,6 +956,42 @@ def pivot_faults(v):
                 if not ok:
                     out.append(f"{key}#{n}: no 13 mm bore on {piv} at tilt index {i}")
     return sorted(set(out))
+
+
+# ---- bottle mounting ---------------------------------------------------------------------
+
+SEAT_WASHER_R = A.SEAT_SCREW["washer_od"] / 2
+
+
+def seat_faults(v):
+    """Every size's three seats still mount: each station's mortise is cut in both ribs,
+    no band covers a seat screw's washer (on the drive rib's outer face) with 3 mm to
+    spare for fingers, and every bottle clears the ribs' inner faces."""
+    from spiderpig import fork_mounts as mounts
+    from spiderpig import fork_travel as ft
+    out = []
+    front, rear, heel = th.lean_stations()
+    band = Polygon(rib_band().exterior)
+    for key in ("rib-b", "rib-a"):
+        rib = _profile(v, key)
+        if rib is None:
+            out.append(f"{key}: missing")
+            continue
+        holes = unary_union([Polygon(r) for r in rib.poly.interiors])
+        for name, spots in (("neck", front), ("rear", rear), ("heel", heel)):
+            for size, (u, w) in zip(ft.SIZES, spots, strict=True):
+                if not holes.contains(Point(u, w)):
+                    out.append(f"{key}: no {name} mortise for {size} at ({u:.0f}, {w:.0f})")
+                gap = band.distance(Point(u, w).buffer(SEAT_WASHER_R))
+                if key == "rib-b" and gap < 3.0:
+                    out.append(f"rib band {gap:.1f} mm from the {name} washer ({size})")
+    inner = Z["rib"][0]
+    for size in ft.SIZES:
+        b = mounts._bottle(size)
+        r = max(b.radius_at(u) for u in np.arange(0.0, b.length, 2.0))
+        if r > inner - 5.0:
+            out.append(f"{size}: body radius {r:.0f} mm against the ribs at {inner:.0f}")
+    return out
 
 
 # ---- fabrication -------------------------------------------------------------------------
@@ -1040,6 +1109,46 @@ def tipping(v, i=50, lateral=th.LATERAL, height=None):
             "lever_needed_mm": round(float(need), 1)}
 
 
+def _tip_deg(cg, contacts):
+    """How far (deg) a body on floor `contacts` (plan polygons x, z) tilts across z, either
+    way, before its CoG passes the hull's edge at the CoG's x."""
+    hull = unary_union(contacts).convex_hull
+    cut = hull.intersection(LineString([(cg[0], -2000), (cg[0], 2000)]))
+    if cut.is_empty:
+        return {"plain": 0.0, "drive": 0.0}
+    z0, z1 = cut.bounds[1], cut.bounds[3]
+    arms = {"plain": cg[2] - z0, "drive": z1 - cg[2]}
+    return {k: round(math.degrees(math.atan2(a, cg[1])), 1) for k, a in arms.items()}
+
+
+def stand(v, i=0):
+    """Each half alone on its runner at tilt index i: mass, CoG and the tilt (deg) it
+    stands either way (the drive half carries the tray rib, linkage and drive; the plain
+    half its tower and rib)."""
+    prof = {p.key: p.poly for p in v.profiles}
+    out = {}
+    for name, keys, runner, steel in (
+            ("drive", DRIVE_HALF, "Drive runner",
+             [s_ for s_ in STEEL if s_[2] not in ("LIP-", "seats", "base")]),
+            ("plain", PLAIN_HALF, "Idle runner", [s_ for s_ in STEEL if s_[2] == "LIP-"])):
+        m_tot, mom = 0.0, np.zeros(3)
+        for key, _, m, lo, hi, _, _ in pieces(v, i):
+            if key not in keys:
+                continue
+            poly = prof[key]
+            mass = poly.area * (hi - lo) * RHO_PLY
+            c = poly.centroid
+            mom += mass * (m[:3, :3] @ np.array([c.x, c.y, (lo + hi) / 2]) + m[:3, 3])
+            m_tot += mass
+        for _, kg, where in steel:
+            mom += kg * np.array(_steel_at(where, i))
+            m_tot += kg
+        cg = mom / m_tot
+        out[name] = {"kg": round(m_tot, 2), "cg": tuple(round(float(x), 1) for x in cg),
+                     "tip_deg": _tip_deg(cg, [v.shapes[runner]])}
+    return out
+
+
 # ---- faults, report, output --------------------------------------------------------------
 
 def faults(v):
@@ -1058,6 +1167,7 @@ def faults(v):
     if (b0 + b1) / 2 - (a0 + a1) / 2 < TIE_SPACING_MIN:
         out.append("ties closer than 160 mm")
     out += pivot_faults(v)
+    out += seat_faults(v)
     for (a, b), gap in collisions(v).items():
         if gap < MIN_GAP:
             out.append(f"clearance {a} / {b}: {gap:.1f} mm over the sweep")
@@ -1065,6 +1175,12 @@ def faults(v):
     for side, sf in tip["sf"].items():
         if sf < LATERAL_SF:
             out.append(f"tipping toward the {side} side: SF {sf}")
+    for i in STAND["poses"]:
+        for half, st in stand(v, i).items():
+            for side, deg in st["tip_deg"].items():
+                if deg < STAND["deg"]:
+                    out.append(f"{half} half alone, tilt index {i}: tips at {deg} deg "
+                               f"toward the {side} side")
     if unplaced(v):
         out.append(f"unplaced pieces: {', '.join(unplaced(v))}")
     return out
@@ -1092,7 +1208,8 @@ def report(v):
             "rib_band_neck_mm": round(neck_width(rib_band()), 1),
             "clearances_mm": clearances(v), "collisions_mm": {
                 " / ".join(k): round(x, 1) for k, x in collisions(v).items()},
-            "tipping": v.dims.get("tipping"), "faults": faults(v), "holds": holds(v),
+            "tipping": v.dims.get("tipping"), "stand": stand(v), "faults": faults(v),
+            "holds": holds(v),
             "pins": {k: {kk: round(x, 2) for kk, x in pin_stack(k).items()} for k in PINS},
             "unplaced": unplaced(v)}
 
