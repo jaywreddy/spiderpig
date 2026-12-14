@@ -1,7 +1,10 @@
 """Fork One tool: T12L with every drive feature routed from flat 12 mm sheet.
 
-T12L's mechanism, pivots, frames, rib and seats are kept (`fork_thin`); what changes:
+Keep T12L's planar linkage and five mounting stations. Changes include the following.
 
+- **Linkage.** Three 12 mm plies carry X to K. Matching bands reinforce the arms
+  from the lip to X and O2 to K. Move the drive post 12 mm toward the tray and put
+  its partial doubler on the inside.
 - **Drive blocks.** The swivel nut and the thrust case are each two identical plates that
   lie *along* the screw and mate on the plane holding the screw axis and the trunnion axis
   (z). Each plate carries 7 mm deep face pockets: a 13.2 mm rod channel the whole length and
@@ -15,7 +18,7 @@ T12L's mechanism, pivots, frames, rib and seats are kept (`fork_thin`); what cha
 - **Trunnion pins.** Headless 1/2 in steel dowel pins (`PINS`), captive without fasteners:
   each between a solid face or a blind pocket on the lever side and a wood wall or the nut
   flat inside the block, about 1 mm end play.
-- **Thrust mounts.** Three mount plates and the cap are one closed-bore profile; the
+- **Thrust mounts.** Four mount plates and the cap are one closed-bore profile; the
   frame and the drive plate are left solid at A as the pins' outer stops; the thrust
   bridge runs from the mount top (z 254) to the cap (z 326).
 - **Seats.** 7 mm T-slots and dog-boned pockets that hold a 7/16 in square nut (T12L's
@@ -53,7 +56,7 @@ OUT = Path("build/fork/onetool/parts")
 
 # Planes (mm) across the frame, drive side; the screw plane is z 293.
 Z: dict[str, tuple[float, float]] = {
-    "frame": (206.0, 218.0), "mount": (218.0, 254.0), "bell": (234.0, 246.0),
+    "frame": (194.0, 206.0), "mount": (206.0, 254.0), "bell": (234.0, 246.0),
     "cheek": (246.0, 258.0), "outer_bell": (322.0, 334.0), "cap": (326.0, 338.0),
     "plate": (338.0, 350.0), "tower": (-186.0, -174.0)}
 SCREW = th.SCREW_Z
@@ -82,8 +85,8 @@ PINS: dict[str, tuple[str, str, float, float, str]] = {
     "swivel-in": ("swivel", "in", 1.0, Z["bell"][1], "lower bell face (solid at N)"),
     "swivel-out": ("swivel", "out", 1.0, Z["outer_bell"][0] + POCKET,
                    "7 mm blind pocket in the outer bell plate"),
-    "thrust-in": ("thrust", "in", 2.0, Z["frame"][1],
-                  "frame face (solid at A), through the three mount bores"),
+    "thrust-in": ("thrust", "in", 2.5, Z["frame"][1],
+                  "frame face (solid at A), through the four mount bores"),
     "thrust-out": ("thrust", "out", 1.25, Z["plate"][0],
                    "drive plate face (solid at A), through the cap bore"),
 }
@@ -110,7 +113,7 @@ ASSUMPTIONS = [
     "Swivel end beam: the nut's end wall spans between the pins, bending at the rod "
     "channel on the two 5 mm floors alone (the deep-beam arching is not counted).",
     "Lever rule for the pins between their bearing plates; on the thrust side the inner "
-    "pin's reaction is taken anywhere in the 36 mm mount stack, the worse for each check.",
+    "pin's reaction is taken anywhere in the 48 mm mount stack, the worse for each check.",
     "Steel dowels checked at 250 MPa. Distribute end moments to equal peak bore stress.",
     "Long journals assume equal rotational restraint. Bond continuity is essential.",
     "Finger preload: 400 N from a thumb screw, 400 N from a wing nut (about 0.5 N m, "
@@ -308,12 +311,12 @@ def frame(v):
 def runner(member, v):
     """Capture square necks in straight-sided slots with room for the bit at each end.
     The round recess locates the head. The two flats resist rotation."""
-    z0, z1, zc = (-235, -106, -130) if member == "tower" else (120, 278, 151)
-    rail = box(-192, z0, 516, z1).buffer(-39).buffer(39)
+    z0, z1, zc = (-212, -106, -130) if member == "tower" else (120, 230, 151)
+    rail = box(-172, z0, 492, z1).buffer(-24).buffer(24)
     at = ((-72.0, float(zc)), (440.0, float(zc)))
     for x, z in at:
         rail = rail.difference(f.capsule((x - 4, z), (x + 4, z), DIMS["base_hole"] / 2))
-    zf = Z["tower"] if member == "tower" else (206.0, 206.0 + v.th("frame"))
+    zf = Z["tower"] if member == "tower" else Z["frame"]
     slots = [th.dog_rect((x0 + x1) / 2, sum(zf) / 2, x1 - x0 + 0.5, zf[1] - zf[0] + 0.5)
              for x0, x1 in th.LEAN_DIMS["frame_tabs"][member]]
     dia, depth = DIMS["head_pocket"]
@@ -355,9 +358,9 @@ def variant() -> OnetoolVariant:
     its lean paths), with the pockets beside the through-cut profiles."""
     plies = dict(th.BASE_PLIES, frame=1, tower=1, outer_bell=1, swivel=2, thrust_case=2,
                  plate=1, cleat=0, land=0, key=0, lip_bearing=0, blade=1, ear=0, sole=0,
-                 haunch=0, rear_v=2, heel=1, bridge=1, mount=3, cap=1)
+                 haunch=0, rear_v=2, heel=1, bridge=1, mount=4, cap=1, xk=3)
     v = OnetoolVariant("T12L", 12.0, plies,
-                       {"bell": (240.0, 328.0),
+                       {"bell": (228.0, 328.0),
                         "swivel": (sum(Z["cheek"]) / 2, Z["outer_bell"][0] + POCKET / 2),
                         "frame": (sum(Z["frame"]) / 2, sum(Z["plate"]) / 2),
                         "mount_top": Z["mount"][1]},
@@ -372,6 +375,10 @@ def variant() -> OnetoolVariant:
                 "bell": bell(), "bell_outer": ob,
                 "cheek": f.holes(Polygon(cheek.exterior), (25, -159)),
                 "Idle runner": ra, "Drive runner": rb}
+    rib, crank = layout.bands()
+    v.shapes["rib"] = f.orient_polygons(v.shapes["rib"].union(Polygon(rib.exterior).difference(
+        unary_union([Polygon(r) for r in v.shapes["rib"].interiors]))))
+    v.shapes["bell"] = f.orient_polygons(v.shapes["bell"].union(crank))
     v.ply2 = {m: th.second_ply(m, v.shapes[m]) for m in ("frame", "tower")}
     v.profiles = profiles(v)
     v.pockets = {"runner-a": ra_p, "runner-b": rb_p, "bell-outer": ob_pockets}
@@ -398,7 +405,7 @@ def profiles(v):
         v.shapes["Drive runner"], 1)
     add("bridge", "Base bridge (landing and stretcher alike)", th.lean_bridge(), 2)
     add("receiver-pad", "Receiver pad glued on the landing bridge (keeps its height)",
-        f.disc((0.0, 0.0), 110), 1)
+        f.disc((0.0, 0.0), 78), 1)
     add("rib-b", "Tray rib, drive side (tenon mortises, X bore)", v.shapes["rib"], 1)
     k = tuple(th.mech()["K_loc"])
     add("rib-a", "Tray rib, plain side (no X bore)",
@@ -433,7 +440,7 @@ def profiles(v):
         "rod and pin channels", block_plate("swivel")[0], 2)
     add("thrust-plate", "Thrust case plate (pair, mirror-identical): rod and pin channels",
         block_plate("thrust")[0], 2)
-    add("thrust-mount", "Thrust mount and cap, one closed-bore profile (3 mounts + cap)",
+    add("thrust-mount", "Thrust mount and cap, one closed-bore profile (4 mounts + cap)",
         th.mount_layer(True), p["mount"] + p["cap"])
     add("thrust-bridge", "Thrust bridge (mount top z 254 to the cap z 326)",
         box(0, 0, th.LEAN_DIMS["tab"], Z["cap"][0] - Z["mount"][1]), 1)
@@ -466,7 +473,7 @@ def hardware():
              "- laminate the swivel and thrust case (two glue-ups)",
              "- drill the trunnion holes into block edges",
              "- tee nuts: bolt heads drop into cut pockets",
-             "+ glue 13 bearing rings at six lands, the fork bridge and guard"]
+             "+ glue three full bearing laminations, one lip ring, the fork bridge and guard"]
     return extra, steps
 
 
@@ -545,6 +552,8 @@ def onetool_checks(v):
             "mm)", case, f_out * lever / (v.t * th.LEAN_DIMS["tab_neck"]**2 / 6), "bend")
         add("Thrust case", "fender washer on the plate pair's end face (ply edges)", case,
             F / _collar_area(), "bend")
+        out.append(th.Check("Thrust bridge", "normal stress on end bonds (MPa)", case,
+                            f_out * span / 2 / (v.t * th.LEAN_DIMS["tab"]**2 / 6), 5.0))
         # Swivel: the nuts on the window's end walls, the end beam, its shear.
         add("Swivel nut", f"nuts on the window end walls ({nut_area:.0f} mm2 of edge)",
             case, F / nut_area, "bear")
@@ -602,7 +611,7 @@ def checks(v):
     base = [c for c in th.checks(v)
             if not any(c.part == p and c.check.startswith(k) for p, k in DROP)]
     return (base + onetool_checks(v) + layout.bearing_checks(v) + layout.pin_checks()
-            + [layout.wheel_check()])
+            + layout.host_checks(v) + [layout.wheel_check()])
 
 
 def min_sf(v, case="jam"):
@@ -654,7 +663,7 @@ def clearances(v):
     r = 45.0
     hub = unary_union([translate(rotate(box(64, -r, 82, r), a, origin=(0, 0)), *a_pt)
                        for a in rod])
-    karc = unary_union([Point(k).buffer(19.0) for k in g["K"]])
+    karc = unary_union([Point(k).buffer(30.0) for k in g["K"]])
     na = np.linalg.norm(a_pt - g["N"], axis=1)
     along = float(na.min()) - BLOCKS["swivel"]["s"] - BLOCKS["thrust"]["s"] - 27.0
     a, b, rw = DIMS["tower_window"]
@@ -670,7 +679,7 @@ def clearances(v):
         "swivel_to_thrust_collar_along_screw": along,
         "bell_to_thrust_mount": bells.distance(mount),
         "hub_wheel_to_thrust_mount": hub.distance(mount),
-        "k_bolt_washer_to_drive_frame": karc.distance(v.shapes["frame"]),
+        "k_eye_to_drive_frame": karc.distance(v.shapes["frame"]),
         "seat_washer_in_tower_window": (lim - SEAT_SCREW["washer_od"] / 2) if inside
         else -1.0,
         "rib_to_plain_tower_gap": -Z["tower"][1] - (131.0 + v.th("rib")),

@@ -20,7 +20,7 @@ def shield():
     The shoe doubles as the assembly fixture before gluing. Flats on the open end bear
     on the 7/16 in heads. The other end fits both the pivot heads and drive nuts.
     """
-    face = box(-190, 25, 280, 232).buffer(-12).buffer(12)
+    face = box(-128, 76, 250, 220).buffer(-12).buffer(12)
     shoe = box(-68, -21, 68, 21).buffer(-8).buffer(8)
     big = th.rrect(-60, 0, 45, 19.45, 3.3)
     small = th.rrect(64, 0, 36, 11.45, 3.3)
@@ -104,56 +104,51 @@ def previews(v, folder):
 # (part key, turn in degrees from rot_min, lower left in mm), by panel.
 PLAN = (
     (
-        ("runner-b", 0, 16.0, 16.0),
-        ("runner-a", 0, 16.0, 186.0),
-        ("shield", 0, 16.0, 328.0),
-        ("frame-a", 0, 498.0, 328.0),
-        ("drive-plate", 0, 708.0, 290.0),
-        ("bridge", 90, 494.0, 526.0),
-        ("bridge", 90, 730.0, 148.0),
-        ("link", 0, 736.0, 16.0),
-        ("saddle-rear-b", 0, 830.0, 520.0),
-        ("saddle-rear-a", 0, 876.0, 224.0),
-        ("saddle-neck", 0, 768.0, 84.0),
-        ("shoe", 0, 16.0, 548.0),
-        ("bell-outer", 90, 1094.0, 300.0),
-        ("cheek", 270, 1062.0, 88.0),
-        ("thrust-plate", 90, 736.0, 224.0),
-        ("thrust-plate", 90, 1116.0, 16.0),
-        ("journal", 0, 1134.0, 540.0),
-        ("journal", 0, 1144.0, 118.0),
+        ("frame-b", 90, 16.15, 16.15),
+        ("runner-a", 0, 16.15, 386.15),
+        ("shield", 0, 16.15, 148.15),
+        ("frame-a", 180, 606.15, 76.15),
+        ("frame-b-dbl", 90, 436.15, 482.15),
+        ("bell", 180, 606.15, 208.15),
+        ("heel-rest", 180, 840.15, 302.15),
+        ("drive-plate", 0, 16.15, 504.15),
+        ("bridge", 90, 16.15, 304.15),
+        ("receiver-pad", 0, 1024.15, 414.15),
+        ("bell-band", 0, 852.15, 234.15),
+        ("saddle-neck", 180, 644.15, 16.15),
+        ("wheel-small", 0, 406.15, 150.15),
+        ("thrust-mount", 180, 1114.15, 268.15),
+        ("swivel-plate", 0, 352.15, 304.15),
+        ("shoe", 0, 834.15, 428.15),
+        ("lip-ring", 0, 692.15, 410.15),
+        ("thrust-plate", 0, 366.15, 504.15),
+        ("thrust-plate", 90, 934.15, 16.15),
     ),
     (
-        ("rib-b", 0, 16.0, 16.0),
-        ("rib-a", 180, 16.0, 150.0),
-        ("frame-b", 90, 500.0, 234.0),
-        ("frame-b-dbl", 90, 16.0, 366.0),
-        ("receiver-pad", 0, 604.0, 346.0),
-        ("frame-a-dbl", 270, 122.0, 472.0),
-        ("bell", 180, 596.0, 16.0),
-        ("heel-rest", 180, 828.0, 100.0),
-        ("thrust-mount", 0, 16.0, 248.0),
-        ("thrust-mount", 90, 420.0, 486.0),
-        ("thrust-mount", 180, 820.0, 362.0),
-        ("thrust-mount", 0, 908.0, 374.0),
-        ("wheel-large", 0, 16.0, 488.0),
-        ("thrust-bridge", 0, 118.0, 302.0),
-        ("wheel-small", 0, 810.0, 502.0),
-        ("fork-block", 0, 842.0, 16.0),
-        ("fork-block", 0, 918.0, 16.0),
-        ("swivel-plate", 0, 220.0, 310.0),
-        ("swivel-plate", 90, 546.0, 514.0),
-        ("lip-ring", 0, 994.0, 16.0),
-        ("lip-ring", 0, 1078.0, 16.0),
-        ("lip-ring", 0, 1090.0, 300.0),
-        ("lip-ring", 0, 1090.0, 384.0),
-        ("lip-ring", 0, 1094.0, 468.0),
-        ("journal", 0, 304.0, 310.0),
-        ("journal", 0, 368.0, 306.0),
-        ("journal", 0, 432.0, 294.0),
-        ("journal", 0, 662.0, 164.0),
-        ("journal", 0, 1094.0, 204.0),
-        ("journal", 0, 1112.0, 98.0),
+        ("rib-b", 0, 16.15, 16.15),
+        ("runner-b", 0, 16.15, 176.15),
+        ("rib-a", 0, 16.15, 298.15),
+        ("frame-a-dbl", 270, 16.15, 456.15),
+        ("bridge", 90, 314.15, 458.15),
+        ("saddle-rear-b", 0, 626.15, 16.15),
+        ("link", 0, 596.15, 298.15),
+        ("link", 0, 606.15, 532.15),
+        ("saddle-rear-a", 0, 650.15, 448.15),
+        ("link", 0, 662.15, 364.15),
+        ("rib-band", 180, 664.15, 92.15),
+        ("rib-band", 0, 692.15, 174.15),
+        ("bell-outer", 90, 930.15, 62.15),
+        ("bell-band", 0, 314.15, 534.15),
+        ("wheel-large", 0, 940.15, 436.15),
+        ("cheek", 90, 1008.15, 192.15),
+        ("thrust-mount", 180, 1000.15, 38.15),
+        ("thrust-mount", 180, 1020.15, 340.15),
+        ("thrust-mount", 270, 1008.15, 504.15),
+        ("fork-block", 0, 1092.15, 138.15),
+        ("thrust-mount", 180, 1096.15, 222.15),
+        ("thrust-bridge", 90, 1100.15, 16.15),
+        ("swivel-plate", 90, 1118.15, 360.15),
+        ("fork-block", 0, 1134.15, 444.15),
     ),
 )
 
@@ -174,11 +169,10 @@ def pin_checks():
     for case in th.F_CASE:
         st = th.statics(case)
         for name, force, arm in [
-            ("Driven lip", "lip_drive", 51 / 2),
+            ("Driven lip", "lip_drive", 39 / 2),
             ("Plain lip", "lip_idle", (180 - 137) / 2),
             ("X", "fX", 40.2 / 2),
             ("K", "fK", 38.8 / 2),
-            ("O2", "fO2", max((344 - 293) * 28, (293 - 212) * 16) / (344 - 212)),
         ]:
             peak = float(np.linalg.norm(st[force], axis=-1).max())
             bend = peak * arm / modulus
@@ -236,6 +230,23 @@ def pad(poly):
     return translate(rotate(poly, PAD_ANGLE, origin=(0, 0)), *PAD_CENTRE)
 
 
+def bands():
+    """Continuous 36 mm load paths from X to the lip and K to O2.
+
+    The rib band stays above the highest neck screw and over the key mortise.
+    Its lowest boundary at x = 58 mm is y = 7 mm.
+    """
+    k = th.mech()["K_loc"]
+    mid = Polygon([(0, 36), (50, 59), (170, 54), (170, -5),
+                   (80, 7), (42, 7), (22, -23)])
+    arm = th.f.join(Point(0, 0).buffer(36), mid, Point(k).buffer(30), fillet=10)
+    arm = th.f.holes(arm, (0, 0), k)
+    for angle in (0, -50):
+        arm = arm.difference(rotate(Point(0, -27).buffer(3.4), angle, origin=(0, 0)))
+    crank = th.f.holes(th.f.capsule((0, 0), k, 28), k, (0, 0))
+    return th.finish_corners(arm), th.finish_corners(crank)
+
+
 def joints(v):
     """Replace the fork tie and extend each bearing into the unused axial gap."""
     profiles = {p.key: p for p in v.profiles}
@@ -250,20 +261,23 @@ def joints(v):
                      "cheek": "Inner cheek, fork bridge land"}[key]
     v.profiles.append(th.Profile("fork-block", "Bonded fork bridge, two plies",
                                  box(0, 0, 64, PAD_W), 2))
-    # Keep the rings within the original lobes. Both indexing holes pass through
-    # all five lip rings, and only the selected one continues through the rib.
-    boss = Point(0, 0).buffer(25.8).difference(Point(0, 0).buffer(6.5))
-    assert isinstance(boss, Polygon)
-    v.profiles.append(th.Profile("journal", "X and K pin bearing rings", boss, 8))
+    rib, bell = bands()
+    v.profiles.extend([th.Profile("rib-band", "Driven lip to X", rib, 2),
+                       th.Profile("bell-band", "O2 to K, inside lower bell", bell, 2)])
     lip = Point(0, 0).buffer(36).difference(Point(0, 0).buffer(6.5))
     for angle in (0, -50):
         lip = lip.difference(rotate(Point(0, -27).buffer(3.4), angle, origin=(0, 0)))
     assert isinstance(lip, Polygon)
-    v.profiles.append(th.Profile("lip-ring", "Driven lip rings, level and park bores", lip, 5))
+    v.profiles.append(th.Profile("lip-ring", "Drive post lip ring, level and park bores", lip, 1))
     dbl = profiles["frame-b-dbl"]
     x, y = th.mech()["O2"]
-    slot = th.f.capsule((x, y), (x - 150, y), 14.0)
-    dbl.poly = v.ply2["frame"] = th.finish_corners(dbl.poly.difference(slot))
+    # The doubler is now inboard. Close its old U slot and leave just
+    # the washer relief, so both webs return side thrust to the post.
+    edge, _ = th.LEAN_DIMS["doubler_x"]["frame"]
+    patch = Polygon(profiles["frame-b"].poly.exterior).intersection(
+        box(edge, y - 18, x + 18, y + 18))
+    hole = Point(x, y).buffer(15)
+    dbl.poly = v.ply2["frame"] = th.finish_corners(dbl.poly.union(patch).difference(hole))
 
 
 def bearing_checks(v):
@@ -278,7 +292,7 @@ def bearing_checks(v):
     for case in th.F_CASE:
         st = th.statics(case)
         for name, force, offset, width in [
-            ("Driven lip", "lip_drive", 51, 48), ("Plain lip", "lip_idle", 43, 12),
+            ("Driven lip", "lip_drive", 39, 36), ("Plain lip", "lip_idle", 43, 12),
             ("X", "fX", 40.2, 36), ("K", "fK", 38.8, 36),
         ]:
             peak = float(np.linalg.norm(st[force], axis=-1).max())
@@ -290,8 +304,8 @@ def bearing_checks(v):
             # Integrate the linear journal pressure from the free edge to each
             # glue line. Take the larger stress sense. Use an inscribed circle
             # for the bond, discount the two lip bores at the outside radius.
-            r = 35.9 if width == 48 else 25.7
-            holes = 2 * math.pi * 3.4**2 if width == 48 else 0.0
+            r = 35.9 if name == "Driven lip" else 27.9
+            holes = 2 * math.pi * 3.4**2 if name == "Driven lip" else 0.0
             area = math.pi * (r**2 - 6.5**2) - holes
             # Bound the centroid shift and apply the parallel axis theorem.
             shift = holes * r / area
@@ -317,4 +331,97 @@ def bearing_checks(v):
                             moment * 6 / (24 * PAD_W**2), 5))
         out.append(th.Check("Fork bridge", "rectangular shear (MPa)", case,
                             1.5 * load / (24 * PAD_W), th.ALLOW[case]["shear"]))
+    return out
+
+
+def cross_plane(case):
+    """Resolve the offset link into pin shear, end couples and axial force.
+
+    The three bonded 36 mm bearings are centred on z 149, 189.2 and 228.
+    With equal end restraint the line of action crosses each pair halfway.
+    Its change in z over the link length requires an axial washer reaction.
+    Resolve the whole bell at the two O2 bores and again at the ground supports.
+    """
+    import numpy as np
+
+    g, st = th.mech(), th.statics(case)
+    x, k = (149 + 189.2) / 2, (189.2 + 228) / 2
+    axial = -st["Q"] * (k - x) / np.linalg.norm(g["X"][0] - g["K"][0])
+    arm = g["K"] - g["O2"]
+    crank = st["fK"] * (k - 228) - arm * axial[..., None]
+    rib = st["fX"] * (x - 149) + arm * axial[..., None]
+    outer = -(crank + st["fN"] * (293 - 228)) / (328 - 228)
+    inner = st["fO2"] - outer
+    plate = (inner * (228 - 200) + outer * (328 - 200)) / (344 - 200)
+    return axial, crank, rib, outer, inner, plate, st["fO2"] - plate
+
+
+def host_checks(v):
+    """Nominal strip checks between the eyes, separate from local bore and bond checks."""
+    import numpy as np
+
+    g = th.mech()
+    out = []
+    u = th.unit(g["K_loc"])
+    normal = np.array([-u[1], u[0]])
+    t = 36.0
+    for case in th.F_CASE:
+        st = th.statics(case)
+        axial, crank, rib, outer, inner, plate, frame = cross_plane(case)
+        side = th._peak(np.abs(axial))
+        q = th._peak(np.abs(st["Q"]))
+
+        def add(part, what, stress, limit, case=case):
+            out.append(th.Check(part, what, case, float(stress), float(limit)))
+
+        def peak(force):
+            return float(np.linalg.norm(force, axis=-1).max())
+
+        def check_arm(name, moment, width, case=case, axial=axial, st=st):
+            # The moment vector above is rotated 90 degrees from the physical couple.
+            # Axis component gives weak-axis bending, normal component gives twist.
+            m = th.to_local(moment, g["tilt"])
+            # Rectangular torsion modulus, coefficient rounded down from 0.208
+            # for a square. Use the same strip for the axial washer reaction.
+            shear = np.abs(m @ normal) / (0.20 * width * t**2)
+            add(name, "twist plus pin thrust shear (MPa)",
+                np.max(shear + 1.5 * np.abs(axial) / (width * t)), th.ALLOW[case]["shear"])
+            bend = np.abs(m @ u) * 6 / (width * t**2)
+            add(name, "out-of-plane bending plus direct load (MPa)",
+                np.max(bend + np.abs(st["Q"]) / (width * t)), th.ALLOW[case]["bend"])
+
+        # 56 wide less the 13 bore at K. The O-X band clears the neck mortise.
+        check_arm("K arm", crank, 42)
+        check_arm("X arm", rib, 42)
+        width = min(v.xk[0], 2 * v.xk[1] - 13)
+        length = float(np.linalg.norm(g["K"][0] - g["X"][0]))
+        euler = math.pi**2 * th.E * width * t**3 / (12 * length**2)
+        maximum = q * max(169.1 - 149, 228 - 208.6)
+        add("X-K link", "eccentric compression including Euler magnification (MPa)",
+            q / (width * t) + maximum * 6 / (width * t**2) / (1 - q / euler),
+            th.ALLOW[case]["bend"])
+        area = math.pi * ((1.055 * 25.4)**2 - (0.546 * 25.4)**2) / 4
+        add("X-K link", "axial load on washer (MPa)", side / area, 5)
+        # The drive upright returns the side force from O2 to the lip.
+        upright = v.shapes["frame"]
+        worst = 0.0
+        for y in np.arange(g["O2"][1], th.LIP_XY[1], 0.5):
+            inertia, c = v.section("frame", upright, y)
+            worst = max(worst, side * (th.LIP_XY[1] - y) * c / inertia)
+        add("Drive frame", "side thrust bending over the 307 mm post (MPa)",
+            worst, th.ALLOW[case]["bend"])
+        for name, force, w in [("Lower bell", inner, 36), ("Outer bell plate", outer, 12),
+                               ("Drive frame", frame, 12), ("Drive plate", plate, 12)]:
+            add(name, "O2 bore with cross-plane reactions (MPa)", peak(force) / (12.3 * w),
+                th.ALLOW[case]["bear"])
+        shear = max(peak(frame), peak(plate), peak(frame - inner))
+        bend = max(peak(frame) * 28, peak(plate) * 16)
+        add("O2 pin", "bending and shear from both bell reactions (MPa)",
+            math.hypot(bend * 32 / (math.pi * 12.3**3),
+                       math.sqrt(3) * 16 * shear / (3 * math.pi * 12.3**2)), 827)
+        # Also check both components transmitted by the full-depth fork pad.
+        bridge = th.to_local(outer + st["fN"] * (1 - v.share("swivel")), g["tilt"])
+        stress = 6 * 32 * (np.abs(bridge @ u) / (PAD_W * 24**2)
+                           + np.abs(bridge @ normal) / (24 * PAD_W**2))
+        add("Fork bridge", "biaxial end bond stress (MPa)", np.max(stress), 5)
     return out

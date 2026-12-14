@@ -30,10 +30,10 @@ def test_list(v: ot.OnetoolVariant):
     assert set(v.pockets) <= set(keys)
     qty = {p.key: p.qty for p in v.profiles}
     assert qty["swivel-plate"] == qty["thrust-plate"] == 2
-    assert qty["thrust-mount"] == 4                  # three mounts and the cap
+    assert qty["thrust-mount"] == 5                  # four mounts and the cap
     assert {"shield", "shoe", "rib-a", "rib-b", "frame-a", "frame-b",
             "wheel-large"} <= set(keys)
-    assert (sum(p.qty for p in v.profiles), len(v.profiles)) == (48, 30)
+    assert (sum(p.qty for p in v.profiles), len(v.profiles)) == (43, 31)
     t12l = th.variant("T12L")
     assert (sum(p.qty for p in t12l.profiles), len(t12l.profiles)) == (35, 30)
 
@@ -60,11 +60,11 @@ def test_blocks_mirror_identical():
 
 
 def test_pins_fit():
-    """Stock 1, 1.25 and 2 in pins, captive between a stop on the lever side and a wall or the
+    """Stock 1, 1.25 and 2.5 in pins, captive between a stop on the lever side and a wall or the
     nut, about 1 mm end play, at least 10 mm in the block, clear of the rod."""
     for name in ot.PINS:
         fit = ot.pin_fit(name)
-        assert fit["length_mm"] in (25.4, 31.75, 50.8)
+        assert fit["length_mm"] in (25.4, 31.75, 63.5)
         assert fit["wall_ok"], (name, fit)
         assert 0.45 <= fit["end_play_mm"] <= 1.2, (name, fit)
         assert fit["engage_block_mm"] >= 10.0, (name, fit)
