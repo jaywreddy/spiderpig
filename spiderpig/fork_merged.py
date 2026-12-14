@@ -60,7 +60,7 @@ SCREW = th.SCREW_Z
 # z (mm) across the machine, drive side +z. A's table plus the members A placed by hand.
 Z: dict[str, tuple[float, float]] = dict(
     A.Z,
-    rib=(131.0, 143.0), rib_band=(143.0, 167.0), lip_ring=(170.0, 182.0),
+    rib=(131.0, 143.0), rib_band=(143.0, 167.0), post_inner=(170.0, 182.0),
     doubler=(182.0, 194.0), link=(170.6, 206.6), bell_band=(210.0, 234.0),
     fork_block=(258.0, 322.0), shoe=(350.0, 362.0), shield=(362.0, 374.0),
     rib_a=(-143.0, -131.0), tower_dbl=(-198.0, -186.0))
@@ -104,13 +104,15 @@ def lip_stack(t=T):
 # The body overhangs the column so each shoulder keeps a >= 5 mm web beside its dog-bone
 # relief (the router's corner fillet would otherwise stop it seating) and bears on the
 # column face over 4-5 mm each side.
-TIE = {"y": ((28.0, 40.0), (188.0, 200.0)), "body": (205.0, 292.0),
+TIE = {"y": ((28.0, 40.0), (193.0, 205.0)), "body": (205.0, 292.0),
        "tenon": (221.0, 277.0), "mortise": 13.0, "fit": 0.3,
        "inner": (Z["frame"][0], Z["mount"][1]), "span": (Z["mount"][1], Z["cap"][0]),
        "outer": (Z["cap"][0], Z["plate"][1])}
 TIE_SPACING_MIN = 160.0
 # The column at A that mounts, cap, drive plate and frame grow to host the ties.
-COLUMN = {"x": (208.0, 288.0), "y": (13.0, 206.5), "r": 6.0}
+# The mounts, cap and plate are notched where the handwheel (fork_merged_drive, r48 at s
+# 55-67 along the screw) sweeps past the column, 3 mm clear; the upper tie sits above it.
+COLUMN = {"x": (208.0, 288.0), "y": (13.0, 211.5), "r": 6.0, "notch": (279.5, 138.0, 186.0)}
 
 
 def tie_centres():
@@ -123,11 +125,16 @@ def tie_mortises():
     return [th.dog_rect(x, y, w, TIE["mortise"], r=R_BONE) for x, y in tie_centres()]
 
 
-def column():
+def column(notched=True):
     x0, x1 = COLUMN["x"]
     y0, y1 = COLUMN["y"]
     r = COLUMN["r"]
-    return box(x0, y0, x1, y1).buffer(-r).buffer(r)
+    body = box(x0, y0, x1, y1).buffer(-r).buffer(r)
+    if notched:
+        nx, ny0, ny1 = COLUMN["notch"]
+        body = th._one(body.difference(box(nx, ny0, nx + 100.0, ny1).buffer(r)
+                                       .buffer(-r)).buffer(-r).buffer(r))
+    return body
 
 
 def tie():
@@ -144,23 +151,34 @@ def tie():
 
 # ---- the fork block ----------------------------------------------------------------------
 
-# Six plies 64 (z) x 72 (broad) stacked along the radial pad axis (A); plies 0 and 4 carry a
-# tenon each end, `w` wide, through the cheek and lower bell (24 mm) and the outer bell (12).
-# Not ply 5: its mortise would cut the lower bell's O2-K arm root (r34 band) near O2.
-FORK = {"plies": 6, "tenon_plies": (0, 4), "w": 44.0, "land": 7.0, "mortise": 13.0,
+# Six plies 64 (z) x `broad` stacked along the radial pad axis (A's pad centre and angle,
+# broadened from A's 72 mm); plies 0-1 and 3-4 carry tenons each end (two 24 mm double
+# tenons), `w` wide, through the cheek and lower bell (24 mm) and the outer bell (12). No
+# tenon on ply 5: its mortise would cut the lower bell's O2-K arm root near O2.
+FORK = {"plies": 6, "tenon_plies": (0, 1, 3, 4), "broad": 88.0, "w": 56.0, "land": 7.0,
         "fit": 0.3, "inner": (Z["bell"][0], Z["cheek"][1]),
         "outer": (Z["outer_bell"][0], Z["outer_bell"][1])}
+PAD_T = FORK["plies"] * T
+
+
+def pad(poly):
+    """Pad frame (broad along x, plies stacked along y) into the bell frame (A's pad)."""
+    return L.pad(poly)
+
+
+def fork_box():
+    return box(-FORK["broad"] / 2, -PAD_T / 2, FORK["broad"] / 2, PAD_T / 2)
 
 
 def fork_ply(tenoned):
-    """One block ply in (z from the cheek face, broad from its edge): 64 x 72, tenons in
-    z on the tenoned plies (A's `box(0, 0, 64, PAD_W)` frame)."""
-    body = box(0, 0, Z["fork_block"][1] - Z["fork_block"][0], L.PAD_W)
+    """One block ply in (z from the cheek face, broad from its edge): 64 x `broad`, tenons
+    in z on the tenoned plies (A's `box(0, 0, 64, PAD_W)` frame)."""
+    body = box(0, 0, Z["fork_block"][1] - Z["fork_block"][0], FORK["broad"])
     if not tenoned:
         return body
     lo = FORK["inner"][0] - Z["fork_block"][0]
     hi = FORK["outer"][1] - Z["fork_block"][0]
-    w0, w1 = L.PAD_W / 2 - FORK["w"] / 2, L.PAD_W / 2 + FORK["w"] / 2
+    w0, w1 = FORK["broad"] / 2 - FORK["w"] / 2, FORK["broad"] / 2 + FORK["w"] / 2
     s0, s1 = 0.0, Z["fork_block"][1] - Z["fork_block"][0]
     d = R_BONE / math.sqrt(2)
     relief = [Point(z + sz * d, w + sw * d).buffer(R_BONE)
@@ -168,19 +186,30 @@ def fork_ply(tenoned):
     return th._one(unary_union([body, box(lo, w0, hi, w1)]).difference(unary_union(relief)))
 
 
+def tenon_groups():
+    """Runs of adjacent tenoned plies: each run is one mortise."""
+    runs: list[list[int]] = []
+    for i in FORK["tenon_plies"]:
+        if runs and runs[-1][-1] == i - 1:
+            runs[-1].append(i)
+        else:
+            runs.append([i])
+    return runs
+
+
 def fork_mortises():
     """The block's tenon mortises in the bell frame (cheek, lower bell, outer bell)."""
     w = FORK["w"] + FORK["fit"]
     out = []
-    for i in FORK["tenon_plies"]:
-        y = -L.PAD_T / 2 + (i + 0.5) * T
-        out.append(L.pad(th.dog_rect(0.0, y, w, FORK["mortise"], r=R_BONE)))
+    for run in tenon_groups():
+        y0 = -PAD_T / 2 + run[0] * T
+        y1 = -PAD_T / 2 + (run[-1] + 1) * T
+        out.append(pad(th.dog_rect(0.0, (y0 + y1) / 2, w, y1 - y0 + 1.0, r=R_BONE)))
     return out
 
 
 def fork_land():
-    return L.pad(box(-L.PAD_W / 2, -L.PAD_T / 2, L.PAD_W / 2, L.PAD_T / 2)
-                 .buffer(FORK["land"], join_style="round"))
+    return pad(fork_box().buffer(FORK["land"], join_style="round"))
 
 
 # ---- arms --------------------------------------------------------------------------------
@@ -230,15 +259,45 @@ POST = {"right": 45.0, "y": (140.0, 525.0), "dbl_x": (-70.0, 45.0), "dbl_y": (14
         "park_clear": 8.0}
 
 
+# Two 1/4-20 x 7 in carriage bolts along z through the column (frame, mounts, gap, cap,
+# plate), staggered: they hold the ties' shoulders in compression and the mounts against
+# peel. Square neck in a pocket on the plate's outer face; fender and nylon lock nut on the
+# frame's inner face.
+COLUMN_BOLTS = ((273.0, 60.0), (225.0, 168.0))
+COLUMN_BOLT_HOLE = 7.0
+
+
+def column_bolt_holes():
+    return [f.disc(c, COLUMN_BOLT_HOLE / 2) for c in COLUMN_BOLTS]
+
+
+def column_bolt_necks():
+    reach = NECK["flat"] / 2
+    return [A.Pocket(f.capsule((x, y - reach), (x, y + reach), NECK["w"] / 2), NECK["depth"],
+                     "outer", "column bolt square neck") for x, y in COLUMN_BOLTS]
+
+
 def grow_frame(frame):
     """The drive frame: the post widened to x 45 between y 140 and 525, the column at A,
     the two tie mortises; holes kept."""
     lo, hi = POST["y"]
-    body = f.join(Polygon(frame.exterior), box(-20, lo, POST["right"], hi), column(),
-                  fillet=12)
+    body = f.join(Polygon(frame.exterior), box(-20, lo, POST["right"], hi),
+                  column(notched=False), fillet=12)
     body = cast(Polygon, body.intersection(box(-1e4, frame.bounds[1], 1e4, 1e4)))
     out = Polygon(th._one(body).exterior, list(frame.interiors))
-    return f.orient_polygons(out.difference(unary_union(tie_mortises())))
+    return f.orient_polygons(out.difference(unary_union(tie_mortises()
+                                                        + column_bolt_holes())))
+
+
+def post_inner(dbl):
+    """Third post ply (z 170-182), the lip down past O2: the doubler's outline from 40 mm
+    below O2 up, bored on both axles so it is held by bearing, not by its glue line (it
+    replaces A's lip ring)."""
+    o2 = th.mech()["O2"]
+    body = Polygon(dbl.exterior).intersection(box(-1e4, o2[1] - 40.0, 1e4, 1e4))
+    body = th._one(body.buffer(-6).buffer(6))
+    return f.orient_polygons(Polygon(body.exterior, [
+        r for r in dbl.interiors if Polygon(body.exterior).contains(Polygon(r))]))
 
 
 def doubler(frame):
@@ -265,9 +324,15 @@ def doubler(frame):
 
 # A's pins with the outer thrust pin through the 24 mm cap + plate journal to the keeper
 # (the shoe's inner face, z 350). All hardened stock 1/2 in dowel pins.
+# The inner swivel pin runs through the cheek into a 7 mm blind pocket in the lower bell
+# (19 mm seat, the cheek's bond no longer the only path); 1-1/4 in, as 1-1/2 in would leave a
+# 3 mm wall between its channel stop and the nut window.
 PINS: dict[str, tuple[str, str, float, float, str]] = dict(
     A.PINS, **{"thrust-out": ("thrust", "out", 1.5, Z["shoe"][0],
-                              "guard shoe face (keeper) over the 24 mm cap + plate journal")})
+                              "guard shoe face (keeper) over the 24 mm cap + plate journal"),
+               "swivel-in": ("swivel", "in", 1.25, Z["bell"][1] - A.POCKET,
+                             "7 mm blind pocket in the lower bell, through the cheek")})
+BELL_POCKET_FACE = "outer +z (toward the swivel)"
 PIN_SPEC = "hardened and ground 1/2 in dowel pin, stock length"
 THRUST_OUT_PLAY = 0.45
 # 1/4-20 carriage bolt (ASME B18.5) square neck: 0.260 in across flats, 0.156 in deep.
@@ -340,7 +405,8 @@ def mount():
     a = tuple(th.mech()["A"])
     body = f.join(f.disc(a, 35.0), column(), fillet=6)
     body = Polygon(th._one(body).exterior)
-    return f.orient_polygons(f.holes(body, a).difference(unary_union(tie_mortises())))
+    return f.orient_polygons(f.holes(body, a).difference(unary_union(
+        tie_mortises() + column_bolt_holes())))
 
 
 def drive_plate():
@@ -349,7 +415,8 @@ def drive_plate():
     g = th.mech()
     body = f.join(Polygon(A.drive_plate().exterior), column(), fillet=8)
     body = f.holes(Polygon(th._one(body).exterior), tuple(g["O2"]), tuple(g["A"]))
-    return f.orient_polygons(body.difference(unary_union(tie_mortises())))
+    return f.orient_polygons(body.difference(unary_union(tie_mortises()
+                                                         + column_bolt_holes())))
 
 
 # ---- base --------------------------------------------------------------------------------
@@ -394,7 +461,7 @@ def foot_spots():
 # drive runner flares outward at both ends; the plain half stands on A's runner.
 FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "fillet": 20.0}
 STAND = {"deg": 10.0, "poses": (0, 50)}
-DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "lip-ring", "thrust-mount", "tie",
+DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "post-inner", "thrust-mount", "tie",
               "drive-plate", "shoe", "shield", "rib-b", "rib-band", "link", "bell",
               "bell-band", "cheek", "bell-outer", "fork-block", "fork-block-tenon",
               "swivel-plate", "thrust-plate", "wheel-small", "wheel-large"}
@@ -453,6 +520,9 @@ def structure(v):
     # Frame and post: column, ties, widened post, two plies foot to lip.
     v.shapes["frame"] = grow_frame(v.shapes["frame"])
     v.ply2["frame"] = doubler(v.shapes["frame"])
+    _drop(v, "lip-ring")
+    _set(v, "post-inner", "Drive post inner ply, lip to below O2 (held on both axles)",
+         post_inner(v.ply2["frame"]), 1, after="frame-b-dbl")
     # Arms: bands at full depth, hosts grown under them.
     rb, bb = rib_band(), bell_band()
     rib = v.shapes["rib"]
@@ -482,7 +552,11 @@ def structure(v):
     _set(v, "tie", "Drive tie, shouldered and through-tenoned both ends (upper, lower)",
          tie(), len(TIE["y"]), after="thrust-mount")
     _set(v, "drive-plate", "Outer drive plate: O2 and A bores (24 mm outer thrust journal "
-         "with the cap), column, tie mortises", drive_plate(), 1)
+         "with the cap), column, tie mortises, column bolts", drive_plate(), 1)
+    v.pockets["drive-plate"] = column_bolt_necks()
+    n_loc = tuple(g["N_loc"])
+    v.pockets["bell"] = [A.Pocket(f.disc(n_loc, A.CHANNEL["pin"] / 2), A.POCKET,
+                                  BELL_POCKET_FACE, "inner swivel pin, blind")]
     _set(v, "shoe", "Guard shoe: counterhold jaws, keeper over the A bore", shoe(), 1)
     # Blocks: pin stops for the new outer thrust pin, carriage-bolt neck pockets.
     for kind in A.BLOCKS:
@@ -505,7 +579,9 @@ def profiles(v):
     keys), leaving every other profile as it is. Returns `v.profiles`."""
     k = tuple(th.mech()["K_loc"])
     rib = v.shapes["rib"]
+    v.ply2["frame"] = doubler(v.shapes["frame"])
     derived = {
+        "post-inner": post_inner(v.ply2["frame"]),
         "frame-b": th.frame_tabs(v.shapes["frame"], "frame"),
         "frame-b-dbl": v.ply2["frame"],
         "frame-a": th.frame_tabs(v.shapes["tower"], "tower"),
@@ -550,7 +626,7 @@ def checks_dims(v):
     lip = lip_stack(v.t)
     return {
         "z": {"rib": JOURNALS["X"]["tray"], "link": Z["link"], "bell": JOURNALS["K"]["bell"],
-              "post_lip": JOURNALS["lip"]["post"], "frame_o2": (Z["doubler"][0], Z["frame"][1]),
+              "post_lip": JOURNALS["lip"]["post"], "frame_o2": (Z["post_inner"][0], Z["frame"][1]),
               "outer_bell_o2": Z["outer_bell"], "plate_o2": Z["plate"],
               "plain_rib": Z["rib_a"], "plain_post": Z["tower"]},
         "trunnions": trun,
@@ -559,15 +635,15 @@ def checks_dims(v):
         "arm_plies": {"rib": 3, "bell": 3},
         "eye_r": {"lip": BANDS["eye"], "X": BANDS["eye"], "K": BANDS["eye"],
                   "O2": BANDS["eye"]},
-        "fork_block": {"poly": L.pad(box(-L.PAD_W / 2, -L.PAD_T / 2, L.PAD_W / 2,
-                                         L.PAD_T / 2)),
+        "fork_block": {"poly": pad(fork_box()),
                        "z": Z["fork_block"], "plies": "edge",
-                       "tenons": [{"w": FORK["w"], "len": FORK["outer"][1] - FORK["outer"][0],
+                       "tenons": [{"w": FORK["w"], "t": len(run) * T,
+                                   "len": FORK["outer"][1] - FORK["outer"][0],
                                    "len_inner": FORK["inner"][1] - FORK["inner"][0],
                                    "len_outer": FORK["outer"][1] - FORK["outer"][0],
-                                   "n": len(FORK["tenon_plies"]), "into": "both",
-                                   "ply_offsets": [-L.PAD_T / 2 + (i + 0.5) * T
-                                                   for i in FORK["tenon_plies"]]}]},
+                                   "n": 1, "into": "both", "plies": run,
+                                   "offset": -PAD_T / 2 + (run[0] + run[-1] + 1) * T / 2}
+                                  for run in tenon_groups()]},
         "ties": ties,
         "pivots": {
             "lip": {"len_in": 4.5, "head_z": Z["rib"][0], "dir": 1, "grade": "G8",
@@ -580,9 +656,13 @@ def checks_dims(v):
                   "shank_d": 12.3},
             "O2": {"len_in": 9.0, "head_z": Z["plate"][1], "dir": -1, "grade": "G8",
                    "shank_d": 12.3,
-                   "note": "grip 182-350 wood; 9 in G8 (shank 7.5 in) + 15/16 spacer under "
-                           "the nut, per manager.md; hardware owner confirms"},
+                   "note": "wood grip 170-350 (180 mm: post inner ply, doubler, frame ... "
+                           "plate); length and spacer are the hardware owner's"},
         },
+        "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "z": (Z["frame"][0],
+                                                                       Z["plate"][1]),
+                          "kind": "1/4-20 carriage, square neck in the plate, fender + nylon "
+                                  "lock nut on the frame"} for c in COLUMN_BOLTS],
         "lip_play": round(lip["gap"] - lip["washer_mm"][1], 2) if lip["stocked"] else None,
         "lip_gap": lip["gap"],
         "footprint": footprint(v),
@@ -679,12 +759,12 @@ def scene_places(v):
     ay = mat4(AXES["y"])
     # The ply's sketch turned 90 deg and moved to (PAD_W / 2, cheek face) in its own plane
     # (as fork_merged_scene_parts does for A), carried through the "y" axes, then the pad.
-    sketch = mat4(None, (L.PAD_W / 2, Z["fork_block"][0], 0.0)) @ mat4(rz(90.0))
+    sketch = mat4(None, (FORK["broad"] / 2, Z["fork_block"][0], 0.0)) @ mat4(rz(90.0))
     pad = mat4(rz(L.PAD_ANGLE), (*L.PAD_CENTRE, 0.0))
 
     def ply(j):
         pre = pad @ ay @ sketch @ ay
-        lo = -L.PAD_T / 2 + j * T
+        lo = -PAD_T / 2 + j * T
         return ("y", lo, lo + T, "o2", "drive", pre)
 
     plain = [j for j in range(FORK["plies"]) if j not in FORK["tenon_plies"]]
@@ -709,8 +789,28 @@ def scene_places(v):
                      for d in (dx, 0.0)]
     out["bridge-foot"] = [("y", 0.0, T, "frame", "base", mat4(None, (x, 0.0, z0)))
                           for x, z0, _ in foot_spots()]
+    out.update(drive_places(v))
     for key, fn in v.place.items():
         out[key] = fn(v)
+    return out
+
+
+def drive_places(v):
+    """The drive owner's `places()` for its discs centred on the screw (frame "screw", an
+    s range, no offset), in this module's form; anything else it must give in `v.place`."""
+    try:
+        drive = importlib.import_module("spiderpig.fork_merged_drive")
+    except ModuleNotFoundError:
+        return {}
+    keys = {p.key for p in v.profiles}
+    out = {}
+    for key, spots in drive.places(v).items():
+        if key not in keys:
+            continue
+        if all(d.get("frame") == "screw" and len(d.get("s", ())) == 2 and "at_r" not in d
+               for d in spots):
+            out[key] = [("x", float(d["s"][0]), float(d["s"][1]), "shaft", "drive", None)
+                        for d in spots]
     return out
 
 
@@ -745,8 +845,8 @@ def pieces(v, i=50):
             spots = [(ax, lo, hi, body, None) for lo, hi in spans_]
         elif p.key == "receiver-pad":
             spots = [("y", 2 * T, 3 * T, "frame", mat4(None, (BASE["bridge_x"][0], 0, 0)))]
-        elif p.key == "lip-ring":
-            spots = [("z", *Z["lip_ring"], "frame", mat4(None, (*th.LIP_XY, 0.0)))]
+        elif p.key == "post-inner":
+            spots = [("z", *Z["post_inner"], "frame", None)]
         elif p.key in ("swivel-plate", "thrust-plate"):
             body = "nut" if p.key.startswith("swivel") else "shaft"
             spots = [("y", -T, 0.0, body, None), ("y", -T, 0.0, body, mat4(rz(180.0)))]
@@ -818,7 +918,7 @@ def _box_prism(r, m, xs, ys, zs):
 
 # ---- moving envelopes, clearances ---------------------------------------------------------
 
-def _rod_parts(i):
+def _rod_parts(i, hub=True):
     """The screw, its stop pairs at both travel ends, the two blocks and A's hub box, as
     (body, xy poly in the body, z range)."""
     g = th.mech()
@@ -830,7 +930,8 @@ def _rod_parts(i):
     return [("shaft", box(-410.0, -6.35, 199.6, 6.35), (SCREW - 6.35, SCREW + 6.35)),
             ("nut", A.block_envelope("swivel"), (SCREW - 33.0, SCREW + 28.0)),
             ("shaft", A.block_envelope("thrust"), (SCREW - 36.0, SCREW + 32.0)),
-            ("shaft", box(64.0, -46.0, 82.0, 46.0), (SCREW - 46.0, SCREW + 46.0)),
+            *([("shaft", box(64.0, -46.0, 82.0, 46.0), (SCREW - 46.0, SCREW + 46.0))]
+              if hub else []),
             ("shaft", box(-far - pair, -11.1, -far, 11.1), nut),
             ("shaft", box(-near, -11.1, -near + pair, 11.1), nut)]
 
@@ -842,8 +943,16 @@ def scene_xy(v, i):
     for key, n, m, lo, hi, _, body in pieces(v, i):
         for poly, zr in world_prism(prof[key], m, lo, hi):
             out.append((f"{key}#{n}", body, poly, zr))
+    for j, c in enumerate(COLUMN_BOLTS):
+        out.append((f"column-bolt#{j}", "frame", Point(c).buffer(3.2),
+                    (Z["frame"][0] - 8.0, Z["plate"][1] + 5.0)))
+        out.append((f"column-bolt-nut#{j}", "frame", Point(c).buffer(12.7),
+                    (Z["frame"][0] - 8.0, Z["frame"][0])))
+        out.append((f"column-bolt-head#{j}", "frame", Point(c).buffer(8.0),
+                    (Z["plate"][1], Z["plate"][1] + 4.0)))
     b = bodies(i)
-    for j, (body, poly, zr) in enumerate(_rod_parts(i)):
+    hub = not any(p.key == "drive-wheel" for p in v.profiles)
+    for j, (body, poly, zr) in enumerate(_rod_parts(i, hub)):
         m = b[body]
         coords = np.asarray(poly.exterior.coords) @ m[:2, :2].T + m[:2, 3]
         out.append((f"drive-{j}", body, Polygon(coords), zr))
@@ -900,7 +1009,10 @@ def clearances(v):
     band = bell_band()
     bell = sweep(unary_union([v.shapes["bell"], band]), o2, tilt)
     case = sweep(A.block_envelope("thrust"), a_pt, rod)
-    hub = sweep(box(64, -46, 82, 46), a_pt, rod)
+    wheel = drive_places(v).get("drive-wheel")
+    r = _profile(v, "drive-wheel")
+    hub = sweep(box(wheel[0][1], -r.poly.bounds[3], wheel[0][2], r.poly.bounds[3])
+                if wheel and r else box(64, -46, 82, 46), a_pt, rod)
     swivel = unary_union([translate(rotate(A.block_envelope("swivel"), r - t, origin=(0, 0)),
                                     *g["N_loc"]) for r, t in zip(rod, tilt, strict=True)])
     del k
@@ -913,11 +1025,10 @@ def clearances(v):
     out = {
         **A.rod_clearance(g),
         "bell_and_band_to_mount_column": bell.distance(col),
-        "hub_wheel_to_mount_column": hub.distance(col),
-        "hub_wheel_to_ties": min(hub.distance(t) for t in ties),
+        "handwheel_to_mount_column": hub.distance(col),
+        "handwheel_to_ties": min(hub.distance(t) for t in ties),
         "thrust_case_to_ties": min(case.distance(t) for t in ties),
-        "swivel_to_fork_block": swivel.distance(L.pad(box(-L.PAD_W / 2, -L.PAD_T / 2,
-                                                          L.PAD_W / 2, L.PAD_T / 2))),
+        "swivel_to_fork_block": swivel.distance(pad(fork_box())),
         "link_to_drive_frame": links.distance(v.shapes["frame"]),
         "rib_to_plain_tower_gap": Z["rib_a"][0] - Z["tower"][1],
     }
@@ -927,7 +1038,7 @@ def clearances(v):
 # ---- kinematics: every bore on its pivot -------------------------------------------------
 
 BORES = {   # profile key: pivots whose 13 mm bores it must have (world, at every pose)
-    "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "lip-ring": ("LIP",),
+    "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "post-inner": ("O2", "LIP"),
     "rib-b": ("LIP", "X"), "rib-band": ("LIP", "X"), "link": ("X", "K"),
     "bell-band": ("O2", "K"), "bell": ("O2", "K"), "bell-outer": ("O2",),
     "drive-plate": ("O2", "A"), "thrust-mount": ("A",),

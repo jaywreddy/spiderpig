@@ -12,6 +12,12 @@ from spiderpig import fork_thin as th
 
 @pytest.fixture(scope="module")
 def v():
+    """The structural variant (this module's edits, the collar's, not the drive's)."""
+    return m.variant(drive=False)
+
+
+@pytest.fixture(scope="module")
+def full():
     return m.variant()
 
 
@@ -77,7 +83,8 @@ def test_ties_meet_the_checks_contract(v):
 def test_fork_block_tenons_through_both_bell_plates(v):
     plain, tenon = prof(v, "fork-block"), prof(v, "fork-block-tenon")
     assert plain.qty + tenon.qty == 6
-    assert tenon.qty == 2
+    assert tenon.qty == len(m.FORK["tenon_plies"]) == 4
+    assert len(m.fork_mortises()) == 2                 # two double tenons
     z0, _, z1, _ = tenon.poly.bounds
     assert z1 - z0 == pytest.approx(m.Z["outer_bell"][1] - m.Z["bell"][0])
     for member in ("bell", "cheek", "bell_outer"):
@@ -142,6 +149,7 @@ def test_kinematics_and_sweep_clearances(v):
     assert min(m.collisions(v).values()) >= m.MIN_GAP
     cl = m.clearances(v)
     assert cl["bell_and_band_to_mount_column"] >= m.MIN_GAP
+    assert cl["handwheel_to_mount_column"] >= m.MIN_GAP
     assert cl["thrust_case_to_ties"] >= m.MIN_GAP
     assert cl["rib_to_plain_tower_gap"] == pytest.approx(31.0)
 
@@ -180,3 +188,42 @@ def test_fork_tenon_mortises_clear_the_bell_arm(v):
     band = Polygon(m.bell_band().exterior)
     for mort in m.fork_mortises():
         assert band.intersection(mort).area < 1.0
+
+
+def test_with_the_drive_only_its_own_placements_are_open(full):
+    """Everything geometric passes with the drive owner's parts in; what is left is the
+    drive pieces it has not yet placed (`v.place`), listed, not hidden."""
+    from spiderpig import fork_merged_drive as drive
+    open_ = [f for f in m.faults(full) if not f.startswith("unplaced pieces:")]
+    assert open_ == []
+    assert set(m.unplaced(full)) <= set(drive.ADDED)
+    assert min(m.collisions(full).values()) >= m.MIN_GAP
+
+
+def test_post_inner_ply_held_on_both_axles(v):
+    g = th.mech()
+    ply = prof(v, "post-inner").poly
+    for c in (tuple(g["O2"]), th.LIP_XY):
+        (h,) = holes_at(ply, c)
+        assert math.sqrt(4 * h.area / math.pi) == pytest.approx(13.0, abs=0.2)
+    assert all(p.key != "lip-ring" for p in v.profiles)
+    assert v.dims["checks"]["z"]["frame_o2"] == (170.0, 206.0)
+
+
+def test_column_bolts_through_frame_mounts_cap_and_plate(v):
+    for key in ("frame-b", "thrust-mount", "drive-plate"):
+        for c in m.COLUMN_BOLTS:
+            (h,) = holes_at(prof(v, key).poly, c)
+            assert math.sqrt(4 * h.area / math.pi) == pytest.approx(7.0, abs=0.2)
+    necks = [p for p in v.pockets["drive-plate"] if "square neck" in p.label]
+    assert len(necks) == len(m.COLUMN_BOLTS)
+
+
+def test_inner_swivel_pin_seats_in_the_lower_bell(v):
+    (pocket,) = v.pockets["bell"]
+    n = th.mech()["N_loc"]
+    assert pocket.poly.contains(Point(n))
+    assert pocket.depth == A.POCKET
+    st = m.pin_stack("swivel-in")
+    assert st["lo"] == pytest.approx(m.Z["bell"][1] - A.POCKET)
+    assert st["engage"] >= 10.0
