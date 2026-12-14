@@ -471,8 +471,12 @@ def pin_rows(v, case, d):
         mp = _norm(s["S_p"]) * abs(zz["p"] - zz["bo"])
         shear = np.maximum.reduce([_norm(s["S_f"]), _norm(s["S_p"]),
                                    _norm(s["S_f"] - s["R_i"])])
-        sig = 32 * np.maximum(mf, mp) / (math.pi * D_PIN**3)
-        tau = 4 * shear / (3 * math.pi * D_PIN**2 / 4)
+        axle = piv.get("O2", {})
+        # Use the smaller of the gauged acceptance limit and the specified body.
+        # Ungauged variants retain the 12.3 mm minimum used in the council audit.
+        dia = min(axle.get("gauge_min", D_PIN), axle.get("shank_d", D_PIN))
+        sig = 32 * np.maximum(mf, mp) / (math.pi * dia**3)
+        tau = 4 * shear / (3 * math.pi * dia**2 / 4)
         out.append(_steel("O2 pin", f"beam on frame and plate, both bell reactions, split "
                           f"{label} (MPa)", case, _peak(np.sqrt(sig**2 + 3 * tau**2)),
                           piv.get("O2", {}).get("grade", "G8")))
@@ -805,6 +809,9 @@ def _frame_layers(v, d):
     layers = [(v.shapes["frame"], z["frame"])]
     if v.ply2.get("frame") is not None and not v.ply2["frame"].is_empty:
         layers.append((v.ply2["frame"], z["doubler"]))
+    inner = _profile_poly(v, "post-inner")
+    if inner is not None and d.get("post_inner"):
+        layers.append((inner, d["post_inner"]["z"]))
     mount = d.get("mount_poly")
     prof = _profile_poly(v, "thrust-mount")
     if prof is not None and prof.bounds[0] > 100:
@@ -954,9 +961,10 @@ def frame_rows(v, case, d, op_by, s_by):
                         pk, kind, note=f"worst at y {y:.0f} mm; torsion on each run of "
                         "plies alone (no portal credit between the legs)"))
     # what reaches the runner: the net couple at the foot, on the frame's tabs
-    tabs = th.LEAN_DIMS["frame_tabs"]["frame"]
+    tabs = sorted(d.get("frame_tabs", th.LEAN_DIMS["frame_tabs"]["frame"]))
     length = sum(b - a for a, b in tabs)
-    lever = abs(_mid(tabs[1]) - _mid(tabs[0]))
+    # Only the two outside tabs are credited for the lateral force couple.
+    lever = abs(_mid(tabs[-1]) - _mid(tabs[0]))
     if tq_all:
         mx = max(_peak(m[0]) for m in tq_all)
         my = max(_peak(m[1]) for m in tq_all)

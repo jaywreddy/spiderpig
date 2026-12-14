@@ -230,3 +230,19 @@ def test_a_defaults_without_geometry_are_reported():
     assert d["ties"][0]["name"] == "thrust bridge"
     assert d["fork_block"]["tenons"] == []
     assert box(0, 0, 1, 1).area == 1.0
+
+
+@slow
+def test_o2_screen_requires_the_measured_body_limit(merged):
+    import copy
+
+    dims = copy.deepcopy(mc.dims(merged)[0])
+
+    def limit():
+        return min(r.sf for r in mc.pin_rows(merged, "jam", dims) if r.part == "O2 pin")
+
+    qualified = limit()
+    dims["pivots"]["O2"].pop("gauge_min")
+    assert limit() < 1.4 <= qualified
+    assert len(mc._frame_layers(merged, dims)) == 4
+    assert len(dims["frame_tabs"]) == 3

@@ -252,11 +252,13 @@ def pivots(z):
         z["doubler"][0] if "doubler" in z else z["frame"][0])
     o2_long = sp.inches(ITEMS["bolt8"]) >= 9.0      # the 9 in bolt: a spacer under the lock
     t = z["tower"]
+    plain_gap = [(z["tower_inner"][1], z["rib_band_a"][0], ["wash"] * 3)] if (
+        "tower_inner" in z) else [(t[1], -rib[0] - sp.T, ["spacer", "wash", "wash", "wash"])]
     return [
         ("driven lip", "frame", th.LIP_XY, (rib[0], z["frame"][1]), "lo", "bolt45", 1,
          [(rib[1], post_lo, ["wash"])], ["wash"] * 3),
         ("plain lip", "frame", th.LIP_XY, (t[0], -rib[0]), "hi", "bolt45", 1,
-         [(t[1], -rib[0] - sp.T, ["spacer", "wash", "wash", "wash"])],
+         plain_gap,
          ["spacer", "wash"]),
         ("X", "tray", k, (rib[0], link[1]), "lo", "bolt45", 0,
          [(rib[1], link[0], ["wash"])], ["wash"] * 3),
