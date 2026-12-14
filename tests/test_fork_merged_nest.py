@@ -236,6 +236,6 @@ def test_committed_nest_matches_the_merged_profiles():
 
 def test_area_lower_bound_accounts_for_cutter_clearance_and_internal_material():
     v = variant(("sheet", "Flat rectangle", box(0, 0, 1200, 590), 2))
-    assert 2 * 1200 * 590 < 2 * math.prod(nm.PANEL)
+    assert math.prod(nm.PANEL) > 1200 * 590
     assert nm.area_bound(v, *nm.FLOOR)["deficit_mm2"] > 0
     assert nm.area_bound(small_set(), *nm.FLOOR)["deficit_mm2"] == 0
