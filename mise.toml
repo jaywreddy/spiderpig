@@ -53,6 +53,14 @@ run         = "uv run python -m spiderpig.fork_mounts"
 description = "Generate the Fork one-wrench design study, router profiles and panel layouts"
 run         = "uv run python -m spiderpig.fork_onetool"
 
+[tasks."fork-merged"]
+description = "Audit the merged Fork and export the design study with a failing status on HOLD"
+run         = "uv run python -m spiderpig.fork_merged_export"
+
+[tasks."test-fork-merged"]
+description = "Test Fork studies on the offload runner, including slow geometry and DXF checks"
+run         = '~/tools/offload.sh --timeout 225 --wait 25 -- bash -c "uv run pytest -p no:warnings -n 4 --dist worksteal tests/test_fork*.py"'
+
 [tasks."fork-kit"]
 description = "Build Fork Travel, quote profiles, checked case and setup sequence"
 run         = "uv run python -m spiderpig.fork_travel"
