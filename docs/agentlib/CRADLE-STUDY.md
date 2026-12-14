@@ -1,11 +1,14 @@
 # Cradle B supplier and joint study, 13 December 2026
 
+The [acrylic follow-up](CRADLE-ACRYLIC.md) checks thicker stock, paired
+skins, cross-bracing, pivot bores and the load path through the gearbox mount.
+
 Keep the aluminum links and crank drive for the 6 L machine. **A longer lead time
 can cut the cost of the current design.** With the same edge finishing, OSH Cut
 Standby leaves $75.76 for extra freight on one set. For five, SendCutSend
-costs $32.25 less per machine. The first frame experiment worth building is a
-pair of 18 mm Baltic birch coupons with metal compression stops. Test those before
-cutting four large plates.
+costs $32.25 less per machine. The updated post calculation rules out the
+previous 16 mm sleeve in 18 mm Baltic birch. Test the joint in a measured
+21 mm coupon before considering four large plates.
 
 This follows [the four design reviews](DECANTER.md#simplification-round-4-2026-12-13-a-study-nothing-drawn-changes).
 The construction, order, pack and operating limits have not changed. **A front saddle
@@ -101,7 +104,7 @@ MDF, bamboo and Delrin have no sustained ratings in this study.
 
 ## Where a metal insert helps
 
-The two parallel sheets on each side already stand 69.7 mm apart on five posts. Their
+The two parallel sheets on each side have a 71.45 mm face gap on five posts. Their
 spacing helps only if the joints transmit the reactions. A 4 N·m M6 screw can put
 112.8 MPa under the bare head against a sustained face allowance of 5 MPa. A washer
 under the post still sees 27.9 MPa. As the sheet creeps the joint loses preload.
@@ -113,26 +116,31 @@ still loads their faces. The existing four pivot posts also need a wear surface.
 
 ![Section of the proposed sleeve and screw through a birch coupon](cradle-post.svg)
 
-For a first coupon, use a 16 mm bearing diameter through measured 18 mm Baltic birch.
+For a first coupon, use a 16 mm bearing diameter through measured 21 mm Baltic birch.
 Keep the current metal links, member widths and crank. Make the compression stop
-to measured thickness and control axial play. The screen combines each end's peak
-shear V in N and moment M in N·mm, using projected pressure V/(dt) + 6M/(dt²)
-for diameter d and thickness t in mm. It solves for d at 20 MPa sustained or
+to measured thickness and control axial play. For shear V in N, moment M in N·mm,
+diameter d and thickness t in mm, projected pressure is V/(dt) + 6M/(dt²).
+The [acrylic joint review](CRADLE-ACRYLIC.md#why-fixing-only-the-screws-is-insufficient)
+found that M must include the distance from the post face to the center of
+the bore. The revised envelope uses peak face moment plus Vt/2 at each end.
+It solves for d at 20 MPa sustained or
 40 MPa short-term with the corresponding safety factors. The structural model
 uses 6.8 GPa across the grain and includes the 16 mm holes in the plate section checks.
 
 | Actual birch thickness | Member width | Frame SF sustained / jam | Sway | Diameter required by bearing, sustained / jam |
 |---|---:|---:|---:|---:|
-| 12 mm | 1.5× | 2.67 / 1.60 | 3.54 mm | 11.48 / **30.34 mm** |
-| 15 mm | 1× | 2.25 / **1.14** | 3.34 mm | 7.55 / **19.63 mm** |
-| 17.4 mm | 1× | 2.94 / 1.31 | 3.10 mm | 5.78 / 14.62 mm |
-| 18 mm | 1× | 3.04 / 1.35 | 3.06 mm | 5.44 / 13.75 mm |
-| 21 mm | 1× | 3.56 / 1.58 | 2.91 mm | 4.23 / 10.65 mm |
+| 12 mm | 1.5× | 2.67 / 1.60 | 3.54 mm | 13.89 / **35.70 mm** |
+| 15 mm | 1× | 2.25 / **1.14** | 3.34 mm | 9.49 / **24.15 mm** |
+| 17.4 mm | 1× | 2.94 / 1.31 | 3.10 mm | 7.45 / **18.96 mm** |
+| 18 mm | 1× | 3.04 / 1.35 | 3.06 mm | 7.06 / **17.95 mm** |
+| 21 mm | 1× | 3.56 / 1.58 | 2.91 mm | 5.60 / 14.23 mm |
 
-The original 12.7 mm shoulder suggestion falls short even at 18 mm thickness.
-In the 12 mm wide-member case even an ideal 1 kN rod limit needs 18.60 mm in the
-jam. For 12.7 mm acrylic with 1.5× members, the bearing screen alone needs
-24.06 / 27.41 mm. At 10% under nominal thickness the jam figure becomes 35.94 mm.
+Both the 12.7 and 16 mm shoulders fall short at 18 mm thickness. A separate
+20 mm bore run on 18 mm stock gives 2.68 / 1.35 in the frame model, but leaves
+only 2 mm per side on an isolated 24 mm strip. In the 12 mm wide-member case
+even an ideal 1 kN rod limit needs 21.79 mm in the jam. For 12.7 mm acrylic
+with 1.5× members, the bearing screen alone needs 29.80 / 30.78 mm.
+At 10% under nominal thickness the jam figure becomes 39.80 mm.
 These diameters indicate the scale of load spreading needed. A larger hole requires
 a fresh section check.
 
@@ -206,7 +214,8 @@ at $99 alone can erase a single build's savings.
    fit at the actual thickness. Together with the $394.31 Standby quote this would
    model **$821.48** for the machine, subject to both sets of exclusions.
 2. **Set a stop price on the birch experiment.** Four current frame blanks fit a
-   5 × 5 ft sheet. A nominal 3/4 in sheet at $65 plus $50 access leaves $137.86
+   5 × 5 ft sheet. The old 3/4 in price is only a comparison. Measured 21 mm
+   stock needs its own price. A nominal 3/4 in sheet at $65 plus $50 access leaves $137.86
    against the old $252.86 frame estimate. The better comparison now is $115 plus
    $216.17 for the SendCutSend links against $394.31 for the whole aluminum Standby
    set. Only **$63.14** remains for all 20 post ends, setup and redesign before

@@ -5350,3 +5350,25 @@ metal sleeve option advances only to a coupon. Enlarged eyes help the acrylic ne
 section, while buckling, clamp pressure and obstruction loads still rule out a direct
 swap. The front saddle needs guarding even with ideal rod force limiting. The study
 commands leave the build, quoting model and production drawings unchanged.
+
+### 2026-12-13 — Where acrylic can carry the pourer's loads
+
+The [acrylic study](CRADLE-ACRYLIC.md) keeps the 6 L production geometry,
+links and order unchanged. Ordinary posts through the existing moving gap
+do little for sway. At the inner plate, a tapered shoulder around the
+lower pivot roughly halves peak in-plane jam stress across the plate in
+the 19.05 mm simulation. Preserve the narrow upper end for front tie clearance.
+
+For a transparent structural test, put the second outer wall inside the
+linkage gap and relieve it at the crank. Two measured 15 mm walls on 30 mm
+centers with a metal inner plate warrant a gearbox and pivot coupon only.
+Contact, the perforated drive boss, clearance and front blockage remain
+unresolved. The loose sheet stack grows by 50.5 mm. No saving is established.
+The cast-sheet sweep and the paired-strip model are available through
+`mise run cradle-study -- --acrylic` and `mise run cradle-skins`.
+
+The [supplier study](CRADLE-STUDY.md) now includes the shear offset between
+post face and bore center. This supersedes the earlier sleeve estimate.
+A 16 mm sleeve falls short in 18 mm birch with the original crank.
+The next wood coupon would use measured 21 mm stock. Its price and
+clearance are unverified.

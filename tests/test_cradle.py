@@ -4963,9 +4963,10 @@ def test_whatif_spigot_combines_moment_and_shear_at_each_end():
     cfg = BuildConfig(linkage="decanter_rcm", frame_sheet="birch_12mm")
     row = {"shear_n": 240., "moment_nm": 4.8}
     trial = w._spigot(cfg, {"end": dict.fromkeys(("walk", "jam"), row)})
-    # 240 / 12 + 6000 * 4.8 / 12² = 220 N/mm. A 20 MPa sustained bore, 40 MPa jam.
-    assert trial["walk"]["diameter_mm"] == 11.0
-    assert trial["jam"]["diameter_mm"] == 7.15
+    # Transfer the face moment through 6 mm to the bore centre, adding 1.44 N·m.
+    # 240 / 12 + 6000 * 6.24 / 12² = 280 N/mm. A 20 MPa sustained bore, 40 MPa jam.
+    assert trial["walk"]["diameter_mm"] == 14.0
+    assert trial["jam"]["diameter_mm"] == 9.1
     assert w._spigot(BuildConfig(linkage="decanter_rcm"), {}) == {}
 
 
@@ -4996,7 +4997,8 @@ def test_whatif_birch_insert_and_full_to_empty_balance(whatif_base, monkeypatch)
     frame = study.trial_sheet("Birch Plywood", 18)
     doc = w.rate(whatif_base, frame=frame, post_bore=16)
     assert doc["post_bore_mm"] == 16
-    assert 13 < doc["spigot"]["jam"]["diameter_mm"] < 16
+    # Including the shear offset to mid-thickness rules out this 16 mm sleeve.
+    assert doc["spigot"]["jam"]["diameter_mm"] == pytest.approx(17.95, abs=0.1)
     assert study.minima(doc, ("frame",))[1] == pytest.approx(1.35, abs=0.02)
     with pytest.raises(ValueError, match="narrowest"):
         w.rate(whatif_base, frame=frame, post_bore=200)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import math
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
@@ -21,7 +22,7 @@ from spiderpig import cradle_whatif as study
 from spiderpig.config import BuildConfig
 from spiderpig.hardware.catalog import Item, register
 from spiderpig.hardware.sheet_catalog import PLASTIC_RATING, min_yield
-from spiderpig.materials import sheet
+from spiderpig.materials import allowable_mpa, sheet
 
 QUOTES = Path(__file__).with_name("data") / "cradle_quotes.csv"
 FRAME = ("outer", "inner")
@@ -58,15 +59,22 @@ def matching_finish(row: dict[str, str]) -> Decimal | None:
     return None
 
 
-def trial_sheet(material: str, mm: float) -> str | None:
+def trial_sheet(material: str, mm: float, stiffness: float = 1.0) -> str | None:
     """Register only in the running study. No cutting rules, BOM prices or product defaults.
 
     Use the project's screening allowables for cast acrylic and Baltic birch. Suppliers'
     exact grade, temper, tolerances and edge condition need confirmation. Steel is a
     sensitivity case only (250 MPa from Ponoko's A1008 listing, 205 assumed for 304).
-    No sustained rating for MDF, bamboo or Delrin.
+    No sustained rating for MDF, bamboo or Delrin. ``stiffness`` scales Young's and the
+    shear modulus together (a creep sensitivity), with the strength allowables unchanged.
     """
+    if not 0 < stiffness < math.inf:
+        raise ValueError("stiffness must be a positive finite factor")
+    if not 0 < mm < math.inf:
+        raise ValueError("thickness must be positive and finite")
     key = f"trial_{material.replace(' ', '_')}_{mm}"
+    if stiffness != 1.0:
+        key += f"_E{stiffness}"
     soft = {"Clear Acrylic": "acrylic", "Birch Plywood": "plywood"}.get(material)
     dims: dict = {"thickness": mm}
     if soft:
@@ -85,7 +93,14 @@ def trial_sheet(material: str, mm: float) -> str | None:
                     yield_mpa=205.0 if stainless else 250.0)
     else:
         return None
-    register(Item(key, f"{mm:g} mm {material} (screen only)", "sheet", dims=dims))
+    name = f"{mm:g} mm {material} (screen only)"
+    if stiffness != 1.0:
+        plain = trial_sheet(material, mm)
+        assert plain is not None
+        got = sheet(plain)
+        dims.update(modulus_gpa=got.modulus_gpa * stiffness, shear_gpa=got.shear_gpa * stiffness)
+        name = f"{mm:g} mm {material}, {stiffness:g} x E and G (screen only)"
+    register(Item(key, name, "sheet", dims=dims))
     return key
 
 
@@ -112,6 +127,117 @@ def birch_trials(base: dict) -> None:
                   f"    {doc['stiffness']['sway_mm']:6.2f}"
                   f"     {ends['walk']['diameter_mm']:5.2f}/{ends['jam']['diameter_mm']:.2f}",
                   flush=True)
+
+
+# Actual gauges in mm. 16.764, 22.5552, 29.3624 and 34.0614 are ePlastics' low limits
+# for nominal 3/4, 1, 1 1/4 and 1 1/2 inch cast sheet (see CRADLE-ACRYLIC.md).
+ACRYLIC_MM = (1.5875, 3.175, 6.35, 9.525, 12.7, 15.0, 16.764, 17.0, 18.0, 18.7, 19.05,
+              20.0, 22.0, 22.5552, 24.0, 25.4, 29.3624, 30.0, 32.0, 34.0614, 38.1)
+# Sustained-load sensitivity: half of Young's and the shear modulus at these gauges.
+ACRYLIC_SOFT = (12.7, 19.05, 25.4)
+SOFT_FACTOR = 0.5
+ACRYLIC_BORE = 16.0
+CASES = ("walk", "jam")
+
+
+def _o2_net(rows: list[dict], t: float, allowable: float) -> float | None:
+    """Sensitivity at the O2 end of the 50.9 mm O2-D1 strip, using rounded report actions.
+
+    On this trial geometry the strip root measured from D1 lands at O2. Deduct a centered
+    hole holding those actions fixed at the gross-governing pose. Another pose may
+    govern after the deduction. This omits adjacent material and local concentration.
+    """
+    from spiderpig.cradle_structure import combined_sf
+
+    strip = next((r for r in rows if r["member"] == "O2-D1"), None)
+    end = next((r for r in rows if r["member"].startswith("O2-D1 at D1 (")), None)
+    if not strip or not end or end["at_mm"] != strip["length_mm"]:
+        return None
+    _, sf = combined_sf(np.array(end["axial_n"]), np.array(end["inplane_nm"] * 1000),
+                        np.array(end["moment_nm"] * 1000), np.array(end["twist_nm"] * 1000),
+                        end["width_mm"], t, ACRYLIC_BORE, allowable)
+    return round(float(sf), 2)
+
+
+def acrylic_screen(doc: dict, spigot: dict) -> dict:
+    """One solid acrylic frame's figures from :func:`cradle_report.structure`: the outer and inner
+    plates' sustained and jam factors, the side's global buckling factor, sway and the insert
+    diameter each case needs for bearing alone.
+
+    Each case is ``stable`` only with a buckling factor over 1 and every frame factor over 0.
+    Otherwise its plate factors and insert diameter come from a P-Delta state past the
+    critical load (or rounded to nothing) and are reported as ``None``.
+    """
+    rows = {r["joint"]: r for r in doc["rated"]}
+    stiff = doc["stiffness"]
+    out: dict = {"sway_mm": stiff["sway_mm"], "elastic_mm": stiff["elastic_mm"]}
+    for tag in CASES:
+        factor = doc["buckling"].get(tag, {}).get("factor")
+        plates = {name: rows[f"frame:{name}"][tag]["safety"] for name in FRAME}
+        insert = spigot.get(tag, {}).get("diameter_mm")
+        stable = (factor is not None and factor > 1.0
+                  and all(v is not None and v > 0 for v in plates.values()))
+        out[tag] = {"buckling": factor, "stable": stable,
+                    **{name: v if stable else None for name, v in plates.items()},
+                    "insert_mm": insert if stable else None}
+    return out
+
+
+def acrylic_trial(base: dict, mm: float, stiffness: float = 1.0) -> dict:
+    """A solid clear acrylic frame of ``mm`` with the drawn links, drive and member widths,
+    16 mm post bores (:func:`acrylic_screen`)."""
+    from spiderpig import cradle_report as rep
+
+    key = trial_sheet("Clear Acrylic", mm, stiffness)
+    assert key is not None
+    var = study.variant(base["config"], frame=key)
+    doc = rep.structure(var, base["mech"], post_bore=ACRYLIC_BORE)
+    out = acrylic_screen(doc, study._spigot(var, doc["joints"]["rows"]))
+    for tag in CASES:
+        out[tag]["o2_net"] = (_o2_net(doc["plates"]["inner"][tag], mm, allowable_mpa(var, key, tag))
+                              if out[tag]["stable"] else None)
+    return {"mm": mm, "stiffness": stiffness, "frame": key, **out}
+
+
+def acrylic_line(row: dict) -> str:
+    def f(x):
+        return "  --" if x is None else f"{x:4.2f}"
+
+    def d(x):
+        return "    --" if x is None else f"{x:6.2f}"
+
+    def net(case):
+        value = case.get("o2_net")
+        return " n/a" if case["stable"] and value is None else f(value)
+
+    w, j = row["walk"], row["jam"]
+    bw = "     --" if w["buckling"] is None else f"{w['buckling']:7.2f}"
+    bj = "--    " if j["buckling"] is None else f"{j['buckling']:<6.2f}"
+    return (f"{row['mm']:8.6g} {row['stiffness']:5g}  {f(w['outer'])}/{f(j['outer'])}"
+            f"  {f(w['inner'])}/{f(j['inner'])}  {bw}/{bj}"
+            f"  {net(w)}/{net(j)}"
+            f"  {d(row['elastic_mm'] if w['stable'] else None)}"
+            f"/{d(row['sway_mm'] if w['stable'] else None)}"
+            f"  {d(w['insert_mm'])}/{d(j['insert_mm'])}")
+
+
+def acrylic_trials(base: dict, sizes=ACRYLIC_MM, soft=ACRYLIC_SOFT) -> list[dict]:
+    """Every solid acrylic gauge, then the half-stiffness cases; each line as it comes."""
+    print("Solid clear acrylic frame, decanter_rcm, drawn links, drive and widths, 16 mm post "
+          "bores. Factors sustained/jam. -- marks a case past global buckling (factor <= 1) "
+          "or a zero factor, whose P-Delta stresses and inserts are not valid. Inserts for "
+          "projected bearing at original post fixity, with face moments transferred to "
+          "mid-thickness. Plate factors use gross strip roots at junctions. O2 net deducts "
+          "the bore on one isolated strip at the gross-governing pose and may be optimistic. "
+          "n/a means the reported root was unavailable at O2. No fit or strength approval.")
+    print("      mm  E, G  outer SF   inner SF   buckling        O2 net SF   "
+          "flex/total mm   insert mm")
+    out = []
+    for mm, stiffness in [(mm, 1.0) for mm in sizes] + [(mm, SOFT_FACTOR) for mm in soft]:
+        row = acrylic_trial(base, mm, stiffness)
+        print(acrylic_line(row), flush=True)
+        out.append(row)
+    return out
 
 
 def balance(base: dict) -> dict[str, dict]:
@@ -151,6 +277,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rate", action="store_true", help="screen quoted gauges for 6 L")
     parser.add_argument("--birch", action="store_true", help="also screen thicker local frames")
+    parser.add_argument("--acrylic", action="store_true",
+                        help="screen solid clear acrylic frames, 1.6-38.1 mm")
     parser.add_argument("--balance", action="store_true", help="compare full and empty bottles")
     parser.add_argument("--kits", type=int, choices=(1, 5), default=1)
     parser.add_argument("--frame-width", type=float, default=1.0,
@@ -160,7 +288,7 @@ def main() -> None:
         parser.error("--frame-width requires --rate")
     if not 0 < args.frame_width < float("inf"):
         parser.error("use a positive finite width multiplier")
-    solve = args.rate or args.birch or args.balance
+    solve = args.rate or args.birch or args.acrylic or args.balance
     base = study.drawn(BuildConfig(linkage="decanter_rcm")) if solve else None
     print(f"USD per set at {args.kits} set(s), original profiles only. "
           "SIZE means the outer plate exceeds the sheet.")
@@ -200,6 +328,8 @@ def main() -> None:
                       f"(whole order {row['standby_order_usd']})")
     if args.birch and base:
         birch_trials(base)
+    if args.acrylic and base:
+        acrylic_trials(base)
     if args.balance and base:
         for bottle, result in balance(base).items():
             print(bottle, result)

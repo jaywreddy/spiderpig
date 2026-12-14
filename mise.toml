@@ -40,8 +40,14 @@ description = "Robot (default: the Strider double; pass -- --linkage klann, --mo
 run         = "uv run python -m spiderpig.cli build"
 
 [tasks."cradle-study"]
-description = "Quoted frame and link costs per cradle B (-- --kits 5 or -- --rate for strength)"
+description = "Cradle B quotes and material trials (-- --rate, --birch or --acrylic)"
 run         = "uv run python -m spiderpig.cradle_study"
+env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
+
+[tasks."cradle-skins"]
+description = "A second acrylic skin on B's strut O2-O as an isolated strip: connectors vs the composite bound -> build/acrylic/skins/"
+run         = "uv run python -m spiderpig.cradle_skins"
+env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }   # small matrices: threads only contend
 
 [tasks."cradle-whatif"]
 description = "Screen cradle materials, member widths, drive changes and obstructions"
@@ -81,8 +87,8 @@ description = "The quick tier for iteration: pytest -m 'not slow' on local cores
 run         = "uv run pytest -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
 
 [tasks."test-cradle"]
-description = "The decanting cradles' fast tests (tests/test_cradle.py -m 'not slow', about a minute); the slow ones by id, each under 5 min (docs/agentlib/TESTING.md, Chunks)"
-run         = "uv run pytest tests/test_cradle.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
+description = "Fast decanting cradle and material study tests (docs/agentlib/TESTING.md, Chunks)"
+run         = "uv run pytest tests/test_cradle.py tests/test_cradle_study.py tests/test_cradle_skins.py -p no:warnings -m 'not slow and not e2e' -n 4 --dist worksteal"
 
 # The module tiers (docs/agentlib/TESTING.md): -m "<module> and not slow and not e2e" -n 4,
 # on the fabrication cache (tests/cache.py); pass pytest args after --.

@@ -257,7 +257,9 @@ def _spigot(config: BuildConfig, rows: dict) -> dict:
     """Screen a metal shoulder through a soft plate, clamp load bypassing the sheet.
 
     Linear projected pressure on a close-fitting cylinder of diameter d through thickness
-    t gives p = V/(dt) + 6M/(dt²). Combine each end's separate maxima conservatively.
+    t gives p = V/(dt) + 6M/(dt²) about the middle of the bore. The post model reports
+    the moment at the sheet face in both plate idealizations. Taking its magnitude
+    plus Vt/2 bounds the mid-plane moment. Combine each end's separate maxima.
     Solve for d at the link bore's allowable and the case's floor. Reuse the original
     reactions. This omits clearance, contact peaks, pull, tear-out, changed stiffness
     and space for the shoulder. The result is a coupon target only.
@@ -272,7 +274,7 @@ def _spigot(config: BuildConfig, rows: dict) -> dict:
     result = {}
     for tag, floor in (("walk", 1.0), ("jam", JAM_FLOOR)):
         allow = sh.bearing_mpa * allowable_mpa(config, sh.key, tag) / sh.yield_mpa
-        demand = {end: by[tag]["shear_n"] / t + 6000 * by[tag]["moment_nm"] / t**2
+        demand = {end: 4 * by[tag]["shear_n"] / t + 6000 * by[tag]["moment_nm"] / t**2
                   for end, by in rows.items() if tag in by}
         if demand:
             load, end = max((v, k) for k, v in demand.items())
@@ -506,7 +508,7 @@ def lines(doc: dict, least: float = math.inf) -> list[str]:
                    f"N·m); the full preload takes a {f['washer_mm']} mm spreader on each "
                    f"face, {f['washer_t_mm']} mm thick under the post")
     for tag, trial in doc.get("spigot", {}).items():
-        out.append(f"  spigot bearing only, {tag}: at least {trial['diameter_mm']} mm "
+        out.append(f"  spigot bearing envelope at mid-thickness, {tag}: {trial['diameter_mm']} mm "
                    f"at {trial['end']} (coupon target)")
     lim = doc.get("rod_limit")
     if lim:

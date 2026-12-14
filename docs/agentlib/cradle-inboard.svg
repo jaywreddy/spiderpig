@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 455" role="img" aria-labelledby="title desc">
+<title id="title">A second acrylic wall inside the frame</title>
+<desc id="desc">A relief centered on the crank removes part of the second wall. Three posts around its rim link that wall to the outer plate. The inner plate remains metal.</desc>
+<defs>
+ <path id="profile" fill-rule="evenodd" transform="translate(35 390) scale(.72 -.72)" d="M500.87 167.82 A20.00 20.00 0 0 0 503.83 180.71 A56.80 56.80 0 0 1 443.34 266.43 A20.00 20.00 0 0 0 428.80 268.72 L106.90 458.58 A36.00 36.00 0 0 1 67.81 398.19 A20.00 20.00 0 0 0 76.26 381.71 L75.50 281.09 A20.00 20.00 0 0 0 65.37 263.85 A44.00 44.00 0 0 1 51.06 200.31 A20.00 20.00 0 0 0 53.89 183.23 L19.21 64.40 A20.00 20.00 0 0 0 12.00 54.00 A30.00 30.00 0 0 1 30.04 0.00 L442.87 0.49 A20.00 20.00 0 0 0 447.02 0.06 A3.00 3.00 0 0 1 447.64 0.00 L500.79 0.06 A3.00 3.00 0 0 1 502.80 0.84 A40.00 40.00 0 0 1 515.75 34.99 L500.87 167.82 Z M86.31 60.07 A20.00 20.00 0 0 0 67.08 85.67 L90.60 166.24 A20.00 20.00 0 0 0 110.59 180.62 L129.65 179.86 A20.00 20.00 0 0 0 137.83 177.76 L296.49 98.19 A20.00 20.00 0 0 0 287.55 60.31 L86.31 60.07 Z M426.60 112.25 A20.00 20.00 0 0 0 397.75 92.15 L313.62 134.35 A20.00 20.00 0 0 0 323.37 172.21 L403.14 169.06 A20.00 20.00 0 0 0 422.22 151.30 L426.60 112.25 Z M118.77 268.36 A20.00 20.00 0 0 0 99.56 288.50 L99.98 344.21 A20.00 20.00 0 0 0 130.14 361.28 L231.41 301.56 A20.00 20.00 0 0 0 220.46 264.34 L118.77 268.36 Z M27.25 30.00a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M49.63 108.23a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M246.80 30.26a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M83.89 225.58a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M306.80 30.34a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M473.25 30.53a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M421.47 180.92a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.57 180.99a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M436.78 211.01a19.00 19.00 0 1 0 38.00 0a19.00 19.00 0 1 0 -38.00 0Z M85.41 427.57a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M421.40 241.03a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.50 241.10a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z"/>
+ <mask id="window"><rect width="450" height="430" fill="white"/><circle cx="363.16" cy="238.07" r="80.14" fill="black"/></mask>
+</defs>
+<rect width="924" height="455" rx="10" fill="#f7f9fc"/>
+<g font-family="Arial, sans-serif" font-size="15" fill="#18324b">
+ <g font-weight="bold" font-size="19"><text x="22" y="32">Second wall on the drive side</text><text x="466" y="32">Section through a post</text></g>
+ <path d="M446 15V435" stroke="#c4d1dd"/>
+ <use href="#profile" fill="#e0e5ee" stroke="#acb7c8"/>
+ <use href="#profile" fill="#c5e9f4" stroke="#276982" stroke-width="2" mask="url(#window)"/>
+ <circle cx="363.16" cy="238.07" r="80.14" fill="#f9ceba" fill-opacity=".4" stroke="#be4721" stroke-width="1.5" stroke-dasharray="4 3"/>
+ <g stroke="#007563" stroke-width="2.3" fill="white">
+  <circle cx="279.42" cy="188.7" r="7.92"/><circle cx="266.03" cy="234.2" r="7.92"/><circle cx="373.98" cy="334.67" r="7.92"/>
+ </g>
+ <path d="M99 82L279.42 188.7M98 227.58L266.03 234.2M377.8 368L373.98 334.67" stroke="#007563" stroke-dasharray="4 3" fill="none" stroke-width="1.6"/>
+ <g font-weight="bold"><text x="40" y="86">O1</text><text x="40" y="232">O2</text><text x="357" y="243">O</text></g>
+ <path d="M266 223V125H294M281 178V125" fill="none" stroke="#007563" stroke-width="1.4"/>
+ <text x="219" y="98" fill="#006452">Three rim posts</text><text x="219" y="116" fill="#006452">135 mm from O</text>
+ <g fill="#a33210" text-anchor="middle"><text x="362" y="203">Crank relief</text><text x="362" y="282">R 111.3 mm</text></g>
+ <text x="22" y="422" font-size="14" fill="#476481">Original outer profile behind the relieved wall</text>
+ <g text-anchor="middle">
+  <text x="513" y="77">Inner plate</text><text x="513" y="97">4.75 mm</text>
+  <text x="633" y="77">Second wall</text><text x="633" y="97">15 mm</text>
+  <text x="753" y="77">Outer wall</text><text x="753" y="97">15 mm</text>
+ </g>
+ <g stroke="#26445d" stroke-width="1.5">
+  <rect x="511.65" y="115" width="12.35" height="228" fill="#99afbf"/>
+  <g fill="#c5e9f4" stroke="#276982">
+   <rect x="631.77" y="115" width="39" height="92"/><rect x="631.77" y="307" width="39" height="36"/>
+   <rect x="709.77" y="115" width="39" height="228"/>
+  </g>
+  <rect x="524" y="137" width="225" height="15" fill="#99afbf"/>
+  <g fill="#507989"><rect x="631.77" y="131" width="39" height="27"/><rect x="709.77" y="131" width="39" height="27"/></g>
+  <path d="M631.77 207V307H670.77V207" stroke-dasharray="4 3" stroke="#be4721" fill="#ffe4d5" stroke-width="1.2"/>
+  <rect x="642" y="222" width="59" height="66" fill="#edbaa3" stroke="#be4721"/>
+  <rect x="779.37" y="212" width="115" height="86" fill="#99afbf"/>
+  <path d="M748.77 220H779.37V228H748.77ZM748.77 283H779.37V291H748.77Z" fill="#507989"/>
+  <path d="M674 252H779V260H674Z" fill="#59748b"/>
+  <path d="M631.77 181H748.77M631.77 176V186M670.77 176V186M709.77 176V186M748.77 176V186" fill="none"/>
+  <path d="M524 361H709.77M524 355V367M709.77 355V367M631.77 355V367"/>
+ </g>
+ <text x="766" y="186" font-size="14">15 mm gap</text><text x="809" y="259">Gearbox</text>
+ <path d="M584 255H642" stroke="#be4721" stroke-width="1.5"/><text x="534" y="250" fill="#a33210">Crank</text>
+ <text x="614" y="386" text-anchor="middle">71.45 mm between original faces</text>
+ <text x="466" y="422" font-size="14" fill="#476481">Section schematic · mounting hardware needs a fit test</text>
+</g></svg>
