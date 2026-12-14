@@ -56,17 +56,17 @@ html.plate-mode body > :not(.plate) { display: none !important; }
   position: absolute; left: 72px; top: 64px; max-width: 470px; min-width: 0;
 }
 .plate-head .kicker {
-  margin: 0 0 14px; font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink-2);
+  margin: 0 0 16px; font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink-2);
 }
 .plate-head h1 {
   margin: 0; font: 400 60px/1.02 var(--plate-serif); letter-spacing: -0.01em;
-  color: var(--plate-ink); overflow-wrap: break-word; min-width: 0;
+  color: var(--plate-ink); overflow-wrap: break-word; min-width: 0; text-wrap: balance;
 }
 .plate-head .lede {
-  margin: 18px 0 0; font: 400 18px/1.45 var(--plate-sans); color: var(--plate-ink-2); max-width: 36ch;
+  margin: 20px 0 0; font: 400 18px/1.45 var(--plate-sans); color: var(--plate-ink-2); max-width: 36ch;
 }
 .plate-head .note {
-  margin: 10px 0 0; font: 400 15px/1.5 var(--plate-sans); color: var(--plate-ink-3); max-width: 44ch;
+  margin: 12px 0 0; font: 400 15px/1.5 var(--plate-sans); color: var(--plate-ink-3); max-width: 44ch;
 }
 
 .plate-foot {
@@ -89,7 +89,7 @@ html.plate-mode body > :not(.plate) { display: none !important; }
   position: absolute; white-space: nowrap;
   font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink);
   transform: translateY(-50%);
-  background: var(--plate-chip); padding: 3px 7px; border-radius: 3px;
+  background: var(--plate-chip); padding: 4px 8px; border-radius: 3px;
 }
 .callout.left { transform: translate(-100%, -50%); text-align: right; }
 .callout small { display: block; font-weight: 400; font-size: 13px; color: var(--plate-ink-3); margin-top: 2px; }
@@ -97,7 +97,7 @@ html.plate-mode body > :not(.plate) { display: none !important; }
 .dimtext {
   position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
   font: 500 16px/1 var(--plate-sans); color: var(--plate-ink);
-  background: var(--plate-chip); padding: 4px 7px; border-radius: 3px;
+  background: var(--plate-chip); padding: 4px 8px; border-radius: 3px;
 }
 
 
@@ -105,7 +105,7 @@ html.plate-mode body > :not(.plate) { display: none !important; }
   position: absolute; left: 0; bottom: 0;
   font: 400 26px/1.1 var(--plate-serif); color: var(--plate-ink);
 }
-.viewlabel small { display: block; margin-top: 6px; font: 400 14px/1.4 var(--plate-sans); color: var(--plate-ink-3); }
+.viewlabel small { display: block; margin-top: 8px; font: 400 14px/1.4 var(--plate-sans); color: var(--plate-ink-3); }
 
 /* the setup strip: a 4 x 3 grid, the title in the first cell */
 .plate.grid .cell { position: absolute; }
