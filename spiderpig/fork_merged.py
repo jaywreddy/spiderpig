@@ -108,9 +108,9 @@ def lip_stack(t=T):
 # the mount top (z 254) and the cap (z 326); tenons through z 194-254 and 326-350.
 # The body overhangs the column so each shoulder keeps a >= 5 mm web beside its dog-bone
 # relief (the router's corner fillet would otherwise stop it seating) and bears on the
-# column face over 4-5 mm each side.
+# column face over the two pads clear of the relieved mortise.
 TIE = {"y": ((28.0, 40.0), (193.0, 205.0)), "body": (205.0, 292.0),
-       "tenon": (221.0, 277.0), "mortise": 13.0, "fit": 0.3,
+       "tenon": (224.0, 272.0), "mortise": 13.0, "fit": 0.3,
        "inner": (Z["frame"][0], Z["mount"][1]), "span": (Z["mount"][1], Z["cap"][0]),
        "outer": (Z["cap"][0], Z["shoe"][1])}
 TIE_SPACING_MIN = 160.0
@@ -725,7 +725,8 @@ def checks_dims(v):
         ties.append({"name": name, "at": (sum(TIE["body"]) / 2, (y0 + y1) / 2),
                      "angle": 0.0, "w": TIE["body"][1] - TIE["body"][0], "t": T,
                      "z": TIE["span"],
-                     "tenon": {"w": TIE["tenon"][1] - TIE["tenon"][0],
+                     "tenon": {"x": sum(TIE["tenon"]) / 2,
+                               "w": TIE["tenon"][1] - TIE["tenon"][0],
                                "len": TIE["outer"][1] - TIE["outer"][0],
                                "len_inner": TIE["inner"][1] - TIE["inner"][0],
                                "len_outer": TIE["outer"][1] - TIE["outer"][0],
@@ -775,9 +776,11 @@ def checks_dims(v):
                           "note": "the shoe: third ply of the ties' outer sockets"},
         "clamp_washer": (14.3, 7.0),   # 1/4-20 carriage head (ASME B18.5 min), the smaller face
         "frame_tabs": FRAME_TABS,
-        "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "min_length_mm": 179.5,
+        "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "min_length_mm": 179.8,
+                          "head_washer": (20.6375, 10.31875, 1.35),
+                          "nut_washer_t": 1.25, "nut_height": 7.8,
                           "z": (Z["frame"][0], Z["shoe"][1]),
-                          "kind": "1/4-20 carriage, square neck in the shoe, fender + nylon "
+                          "kind": "1/4-20 carriage, 3/8 SAE under head, fender + nylon "
                                   "lock nut on the frame"} for c in COLUMN_BOLTS],
         "lip_play": round(lip["gap"] - lip["washer_mm"][1], 2) if lip["stocked"] else None,
         "lip_gap": lip["gap"],

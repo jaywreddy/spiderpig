@@ -35,6 +35,7 @@ MODULE_OF_FILE: dict[str, str] = {
     "test_fork_merged_nest.py": "construction",
     "test_fork_merged_render.py": "construction",
     "test_fork_merged_scene.py": "construction",
+    "test_fork_merged_sockets.py": "construction",
     "test_fork_travel.py": "construction",
     "test_cradle_forms.py": "construction",
     "test_cradle_forms_motion.py": "construction",

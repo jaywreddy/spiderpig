@@ -29,9 +29,9 @@ The model (the structural council's, `build/fork/arms/council/structure.md`):
   rigid-block peel, which has no rating (allow 0: any peel fails).
 
 Ratings: `fork_thin.ALLOW` (bend 30 / bear 40 / shear 7, sustained scaled as there), the
-clamped face 5 MPa (`PLASTIC_RATING`), and two caps not in `PLASTIC_RATING` (provisional,
-not edited there): rolling (planar) shear 2.22 MPa (Koskisen handbook, 12 mm birch, across
-the grain) and face tension 2.0 MPa (council recall). Steel at 0.66 of proof.
+clamped face 5 MPa (`PLASTIC_RATING`), provisional rolling (planar) shear 2.22 MPa
+(Koskisen handbook, 12 mm birch, across the grain). Face tension receives no credit.
+Steel at 0.66 of proof.
 """
 from __future__ import annotations
 
@@ -54,7 +54,7 @@ from spiderpig import fork_thin as th
 CASES = {"work": 415.0, "screen": 496.0, "jam": 2000.0}   # N axial in the screw
 SF_MIN = {"work": 1.0, "screen": 1.0, "jam": 1.4}
 RATING = {"bend": 30.0, "bear": 40.0, "shear": 7.0, "face": 5.0, "rolling": 2.22,
-          "face_tension": 2.0, "bond_tension": 0.0}
+          "face_tension": 0.0, "bond_tension": 0.0}
 SUSTAIN = {"bend": th.ALLOW["work"]["bend"] / th.ALLOW["jam"]["bend"],
            "bear": th.ALLOW["work"]["bear"] / th.ALLOW["jam"]["bear"],
            "shear": th.ALLOW["work"]["shear"] / th.ALLOW["jam"]["shear"],
@@ -64,8 +64,7 @@ SUSTAIN = {"bend": th.ALLOW["work"]["bend"] / th.ALLOW["jam"]["bend"],
            "bond_tension": 0.0}
 PROVISIONAL = {"rolling": "Koskisen Handbook of Plywood table 3-5: 12 mm birch planar shear "
                           "2.22 MPa across the grain (2.78 along); not in PLASTIC_RATING",
-               "face_tension": "council recall (structure.md), unverified; not in "
-                               "PLASTIC_RATING",
+               "face_tension": "no measured value for this panel",
                "bond_tension": "no glue line is rated in tension (council req. 9; manager)"}
 G_PANEL = 620.0                          # MPa, Koskisen
 G_PLANAR = (207.0, 170.0)                # MPa, along / across: ratios 3.0 and 3.65
@@ -892,6 +891,7 @@ def mortise_rows(v, case, d, op_by):
         if not ten:
             continue
         x, y = tie["at"]
+        x = ten.get("x", x)  # The shoulders need not have the same width.
         segs = th._sections(mount, "y", float(y))
         wt = ten["w"]
         lo, hi = x - wt / 2, x + wt / 2
@@ -1359,6 +1359,12 @@ def rules(v, d):
     out.append(("tie spacing (mm)", round(spacing, 1), 140.0, spacing >= 140.0))
     tenoned = all((t_.get("tenon") or {}).get("shoulder") for t_ in ties)
     out.append(("ties tenoned and shouldered both ends", tenoned, True, tenoned))
+    for j, bolt in enumerate(d.get("column_bolts", []), 1):
+        lo, hi = bolt["z"]
+        stack = hi - lo + bolt["head_washer"][2] + bolt["nut_washer_t"] + bolt["nut_height"]
+        past = bolt["min_length_mm"] - stack
+        out.append((f"column bolt {j} projection beyond lock nut (mm)", round(past, 3),
+                    25.4 / 20, past >= 25.4 / 20))
     fb = bool(d["fork_block"].get("tenons"))
     out.append(("fork block tenoned into both bell plates", fb, True, fb))
     # threads out of the journals
@@ -1508,6 +1514,26 @@ def classify(v, rows=None):
 _MEMO: dict[int, tuple[Any, dict]] = {}
 
 
+def _retention(v, mine, sup, stale, supports):
+    """Keep the no-credit failure until an entire mechanical path is present and passes."""
+    from spiderpig import fork_merged_sockets as sockets
+
+    for rule in sockets.replacements(v, supports):
+        if rule["old"] is None:
+            continue
+        name, prefix = rule["old"]
+        found = [r for r in mine if r.part == name and r.check.startswith(prefix)]
+        if {r.case for r in found} != set(CASES):
+            stale.append(rule["old"])
+            continue
+        if not rule["backed"]:
+            continue
+        for row in found:
+            mine.remove(row)
+            sup.append({"row": row, "by": rule["by"][0], "reason": rule["reason"]})
+    mine.extend(supports)
+
+
 def evaluate(v):
     """Everything, once per variant object: rows, superseded, rules, dims."""
     hit = _MEMO.get(id(v))
@@ -1522,6 +1548,7 @@ def evaluate(v):
                 "Tray rib", "Lower bell"):
             in_plane[r.part] = max(in_plane.get(r.part, 0.0), r.demand)
     mine: list[Row] = []
+    supports = []
     for case in CASES:
         s_by, op_by = {}, {}
         for label, h in SPLITS.items():
@@ -1538,6 +1565,12 @@ def evaluate(v):
         mine += fork_block_rows(v, case, d)
         mine += bond_rows(v, case, d) + trunnion_rows(v, case, d)
         mine += plain_rows(v, case, d, kept)
+        if d.get("column_bolts"):
+            from spiderpig import fork_merged_sockets as sockets
+
+            supports += sockets.rows(v, case, d, op_by)
+    if supports:
+        _retention(v, mine, sup, stale, supports)
     mine += tipping_rows(v, d)
     res = {"rows": kept + mine, "mine": mine, "kept": kept, "superseded": sup,
            "stale": stale, "rules": rules(v, d), "dims": d, "defaulted": defaulted}

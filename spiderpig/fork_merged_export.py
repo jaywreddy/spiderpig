@@ -145,6 +145,12 @@ def write(folder: Path) -> dict:
     hardware = DOCS / "hardware.csv"
     shutil.copyfile(hardware, folder / hardware.name)
     audit = [asdict(c) | {"sf": float(c.sf)} for c in rows]
+    # A missing wall or an unsolvable reaction is an infinite demand. Preserve
+    # the diagnosis on HOLD without emitting invalid JSON or losing the DXFs.
+    for row in audit:
+        for key in ("demand", "allow", "sf"):
+            if not math.isfinite(row[key]):
+                row[key] = str(row[key])
     (folder / "checks.json").write_text(json.dumps(audit, default=float, allow_nan=False, indent=2))
     with (folder / "checks.csv").open("w", newline="") as fh:
         writer = csv.DictWriter(fh, fieldnames=["case", "part", "check", "demand", "allow",
@@ -164,7 +170,7 @@ def write(folder: Path) -> dict:
         "nest": layout,
         "tipping": v.dims["tipping"],
         "governing_jam": min((r for r in audit if r["case"] == "jam"),
-                             key=lambda r: r["sf"], default=None),
+                             key=lambda r: float(r["sf"]), default=None),
         **metrics(v, hardware),
     }
     (folder / "report.json").write_text(json.dumps(summary, default=float, allow_nan=False,

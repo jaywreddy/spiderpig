@@ -63,12 +63,12 @@ def test_two_ties_through_tenoned_into_frame_mounts_cap_and_plate(v):
     for z in (m.Z["frame"][0] + 3, m.Z["shoe"][1] - 3):
         cut = tie.poly.intersection(Polygon([(0, z - .1), (400, z - .1), (400, z + .1),
                                              (0, z + .1)]))
-        assert cut.bounds[2] - cut.bounds[0] == pytest.approx(56.0, abs=0.5)
+        assert cut.bounds[2] - cut.bounds[0] == pytest.approx(48.0, abs=0.5)
     for key in ("frame-b", "thrust-mount", "drive-plate", "shoe"):
         for c in m.tie_centres():
             (h,) = holes_at(prof(v, key).poly, c)
             hx0, hy0, hx1, hy1 = h.bounds
-            assert hx1 - hx0 >= 56.0 + m.TIE["fit"] - 1e-6, key
+            assert hx1 - hx0 >= 48.0 + m.TIE["fit"] - 1e-6, key
             assert 12.7 < hy1 - hy0 < 16.0, key
     assert all(p.key != "thrust-bridge" for p in v.profiles)
 
