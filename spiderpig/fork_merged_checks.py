@@ -422,6 +422,24 @@ def _pin_moment(journals, d=D_PIN, n=240):
 
 def journal_rows(v, case, d):
     out = []
+
+    def bearing(pivot, side, w, f, c, kind, mode):
+        measure = plastic_bearing if kind == "plastic" else edge_bearing
+        diameter = D_PIN
+        insert = d.get("lip_sleeve") if pivot == "Driven lip" and side == "post" else None
+        if insert:
+            diameter = insert["od"]
+            w = min(w, insert["width"])
+            # At the sleeve ID the pin contact remains 12.3 mm. Screen even
+            # the extreme splits elastically. Tube stock yield must be verified.
+            out.append(Row("Driven lip sleeve", f"pin on sleeve ID, {mode} (MPa)", case,
+                           _peak(edge_bearing(f, c, D_PIN, w)), 0.66 * 240,
+                           "AS75-22-88 / 6061-T6", "0.66 of 240 MPa yield", True,
+                           "Projected compression. Confirm actual fit, fretting and ovalisation."))
+        what = "elastic edge" if kind == "elastic" else "plastic"
+        out.append(_row(f"{pivot} journal", f"{side} {w:.1f} mm, {what} bearing, {mode} (MPa)",
+                        case, _peak(measure(f, c, diameter, w)), "bear"))
+
     for label, h in SPLITS.items():
         if label == "link":
             continue
@@ -429,19 +447,14 @@ def journal_rows(v, case, d):
         for pivot, js in _pairs(s, d).items():
             for side, w, _, f, c in js:
                 for tag, ww in (("", w), (" @tol", w * T_MIN / T_NOM)):
-                    out.append(_row(f"{pivot} journal",
-                                    f"{side} {ww:.1f} mm, elastic edge bearing, split "
-                                    f"{label}{tag} (MPa)", case,
-                                    _peak(edge_bearing(f, c, D_PIN, ww)), "bear"))
+                    bearing(pivot, side, ww, f, c, "elastic", f"split {label}{tag}")
     for label, h in EXTREMES.items():
         for path, hl in (("tray", 0.0), ("tray", 1.0), ("drive", 0.5)):
             s = solve_path(v, case, h, path, hl, d)
             for pivot, js in _pairs(s, d).items():
                 for side, w, _, f, c in js:
-                    out.append(_row(f"{pivot} journal",
-                                    f"{side} {w:.0f} mm, plastic bearing, {label} takes "
-                                    f"all, lip {path} {hl:g} (MPa)", case,
-                                    _peak(plastic_bearing(f, c, D_PIN, w)), "bear"))
+                    bearing(pivot, side, w, f, c, "plastic",
+                            f"{label} takes all, lip {path} {hl:g}")
     # O2: the bell's two bores, the frame and the plate on the axle.
     z = d["z"]
     for label, h in SPLITS.items():

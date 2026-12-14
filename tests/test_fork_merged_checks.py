@@ -246,3 +246,17 @@ def test_o2_screen_requires_the_measured_body_limit(merged):
     assert limit() < 1.4 <= qualified
     assert len(mc._frame_layers(merged, dims)) == 4
     assert len(dims["frame_tabs"]) == 3
+
+
+@slow
+def test_drive_insert_wall_and_wood_are_separate_checks(merged):
+    from spiderpig import fork_merged_lip as insert
+
+    assert not insert.faults(merged)
+    d = mc.dims(merged)[0]
+    rows = mc.journal_rows(merged, "jam", d)
+    assert min(r.sf for r in rows if r.part == "Driven lip sleeve") > 1.4
+    assert min(r.sf for r in rows if r.part == "Driven lip journal") > 1.4
+    d.pop("lip_sleeve")
+    assert min(r.sf for r in mc.journal_rows(merged, "jam", d)
+               if r.part == "Driven lip journal") < 1.4
