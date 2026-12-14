@@ -138,8 +138,9 @@ def test_csv_rebuilds_the_panels_and_seeds_the_next_search(tmp_path):
 
 def test_cache_round_trip(tmp_path):
     v = small_set()
-    n = nm.nest(v, workers=0)
     saved = dict(nm._MEMO)
+    nm._MEMO.clear()
+    n = nm.nest(v, workers=0)                     # searched, written to this test's cache
     nm._MEMO.clear()
     again = nm.nest(v, workers=0)
     nm._MEMO.update(saved)
