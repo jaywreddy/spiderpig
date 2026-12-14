@@ -275,6 +275,42 @@ The independent review left these open before glass goes in:
 A leaner wood list (`spiderpig/fork_lean.py`, 35 pieces, 20 profiles) pays
 only on per-part routes, so the local route keeps the drawn parts.
 
+### Thinner sheet, cut by others
+
+The jam check in `spiderpig/fork_thin.py` found that the 18 mm lower bell
+fails a 2 kN jam. The screw sits 56 mm off its plane and twists the O2 bore,
+leaving a safety factor of 0.24. The thin variants box the drive with an
+outer bell plate and a drive plate on the thrust cap.
+
+| Variant | Pieces | Upstate CNC, before freight |
+|---|---:|---:|
+| 1/2 in (12 mm), two-ply towers and frames | 56 | ≈ $302 |
+| 1/4 in (6 mm), two- and three-ply laminations | 113 | ≈ $446 |
+
+Upstate's fitted price law matches its live 1/2 in quote to within 2 %.
+Per-piece hole fees and cut length set the price, so thinner sheet that
+needs more plies costs more. Upstate also refuses parts under
+3.5 × 2 in.
+
+The two cut-only variants that followed, priced with live guest quotes:
+
+| Variant | Pieces | Cut wood, delivered | Machine |
+|---|---:|---:|---:|
+| T12L, 12 mm, Upstate CNC per part | 35 | $187.76 + ≈ $20 freight | ≈ $359 |
+| T12L, two nested 24 × 48 in panels, local contract CNC (not quoted) | 35 | ≈ $100–145, pickup | ≈ $252–297 |
+| Ponoko, 3.2 and 6.2 mm spaced skins on eight nested beds | 61 | $349.64 + $30.58 | ≈ $540 |
+
+T12L (`spiderpig/fork_thin.py`) merges the small parts into the frames,
+replaces keys with square nuts in T-slots, and sizes every feature for a
+1/4 in bit (holes and slots at least 6.5 mm, walls 5 mm, corners r3.2). Its
+minimum jam safety factor is 1.46. The trunnion stubs still need holes
+drilled 16 mm into block edges, which no router or laser can make.
+
+Ponoko charges for each bed's bounding box plus 50 % waste, so spaced skins
+save no material. In-plane parts (rib, link, bell) still need their full
+thickness glued up, and the inner frame skin carries 2.1 times the lip load
+(`spiderpig/fork_ponoko.py`).
+
 ## Reproduce
 
 Run `mise run fork-kit` for the wood STEP, study profiles and case measurements,
