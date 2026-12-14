@@ -425,7 +425,7 @@ def drive_plate():
 # runners (A's slots and wing washers), 44 mm beyond the drive runner; each end sits on a
 # glued 12 mm foot so the bridge's underside stays coplanar with the runners.
 BASE = {"bridge_x": (-72.0, 440.0), "bridge_w": 64.0, "arm_w": 44.0, "arm_from": 246.0,
-        "z": (-236.0, 495.0), "foot": 40.0}
+        "z": (-266.0, 495.0), "foot": 40.0}
 LATERAL_SF = 1.4
 
 
@@ -709,6 +709,8 @@ def variant(drive=True) -> MergedVariant:
     if drive:
         v.dims["drive_applied"] = apply_drive(v)
     profiles(v)
+    from spiderpig import fork_merged_base
+    fork_merged_base.apply(v)
     tip = tipping(v)
     v.dims["checks"]["mass"] = {"empty_N": tip["empty_N"], "cg": tip["cg"]}
     v.dims["tipping"] = tip

@@ -118,6 +118,7 @@ def drawings(v, folder: Path) -> None:
 
 def write(folder: Path) -> dict:
     from spiderpig import fork_merged as design
+    from spiderpig import fork_merged_base as bridges
     from spiderpig import fork_merged_checks as structure
     from spiderpig import fork_merged_collar as collar
     from spiderpig import fork_merged_drive as drive
@@ -126,12 +127,13 @@ def write(folder: Path) -> dict:
 
     folder.mkdir(exist_ok=True, parents=True)
     v = design.variant()
-    rows = [*structure.checks(v), *drive.checks(v), *collar.checks(v)]
+    rows = [*structure.checks(v), *drive.checks(v), *collar.checks(v), *bridges.checks(v)]
     path = structure.report(v)
     path.pop("rows")
     (folder / "load-path.json").write_text(json.dumps(path, default=float, allow_nan=False,
                                                       indent=2))
     faults = screen(rows)
+    faults.extend(bridges.faults(v))
     ring = next(p.poly for p in v.profiles if p.key == "collar")
     faults.extend(collar.faults(ring))
     fits = mount.fit(v)

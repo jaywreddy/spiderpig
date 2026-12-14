@@ -120,3 +120,18 @@ def test_stability_uses_the_actual_contact_polygon_and_excludes_loose_items():
     assert result["step11"]["kg"] == pytest.approx(3 * kg)
     assert result["step11"]["cg_xyz_mm"][2] == pytest.approx(440 / 3 + centre[2])
     assert any("drive centre" in e for e in balance.faults(result))
+
+
+def test_bridge_slide_clearance_is_checked_through_the_full_closing_travel():
+    from shapely import box
+
+    from spiderpig import fork_merged as design
+    from spiderpig import fork_merged_base as bridge
+
+    v = design.variant(drive=False)
+    assert not bridge.faults(v)
+    assert min(row.sf for row in bridge.checks(v)) >= 1.4
+    part = next(p for p in v.profiles if p.key == "bridge")
+    part.poly = part.poly.union(box(bridge.X + 10, bridge.OPEN - 6,
+                                    bridge.X + 16, bridge.OPEN + 6))
+    assert any("blocks insertion" in e for e in bridge.faults(v))
