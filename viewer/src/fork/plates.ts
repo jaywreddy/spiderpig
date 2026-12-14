@@ -83,7 +83,7 @@ export function isPlate(id: string | null): id is PlateId {
   return !!id && (PLATE_IDS as readonly string[]).includes(id);
 }
 
-export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps'>): PlateSpec {
+export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provisional'>): PlateSpec {
   const missing: string[] = [];
   const n = PLATE_IDS.indexOf(id) + 1;
   const base = { id, n, head: HEADS[id], missing, size: [1600, 1067] as [number, number] };
@@ -124,10 +124,10 @@ export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps'>): PlateSpec
           step: i, stepName: s.name, dir: DIRS.setup, fov: 20, shareKey: 'setup',
         }));
       }
-      return { ...base, views, provisional: missing.length > 0, size: [1600, 1000] };
+      return { ...base, views, provisional: missing.length > 0 || !!data.provisional, size: [1600, 1000] };
     }
   }
-  return { ...base, views, provisional: missing.length > 0 };
+  return { ...base, views, provisional: missing.length > 0 || !!data.provisional };
 }
 
 // ---- what the plates count and measure --------------------------------------------------
@@ -218,13 +218,27 @@ export function mm(x: number): string {
   return Math.round(x).toLocaleString('en-US');
 }
 
-/** The callouts a plate tries, by name (first match among the visible parts wins). */
-export const CALLOUTS: Partial<Record<PlateId, { re: RegExp; text: string }[]>> = {
+/** The callouts a plate tries: the first visible part whose name or label matches, or material. */
+export interface CalloutRule { re: RegExp; text: string; material?: ForkMaterial }
+
+export const CALLOUTS: Partial<Record<PlateId, CalloutRule[]>> = {
   hero: [
     { re: /handwheel/i, text: 'Handwheel' },
-    { re: /screw|rod/i, text: 'Lead screw' },
-    { re: /neck (saddle|blade)|rear (saddle|v)|heel/i, text: 'Stained crosspieces' },
-    { re: /rib face|tray rib|rib/i, text: 'Tray' },
+    { re: /threaded rod|lead screw|acme screw/i, text: 'Lead screw' },
+    { re: /^$/, text: 'Stained crosspieces', material: 'walnut' },
+    { re: /tray rib|rib face|\brib\b/i, text: 'Tray' },
     { re: /runner/i, text: 'Runner' },
   ],
 };
+
+export function matches(rule: CalloutRule, p: Pick<ForkPart, 'name' | 'material' | 'label' | 'role'>): boolean {
+  if (rule.material) return p.material === rule.material && p.role === 'cradle';
+  return rule.re.test(p.name) || (!!p.label && rule.re.test(p.label));
+}
+
+/** ``−50°`` / ``+30°`` / ``0°``, or '' when the step has no tilt. */
+export function tiltText(deg: number | undefined): string {
+  if (deg === undefined) return '';
+  const r = Math.round(deg);
+  return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}°`;
+}

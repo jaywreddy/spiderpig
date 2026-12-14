@@ -6,7 +6,7 @@
 import './plate.css';
 import type { ForkData, ForkDim, ForkPart, Vec3 } from './data';
 import {
-  CALLOUTS, boxAt, dimsOf, kitLines, kitTotals, mm, plateSpec, type PlateId, type PlatePart,
+  CALLOUTS, boxAt, dimsOf, kitLines, kitTotals, matches, mm, plateSpec, tiltText, type PlateId, type PlatePart,
   type PlateSpec, type PlateView,
 } from './plates';
 import { FULL, Studio, type Safe, type Shot, type ThemeName } from './studio';
@@ -62,8 +62,9 @@ function foot(spec: PlateSpec, measure = ''): HTMLElement {
   const f = h('footer', 'plate-foot');
   const left = h('span', 'measure', measure);
   const right = h('span', spec.provisional ? 'prov' : '',
-    spec.provisional
+    spec.missing.length
       ? `Provisional: the scene has no ${spec.missing.slice(0, 3).join(', ')}${spec.missing.length > 3 ? '…' : ''}; an earlier step stands in`
+      : spec.provisional ? 'Provisional geometry: the scene is not final'
       : `Plate ${spec.n} of 8`);
   f.append(left, right);
   return f;
@@ -144,8 +145,8 @@ function callouts(p: Panel, items: Callout[], leftX: number, rightX: number, spl
 }
 
 /** The projected points of the parts matching ``re`` (every few vertices). */
-function projected(studio: Studio, shot: Shot, p: Panel, re: RegExp, parts: readonly ForkPart[]): [number, number][] {
-  const pts = studio.points((q) => re.test(q.name) && parts.includes(q), 2);
+function projected(studio: Studio, shot: Shot, p: Panel, test: (q: ForkPart) => boolean, parts: readonly ForkPart[]): [number, number][] {
+  const pts = studio.points((q) => test(q) && parts.includes(q), 2);
   const out: [number, number][] = [];
   for (let i = 0; i < pts.length; i += 3) out.push(studio.project(shot, p.w, p.h, [pts[i]!, pts[i + 1]!, pts[i + 2]!]));
   return out;
@@ -210,7 +211,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       const items: Callout[] = notes(studio, shot, p, st);
       if (!items.length) {
         for (const c of CALLOUTS.hero ?? []) {
-          const pts = projected(studio, shot, p, c.re, visible);
+          const pts = projected(studio, shot, p, (q) => matches(c, q), visible);
           if (pts.length) items.push({ text: c.text, pts });
         }
       }
@@ -228,7 +229,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
         const text = q.label ?? q.name;
         if (seen.has(text) || items.length >= 7 || st.notes?.length) continue;
         seen.add(text);
-        const pts = projected(studio, shot, p, /./, visible.filter((r) => (r.label ?? r.name) === text));
+        const pts = projected(studio, shot, p, (r) => (r.label ?? r.name) === text, visible);
         if (pts.length) items.push({ text, pts });
       }
       callouts(p, items, W * 0.33, W * 0.86, W * (safe.x0 + safe.x1) / 2, 46, hd.offsetTop + hd.offsetHeight + 48);
@@ -264,7 +265,8 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     for (const [i, v] of spec.views.entries()) {
       studio.pose(v.step, none);
       await draw(studio, ps[i]!, shot, opts.samples);
-      const lab = h('div', 'viewlabel', v.label ?? step(v).title);
+      const tilt = tiltText(step(v).tilt_deg);
+      const lab = h('div', 'viewlabel', `${v.label ?? step(v).title}${tilt ? `, ${tilt}` : ''}`);
       lab.append(h('small', '', step(v).title));
       Object.assign(lab.style, { left: `${padX + i * (pw + gap)}px`, top: `${top + ph + 14}px`, bottom: 'auto' });
       root.append(lab);

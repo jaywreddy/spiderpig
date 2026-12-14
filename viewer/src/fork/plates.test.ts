@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseFork, type ForkData, type Frame } from './data';
-import { boxAt, dimsOf, isPlate, kindOf, kitLines, kitTotals, mm, plateSpec, PLATE_IDS, SETUP_STEPS } from './plates';
+import { boxAt, CALLOUTS, dimsOf, isPlate, kindOf, kitLines, kitTotals, matches, mm, plateSpec, PLATE_IDS, SETUP_STEPS, tiltText } from './plates';
 import { plyGeometry, sheetAxes, sheetOf } from './wood';
 
 const I: Frame = [0, 0, 0, 0, 0, 0, 1, 1];
@@ -156,5 +156,34 @@ describe('plywood', () => {
     for (let i = 12; i < 36; i++) { lo = Math.min(lo, uv.getY(i)); hi = Math.max(hi, uv.getY(i)); }
     expect(lo).toBeCloseTo(0, 6);
     expect(hi).toBeCloseTo(1, 6);
+  });
+});
+
+describe('words', () => {
+  it('writes tilts with a true minus', () => {
+    expect(tiltText(-50)).toBe('−50°');
+    expect(tiltText(30.2)).toBe('+30°');
+    expect(tiltText(0)).toBe('0°');
+    expect(tiltText(undefined)).toBe('');
+  });
+  it('matches hero callouts by name, label or the stained cradle wood', () => {
+    const [wheel, screw, stain] = CALLOUTS.hero!;
+    expect(matches(wheel!, { name: 'Handwheel ply 1', material: 'birch', role: 'drive' })).toBe(true);
+    expect(matches(screw!, { name: 'h:rod#1', label: '1/2-13 threaded rod', material: 'steel', role: 'drive' })).toBe(true);
+    expect(matches(stain!, { name: 'Neck blade', material: 'walnut', role: 'cradle' })).toBe(true);
+    expect(matches(stain!, { name: 'Handwheel', material: 'walnut', role: 'drive' })).toBe(false);
+  });
+  it('marks every plate provisional when the scene says its geometry is', () => {
+    const raw = {
+      source: { provisional: true },
+      steps: [{ name: 'hero', title: 'H', body: '', tilt_deg: 16 }],
+      parts: [{ name: 'p', role: 'base', material: 'birch', vertices: [0, 0, 0, 1, 0, 0, 0, 1, 0], faces: [0, 1, 2], frames: [I] }],
+      box: [1, 1, 1],
+    };
+    const d = parseFork(raw);
+    expect(d.provisional).toBe(true);
+    expect(d.steps[0]!.tilt_deg).toBe(16);
+    expect(plateSpec('hero', d)).toMatchObject({ provisional: true, missing: [] });
+    expect(parseFork({ ...raw, source: { provisional: false } }).provisional).toBeUndefined();
   });
 });

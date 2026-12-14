@@ -25,6 +25,8 @@ export interface ForkStep {
   dims?: ForkDim[];
   notes?: ForkNote[];
   camera?: { target: Vec3; dir: Vec3; radius?: number };
+  /** The tray's tilt at this step, degrees (−50 rest, 0 level, +30 full pour). */
+  tilt_deg?: number;
 }
 
 export interface ForkPart {
@@ -47,6 +49,8 @@ export interface ForkData {
   parts: ForkPart[];
   /** The case's inside, ``[x, y, z]`` mm (y up). */
   box: Vec3;
+  /** The merged scene's ``source.provisional``: geometry not final. */
+  provisional?: boolean;
 }
 
 export class ForkDataError extends Error {
@@ -137,6 +141,7 @@ function parseStep(s: unknown, i: number): ForkStep {
     step.camera = { target: vec3(c.target, `${where}.camera.target`), dir: vec3(c.dir, `${where}.camera.dir`) };
     if (typeof c.radius === 'number') step.camera.radius = c.radius;
   }
+  if (typeof so.tilt_deg === 'number' && Number.isFinite(so.tilt_deg)) step.tilt_deg = so.tilt_deg;
   return step;
 }
 
@@ -148,7 +153,10 @@ export function parseFork(raw: unknown): ForkData {
   const parts = o.parts.map((p, i) => parsePart(p, i, steps.length));
   const box = nums(o.box, 'box');
   if (box.length !== 3 || box.some((x) => x <= 0)) throw new ForkDataError('box: expected three positive numbers');
-  return { steps, parts, box: box as Vec3 };
+  const out: ForkData = { steps, parts, box: box as Vec3 };
+  const src = o.source;
+  if (src && typeof src === 'object' && (src as Obj).provisional === true) out.provisional = true;
+  return out;
 }
 
 export async function loadFork(
