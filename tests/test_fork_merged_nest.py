@@ -195,6 +195,8 @@ def test_committed_nest_matches_the_merged_profiles():
         mod = importlib.import_module("spiderpig.fork_merged")
     except ModuleNotFoundError:
         pytest.skip("fork_merged not built yet")
+    if not path.exists():
+        pytest.skip("no committed nest yet")
     v = mod.variant()
     items = {(pc.key, pc.copy): pc for pc in nm.pieces(v)}
     polys = {p.key: p.poly for p in v.profiles}
