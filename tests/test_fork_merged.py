@@ -53,18 +53,18 @@ def test_two_ties_through_tenoned_into_frame_mounts_cap_and_plate(v):
     (a0, a1), (b0, b1) = m.TIE["y"]
     assert (b0 + b1) / 2 - (a0 + a1) / 2 >= 160.0
     _, z0, _, z1 = tie.poly.bounds
-    assert (z0, z1) == pytest.approx((m.Z["frame"][0], m.Z["plate"][1]))
+    assert (z0, z1) == pytest.approx((m.Z["frame"][0], m.Z["shoe"][1]))
     # Shoulders: the body is wider than the tenon beside the mount top and the cap (just
     # clear of the dog-bone reliefs that let each shoulder seat on its face).
     for z in (m.Z["mount"][1] + 6, m.Z["cap"][0] - 6):
         cut = tie.poly.intersection(Polygon([(0, z - .1), (400, z - .1), (400, z + .1),
                                              (0, z + .1)]))
         assert cut.bounds[2] - cut.bounds[0] == pytest.approx(87.0, abs=0.5)
-    for z in (m.Z["frame"][0] + 3, m.Z["plate"][1] - 3):
+    for z in (m.Z["frame"][0] + 3, m.Z["shoe"][1] - 3):
         cut = tie.poly.intersection(Polygon([(0, z - .1), (400, z - .1), (400, z + .1),
                                              (0, z + .1)]))
         assert cut.bounds[2] - cut.bounds[0] == pytest.approx(56.0, abs=0.5)
-    for key in ("frame-b", "thrust-mount", "drive-plate"):
+    for key in ("frame-b", "thrust-mount", "drive-plate", "shoe"):
         for c in m.tie_centres():
             (h,) = holes_at(prof(v, key).poly, c)
             hx0, hy0, hx1, hy1 = h.bounds
@@ -211,12 +211,15 @@ def test_post_inner_ply_held_on_both_axles(v):
 
 
 def test_column_bolts_through_frame_mounts_cap_and_plate(v):
-    for key in ("frame-b", "thrust-mount", "drive-plate"):
+    for key in ("frame-b", "thrust-mount", "drive-plate", "shoe"):
         for c in m.COLUMN_BOLTS:
             (h,) = holes_at(prof(v, key).poly, c)
             assert math.sqrt(4 * h.area / math.pi) == pytest.approx(7.0, abs=0.2)
-    necks = [p for p in v.pockets["drive-plate"] if "square neck" in p.label]
+    necks = [p for p in v.pockets["shoe"] if "square neck" in p.label]
     assert len(necks) == len(m.COLUMN_BOLTS)
+    shield = prof(v, "shield").poly
+    for c in m.COLUMN_BOLTS:                       # carriage heads stay clear of the shield
+        assert shield.distance(Point(c)) >= 7.2 + 2.0
 
 
 def test_inner_swivel_pin_seats_in_the_lower_bell(v):
@@ -227,3 +230,19 @@ def test_inner_swivel_pin_seats_in_the_lower_bell(v):
     st = m.pin_stack("swivel-in")
     assert st["lo"] == pytest.approx(m.Z["bell"][1] - A.POCKET)
     assert st["engage"] >= 10.0
+
+
+def test_outer_swivel_pin_seats_in_the_boss(v):
+    n = th.mech()["N_loc"]
+    assert holes_at(v.shapes["bell_outer"], n)              # through the outer bell now
+    (pocket,) = v.pockets["bell-boss"]
+    assert pocket.poly.contains(Point(n))
+    st = m.pin_stack("swivel-out")
+    assert st["hi"] == pytest.approx(m.Z["boss"][0] + A.POCKET)
+    assert st["lo"] >= m.SCREW + A.NUT["af"] / 2              # ends on the nut flat
+    assert st["engage"] >= 15.0
+
+
+def test_three_stock_dowel_lengths_with_deeper_seats():
+    assert len({spec[2] for spec in m.PINS.values()}) == 3
+    assert m.pin_stack("thrust-in")["engage"] >= 18.0

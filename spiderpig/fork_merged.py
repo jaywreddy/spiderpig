@@ -63,6 +63,7 @@ Z: dict[str, tuple[float, float]] = dict(
     rib=(131.0, 143.0), rib_band=(143.0, 167.0), post_inner=(170.0, 182.0),
     doubler=(182.0, 194.0), link=(170.6, 206.6), bell_band=(210.0, 234.0),
     fork_block=(258.0, 322.0), shoe=(350.0, 362.0), shield=(362.0, 374.0),
+    boss=(334.0, 346.0),
     rib_a=(-143.0, -131.0), tower_dbl=(-198.0, -186.0))
 
 # Journal z ranges of each pivot, per side, and the centre-to-centre spans they make.
@@ -107,7 +108,7 @@ def lip_stack(t=T):
 TIE = {"y": ((28.0, 40.0), (193.0, 205.0)), "body": (205.0, 292.0),
        "tenon": (221.0, 277.0), "mortise": 13.0, "fit": 0.3,
        "inner": (Z["frame"][0], Z["mount"][1]), "span": (Z["mount"][1], Z["cap"][0]),
-       "outer": (Z["cap"][0], Z["plate"][1])}
+       "outer": (Z["cap"][0], Z["shoe"][1])}
 TIE_SPACING_MIN = 160.0
 # The column at A that mounts, cap, drive plate and frame grow to host the ties.
 # The mounts, cap and plate are notched where the handwheel (fork_merged_drive, r48 at s
@@ -259,11 +260,11 @@ POST = {"right": 45.0, "y": (140.0, 525.0), "dbl_x": (-70.0, 45.0), "dbl_y": (14
         "park_clear": 8.0}
 
 
-# Two 1/4-20 x 7 in carriage bolts along z through the column (frame, mounts, gap, cap,
-# plate), staggered: they hold the ties' shoulders in compression and the mounts against
-# peel. Square neck in a pocket on the plate's outer face; fender and nylon lock nut on the
-# frame's inner face.
-COLUMN_BOLTS = ((273.0, 60.0), (225.0, 168.0))
+# Two 1/4-20 carriage bolts along z through the column (frame, mounts, gap, cap, plate,
+# shoe: 168 mm of wood), staggered: they hold the ties' shoulders in compression and the
+# mounts against peel. Square neck in a pocket on the shoe's outer face; fender and nylon
+# lock nut on the frame's inner face.
+COLUMN_BOLTS = ((273.0, 60.0), (262.0, 170.0))     # heads clear of the shield (x <= 250)
 COLUMN_BOLT_HOLE = 7.0
 
 
@@ -322,8 +323,9 @@ def doubler(frame):
 
 # ---- drive blocks, pins, keeper ----------------------------------------------------------
 
-# A's pins with the outer thrust pin through the 24 mm cap + plate journal to the keeper
-# (the shoe's inner face, z 350). All hardened stock 1/2 in dowel pins.
+# A's pins with deeper seats: the outer thrust pin through the 24 mm cap + plate journal to
+# the keeper (the shoe's inner face, z 350); the inner thrust pin 2-3/4 in (18.9 mm in the
+# block). Hardened stock 1/2 in dowel pins, three lengths: 1-1/4, 1-1/2, 2-3/4 in.
 # The inner swivel pin runs through the cheek into a 7 mm blind pocket in the lower bell
 # (19 mm seat, the cheek's bond no longer the only path); 1-1/4 in, as 1-1/2 in would leave a
 # 3 mm wall between its channel stop and the nut window.
@@ -331,7 +333,14 @@ PINS: dict[str, tuple[str, str, float, float, str]] = dict(
     A.PINS, **{"thrust-out": ("thrust", "out", 1.5, Z["shoe"][0],
                               "guard shoe face (keeper) over the 24 mm cap + plate journal"),
                "swivel-in": ("swivel", "in", 1.25, Z["bell"][1] - A.POCKET,
-                             "7 mm blind pocket in the lower bell, through the cheek")})
+                             "7 mm blind pocket in the lower bell, through the cheek"),
+               "swivel-out": ("swivel", "out", 1.5, Z["boss"][0] + A.POCKET,
+                              "7 mm blind pocket in the outer bell boss, through the outer "
+                              "bell (on the nut flat inside)"),
+               "thrust-in": ("thrust", "in", 2.75, Z["frame"][1],
+                             "frame face (solid at A), through the four mount bores")})
+# The outer swivel pin's seat: a boss glued on the outer bell round N, bored by the pin.
+BOSS_R = 20.0
 BELL_POCKET_FACE = "outer +z (toward the swivel)"
 PIN_SPEC = "hardened and ground 1/2 in dowel pin, stock length"
 THRUST_OUT_PLAY = 0.45
@@ -387,16 +396,18 @@ def block_plate(kind):
     return poly, pockets
 
 
-SHOE_REACH = 125.0     # the shoe's end along O2-A from its centre: covers A (108.5) + 16.5
-
-
 def shoe():
-    """A's guard shoe (counterhold jaws kept) grown along O2-A over the A bore, so its
-    inner face keeps the outer thrust pin (in the shoe's own frame)."""
-    face = box(-68, -21, SHOE_REACH, 21).buffer(-8).buffer(8)
+    """The guard shoe grown over the column (z 350-362, world xy): A's counterhold jaws,
+    solid over the A bore (the outer thrust pin's keeper), the third ply of the ties' outer
+    sockets, the column bolts' necks on its outer face."""
+    face = box(-68, -21, 68, 21).buffer(-8).buffer(8)
     big = th.rrect(-60, 0, 45, 19.45, 3.3)
     small = th.rrect(64, 0, 36, 11.45, 3.3)
-    return th.finish_corners(face.difference(big).difference(small))
+    jaws = L.shoe_position(face.difference(big).difference(small))
+    body = f.join(jaws, column(), f.disc(tuple(th.mech()["A"]), 24.0), fillet=8)
+    body = Polygon(th._one(body).exterior, list(th._one(jaws).interiors))
+    return f.orient_polygons(body.difference(unary_union(tie_mortises()
+                                                         + column_bolt_holes())))
 
 
 def mount():
@@ -463,6 +474,7 @@ FLARE = {"x": ((-172.0, -100.0), (420.0, 492.0)), "z": 320.0, "fillet": 20.0}
 STAND = {"deg": 10.0, "poses": (0, 50)}
 DRIVE_HALF = {"runner-b", "frame-b", "frame-b-dbl", "post-inner", "thrust-mount", "tie",
               "drive-plate", "shoe", "shield", "rib-b", "rib-band", "link", "bell",
+              "bell-boss",
               "bell-band", "cheek", "bell-outer", "fork-block", "fork-block-tenon",
               "swivel-plate", "thrust-plate", "wheel-small", "wheel-large"}
 PLAIN_HALF = {"runner-a", "frame-a", "frame-a-dbl", "rib-a"}
@@ -553,11 +565,22 @@ def structure(v):
          tie(), len(TIE["y"]), after="thrust-mount")
     _set(v, "drive-plate", "Outer drive plate: O2 and A bores (24 mm outer thrust journal "
          "with the cap), column, tie mortises, column bolts", drive_plate(), 1)
-    v.pockets["drive-plate"] = column_bolt_necks()
+    v.pockets["drive-plate"] = []
     n_loc = tuple(g["N_loc"])
     v.pockets["bell"] = [A.Pocket(f.disc(n_loc, A.CHANNEL["pin"] / 2), A.POCKET,
                                   BELL_POCKET_FACE, "inner swivel pin, blind")]
-    _set(v, "shoe", "Guard shoe: counterhold jaws, keeper over the A bore", shoe(), 1)
+    _set(v, "shoe", "Guard shoe over the column: counterhold jaws, keeper over the A "
+         "bore, tie mortises, column bolt necks", shoe(), 1)
+    v.pockets["shoe"] = column_bolt_necks()
+    ob = v.shapes["bell_outer"]
+    v.shapes["bell_outer"] = f.orient_polygons(f.holes(ob, tuple(g["N_loc"]),
+                                                       r=A.CHANNEL["pin"] / 2))
+    v.pockets["bell-outer"] = []
+    _set(v, "bell-boss", "Outer bell boss round N (outer swivel pin's blind seat)",
+         f.disc(tuple(g["N_loc"]), BOSS_R), 1, after="bell-outer")
+    v.pockets["bell-boss"] = [A.Pocket(f.disc(tuple(g["N_loc"]), A.CHANNEL["pin"] / 2),
+                                       A.POCKET, "toward the swivel",
+                                       "outer swivel pin, blind")]
     # Blocks: pin stops for the new outer thrust pin, carriage-bolt neck pockets.
     for kind in A.BLOCKS:
         poly, pockets = block_plate(kind)
@@ -608,7 +631,8 @@ def checks_dims(v):
         block, side, _, stop_z, _ = PINS[name]
         b = A.BLOCKS[block]
         edge = SCREW + (b["z"][0] if side == "in" else b["z"][1])
-        lever = {"swivel-in": Z["cheek"], "swivel-out": (Z["outer_bell"][0], stop_z),
+        lever = {"swivel-in": (stop_z, Z["cheek"][1]),
+                 "swivel-out": (Z["outer_bell"][0], stop_z),
                  "thrust-in": Z["mount"], "thrust-out": (Z["cap"][0], Z["plate"][1])}[name]
         blk = (edge, st["hi"]) if side == "in" else (st["lo"], edge)
         trun[name] = {"lever": lever, "block": blk, "d": A.PIN_D, "len": st["length"],
@@ -659,9 +683,16 @@ def checks_dims(v):
                    "note": "wood grip 170-350 (180 mm: post inner ply, doubler, frame ... "
                            "plate); length and spacer are the hardware owner's"},
         },
+        "rings": [],            # no glued ring: the post inner ply is held on both axles
+        "post_inner": {"z": Z["post_inner"], "held_by": ("lip", "O2")},
+        "mount_poly": mount(), "cap_poly": mount(), "plate_poly": drive_plate(),
+        "outer_doubler": {"poly": shoe(), "z": Z["shoe"],
+                          "note": "the shoe: third ply of the ties' outer sockets"},
+        "clamp_washer": (14.3, 7.0),   # 1/4-20 carriage head (ASME B18.5 min), the smaller face
+        "frame_tabs": th.LEAN_DIMS["frame_tabs"]["frame"],
         "column_bolts": [{"at": c, "d_in": 0.25, "len_in": 7.0, "z": (Z["frame"][0],
-                                                                       Z["plate"][1]),
-                          "kind": "1/4-20 carriage, square neck in the plate, fender + nylon "
+                                                                       Z["shoe"][1]),
+                          "kind": "1/4-20 carriage, square neck in the shoe, fender + nylon "
                                   "lock nut on the frame"} for c in COLUMN_BOLTS],
         "lip_play": round(lip["gap"] - lip["washer_mm"][1], 2) if lip["stocked"] else None,
         "lip_gap": lip["gap"],
@@ -781,10 +812,8 @@ def scene_places(v):
                          "o2", "drive", None) for j in range(2)]
     out["rib-band"] = [("z", Z["rib_band"][0] + j * T, Z["rib_band"][0] + (j + 1) * T,
                         "tray", "drive", None) for j in range(2)]
-    shoe_at = L.shoe_position(box(0, 0, 0, 0)).centroid
-    ang = -math.degrees(math.atan(0.5))
-    out["shoe"] = [("z", *Z["shoe"], "frame", "guard",
-                    mat4(rz(ang), (shoe_at.x, shoe_at.y, 0.0)))]
+    out["shoe"] = [("z", *Z["shoe"], "frame", "guard", None)]
+    out["bell-boss"] = [("z", *Z["boss"], "o2", "drive", None)]
     # Bridges: landing (x -72) and stretcher (x 440); the profile is drawn at x 440.
     dx = BASE["bridge_x"][0] - BASE["bridge_x"][1]
     out["bridge"] = [("y", T, 2 * T, "frame", "base", mat4(None, (d, 0.0, 0.0)))
@@ -947,11 +976,11 @@ def scene_xy(v, i):
             out.append((f"{key}#{n}", body, poly, zr))
     for j, c in enumerate(COLUMN_BOLTS):
         out.append((f"column-bolt#{j}", "frame", Point(c).buffer(3.2),
-                    (Z["frame"][0] - 8.0, Z["plate"][1] + 5.0)))
+                    (Z["frame"][0] - 8.0, Z["shoe"][1] + 5.0)))
         out.append((f"column-bolt-nut#{j}", "frame", Point(c).buffer(12.7),
                     (Z["frame"][0] - 8.0, Z["frame"][0])))
         out.append((f"column-bolt-head#{j}", "frame", Point(c).buffer(8.0),
-                    (Z["plate"][1], Z["plate"][1] + 4.0)))
+                    (Z["shoe"][1], Z["shoe"][1] + 4.0)))
     b = bodies(i)
     hub = not any(p.key == "drive-wheel" for p in v.profiles)
     for j, (body, poly, zr) in enumerate(_rod_parts(i, hub)):
@@ -1042,7 +1071,8 @@ def clearances(v):
 BORES = {   # profile key: pivots whose 13 mm bores it must have (world, at every pose)
     "frame-b": ("O2", "LIP"), "frame-b-dbl": ("O2", "LIP"), "post-inner": ("O2", "LIP"),
     "rib-b": ("LIP", "X"), "rib-band": ("LIP", "X"), "link": ("X", "K"),
-    "bell-band": ("O2", "K"), "bell": ("O2", "K"), "bell-outer": ("O2",),
+    "bell-band": ("O2", "K"), "bell": ("O2", "K"), "bell-outer": ("O2", "N"),
+    "cheek": ("N",),
     "drive-plate": ("O2", "A"), "thrust-mount": ("A",),
 }
 
