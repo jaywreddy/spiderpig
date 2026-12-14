@@ -57,6 +57,8 @@ export interface ForkData {
   box: Vec3;
   /** The merged scene's ``source.provisional``: geometry not final. */
   provisional?: boolean;
+  /** Number of hand operations declared by the Fold study. */
+  foldActions?: number;
 }
 
 export class ForkDataError extends Error {
@@ -168,6 +170,13 @@ export function parseFork(raw: unknown): ForkData {
   const box = nums(o.box, 'box');
   if (box.length !== 3 || box.some((x) => x <= 0)) throw new ForkDataError('box: expected three positive numbers');
   const out: ForkData = { steps, parts, box: box as Vec3 };
+  if (o.foldActions !== undefined) {
+    const count = o.foldActions;
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 1 || count > 4) {
+      throw new ForkDataError('foldActions: expected 1 to 4 hand operations');
+    }
+    out.foldActions = count;
+  }
   const src = o.source;
   if (src && typeof src === 'object' && (src as Obj).provisional === true) out.provisional = true;
   return out;

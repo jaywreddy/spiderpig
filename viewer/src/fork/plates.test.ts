@@ -41,6 +41,15 @@ describe('plateSpec', () => {
     expect(swing.views[0]!.dir).toEqual(swing.views[1]!.dir);
     expect(plateSpec('drive', steps(MERGED)).views[0]!.focus).toEqual(['drive']);
   });
+  it('shows the packed state and only the declared hand operations for Fold', () => {
+    const data = { ...steps(['drive', 'limiter', 'packed', 'step1', 'step2']), foldActions: 2 };
+    const strip = plateSpec('setup', data);
+    expect(strip.views.map(v => v.stepName)).toEqual(['packed', 'step1', 'step2']);
+    expect(strip.missing).toEqual([]);
+    expect(plateSpec('setup', { ...data, foldActions: 3 }).missing).toEqual(['step3']);
+    expect(isPlate('limiter')).toBe(true);
+    expect(plateSpec('limiter', data).views[0]!.stepName).toBe('limiter');
+  });
   it('falls back on the Travel scene and says so', () => {
     const hero = plateSpec('hero', steps(TRAVEL));
     expect(hero.provisional).toBe(true);
