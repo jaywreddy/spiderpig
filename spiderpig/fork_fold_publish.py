@@ -74,7 +74,7 @@ def publish(out):
             shutil.copyfile(out / filename, DOCS / filename)
 
 
-def verify(v, steps, *, published=False, out=OUT):
+def verify(v, steps, *, published=False, out=OUT, current=None):
     """Distinguish stale output or missing parts from design-target misses."""
     data = json.loads((out / "scene.json").read_text())
     tag = geometry(v)
@@ -90,11 +90,23 @@ def verify(v, steps, *, published=False, out=OUT):
     from spiderpig import fork_merged_balance as balance
 
     result["unlatched"] = balance.measure(data, ("step1", "step2"), unsupported={"outrigger"})
+    from spiderpig import fork_fold_balance as cg
+
+    result["bottles"] = cg.sweep(data)
     faults = result["faults"]
+    if current is not None and data["parts"] != json.loads(json.dumps(current["parts"])):
+        faults.append("Saved meshes or poses differ from the current assembly")
+    for key, props in result["bottles"].items():
+        if props["loaded_sf"] < 1.4:
+            faults.append(f"{key} loaded tipping SF {props['loaded_sf']:.4f}")
+    faults.extend(balance.faults(result["unlatched"]))
     if result["geometry"] != tag:
         faults.append("The saved scene does not match the design")
     if published:
         report = json.loads((out / "report.json").read_text())
+        fallback = report["without_limiter"]
+        if fallback["minimum_sf"] < 1.4:
+            faults.append(f"Unqualified limiter, 2 kN SF {fallback['minimum_sf']:.4f}")
         if (out / "report.json").read_bytes() != (DOCS / "report.json").read_bytes():
             faults.append("Published report differs from the current run")
         if report["geometry"] != tag:
@@ -127,4 +139,6 @@ def verify(v, steps, *, published=False, out=OUT):
         else:
             faults.extend(nest.nest_faults(layout, nest.pieces(v)))
     save(out / "parity.json", result)
+    if published:
+        shutil.copyfile(out / "parity.json", DOCS / "parity.json")
     return result

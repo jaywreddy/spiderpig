@@ -134,6 +134,8 @@ def study(v, model, out):
     worst = min(uncapped, key=lambda row: row.sf)
     fallback = {"jam_n": 2000., "minimum_sf": worst.sf, "part": worst.part,
                 "check": worst.check, "failed_rows": sum(row.sf < 1.4 for row in uncapped)}
+    if fallback["minimum_sf"] < 1.4:
+        faults.append("Without a qualified limiter, the 2 kN structural screen fails")
     faults.extend(data["issues"])
     tag = geometry(v)
     audit = files.ledger(rows, tag, out)
@@ -187,7 +189,12 @@ def main(argv=None):
     with drive.geometry(FINAL):
         v = variant()
         if args.audit:
-            r = files.verify(v, STEPS, published=True, out=out)
+            from tempfile import TemporaryDirectory
+
+            with TemporaryDirectory(dir=out) as tmp:
+                model = assemble(v, Path(tmp))
+                current, _ = display(model, check=False)
+                r = files.verify(v, STEPS, published=True, out=out, current=current)
             print(json.dumps({k: v for k, v in r.items() if k != "volume_error_pct"}, indent=2))
             return int(bool(r["faults"]))
         model = assemble(v, out)

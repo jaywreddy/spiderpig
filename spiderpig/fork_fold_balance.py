@@ -89,14 +89,26 @@ def sweep(data):
         # handwheel is not counterweight. Use only the tray and bottle for hold.
         tray_nm = (tray[:, 0] + dx) * 9.81 / 1000
         peak, screw = 0., 0.
+        loaded = (math.inf, 0, "")
         for row in mounts.loads(key)["_rows"]:
             t = row["tilt"]
             rad = math.radians(t)
             arm = row["com_u"] * math.cos(rad) - row["com_v"] * math.sin(rad)
+            # Bottle axis is at z=0. Include actual glass and retained
+            # contents with the seat shifts for this station.
+            weight = row["weight_n"]
+            total = mass * 9.81 + weight
+            center = Point((np.interp(t, angles, cg[:, 0]) * mass * 9.81 + weight * arm) / total,
+                           np.interp(t, angles, cg[:, 1]) * mass * 9.81 / total)
+            lever_arm = floor.boundary.distance(center) * (1 if floor.contains(center) else -1)
+            sf = total * lever_arm / (thin.LATERAL * thin.LIP_XY[1])
+            if sf < loaded[0]:
+                loaded = (sf, t, row["fill"])
             torque = abs(row["weight_n"] * arm / 1000 + np.interp(t, angles, tray_nm))
             peak = max(peak, torque)
             screw = max(screw, torque * 1000 / lever[t + 50])
-        out[key] = {"mass_kg": mass, "cg_xz_mm": cg[i].tolist(), "tilt_deg": int(angles[i]),
+        out[key] = {"loaded_sf": loaded[0], "loaded_deg": loaded[1], "fill": loaded[2],
+                    "mass_kg": mass, "cg_xz_mm": cg[i].tolist(), "tilt_deg": int(angles[i]),
                     "lever_mm": arms[i], "tipping_sf": mass * 9.81 * arms[i] /
                     (thin.LATERAL * thin.LIP_XY[1]), "tray_glass_peak_nm": float(peak),
                     "gravity_equivalent_N": float(screw)}
