@@ -228,7 +228,7 @@ The integrated review and publication recheck both retained **HOLD**. The wider 
 
 ### Reproduction checks
 
-The offload runner initially passed 68 folding-study tests and 107 integrated and Merged regression tests in separate overlapping runs. A later 22-test run includes the unlatched and loaded support checks. All five torque tests passed after adding the knob and bypass criteria. The viewer passed TypeScript checks and 160 tests. These are software checks. No shop trial, specimen test, material quote or physical assembly is implied.
+The offload runner passed all 93 Fold tests, including both packing studies, the failed axial bridge check, loaded and unlatched stability, and knob and bypass criteria. An earlier overlapping run passed 107 integrated and Merged regression tests. Lint and the strict documentation check passed. The viewer passed TypeScript checks and 160 tests. These are software checks. No shop trial, specimen test, material quote or physical assembly is implied.
 
 ### Viewer plates
 
