@@ -64,3 +64,16 @@ def test_link_column_uses_the_pin_centres_and_all_three_blanks(built):
     assert col["compression_N"] == pytest.approx(1467.95, abs=.02)
     assert col["sf"] < 1.4
     assert fold.gauge.link_column(v, 6., False, fold.FINAL.cap)["sf"] > 1.4
+
+
+def test_latch_is_needed_for_stability(built):
+    _, model = built
+    data, _ = fold.display(model, check=False)
+    b = fold.balance
+    open_foot = b.balance.measure(data, ("step1", "step2"), unsupported={"outrigger"})
+    assert all(m["stands"] for m in open_foot.values())
+    assert all(m["sf"]["nearest"] < 1.4 for m in open_foot.values())
+    closed = b.sweep(data)
+    assert set(closed) == set(b.mounts.WINE_L)
+    assert min(m["tipping_sf"] for m in closed.values()) >= 1.4
+    assert min(m["loaded_sf"] for m in closed.values()) >= 1.4

@@ -1,0 +1,344 @@
+{
+  "geometry": "08a994fe5fa9",
+  "faults": [
+    "Bundle exceeds 150 L at 226.99 L",
+    "step1 empty toward drive SF 1.2105",
+    "step1 empty toward nearest SF 1.1527",
+    "step2 empty toward drive SF 1.2038",
+    "step2 empty toward nearest SF 1.1464",
+    "Unqualified limiter, 2 kN SF 1.0735",
+    "frame-b-dbl #1: not placed on 2 panels",
+    "post-inner #1: not placed on 2 panels",
+    "link #1: not placed on 2 panels",
+    "link #2: not placed on 2 panels",
+    "link #3: not placed on 2 panels",
+    "cheek #1: not placed on 2 panels",
+    "thrust-mount #3: not placed on 2 panels",
+    "thrust-mount #4: not placed on 2 panels",
+    "thrust-mount #5: not placed on 2 panels",
+    "shield #1: not placed on 2 panels"
+  ],
+  "wood_count": 57,
+  "hardware_count": 157,
+  "packed_xyz_mm": [
+    609.653,
+    589.984,
+    631.09
+  ],
+  "balance": {
+    "rest": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        115.79745905856205,
+        165.68759846417052,
+        99.14982100947296
+      ],
+      "feet_xz_mm": [
+        -184.99,
+        -212.0,
+        432.0,
+        529.985
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 311.14982100947293,
+        "drive": 367.7096915554048,
+        "nearest": 296.2622952466841,
+        "front": 296.3794520540109,
+        "rear": 316.202540941438
+      },
+      "sf": {
+        "plain": 1.6926716577827796,
+        "drive": 2.000360376774674,
+        "nearest": 1.611682721869439,
+        "front": 1.6123200611635289,
+        "rear": 1.7201587242892102
+      }
+    },
+    "step4": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        138.73454577648758,
+        200.06501743862387,
+        99.10875141325539
+      ],
+      "feet_xz_mm": [
+        -184.99,
+        -212.0,
+        432.0,
+        529.985
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 311.1087514132554,
+        "drive": 361.46733291720983,
+        "nearest": 293.2654542235124,
+        "front": 319.315383660365,
+        "rear": 293.2654542235124
+      },
+      "sf": {
+        "plain": 1.6924482369841158,
+        "drive": 1.9664016121181245,
+        "nearest": 1.5953797465170956,
+        "front": 1.737092755066952,
+        "rear": 1.5953797465170956
+      }
+    },
+    "hero": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        138.78225773533987,
+        213.88821064251968,
+        99.17197803649371
+      ],
+      "feet_xz_mm": [
+        -184.99,
+        -212.0,
+        432.0,
+        529.985
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 311.1719780364937,
+        "drive": 361.3910359911445,
+        "nearest": 293.21774226466016,
+        "front": 319.3648739129152,
+        "rear": 293.21774226466016
+      },
+      "sf": {
+        "plain": 1.6927921931941037,
+        "drive": 1.9659865527621276,
+        "nearest": 1.5951201909106534,
+        "front": 1.7373619846861637,
+        "rear": 1.5951201909106534
+      }
+    },
+    "pour": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        135.68314079953905,
+        225.9044531994626,
+        99.16958694929356
+      ],
+      "feet_xz_mm": [
+        -184.99,
+        -212.0,
+        432.0,
+        529.985
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 311.16958694929355,
+        "drive": 362.24240494094914,
+        "nearest": 296.31685920046095,
+        "front": 316.2656897260881,
+        "rear": 296.31685920046095
+      },
+      "sf": {
+        "plain": 1.692779185551927,
+        "drive": 1.9706180453561946,
+        "nearest": 1.6119795526945218,
+        "front": 1.7205022570531177,
+        "rear": 1.6119795526945218
+      }
+    }
+  },
+  "packed_litres": 226.994,
+  "worst_volume_error_pct": 0.03005,
+  "volume_error_pct": {
+    "w:runner-a#1": 0.00022,
+    "w:runner-b#1": 0.00106,
+    "w:bridge#1": 0.00141,
+    "w:bridge#2": 0.00141,
+    "w:guide#1": 0.00206,
+    "w:outrigger#1": 0.00863,
+    "w:receiver-pad#1": 0.00228,
+    "w:rib-b#1": 0.00038,
+    "w:rib-a#1": 0.00035,
+    "w:saddle-rear-a#1": 0.00167,
+    "w:heel-rest#1": 0.00097,
+    "w:saddle-neck#1": 0.0032,
+    "w:frame-b#1": 0.00118,
+    "w:frame-b-dbl#1": 0.00016,
+    "w:post-inner#1": 0.00022,
+    "w:frame-a#1": 2e-05,
+    "w:frame-a-dbl#1": 0.00033,
+    "w:link#1": 0.00065,
+    "w:link#2": 0.00065,
+    "w:link#3": 0.00065,
+    "w:bell#1": 0.00048,
+    "w:bell-outer#1": 0.00414,
+    "w:cheek#1": 0.00323,
+    "w:swivel-plate#1": 0.00236,
+    "w:swivel-plate#2": 0.00236,
+    "w:thrust-plate#1": 0.00157,
+    "w:thrust-plate#2": 0.00157,
+    "w:thrust-mount#1": 0.00211,
+    "w:thrust-mount#2": 0.00211,
+    "w:thrust-mount#3": 0.00211,
+    "w:thrust-mount#4": 0.00211,
+    "w:thrust-mount#5": 0.00211,
+    "w:tie#1": 0.00169,
+    "w:tie#2": 0.00169,
+    "w:drive-plate#1": 0.00201,
+    "w:shield#1": 4e-05,
+    "w:shoe#1": 0.00019,
+    "w:fork-block#1": 0.03005,
+    "w:fork-block#2": 0.03005,
+    "w:fork-block-tenon#1": 0.00574,
+    "w:fork-block-tenon#2": 0.00574,
+    "w:fork-block-tenon#3": 0.00574,
+    "w:fork-block-tenon#4": 0.00574,
+    "w:rib-band#1": 0.00082,
+    "w:rib-band#2": 0.00082,
+    "w:rib-band-a#1": 0.0006,
+    "w:bell-band#1": 0.00438,
+    "w:bell-band#2": 0.00438,
+    "w:collar#1": 0.02456,
+    "w:drive-wheel#1": 0.00308,
+    "w:spinner-knob#1": 0.00575,
+    "w:thrust-land#1": 0.0004,
+    "w:thrust-land#2": 0.0004,
+    "w:seat-keeper#1": 0.00314,
+    "w:hub-disc#1": 0.00194,
+    "w:rim-guard#1": 0.00059,
+    "w:rim-guard#2": 0.00059
+  },
+  "unlatched": {
+    "step1": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        116.77051456965276,
+        165.68759846417052,
+        98.3580739674639
+      ],
+      "feet_xz_mm": [
+        -172.0,
+        -212.0,
+        432.0,
+        385.0
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 310.3580739674639,
+        "drive": 222.50983047620406,
+        "nearest": 211.90028192326963,
+        "front": 288.77051456965273,
+        "rear": 315.22948543034727
+      },
+      "sf": {
+        "plain": 1.6883645115540138,
+        "drive": 1.210465371322373,
+        "nearest": 1.1527488600958546,
+        "front": 1.57092703453787,
+        "rear": 1.7148652502973918
+      }
+    },
+    "step2": {
+      "kg": 15.249894997159558,
+      "cg_xyz_mm": [
+        115.79745905856205,
+        165.6961995435271,
+        99.28038285329542
+      ],
+      "feet_xz_mm": [
+        -172.0,
+        -212.0,
+        432.0,
+        385.0
+      ],
+      "stands": true,
+      "levers_mm": {
+        "plain": 311.2803828532954,
+        "drive": 221.27577300051257,
+        "nearest": 210.72506586001117,
+        "front": 287.797459058562,
+        "rear": 316.202540941438
+      },
+      "sf": {
+        "plain": 1.693381921191928,
+        "drive": 1.203752032692124,
+        "nearest": 1.1463556218944158,
+        "front": 1.5656335605460519,
+        "rear": 1.7201587242892102
+      }
+    }
+  },
+  "bottles": {
+    "standard": {
+      "loaded_sf": 1.6862257963831897,
+      "loaded_deg": -50,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        111.51585418731949,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 291.9839806505654,
+      "tipping_sf": 1.588408461783307,
+      "tray_glass_peak_nm": 7.53634210829709,
+      "gravity_equivalent_N": 47.88055460256159
+    },
+    "magnum": {
+      "loaded_sf": 1.7503720141337853,
+      "loaded_deg": 5,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        112.30905526247511,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 292.776868178662,
+      "tipping_sf": 1.5927218123173499,
+      "tray_glass_peak_nm": 11.84543386901732,
+      "gravity_equivalent_N": 75.62367343987398
+    },
+    "jeroboam": {
+      "loaded_sf": 1.7384291917211476,
+      "loaded_deg": 4,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        114.05754429310001,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 294.5246660433135,
+      "tipping_sf": 1.6022299261238457,
+      "tray_glass_peak_nm": 24.568119495513606,
+      "gravity_equivalent_N": 155.96725674964998
+    },
+    "imperial": {
+      "loaded_sf": 1.75912124236312,
+      "loaded_deg": 3,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        114.37933723047833,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 294.8463317781043,
+      "tipping_sf": 1.6039798049146923,
+      "tray_glass_peak_nm": 35.16858477306437,
+      "gravity_equivalent_N": 226.3117126176372
+    },
+    "methuselah": {
+      "loaded_sf": 1.6723625996517415,
+      "loaded_deg": 2,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        139.24845257882126,
+        99.12563614755581
+      ],
+      "tilt_deg": 8,
+      "lever_mm": 292.7515474211788,
+      "tipping_sf": 1.5925840660432036,
+      "tray_glass_peak_nm": 47.55564946752392,
+      "gravity_equivalent_N": 302.7656321510279
+    }
+  }
+}

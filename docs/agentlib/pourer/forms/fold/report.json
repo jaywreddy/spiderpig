@@ -1,17 +1,18 @@
 {
-  "geometry": "496a63ea6b42",
+  "geometry": "08a994fe5fa9",
   "gate": "HOLD",
   "faults": [
-    "bridge #2: not placed on 2 panels",
-    "frame-b #1: not placed on 2 panels",
+    "Without a qualified limiter, the 2 kN structural screen fails",
+    "frame-b-dbl #1: not placed on 2 panels",
+    "post-inner #1: not placed on 2 panels",
+    "link #1: not placed on 2 panels",
     "link #2: not placed on 2 panels",
     "link #3: not placed on 2 panels",
+    "cheek #1: not placed on 2 panels",
     "thrust-mount #3: not placed on 2 panels",
     "thrust-mount #4: not placed on 2 panels",
     "thrust-mount #5: not placed on 2 panels",
-    "bell-band #2: not placed on 2 panels",
-    "drive-wheel #1: not placed on 2 panels",
-    "rim-guard #2: not placed on 2 panels",
+    "shield #1: not placed on 2 panels",
     "installed_skus above 28",
     "installed_pieces above 138",
     "Bundle exceeds 150 L",
@@ -158,67 +159,108 @@
   },
   "balance": {
     "standard": {
-      "mass_kg": 15.247709806687578,
+      "loaded_sf": 1.6862257963831897,
+      "loaded_deg": -50,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
       "cg_xz_mm": [
-        111.48736360922737,
-        99.17887939789054
+        111.51585418731949,
+        99.20665218939756
       ],
       "tilt_deg": -50,
-      "lever_mm": 291.9547205138904,
-      "tipping_sf": 1.5880217013969813,
+      "lever_mm": 291.9839806505654,
+      "tipping_sf": 1.588408461783307,
       "tray_glass_peak_nm": 7.53634210829709,
       "gravity_equivalent_N": 47.88055460256159
     },
     "magnum": {
-      "mass_kg": 15.247709806687578,
+      "loaded_sf": 1.7503720141337853,
+      "loaded_deg": 5,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
       "cg_xz_mm": [
-        112.28067836017128,
-        99.17887939789054
+        112.30905526247511,
+        99.20665218939756
       ],
       "tilt_deg": -50,
-      "lever_mm": 292.7477216728401,
-      "tipping_sf": 1.5923350519310249,
+      "lever_mm": 292.776868178662,
+      "tipping_sf": 1.5927218123173499,
       "tray_glass_peak_nm": 11.84543386901732,
       "gravity_equivalent_N": 75.62367343987398
     },
     "jeroboam": {
-      "mass_kg": 15.247709806687578,
+      "loaded_sf": 1.7384291917211476,
+      "loaded_deg": 4,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
       "cg_xz_mm": [
-        114.0294179714813,
-        99.17887939789054
+        114.05754429310001,
+        99.20665218939756
       ],
       "tilt_deg": -50,
-      "lever_mm": 294.4957700191238,
-      "tipping_sf": 1.6018431657375205,
+      "lever_mm": 294.5246660433135,
+      "tipping_sf": 1.6022299261238457,
       "tray_glass_peak_nm": 24.568119495513606,
       "gravity_equivalent_N": 155.96725674964998
     },
     "imperial": {
-      "mass_kg": 15.247709806687578,
+      "loaded_sf": 1.75912124236312,
+      "loaded_deg": 3,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
       "cg_xz_mm": [
-        114.35125702587455,
-        99.17887939789054
+        114.37933723047833,
+        99.20665218939756
       ],
       "tilt_deg": -50,
-      "lever_mm": 294.81748185269987,
-      "tipping_sf": 1.6035930445283675,
+      "lever_mm": 294.8463317781043,
+      "tipping_sf": 1.6039798049146923,
       "tray_glass_peak_nm": 35.16858477306437,
       "gravity_equivalent_N": 226.3117126176372
     },
     "methuselah": {
-      "mass_kg": 15.247709806687578,
+      "loaded_sf": 1.6723625996517415,
+      "loaded_deg": 2,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
       "cg_xz_mm": [
-        139.2240945298937,
-        99.09785130290905
+        139.24845257882126,
+        99.12563614755581
       ],
       "tilt_deg": 8,
-      "lever_mm": 292.7759054701063,
-      "tipping_sf": 1.592488351324875,
+      "lever_mm": 292.7515474211788,
+      "tipping_sf": 1.5925840660432036,
       "tray_glass_peak_nm": 47.55564946752392,
       "gravity_equivalent_N": 302.7656321510279
     }
   },
-  "mass_area_m2": 1.2103640563792202,
+  "without_limiter": {
+    "jam_n": 2000.0,
+    "minimum_sf": 1.0735411145938871,
+    "part": "Thrust land",
+    "check": "plain annulus under SAE washer (MPa)",
+    "failed_rows": 12
+  },
+  "pin_sensitivity": {
+    "exposed_mm": 0.55,
+    "projection_mm": 0.741,
+    "pin_mm": 19.6,
+    "flush_mpa": 64.40452215023492,
+    "supported_mpa": 17.43232636940414,
+    "upper_mpa_at_0.60_mm": 22.992421125936673,
+    "tilt_deg_for_0.20_mm": 0.4140544325627945,
+    "status": "HOLD"
+  },
+  "release_gate": {
+    "required_cap_n": 1351.2729178753987,
+    "design_n": 1500.0,
+    "headroom_n": 148.72708212460134,
+    "minimum_n": 576.0869565217391,
+    "screen_ratio": 1.1614656381486677,
+    "faults": [],
+    "physical_qualification": "HOLD"
+  },
+  "mass_area_m2": 1.2106372120499844,
   "viewer": {
     "wood_pieces": 57,
     "profiles": 39,
@@ -507,7 +549,7 @@
     }
   },
   "nest": {
-    "geometry": "496a63ea6b42",
+    "geometry": "08a994fe5fa9",
     "area_bound": {
       "required_mm2": 1408284,
       "available_mm2": 1423412,
@@ -531,44 +573,44 @@
     "panels": [
       {
         "panel": 1,
-        "pieces": 25,
-        "yield_pct": 69.4,
-        "used_length_mm": 1205.2,
+        "pieces": 28,
+        "yield_pct": 66.8,
+        "used_length_mm": 1206.0,
         "offcut_mm": [
-          10.0,
+          9.2,
           609.6
         ],
-        "cut_m": 20.88,
-        "holes": 60
+        "cut_m": 21.9,
+        "holes": 65
       },
       {
         "panel": 2,
-        "pieces": 22,
-        "yield_pct": 62.3,
-        "used_length_mm": 1191.7,
+        "pieces": 19,
+        "yield_pct": 61.7,
+        "used_length_mm": 1173.6,
         "offcut_mm": [
-          23.5,
+          41.6,
           609.6
         ],
-        "cut_m": 19.67,
-        "holes": 67
+        "cut_m": 18.72,
+        "holes": 64
       }
     ],
     "faults": [
-      "bridge #2: not placed on 2 panels",
-      "frame-b #1: not placed on 2 panels",
+      "frame-b-dbl #1: not placed on 2 panels",
+      "post-inner #1: not placed on 2 panels",
+      "link #1: not placed on 2 panels",
       "link #2: not placed on 2 panels",
       "link #3: not placed on 2 panels",
+      "cheek #1: not placed on 2 panels",
       "thrust-mount #3: not placed on 2 panels",
       "thrust-mount #4: not placed on 2 panels",
       "thrust-mount #5: not placed on 2 panels",
-      "bell-band #2: not placed on 2 panels",
-      "drive-wheel #1: not placed on 2 panels",
-      "rim-guard #2: not placed on 2 panels"
+      "shield #1: not placed on 2 panels"
     ],
     "overflow": {
       "pieces": 10,
-      "length_mm": 668,
+      "length_mm": 690,
       "width_mm": 609.6,
       "trim_mm": 12.7,
       "gap_mm": 8.0
@@ -683,7 +725,7 @@
         "sf": 65.34149149560956
       },
       "area_m2": {
-        "3.0": 4.8415
+        "3.0": 4.8425
       },
       "laser_too_big": [],
       "laser_beds": 23,
@@ -692,7 +734,7 @@
         [
           1.34,
           "Shield ear",
-          "pawl couple and 67 mm arm at the root"
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
         ],
         [
           1.36,
@@ -801,7 +843,7 @@
         "sf": 1.0209608046188994
       },
       "area_m2": {
-        "3.0": 1.2104
+        "3.0": 1.2106
       },
       "laser_too_big": [],
       "laser_beds": 6,
@@ -919,7 +961,7 @@
         "sf": 80.40276923477799
       },
       "area_m2": {
-        "3.2": 4.8415
+        "3.2": 4.8425
       },
       "laser_too_big": [],
       "laser_beds": 23,
@@ -933,7 +975,7 @@
         [
           1.43,
           "Shield ear",
-          "pawl couple and 67 mm arm at the root"
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
         ]
       ],
       "cart_estimate": null,
@@ -1037,7 +1079,7 @@
         "sf": 1.2562932692934061
       },
       "area_m2": {
-        "3.2": 1.2104
+        "3.2": 1.2106
       },
       "laser_too_big": [],
       "laser_beds": 6,
@@ -1155,7 +1197,7 @@
         "sf": 72.845064238665
       },
       "area_m2": {
-        "6.0": 2.4207
+        "6.0": 2.4213
       },
       "laser_too_big": [],
       "laser_beds": 12,
@@ -1164,7 +1206,7 @@
         [
           1.39,
           "Shield ear",
-          "pawl couple and 67 mm arm at the root"
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
         ],
         [
           1.43,
@@ -1172,9 +1214,9 @@
           "plain annulus under SAE washer (MPa)"
         ]
       ],
-      "cart_estimate": 833.08,
-      "machine_before_laser_shipping": 1065.19,
-      "ponoko_6mm_usd": 1569.19
+      "cart_estimate": 831.85,
+      "machine_before_laser_shipping": 1063.87,
+      "ponoko_6mm_usd": 1567.37
     },
     "6mm-single": {
       "pieces": 57,
@@ -1273,7 +1315,7 @@
         "sf": 9.105633029833125
       },
       "area_m2": {
-        "6.0": 1.2104
+        "6.0": 1.2106
       },
       "laser_too_big": [],
       "laser_beds": 6,
@@ -1290,9 +1332,9 @@
           "twist and shear across the plies, rolling (MPa)"
         ]
       ],
-      "cart_estimate": 496.36,
-      "machine_before_laser_shipping": 704.89,
-      "ponoko_6mm_usd": 1085.17
+      "cart_estimate": 495.7,
+      "machine_before_laser_shipping": 704.19,
+      "ponoko_6mm_usd": 1084.26
     },
     "12mm": {
       "pieces": 57,
@@ -1311,7 +1353,7 @@
         "sf": 76.80319204824036
       },
       "area_m2": {
-        "12.0": 1.2104
+        "12.0": 1.2106
       },
       "laser_too_big": [],
       "laser_beds": 0,
@@ -1320,7 +1362,7 @@
         [
           1.41,
           "Shield ear",
-          "pawl couple and 67 mm arm at the root"
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
         ],
         [
           1.43,
@@ -1357,7 +1399,7 @@
         "sf": 76.80319204824036
       },
       "area_m2": {
-        "12.0": 1.1858,
+        "12.0": 1.186,
         "3.0": 0.0011,
         "6.0": 0.0194,
         "3.2": 0.0042
@@ -1369,7 +1411,7 @@
         [
           1.41,
           "Shield ear",
-          "pawl couple and 67 mm arm at the root"
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
         ],
         [
           1.43,
@@ -1382,7 +1424,7 @@
       "ponoko_6mm_usd": 27.07
     }
   },
-  "row_count": 985,
+  "row_count": 990,
   "governing": {
     "work": {
       "part": "Block clamp",
@@ -1394,7 +1436,7 @@
       "rating": "face",
       "provisional": false,
       "note": "",
-      "geometry": "496a63ea6b42",
+      "geometry": "08a994fe5fa9",
       "sf": 1.5265195053333653
     },
     "screen": {
@@ -1407,30 +1449,43 @@
       "rating": "face",
       "provisional": false,
       "note": "",
-      "geometry": "496a63ea6b42",
+      "geometry": "08a994fe5fa9",
       "sf": 1.5265195053333653
     },
     "jam": {
-      "part": "Shield ear",
-      "check": "pawl couple and 67 mm arm at the root",
+      "part": "Thrust land",
+      "check": "plain annulus under SAE washer (MPa)",
       "case": "jam",
+      "demand": 3.4931126055834367,
+      "allow": 5.0,
+      "source": "fold",
+      "rating": "face",
+      "provisional": false,
+      "note": "",
+      "geometry": "08a994fe5fa9",
+      "sf": 1.4313881527918495
+    },
+    "abuse": {
+      "part": "Shield ear",
+      "check": "Direct 8 N m, pawl couple and 67 mm arm at the root",
+      "case": "abuse",
       "demand": 21.275387667626845,
       "allow": 30.0,
       "source": "fold",
       "rating": "inherited",
       "provisional": false,
       "note": "",
-      "geometry": "496a63ea6b42",
+      "geometry": "08a994fe5fa9",
       "sf": 1.410080063812362
     }
   },
   "wood": 57,
   "profiles": 39,
   "pocketed_profiles": 10,
-  "through_cut_m": 50.9299,
+  "through_cut_m": 50.7641,
   "installed_skus": 35,
   "installed_pieces": 157,
-  "upstate_usd": 327.24,
+  "upstate_usd": 324.07,
   "below_upstate_minimum": [
     "guide",
     "swivel-plate",
@@ -1446,12 +1501,12 @@
   "wood_ceiling_usd": 117.95,
   "fixed_145_total_usd": 328.94,
   "scaled_wood_usd": [
-    144.66,
-    209.75
+    144.29,
+    209.23
   ],
   "scaled_total_usd": [
-    328.57,
-    398.22
+    328.18,
+    397.66
   ],
-  "scaled_high_over_usd": 98.22
+  "scaled_high_over_usd": 97.66
 }
