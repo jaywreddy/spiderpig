@@ -3,10 +3,10 @@
 The merged drive (`fork_merged`, `fork_merged_drive`) closes its screw force through A's
 swivel block at N and two rolling-shear fuse washers whose broken plug lands on the fender
 after 3 mm, so cranking on reloads the structure. This module replaces both with a sheared
-pin. A shear disconnect cannot re-engage, and it caps the screw force at about 1 kN.
+pin. The proposed 1 kN limit and non-reengagement require physical qualification.
 
-- **Cartridge.** Two 12 mm plies stacked across the screw plane (z 281-305) hold the two
-  travelling 1/2-13 nuts in A's dog-boned window. Their mating faces carry A's rod channel.
+- **Cartridge.** Two 12 mm plies stacked across the screw plane (z 281-305) hold one
+  travelling 1/2-13 nut in A's dog-boned window. Their mating faces carry A's rod channel.
   The cartridge is the only part on the rod at N.
 - **Swivel U.** Two cover plates (z 268.75-280.75 and 305.25-317.25) are joined by a
   two-ply bridge above the cartridge. The U is open at both ends along the screw and open
@@ -15,10 +15,10 @@ pin. A shear disconnect cannot re-engage, and it caps the screw force at about 1
   pendulums and carry no screw force (`pendulum_note`).
 - **Shear pins.** Two MS20470AD2 rivets (2117-T4, 1/16 in), undriven, serve as headed
   pins in hardened drill bushings potted in the plies. Each crosses one plane only: the
-  outer pin at y' +18.5 across z 305, the inner pin at y' -18.5 across z 281. The forces
-  balance about both axes, so no face contact or friction carries screw force beside the
-  pins (`balance`). The shear is direct and the same in both directions.
-- **Trip.** Both pins shear at 0.71-0.98 kN (`band`). The rod and cartridge are then
+  outer pin at y' +15.6 across z 305, the inner pin at y' -15.6 across z 281. Equal sharing
+  balances the forces about both axes (`balance`). Face contact, friction and unequal
+  loading still require measurement in both directions.
+- **Trip.** The model predicts release at 0.71-0.98 kN (`band`). The rod and cartridge are then
   free between the covers. They drop out of the open U under gravity, pivoting about A,
   and nothing on the tray side is left in their path (`drop`, slow). Cranking on only
   moves the cartridge along a rod that no longer passes the U. The rod is lifted back
@@ -50,6 +50,7 @@ from shapely.affinity import rotate, translate
 from shapely.ops import unary_union
 
 from spiderpig import cradle_forms as f
+from spiderpig import fork_fold_structure as structure
 from spiderpig import fork_onetool as ot
 from spiderpig import fork_thin as th
 
@@ -386,20 +387,22 @@ def checks(v=None):
         add("Fold dowel", "trunnion dowel bending across the keeper gap (MPa)", case,
             max(m_in, m_out) / 2 / z_d, DOWEL)
         # The bridge carries the two covers' opposite couples p x E_PIN.
-        area = 2 * COVER["s"] * (BRIDGE["y"][1] - BRIDGE["y"][0])
-        j = area * (4 * COVER["s"] ** 2 + (BRIDGE["y"][1] - BRIDGE["y"][0]) ** 2) / 12
-        r_max = math.hypot(COVER["s"], (BRIDGE["y"][1] - BRIDGE["y"][0]) / 2)
+        # Integrate the actual contact polygon including the radiused corners.
+        face = bridge_ply()[0].intersection(cover()[0])
+        j = 0.0
+        centre = np.array(face.centroid.coords[0])
+        for ring in (face.exterior, *face.interiors):
+            xy = np.array(ring.coords) - centre
+            a, b = xy[:-1], xy[1:]
+            cross = a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]
+            j += float(cross @ (a * a + a * b + b * b).sum(axis=1)) / 12
+        j = abs(j)
+        r_max = np.linalg.norm(np.array(face.exterior.coords) - centre, axis=1).max()
         add("Fold bridge", "face bond in torsion, pin couple, per face (MPa)", case,
-            p * E_PIN * r_max / j, th_rolling())
+            p * E_PIN * r_max / j, structure.ROLLING)
         add("Fold cover", f"net section across the pin couple ({2 * COVER['s']:.0f} mm, MPa)",
             case, 6 * p * E_PIN / (T * (2 * COVER["s"]) ** 2), al["bend"])
     return out
-
-
-def th_rolling():
-    """Rolling shear (MPa) for bonds across the face: the merged drive's characteristic."""
-    from spiderpig import fork_merged_drive as drive
-    return drive.ROLLING
 
 
 # ---- fit and fabrication -------------------------------------------------------------------
@@ -925,18 +928,16 @@ def render(rep):
         f"{rep['window_N'][0]}-{rep['window_N'][1]} N (1.4 x the 496 N screen to the 1 kN "
         "cap). Two 2117-T4 rivets (MS20470AD2, 1/16 in) are used undriven as pins, each "
         "in single shear between hardened bushings.",
-        "- **Permanent disconnect, no re-contact.** The shear releases the travelling "
-        "cartridge from a swivel U that is open at both ends and below. The rod and "
-        "cartridge drop out by gravity about A. They land on frame parts at every pose "
-        "and never on the tray side. While the rod is down, nothing the crank does can "
-        "reach the U, the bell or the tray. Re-engaging takes a deliberate reset.",
-        "- **No recoil.** The pins are ductile and release over their shear travel. "
-        "Afterwards nothing stores energy against the tray: the rod falls a few cm onto "
-        "the base, and the wheel end lifts 6-16 mm in the hand.",
-        f"- **Ledger:** every fuse part passes 1.4 at the high band. The lowest is "
+        "- **Proposed disconnect.** In the sampled static poses of the Merged frame, "
+        "the released cartridge drops clear of the open swivel. Test rebound, pin remnants, "
+        "continued cranking and operator restraint before assuming it cannot re-engage.",
+        "- **Recoil unknown.** The modeled wheel rises 5.5–15.2 mm. These poses provide no "
+        "transient loads, rebound trajectory or guarantee of tray arrest.",
+        f"- **Local member checks** give a minimum factor of "
         f"{worst[1]} ({worst[0]}).",
-        "- **Hold: specified, not drawn.** Gravity never reverses over the swing, so a "
-        "one-way hold is valid. A symmetric friction hold strong enough to hold a "
+        "- **Hold: specified, not drawn.** The modeled gravity moment has one "
+        "sign. A one-way hold still needs a lowering and arrest test. A symmetric "
+        "friction hold strong enough to hold a "
         "methuselah alone does not fit inside the 496 N screen (numbers below). The "
         "independent hold is one-way and released for lowering. Its placement is an "
         "interface request to the structure team.",
@@ -949,10 +950,10 @@ def render(rep):
         "",
         "The pins are single shear and antisymmetric: one crosses the outer plane at "
         f"y' +{E_PIN:g}, the other the inner plane at y' -{E_PIN:g}, both at s +{S_PIN:g}. "
-        "Each carries half the screw force. The couples cancel about both axes "
-        f"(residual {rep['balance']['M_z']:.0f} and {rep['balance']['M_y']:.0f} N mm), so no "
-        "face of the cartridge presses on the U. No friction shares the load with the "
-        "pins, in either direction. A gap of 0.1-0.4 mm adds up to 8 % by pin bending, "
+        "Assuming equal load sharing, the couples cancel about both axes "
+        f"(residual {rep['balance']['M_z']:.0f} and {rep['balance']['M_y']:.0f} N mm), assuming no "
+        "face contact. Unequal sharing, skew and friction require tests. "
+        "A gap of 0.1-0.4 mm adds up to 8 % by pin bending, "
         "and that is in the high band. Only AD2 lands in the window. The 1100 rivets "
         "fall either side of it, nylon tension spreads 3:1, and the ply washer is unrated "
         "and reloads after its 3 mm stroke.",
@@ -998,9 +999,8 @@ def render(rep):
         f"- Pins: MS20470AD2-10 (5/8 in), heads out. Each enters 3/8 in of cover bushing and "
         f"{ft['pin_in_cartridge_bushing_mm']} mm of the 1/2 in cartridge bushing, and can "
         f"walk only {ft['pin_retreat_before_keeper_mm']} mm before the keeper stops it.",
-        "- Running gap: 0.25 mm each side between the cartridge and the covers. The covers "
-        "and the cartridge never share a z range, so the free cartridge can pass the U "
-        "in any direction without touching it.",
+        "- Running gap: 0.25 mm each side between the cartridge and the covers. The nominal "
+        "axial ranges are disjoint. Test this clearance under skew and deflection.",
         "",
         "## Load checks (fork_thin ratings, SF at the high band and at the screen)",
         "",
@@ -1008,8 +1008,8 @@ def render(rep):
                                                         key=lambda kv: kv[1])),
         "",
         "The epoxy potting uses an assumed 70 MPa confined bearing and the bridge bond "
-        "uses the 2.22 MPa rolling-shear figure. Both are provisional until coupons are "
-        "tested.",
+        "uses the Fold 1.64 MPa rolling-shear figure on the routed face. "
+        "Both are provisional until coupons are tested.",
         "",
     ]
     if "sweep" in rep:
@@ -1092,7 +1092,7 @@ def render(rep):
         "",
         "## Interface notes for the other teams",
         "",
-        "- **Structure:** size every jam check to **1.0 kN** (the cap). The trunnion "
+        "- **Structure** must retain the 2 kN basis pending proof of a lower cap. The trunnion "
         "shares are now F/2 each. The lower bell needs a 13 mm bore at N so the inner "
         "dowel can be drawn out. Add a 7 mm hole and a square-nut pocket "
         "beside N for the keeper thumb screw, as the seat screws have.",

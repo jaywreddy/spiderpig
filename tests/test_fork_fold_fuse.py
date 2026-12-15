@@ -75,19 +75,22 @@ def test_parts_obey_router_rules_and_fit():
     assert {p.qty for p in ff.profiles()} == {2}
 
 
-def test_every_check_passes_both_cases():
+def test_axial_bridge_fails_at_fold_rolling_rating():
     cks = ff.checks()
     assert {c.case for c in cks} == {"jam", "work"}
     bad = [(c.part, c.check, c.case, round(c.sf, 2)) for c in cks if c.sf < 1.4]
-    assert bad == []
+    assert [(part, case) for part, _, case, _ in bad] == [("Fold bridge", "jam")]
+    assert 1.2 < bad[0][3] < 1.3
     assert all(math.isfinite(c.sf) for c in cks)
 
 
-def test_quick_report_is_json_and_fault_free():
+def test_quick_report_records_bridge_failure():
     rep = ff.report(slow=False)
     json.dumps(rep, default=float)
-    assert rep["faults"] == []
+    assert len(rep["faults"]) == 1
+    assert "Fold bridge" in rep["faults"][0]
     md = ff.render(rep)
+    assert "Recoil unknown" in md
     assert "First-batch protocol" in md
     assert "Interface notes" in md
 
