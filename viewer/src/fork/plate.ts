@@ -348,7 +348,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       const inset = panel(root, x, 670, width, 276);
       const last = index === count - 1;
       const aim: Vec3 = last ? [310, 128, 302]
-        : index <= 1 ? [-24, 14, 270] : [-118, 16, 313];
+        : index === 0 ? [0, 32, 0] : index === 1 ? [-24, 14, 270] : [-118, 16, 313];
       const half = last ? 83 : index <= 1 ? 164 : 84;
       const pts: number[] = [];
       for (const dx of [-half, half]) for (const dz of [-half, half]) {
@@ -357,6 +357,8 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       studio.pose(view.step, q => last
         ? !(['drive-wheel', 'hub-disc', 'spinner-knob'].includes(q.key ?? '') ||
             /^(hub,|hold pawl|handwheel|spinner|thrust outer)/.test(q.where ?? ''))
+        : index === 0 ? !(q.key === 'collar' || q.group === 'loose' || q.role === 'base' ||
+            (q.where ?? '').includes('funnel') || ['bridge','runner-a'].includes(q.key ?? ''))
         : !(q.role === 'base' || ['guide','bridge','outrigger','runner-b'].includes(q.key ?? '')));
       const dir: Vec3 = last ? [.52,.46,1] : [-.9, 1.4, .65];
       const close = studio.fit(pts, dir, 17, width, 276, FULL);
@@ -480,6 +482,8 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
   lines: { text: string; qty: number; kind: string; parts: ForkPart[] }[], W: number, H: number): void {
   const key = h('div', 'kitkey');
   Object.assign(key.style, { left: '72px', top: `${Math.round(H * 0.665)}px`, width: `${W - 144}px`, height: `${Math.round(H * 0.265)}px` });
+  const dense = lines.filter(l => l.kind === 'hardware').length > 32;
+  if (dense) key.style.gridTemplateColumns = 'minmax(0, 1fr) minmax(0, 1fr)';
   const marks: [number, number][] = [];
   let n = 0;
   for (const kind of ['wood', 'hardware']) {
@@ -488,6 +492,7 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
     const sec = h('section', '');
     sec.append(h('h2', '', kind === 'wood' ? 'Wood' : 'Hardware'));
     const ol = h('ol', '');
+    if (dense) ol.style.columnCount = '3';
     for (const l of mine) {
       n += 1;
       const li = h('li', '');
@@ -513,7 +518,7 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
   }
   root.append(key);
   // set smaller until the key fits its column
-  for (let fs = 14; fs >= 10 && key.scrollHeight > key.clientHeight + 1; fs -= 0.5) key.style.fontSize = `${fs}px`;
+  for (let fs = 14; fs >= 8 && key.scrollHeight > key.clientHeight + 1; fs -= 0.5) key.style.fontSize = `${fs}px`;
 }
 
 export function plateTheme(raw: string | null): ThemeName {

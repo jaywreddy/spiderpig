@@ -64,7 +64,7 @@ def sheets(v, out, seconds=0):
 
 def publish(out):
     """Only copy artifacts from this calculation, leaving scratch work in build."""
-    for pattern in ("hardware.csv", "parts/parts.csv", "checks.csv", "nest.csv",
+    for pattern in ("report.json", "hardware.csv", "parts/parts.csv", "checks.csv", "nest.csv",
                     "panel_24x48_*.svg", "panels*.webp"):
         for file in out.glob(pattern):
             shutil.copyfile(file, DOCS / file.name)

@@ -71,7 +71,16 @@ PART_KEYS = {
     "Tie (upper)": ("tie",), "Tie (lower)": ("tie",), "Link": ("link",),
     "Swivel nut": ("swivel-plate",), "Block clamp": ("thrust-plate", "swivel-plate"),
     "Seat tenon": ("saddle-rear-a", "heel-rest", "saddle-neck"),
-    "Neck blade": ("saddle-neck",),
+    "Neck blade": ("saddle-neck",), "Rear saddle": ("saddle-rear-a",),
+    "Free wheel": ("drive-wheel",), "Keyed disc": ("hub-disc",), "Shield ear": ("shield",),
+    "Plain tower": ("frame-a", "frame-a-dbl"), "X-K link": ("link",),
+    "Plain lip journal": ("rib-a", "rib-band-a", "frame-a", "frame-a-dbl"),
+    "Driven lip journal": ("rib-b", "rib-band", "frame-b", "frame-b-dbl", "post-inner"),
+    "O2 journal": ("frame-b", "frame-b-dbl", "post-inner", "drive-plate", "bell-band"),
+    "X journal": ("rib-b", "rib-band", "link"), "K journal": ("link", "bell", "bell-band"),
+    "Landing": ("bridge",), "Stretcher": ("bridge",), "Base bridge": ("bridge",),
+    "Runner": ("runner-a", "runner-b"), "Drive runner": ("runner-b",),
+    "Trunnion seats": ("swivel-plate", "thrust-plate", "cheek", "bell-outer", "thrust-mount"),
 }
 
 
@@ -110,6 +119,7 @@ class Gauge:
     laser: dict = field(default_factory=dict)
     router: dict = field(default_factory=dict)
     cost: dict = field(default_factory=dict)
+    link: dict = field(default_factory=dict)
 
 
 def rescale(rows, t, stack, keys):
@@ -125,6 +135,19 @@ def rescale(rows, t, stack, keys):
         ratio = (plies(t) if stack else 1) * t_min(t) / mc.T_MIN
         out.append((r, r.sf * ratio ** e))
     return out
+
+
+def link_column(v, t, stack, cap):
+    """X-K pinned column, all three link blanks bonded, fixed journal centres."""
+    g = mc.th.mech()
+    length = math.dist(g["X"][0], g["K"][0])
+    width = min(v.xk[0], 2 * v.xk[1] - 13)
+    compression = -float(mc.th.statics("jam")["Q"].min()) * cap / mc.th.F_CASE["jam"]
+    blanks = next(p.qty for p in v.profiles if p.key == "link")
+    thickness = blanks * (plies(t) if stack else 1) * t_min(t)
+    euler = math.pi**2 * mc.E_PLY * width * thickness**3 / (12 * length**2)
+    return {"pin_spacing_mm": length, "width_mm": width, "thickness_mm": thickness,
+            "compression_N": compression, "euler_N": euler, "sf": euler / compression}
 
 
 def buckling(v, t, cap):
@@ -283,9 +306,14 @@ def _score(v, g: Gauge, rows, cap):
     if keys and not g.stack and len(keys) < len(g.t_of):
         g.needs_review += [f"{k}: a {g.t_of[k]:g} mm single in a 12 mm z plan: re-plan "
                            "the stack and review its joints before claiming it" for k in keys]
+    g.link = link_column(v, g.t_of["link"], g.stack, cap)
+    if g.link["sf"] < SF:
+        g.fails.append(f'X-K column: SF {g.link["sf"]:.2f}')
     if keys and not g.stack:
-        for k, s in buckling(v, min(g.t_of[k] for k in keys), cap).items():
-            if k in keys and s < SF:
+        by_t = {t: buckling(v, t, cap) for t in {g.t_of[k] for k in keys}}
+        for k in keys:
+            s = by_t[g.t_of[k]][k]
+            if k != "link" and s < SF:
                 g.fails.append(f"buckling {k}: SF {s:.2f}")
     sfs.sort(key=lambda x: x[0])
     g.min_sf = round(sfs[0][0], 3) if sfs else 99.0
@@ -299,6 +327,8 @@ def summary(out):
     return {n: {"pieces": g.pieces, "glue_lines": g.glue_lines, "min_jam_sf": g.min_sf,
                 "fails": len(g.fails), "needs_review": len(g.needs_review),
                 "thin_parts": sorted(k for k, t in g.t_of.items() if t < T_REF),
+                "gauges_mm": {k: t for k, t in g.t_of.items() if t < T_REF},
+                "link_column": g.link, "area_m2": g.laser["area_m2"],
                 "laser_too_big": [k for k, _ in g.laser["too_big"]],
                 "laser_beds": g.laser["beds_at_util"],
                 "router_panels": g.router["panels_at_util"],

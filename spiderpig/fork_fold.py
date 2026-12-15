@@ -53,6 +53,8 @@ STEPS = [s[0] for s in SEQUENCE]
 def variant():
     v = deepcopy(drive.variant(FINAL))
     v.arm = "fold"
+    merged._profile(v, "bell-band").part = "Bell band, O2 to K, 64 mm web"
+    merged._profile(v, "rib-band").part = "Rib band, lip to X, reinforced neck"
     seats.apply(v)
     scene.controls(v)
     landing.apply(v)
