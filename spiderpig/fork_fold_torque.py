@@ -70,15 +70,19 @@ def report(trip=TRIP):
     }
 
 
-def release_gate(cap, trip=TRIP):
+def release_gate(cap, trip=TRIP, *, parallel_nm=0.):
     """Compare test limits with the design input, separately from material safety factors.
 
     No added parallel drive path is permitted. Challenge it through the installed
     spinner, and count all sources of transmitted torque in the measurements.
     """
+    if not math.isfinite(parallel_nm) or parallel_nm < 0 or not math.isfinite(cap) or cap <= 0:
+        raise ValueError("Invalid cap or additional parallel torque")
     r = report(trip)["lubricated"]
-    peak = r["max_force_n"] * 1.045
+    peak = r["max_force_n"] * 1.045 + parallel_nm * 1000 / r["k_mm"][0]
     faults = []
+    if parallel_nm:
+        faults.append("Additional torque bypasses the release")
     if peak >= cap:
         faults.append("Guarded trip reaches the design jam load")
     if r["force_margin"] < 1.15:

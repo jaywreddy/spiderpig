@@ -1,6 +1,6 @@
 """The two-pin wheel. The positive stop engages the disc on the nut side.
 
-Screen on a separate coupon. Cut only the selected pair on the finished
+Screen on a separate coupon. Cut only the 24.5 mm pair on the finished
 parts, leaving solid wood where bolts could otherwise bypass the pins.
 """
 from __future__ import annotations
@@ -218,8 +218,8 @@ def pin_envelope():
             "status": "HOLD"}
 
 
-def lot_screen(kg_forward, kg_reverse, *, radius=R, arm_mm=300.):
-    """Score two sets of ten tared, perpendicular pulls on one installed pair pattern.
+def lot_screen(kg_forward, kg_reverse, *, knob_forward, knob_reverse, radius=R, arm_mm=300.):
+    """Score ten tared pulls per direction and contact, all readings in kg.
 
     The only positive result is eligibility for instrumented testing. A scale
     trace cannot qualify a dynamic stop, a sleeve, a restraint or a machine.
@@ -231,11 +231,14 @@ def lot_screen(kg_forward, kg_reverse, *, radius=R, arm_mm=300.):
         raise ValueError("Service variation exceeds the allowable torque band")
     lo, hi = window
     trials = {}
-    for direction, values in (("forward", kg_forward), ("reverse", kg_reverse)):
+    for direction, values, lever in (
+        ("forward", kg_forward, arm_mm), ("reverse", kg_reverse, arm_mm),
+        ("knob_forward", knob_forward, KNOB), ("knob_reverse", knob_reverse, KNOB),
+    ):
         kg = np.asarray(values, dtype=float)
         if kg.shape != (10,) or not np.all(np.isfinite(kg)) or np.any(kg <= 0):
             raise ValueError(f"{direction} requires ten positive finite scale readings in kg")
-        nm = kg * (9.80665 * arm_mm / 1000.)
+        nm = kg * (9.80665 * lever / 1000.)
         accepted, interval = hub.accept(nm)
         trials[direction] = {"mean_nm": float(nm.mean()), "range_nm": [min(nm), max(nm)],
                              "interval_nm": interval,

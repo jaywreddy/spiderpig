@@ -139,6 +139,7 @@ def study(v, model, out):
     faults.extend(data["issues"])
     tag = geometry(v)
     audit = files.ledger(rows, tag, out)
+    files.ledger(uncapped, tag, out, "unprotected")
     metrics = export.metrics(v, v.basket_path)
     export.drawings(v, out / "parts")
     layout = files.sheets(v, out)

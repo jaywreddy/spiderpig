@@ -30,13 +30,19 @@ def test_release_requires_a_qualified_drive():
 
 
 def test_lot_screen_keeps_directions_separate_and_never_qualifies_a_drive():
-    from spiderpig.fork_fold_release import lot_screen
+    from functools import partial
+
+    from spiderpig.fork_fold_release import lot_screen as screen
+
+    knob = [4.38] * 10
+    lot_screen = partial(screen, knob_forward=knob, knob_reverse=knob)
 
     stable = [0.412] * 10
     result = lot_screen(stable, stable)
     assert result["eligible_for_bench"]
     assert result["release"] == "HOLD"
     assert result["trials"]["forward"]["mean_nm"] == pytest.approx(.412 * 9.80665 * .3)
+    assert not lot_screen(stable, stable, knob_reverse=[4.8] * 10)["eligible_for_bench"]
     for bad in ([.425] * 10, [.404, .422] * 5, [*stable[:9], .45]):
         assert not lot_screen(stable, bad)["eligible_for_bench"]
     with pytest.raises(ValueError, match="ten positive"):
@@ -49,6 +55,10 @@ def test_lot_screen_keeps_directions_separate_and_never_qualifies_a_drive():
 
 def test_guarded_release_rejects_rounding_down_and_bypass():
     assert not torque.release_gate(1500.)["faults"]
+    assert torque.release_gate(1500., parallel_nm=.01)["faults"]
+    assert torque.release_gate(1500., parallel_nm=.19)["required_cap_n"] > 1500.
+    with pytest.raises(ValueError, match="additional parallel torque"):
+        torque.release_gate(1500., parallel_nm=float("nan"))
     assert torque.release_gate(1350.)["faults"]
     assert torque.release_gate(1500., (1.10, 1.53))["faults"]
     assert torque.release_gate(1500., (1., 1.34))["faults"]

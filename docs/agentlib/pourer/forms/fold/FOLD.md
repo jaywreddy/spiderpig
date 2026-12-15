@@ -2,7 +2,7 @@
 
 **HOLD for development.** The drive stays timed, the three seats stay in the tray and the foot locks under the drive for transport. One person can perform the four proposed setup operations without tools. The price of avoiding a rebuild is an awkward **227 L** lift, about **15.25 kg** empty. The trial costs **$328–398** including tax and still needs extra stock. No tested release band, automatic restraint through the instant of a break or safe loaded recovery has been demonstrated. Do not build for service or try with a glass bottle.
 
-**The binding 2,000 N case fails.** Without a physically qualified fuse, 12 rows fall below 1.4. The lowest is **1.074** at the thrust land. The same land reaches **1.431** at the proposed 1,500 N, with a separate direct-abuse factor of 1.410 on the catch support. Before the foot latches, the weakest empty tipping factor is **1.146**. These are separate blockers.
+**The binding 2,000 N case fails.** Without a physically qualified fuse, 12 of the [386 unprotected jam rows](unprotected.csv) fall below 1.4. The lowest is **1.074** at the thrust land. The same land reaches **1.431** at the proposed 1,500 N, with a separate direct-abuse factor of 1.410 on the catch support. Before the foot latches, the weakest empty tipping factor is **1.146**. These are separate blockers.
 
 [Open the offline 3D study](assembly.html) · [Setup](setup.webp) · [Packed dimensions](packed.webp) · [Release detail](limiter.webp) · [Numbered panels](panels.webp) · [Calculation ledger](checks.csv)
 
@@ -135,21 +135,22 @@ There is no qualified field recovery. A jam can leave a short-term load on the w
 
 ### Break-test protocol for the shop
 
-1. Use a guarded bench, restrained output and inert load, with no bottle and no person in the path of the lever or moving arm. Install travel stops and a catcher. Label the stock lot, sleeves, orientation, lubricant, measured diameters and radius. Reserve at least ten fresh pairs per direction and additional matching sleeves for qualification. Use five for a preliminary rejection screen only.
+1. Use a guarded bench, restrained output and inert load, with no bottle and no person in the path of the lever or moving arm. Install travel stops and a catcher. Label the stock lot, sleeves, orientation, lubricant, measured diameters and radius. Reserve at least ten fresh pairs per direction for each contact point (40 pairs in total) and additional matching sleeves for qualification. Use five for a preliminary rejection screen only.
 2. Calibrate a peak-reading luggage scale and a rigid 300.0 mm lever with known weights. Pull perpendicular in the plane of the free wheel. Subtract fixture tare and multiply net kg by 9.80665 × 0.300 to get N·m. At 23 °C and reference rate the nominal acceptance window corresponds to 0.403–0.423 kg. Many luggage scales cannot resolve that span. Reject results unless total force, arm and reading error is within 1%. Verify fast peaks with a calibrated transducer.
 3. Use sacrificial pairs to check the selected radius. Fit two new pins and new sleeves for every trial. Record first movement, peak torque, residual drag over a full turn, separation and any catching or second torque rise. If the pins jam, smear across the gap or keep transmitting over 0.05 N·m after release, reject. Do not average two orientations together.
 4. The screening allowances are 0.99–1.01 for 20–80% RH, 0.975–1.025 for 18–28 °C, 0.97–1.03 for 0.3–2 rev/s and 0.99–1.01 for the measurement. Their product gives 0.927–1.077, all assumptions. At the reference condition require all ten values **and** mean ± 2.535 sample standard deviations inside **1.186714–1.244230 N·m** in each direction. Even at dead centre this allows only 0.01134 N·m sample deviation. This is a lot screen, with no guaranteed statistical coverage. Reject a failed lot or commission a separately qualified revision.
 5. Instrument the actual screw with a thrust cell. Witness both thrust collars and directions over the stroke, including fresh oil, depleted lubricant and startup. Stay inside the measured K window and ≤0.04 N·m additional loss. Repeat at humidity, temperature and speed extremes, after sustained loading, after cycling, under vibration, at hard and soft stops and with axial and sideways loads on the **actual spinner**. Repeat the torque test with a calibrated tangential pull on the 28.2 mm spinner in both directions. At the reference limits this is 42.1–44.1 N. Use the highest measured torque for the upper gate and the lowest for the screen. Include cocking, a hand spanning both rims, a seized race, a blocked catch, slow creep and high-speed impact. Any bypass, free descent, uncontrolled recoil, re-engagement, trip outside 1.10–1.34 N·m, failure to carry 496 N or peak over 1,500 N rejects the design. Challenge the detent alternative after 1,000 clicks and a damp soak before reconsidering it.
 6. Check nut retention both ways above 2.1 N·m on a separate fixture, inspect the witness marks, and verify the holding and recovery sequence with an independently captured inert tray at every phase. Store four accepted spare pins, eight liners and eight barrels in a labeled packet taped to the plain post, away from the linkage. Record batch, circle and expiry after aging trials. The consumable packet is outside the installed count. Renewing a lot requires new tests. No test above has been performed physically.
 
-The calculation helper in the release module takes two arrays of ten tared readings. For example, with measured arrays named forward and reverse, call it as follows.
+The calculation helper requires four sets of ten tared readings in kg. Score the long lever and the spinner separately.
 
 ```python
 from spiderpig.fork_fold_release import lot_screen
-score = lot_screen(forward, reverse, radius=24.5, arm_mm=300)
+score = lot_screen(forward, reverse, knob_forward=knob_forward,
+                   knob_reverse=knob_reverse, radius=24.5, arm_mm=300)
 ```
 
-The result reports each interval separately. Passing only qualifies the sample for further bench work. The helper always returns HOLD for release.
+The result reports each interval separately. A second check rejects any measured additional parallel torque, even below the remaining 0.154 N·m at the oiled corner. For example 0.19 N·m beyond the guarded trip would demand 1,535 N. Passing only qualifies the sample for further bench work. The helper always returns HOLD for release.
 
 ## Check ledger
 
@@ -172,6 +173,8 @@ The [990 rows](checks.csv) include demand, allowance, case, source and geometry 
 | X–K link | 4.505 | End couples and compression |
 
 Short-term plywood bending 30 MPa, sustained bending 15, bearing 40, in-plane shear 7, clamped face 5, provisional rolling shear 1.64. No joint takes unqualified glue tension. Steel uses 66% of proof. Screen the specified shanks and actual grip lengths, including 185.6 mm smooth grip and 12.50 mm body at O2. The 128 provisional rows need material, joint or preload evidence. The inherited ear section and moving contact, edge-bonded guard, bearing fit, pawl return spring and post tolerances need specific proof. The model does not establish a safety rating.
+
+The 2 kN rerun also puts the bell at 1.139, fork block at 1.141, rib at 1.154, rear tenon at 1.185, frame at 1.243 and saddle at 1.274. It is the controlling test until the release is qualified. The 1.5 kN short-term result cannot be used for an indefinitely held jam either. Applying the existing 4.7/7 sustained reduction to the bell rolling row gives only 1.020 at 1.5 kN, before creep or relaxation. There is no rated wait time for recovery.
 
 The initial 1,000 N study cut too deeply for newly oiled threads. At 1,350 N the rib reached only 1.401. The selected schedule keeps 36 mm journals, a 64 mm bell web, the column from x = 208 to 288 mm, the long third post ply and both through ties. Four of the six 88 mm fork plies now carry tenons. Both lips use Grade 2 and X and K use Grade 5. Only O2 needs Grade 8. Grade 5 there gives 386.8/281.1 = 1.376. Going to 1,875 N fails the drive, so the cap is essential.
 
@@ -221,11 +224,11 @@ The expanded-area bound uses 1,408,284 of 1,423,412 mm². This leaves barely 1.0
 
 ### Fable recheck
 
-The integrated review and publication recheck both retained **HOLD**. The wider face gap had left the pins in bending. The updated detail supports them close to the parting plane and relieves the washer. The proof test now includes torque at the actual knob. A single bearing on threads may tilt more than the revised sleeve clearance allows. The council estimate of 0.5–1.4° exceeds the 0.414° budget. Measure that first. Do not spend a pin lot until the wheel support and sleeve retention survive this test. The front bearing support may need another ply. The capped calculation is a design target until those tests, automatic restraint and recovery are demonstrated.
+The integrated review and publication recheck both retained **HOLD**. The wider face gap had left the pins in bending. The updated detail supports them close to the parting plane and relieves the washer. The proof test now includes torque at the actual knob. A single bearing on threads may tilt more than the revised sleeve clearance allows. The council estimate of 0.5–1.4° exceeds the 0.414° budget. Measure that first. Do not spend a pin lot until the wheel support and sleeve retention survive this test. The bearing support may need another ply. Fable’s final pin review closed the unused holes, washer intrusion and abuse-row objection. The proud liners can still touch, or retract, or carry load deep enough to put the pins back in bending. The 2 kN reference is the binding design case without limiter credit. It sets no upper bound on a jammed bearing. At 100 N on a 28.2 mm knob a seized hub could put 2.72 kN into the oiled screw. The 8 N·m row checks a directly forced catch only. It does not establish survival of that torque through a bypassed drive. The capped calculation is a design target until those tests, automatic restraint and recovery are demonstrated.
 
 ### Reproduction checks
 
-The offload runner passed 68 folding-study tests before the last support-polygon addition, 107 integrated and Merged regression tests in a separate overlapping run, and 160 viewer tests plus TypeScript checks. These are software checks. No shop trial, specimen test, material quote or physical assembly is implied.
+The offload runner passed 68 folding-study tests and 107 integrated and Merged regression tests in separate overlapping runs. A later 22-test run includes the unlatched and loaded support checks. All five torque tests passed after adding the knob and bypass criteria. The viewer passed TypeScript checks and 160 tests. These are software checks. No shop trial, specimen test, material quote or physical assembly is implied.
 
 ### Viewer plates
 

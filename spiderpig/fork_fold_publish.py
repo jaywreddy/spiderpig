@@ -27,7 +27,7 @@ def save(path, data):
     path.write_text(json.dumps(data, indent=2, allow_nan=False, default=float) + "\n")
 
 
-def ledger(rows, tag, out):
+def ledger(rows, tag, out, stem="checks"):
     """Report a failed check even if the failure involves a singularity."""
     records = []
     for row in rows:
@@ -36,8 +36,8 @@ def ledger(rows, tag, out):
             value = float(entry[key])
             entry[key] = value if math.isfinite(value) else str(value)
         records.append(entry)
-    save(out / "checks.json", records)
-    with (out / "checks.csv").open("w", newline="") as file:
+    save(out / f"{stem}.json", records)
+    with (out / f"{stem}.csv").open("w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=FIELDS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(records)
@@ -65,7 +65,7 @@ def sheets(v, out, seconds=0):
 def publish(out):
     """Only copy artifacts from this calculation, leaving scratch work in build."""
     for pattern in ("report.json", "hardware.csv", "parts/parts.csv", "checks.csv", "nest.csv",
-                    "panel_24x48_*.svg", "panels*.webp"):
+                    "unprotected.csv", "panel_24x48_*.svg", "panels*.webp"):
         for file in out.glob(pattern):
             shutil.copyfile(file, DOCS / file.name)
     layout = json.loads((out / "report.json").read_text())["nest"]
@@ -112,7 +112,7 @@ def verify(v, steps, *, published=False, out=OUT, current=None):
         if report["geometry"] != tag:
             faults.append("Report geometry differs from the design")
         sheets = ["panel_24x48_1.svg", "panel_24x48_2.svg"]
-        csvs = ["parts/parts.csv", "nest.csv", "checks.csv"]
+        csvs = ["parts/parts.csv", "nest.csv", "checks.csv", "unprotected.csv"]
         if report["nest"]["overflow"]:
             sheets.append("overflow.svg")
             csvs.append("overflow.csv")
