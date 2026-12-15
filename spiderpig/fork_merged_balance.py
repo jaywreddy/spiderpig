@@ -40,7 +40,7 @@ def properties(p):
     return abs(float(vols.sum())) * density * 1e-9, center, xyz
 
 
-def measure(scene, views=("plain", "drive", "rest", "step11", "pour")):
+def measure(scene, views=("plain", "drive", "rest", "step11", "pour"), *, unsupported=()):
     """At setup step 4, on each runner alone. Then assembled, empty and unrestrained."""
     indices = {s["name"]: i for i, s in enumerate(scene["steps"])}
     components = []
@@ -67,7 +67,7 @@ def measure(scene, views=("plain", "drive", "rest", "step11", "pour")):
             r = Rotation.from_quat(frame[3:])
             mass += kg
             moment += kg * (r.apply(c) + frame[:3])
-            if p["kind"] == "wood":
+            if p["kind"] == "wood" and p.get("key") not in unsupported:
                 pts = r.apply(xyz) + frame[:3]
                 contacts.extend(pts[np.abs(pts[:, 1]) < 0.025][:, [0, 2]])
         cg = moment / mass

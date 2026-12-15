@@ -85,11 +85,20 @@ def verify(v, steps, *, published=False, out=OUT):
             raise ValueError("The offline viewer and saved scene differ")
     result = audit.audit(out, data, module="spiderpig.fork_fold", expected_steps=steps,
                          views=("rest", steps[-1], "hero", "pour"))
+    # Count the mass of the moving foot during deployment without
+    # claiming a supporting reaction until the tongue and latch seat.
+    from spiderpig import fork_merged_balance as balance
+
+    result["unlatched"] = balance.measure(data, ("step1", "step2"), unsupported={"outrigger"})
     faults = result["faults"]
     if result["geometry"] != tag:
         faults.append("The saved scene does not match the design")
     if published:
         report = json.loads((out / "report.json").read_text())
+        if (out / "report.json").read_bytes() != (DOCS / "report.json").read_bytes():
+            faults.append("Published report differs from the current run")
+        if report["geometry"] != tag:
+            faults.append("Report geometry differs from the design")
         sheets = ["panel_24x48_1.svg", "panel_24x48_2.svg"]
         csvs = ["parts/parts.csv", "nest.csv", "checks.csv"]
         if report["nest"]["overflow"]:

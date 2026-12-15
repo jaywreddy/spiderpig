@@ -4,8 +4,8 @@ build/fork/fold/council-structure.md: no margin at 1,350 N, the cap rounded down
 `FINAL` is `fork_fold_oiled.OILED` with the cap, the bolt grades and the governing
 dimensions changed (`dataclasses.replace`); rolling shear 1.64 MPa, the guard 12 mm over the
 swing and the dropped pawl stay FOLD's (`fork_fold_structure.FOLD`). 1,500 N covers the
-oiled trip's own 1,351.6 N with about 11 % to spare. This reserve is available only once. Do not use a
-lower-friction lubricant or rely on spare torque to cover a bypass.
+oiled trip's own 1,351.6 N with about 11 % to spare. Use this reserve only once.
+Do not use a lower-friction lubricant or rely on spare torque to cover a bypass.
 
     from spiderpig import fork_fold_final as F
     from spiderpig import fork_fold_structure as drive
