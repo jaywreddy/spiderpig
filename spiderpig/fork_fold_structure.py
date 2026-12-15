@@ -89,8 +89,8 @@ MERGED = Spec(note="the merged design, 2.0 kN uncapped")
 FOLD = Spec(cap=CAP, rolling=ROLLING,
             grades=(("lip", "G2"), ("plain_lip", "G2"), ("X", "G2"), ("K", "G2"),
                     ("O2", "G5")),
-            bell_half=26.0, rib_top=58.0, column_x=(208.0, 282.0), tie_body=(205.0, 285.0),
-            fork_tenon_plies=(0, 1, 4, 5), fork_broad=76.0, post_inner_from=200.0,
+            bell_half=25.0, rib_top=54.0, column_x=(208.0, 282.0), tie_body=(205.0, 285.0),
+            fork_tenon_plies=(0, 1, 4, 5), fork_broad=72.0, post_inner_from=222.0,
             guard_margin=12.0, drop_pawl=True, note="capped jam, re-sized")
 
 
@@ -298,25 +298,24 @@ def report(cap=None, spec: Spec = FOLD):
     }
 
 
+STEEL_PARTS = {"lip": ("Driven lip pin",), "plain_lip": ("Plain lip pin",), "X": ("X pin",),
+               "K": ("K pin",), "O2": ("O2 pin", "O2 bolt")}
+
+
 def size(spec: Spec = FOLD, cap=None, sf=mc.SF_MIN["jam"]):
-    """The lowest grade of each pivot that passes at the cap (returns a new spec)."""
+    """The lowest grade of each pivot whose steel rows all pass at the cap (a new spec):
+    a grade changes only the steel allowable, so one evaluation sizes every pivot."""
+    rows = checks(cap, spec)
     grades = dict(spec.grades)
-    for name in PIVOTS:
-        for g in GRADES:
-            trial = replace(spec, grades=tuple({**grades, name: g}.items()))
-            part = "O2 pin" if name == "O2" else {"lip": "Driven lip pin",
-                                                  "plain_lip": "Plain lip pin"}.get(
-                name, f"{name} pin")
-            ok = all(r.sf >= sf for r in checks(cap, trial)
-                     if r.part == part and r.rating.startswith("steel"))
-            if ok:
-                grades[name] = g
-                break
+    for name, part_names in STEEL_PARTS.items():
+        need = max((r.demand * (sf if r.case == "jam" else mc.SF_MIN[r.case]) for r in rows
+                    if r.part in part_names and r.rating.startswith("steel")), default=0.0)
+        grades[name] = next((g for g in GRADES if mc.STEEL[g] >= need - 1e-9), GRADES[-1])
     return replace(spec, grades=tuple(grades.items()))
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Fork fold: the capped-jam structure report")
     ap.add_argument("--cap", type=float, default=None, help="jam cap, N (default the spec's)")
     ap.add_argument("--merged", action="store_true", help="the merged spec instead")
     ap.add_argument("--out", type=Path, default=OUT)
