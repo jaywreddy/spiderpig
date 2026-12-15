@@ -32,7 +32,7 @@ runner and bridge profiles, drops the bridge feet, adds the `outrigger` profile 
 the bridges and outriggers through `v.place`, so `fork_merged.pieces(v, i)` works unchanged.
 `variant(state)` is `fork_merged.variant()` plus `apply`. The scene and hardware owners
 read `places(state)`, `hardware(state)` and `arm_pose(...)`. `python -m
-spiderpig.fork_fold_feet` writes build/fork/fold/ (DXFs, parts.csv, feet.json, feet.md).
+spiderpig.fork_fold_feet` writes build/fork/fold/feet/ (DXFs, parts.csv, feet.json).
 """
 from __future__ import annotations
 
@@ -53,7 +53,7 @@ from spiderpig import fork_merged as M
 from spiderpig import fork_onetool as A
 from spiderpig import fork_thin as th
 
-OUT = Path("build/fork/fold")
+OUT = Path("build/fork/fold/feet")   # feet.md for the council sits one level up
 T = M.T
 PACK_TILT = -50.0                 # rest: the most compact pose inside the travel (pack_scan)
 TARGET_L = 150.0
