@@ -8,7 +8,7 @@ from spiderpig import fork_fold_seats as seats
 from spiderpig import fork_merged as merged
 from spiderpig import fork_merged_fit as fit
 
-pytestmark = pytest.mark.construction
+pytestmark = [pytest.mark.construction, pytest.mark.slow]
 
 
 @pytest.fixture(scope="module")

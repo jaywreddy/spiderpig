@@ -1,0 +1,27 @@
+"""Both trip limits must work at the adverse corner of the loaded collar."""
+import pytest
+
+from spiderpig import fork_fold_torque as torque
+
+
+def test_self_lock_has_an_oil_limit():
+    assert torque.SELF_LOCK == pytest.approx(.0471, abs=.0001)
+    assert torque.lowering(torque.SELF_LOCK, 0.) == pytest.approx(0.)
+    assert torque.lowering(.055, 0.) > 0 > torque.lowering(.04, 0.)
+
+
+def test_actual_collar_spread():
+    r = torque.report()
+    assert r["corners"]["high"]["screen_nm"] == pytest.approx(1.24659, abs=.0001)
+    assert r["single_1.3"]["torque_margin"] < 1.05
+    assert r["stock"]["min_force_n"] < torque.SCREEN
+    assert r["stock"]["max_force_n"] > torque.CAP
+
+
+def test_release_requires_a_qualified_drive():
+    r = torque.report()["qualified_only"]
+    assert r["force_margin"] >= 1.15
+    assert r["max_force_n"] < torque.CAP
+    assert r["max_force_n"] == pytest.approx(1.34 * 1000 / 1.40)
+    with pytest.raises(ValueError):
+        torque.envelope((1., 2.), (2., 1.))
