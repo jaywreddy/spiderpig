@@ -304,7 +304,7 @@ def rib_band_a(rib_a):
     return f.orient_polygons(Polygon(band.exterior, [*list(band.interiors), *holes]))
 
 POST = {"right": 45.0, "y": (140.0, 525.0), "dbl_x": (-70.0, 45.0), "dbl_y": (14.0, 600.0),
-        "park_clear": 8.0}
+        "park_clear": 8.0, "inner_from": 27.0}     # the third ply's foot (y)
 
 
 # Two 1/4-20 carriage bolts along z through the column (frame, mounts, gap, cap, plate,
@@ -348,7 +348,7 @@ def post_inner(dbl):
     (bearing) and cleared at O2 (the O2 pin bears only in the doubler and frame, nearer the
     bell: less bending). The lower end clears the bridge by 3 mm."""
     o2 = th.mech()["O2"]
-    body = Polygon(dbl.exterior).intersection(box(-1e4, 27.0, 1e4, 1e4))
+    body = Polygon(dbl.exterior).intersection(box(-1e4, POST["inner_from"], 1e4, 1e4))
     body = th._one(body.buffer(-6).buffer(6))
     out = Polygon(body.exterior, [r for r in dbl.interiors
                                   if Polygon(body.exterior).contains(Polygon(r))
