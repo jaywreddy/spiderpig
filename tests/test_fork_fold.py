@@ -39,6 +39,11 @@ def test_cap_and_catch(built):
     rel = fold.release
     assert min(rel.clearance().values()) > 1.4
     assert rel.GAP >= 2
+    lips = sorted(s.place[0, 3] for s in model.hardware if s.where.endswith("inner liner"))
+    assert len(lips) == 4
+    assert lips[-1] - lips[0] - 9.525 == pytest.approx(.55)
+    assert rel.EMBED > 8.7
+    assert rel.pin_envelope()["supported_mpa"] < 20 < rel.pin_envelope()["flush_mpa"]
     with fold.drive.evaluating(fold.FINAL):
         assert min(r.sf for r in rel.checks()) >= 1.4
     pins = [s for s in model.hardware if s.where == "hub, shear pin"]

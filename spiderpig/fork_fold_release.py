@@ -23,6 +23,12 @@ R = 24.5
 PATTERNS = ((22.9, -30.), (R, 0.), (26.1, 30.))
 EXTRA = 3 * hub.SHIM["t"]
 GAP = hub.GAP + EXTRA
+# Keep the wood faces separated while the two liner mouths support
+# the break pin. Qualify the mouth gap under load, including wheel tilt.
+SPAN = .55
+PROJECTION = (GAP - SPAN) / 2
+EMBED = 9.525 - PROJECTION
+PIN_LENGTH = 2 * 9.525 + SPAN
 WHEEL_S = tuple(a + EXTRA for a in hub.WHEEL_S)
 RING_X = 290.
 RING_BORE = 52.
@@ -107,7 +113,8 @@ def update(v, model):
             [sp.Prism(sp.ring(9.525, 6.35), 0., hub.SHIM["t"])],
             (x, x + hub.SHIM["t"]), "hub, inner race shim", n=3+i))
     for i, z in enumerate((-R, R)):
-        for name, x in (("disc", hub.DISC_S[1] - 9.525), ("wheel", WHEEL_S[0])):
+        for name, x in (("disc", hub.DISC_S[1] - EMBED),
+                        ("wheel", WHEEL_S[0] - PROJECTION)):
             for item, desc, ro, ri in ((BARREL, "outer sleeve", 3.175, 1.5875),
                                        (LINER, "inner liner", 1.5875, .85)):
                 model.hardware.append(hub._part(
@@ -116,8 +123,8 @@ def update(v, model):
                     n=1 + 2*i + int(name == "wheel")))
         model.hardware.append(hub._part(
             hub.ITEMS["pin"], "PTFE break pin",
-            [sp.Prism(sp.disc(25.4 / 32), 0., 19.05 + GAP)],
-            (hub.DISC_S[1] - 9.525, 0.), "hub, shear pin", xy=(0., z), material="strap",
+            [sp.Prism(sp.disc(25.4 / 32), 0., PIN_LENGTH)],
+            (hub.DISC_S[1] - EMBED, 0.), "hub, shear pin", xy=(0., z), material="strap",
             finish="ptfe", n=i + 1))
 
 
@@ -128,10 +135,10 @@ def supplies():
         if row["item"] == hub.ITEMS["bearing"]:
             row["application"] = "Gauge 28.6 mm seat. Qualify retention and side load before use."
         if row["item"] == hub.ITEMS["pin"]:
-            row["application"] = ("Shop pre-cuts 21.082 mm. Two installed, "
+            row["application"] = (f"Shop pre-cuts {PIN_LENGTH:.2f} mm. Two installed, "
                                   "four taped to the plain post.")
     rows.extend(basket.supply(item, "0.45", "Lyn-Tron", item.split()[0], CATALOG,
-                    "Gauge nested liners. Tape outside faces. Four installed, eight spares",
+                    "Gauge both lips 0.741 mm proud. Four installed, eight spares",
                     evidence="catalog size, price allowance", buys=12) for item in (LINER, BARREL))
     rows.append(basket.supply("Polyester retainer tape", "3.00", "Shop", "tape", "",
                               "Pin-end covers and spare packet, keep shear plane open",
@@ -153,10 +160,10 @@ def checks():
         z = math.pi * wheel.CARRIAGE["shank"]**3 / 32
         result += [mc._steel("Spinner", "plain shank at wheel face, inspect grip", case,
                              hand * lever / z, "G2"),
-                   mc._row("Keyed disc", "one barrel bearing", case, force / (6.35*9.525),
+                   mc._row("Keyed disc", "one barrel bearing", case, force / (6.35*EMBED),
                            "bear", source="fold"),
                    mc._row("Free wheel", "one barrel to bore shear-out", case,
-                           force / (2*9.525*(22.9 - 3.3 - 14.3)), "shear", source="fold"),
+                           force / (2*EMBED*(22.9 - 3.3 - 14.3)), "shear", source="fold"),
                    mc._row("Free wheel", "recessed spinner to edge", case,
                            hand / (2*(mc.T_MIN - DOME)*(41.5 - KNOB - 8.15)),
                            "shear", source="fold")]
@@ -181,3 +188,47 @@ def clearance():
             "slot_allowance": min(wheel.NOTCH["w"] - 2*r - 2*wheel.pawl()["engage"] *
                                   math.tan(math.asin(abs(p[1])/wheel.WHEEL_R)) for p in local),
             "dome_gap": GAP + DOME - wheel.CARRIAGE["dome_h"]}
+
+
+def pin_envelope():
+    """Pin bending sensitivity, no capacity credit. The distributed sleeve
+    contact could increase the effective span beyond the exposed length.
+    """
+    pin = hub.PINS[hub.PIN]
+    nominal = 1.22 * 1000 / (2 * R)
+    high = max(hub.BAND) * 1000 / (2 * min(r for r, _ in PATTERNS))
+    z = math.pi * pin["d"]**3 / 32
+    zmin = math.pi * (pin["d"] - pin["d_tol"])**3 / 32
+    # Symmetric end fixity gives opposing end moments F*span/2.
+    return {"exposed_mm": SPAN, "projection_mm": PROJECTION, "pin_mm": PIN_LENGTH,
+            "flush_mpa": nominal * GAP / (2 * z), "supported_mpa": nominal * SPAN / (2 * z),
+            "upper_mpa_at_0.60_mm": high * .60 / (2 * zmin),
+            "tilt_deg_for_0.20_mm": math.degrees(math.atan(.20 / (26.1 + 3.175))),
+            "status": "HOLD"}
+
+
+def lot_screen(kg_forward, kg_reverse, *, radius=R, arm_mm=300.):
+    """Score two sets of ten tared, perpendicular pulls on one installed pair pattern.
+
+    The only positive result is eligibility for instrumented testing. A scale
+    trace cannot qualify a dynamic stop, a sleeve, a restraint or a machine.
+    """
+    if radius not in {r for r, _ in PATTERNS} or not math.isfinite(arm_mm) or arm_mm <= 0:
+        raise ValueError("Use one drilled pair and a measured positive lever arm")
+    window = hub.lot_window()
+    if window is None:
+        raise ValueError("Service variation exceeds the allowable torque band")
+    lo, hi = window
+    trials = {}
+    for direction, values in (("forward", kg_forward), ("reverse", kg_reverse)):
+        kg = np.asarray(values, dtype=float)
+        if kg.shape != (10,) or not np.all(np.isfinite(kg)) or np.any(kg <= 0):
+            raise ValueError(f"{direction} requires ten positive finite scale readings in kg")
+        nm = kg * (9.80665 * arm_mm / 1000.)
+        accepted, interval = hub.accept(nm)
+        trials[direction] = {"mean_nm": float(nm.mean()), "range_nm": [min(nm), max(nm)],
+                             "interval_nm": interval,
+                             "inside": bool(accepted and min(nm) >= lo and max(nm) <= hi)}
+    return {"radius_mm": radius, "window_nm": window, "trials": trials,
+            "eligible_for_bench": all(t["inside"] for t in trials.values()),
+            "release": "HOLD"}

@@ -149,6 +149,7 @@ def study(v, model, out):
     report = {"geometry": tag, "gate": "HOLD", "faults": list(dict.fromkeys(faults)),
               "holds": holds, "mounts": fits, "service_mm": seats.service(v),
               "nut_stop_mm": release.clearance(), "balance": machine,
+              "pin_sensitivity": release.pin_envelope(),
               "mass_area_m2": merged.area_m2(v), "viewer": data["metrics"],
               "jam_n": FINAL.cap, "torque": torque.report(), "nest": layout,
               "gauges": gauges["summary"], "row_count": len(audit),

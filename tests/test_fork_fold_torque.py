@@ -27,3 +27,21 @@ def test_release_requires_a_qualified_drive():
     assert r["max_force_n"] == pytest.approx(1.34 * 1000 / 1.40)
     with pytest.raises(ValueError, match="Invalid torque"):
         torque.envelope((1., 2.), (2., 1.))
+
+
+def test_lot_screen_keeps_directions_separate_and_never_qualifies_a_drive():
+    from spiderpig.fork_fold_release import lot_screen
+
+    stable = [0.412] * 10
+    result = lot_screen(stable, stable)
+    assert result["eligible_for_bench"]
+    assert result["release"] == "HOLD"
+    assert result["trials"]["forward"]["mean_nm"] == pytest.approx(.412 * 9.80665 * .3)
+    for bad in ([.425] * 10, [.404, .422] * 5, [*stable[:9], .45]):
+        assert not lot_screen(stable, bad)["eligible_for_bench"]
+    with pytest.raises(ValueError, match="ten positive"):
+        lot_screen(stable, stable[:5])
+    with pytest.raises(ValueError, match="ten positive"):
+        lot_screen(stable, [*stable[:9], float("nan")])
+    with pytest.raises(ValueError, match="drilled"):
+        lot_screen(stable, stable, radius=31.5)
