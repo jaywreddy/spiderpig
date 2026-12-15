@@ -68,3 +68,21 @@ def report(trip=TRIP):
         "conditional_jam_n": CAP, "design_jam_n": OILED_CAP,
         "lubricated": envelope(trip, (old[0], K_TEST[1]), PARASITIC),
     }
+
+
+def release_gate(cap, trip=TRIP):
+    """Compare test limits with the design input, separately from material safety factors.
+
+    No added parallel drive path is permitted. Challenge it through the installed
+    spinner, and count all sources of transmitted torque in the measurements.
+    """
+    r = report(trip)["lubricated"]
+    peak = r["max_force_n"] * 1.045
+    faults = []
+    if peak >= cap:
+        faults.append("Guarded trip reaches the design jam load")
+    if r["force_margin"] < 1.15:
+        faults.append("Earliest trip has less than 15 percent screen margin")
+    return {"required_cap_n": peak, "design_n": cap, "headroom_n": cap - peak,
+            "minimum_n": r["min_force_n"], "screen_ratio": r["force_margin"],
+            "faults": faults, "physical_qualification": "HOLD"}

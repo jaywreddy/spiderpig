@@ -45,3 +45,10 @@ def test_lot_screen_keeps_directions_separate_and_never_qualifies_a_drive():
         lot_screen(stable, [*stable[:9], float("nan")])
     with pytest.raises(ValueError, match="drilled"):
         lot_screen(stable, stable, radius=31.5)
+
+
+def test_guarded_release_rejects_rounding_down_and_bypass():
+    assert not torque.release_gate(1500.)["faults"]
+    assert torque.release_gate(1350.)["faults"]
+    assert torque.release_gate(1500., (1.10, 1.53))["faults"]
+    assert torque.release_gate(1500., (1., 1.34))["faults"]

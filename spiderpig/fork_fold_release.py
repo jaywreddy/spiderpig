@@ -1,11 +1,12 @@
 """The two-pin wheel. The positive stop engages the disc on the nut side.
 
-Use one diametrically opposed pair at a time. The three settings lie
-between the bearing and the roots of the ten indexing notches.
+Screen on a separate coupon. Cut only the selected pair on the finished
+parts, leaving solid wood where bolts could otherwise bypass the pins.
 """
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 import numpy as np
 from shapely import Point, Polygon, box
@@ -20,7 +21,7 @@ from spiderpig import fork_merged_scene_parts as sp
 from spiderpig import fork_onetool as ot
 
 R = 24.5
-PATTERNS = ((22.9, -30.), (R, 0.), (26.1, 30.))
+PATTERNS = ((R, 0.),)  # no spare through holes after selecting the lot
 EXTRA = 3 * hub.SHIM["t"]
 GAP = hub.GAP + EXTRA
 # Keep the wood faces separated while the two liner mouths support
@@ -34,6 +35,7 @@ RING_X = 290.
 RING_BORE = 52.
 KNOB = 28.2
 DOME = 4.1
+RELIEF = 15.0
 LINER = "NY6348-00-0.375 nylon liner"
 BARREL = "NY6341-04-0.375 nylon barrel"
 CATALOG = "https://www.lyntron.com/spacer?material%5B%5D=nylon"
@@ -60,7 +62,8 @@ def apply(v):
     merged._set(v, "hub-disc", "Notched stop disc keyed on the outer nut", rim, 1)
     merged._set(v, "drive-wheel", "Free wheel with spinner head recessed", free, 1)
     v.pockets["drive-wheel"] = [
-        ot.Pocket(Point(cx, cy).buffer(8.15, quad_segs=64), DOME, "case side", "spinner dome")]
+        ot.Pocket(Point(cx, cy).buffer(8.15, quad_segs=64), DOME, "case side", "spinner dome"),
+        ot.Pocket(Point(0., 0.).buffer(RELIEF, quad_segs=64), 1., "case side", "washer clearance")]
     v.place["drive-wheel"] = lambda _: [("x", *WHEEL_S, "screw", "drive", None)]
     v.place["hub-disc"] = lambda _: [("x", *hub.DISC_S, "screw", "drive", None)]
     v.place["spinner-knob"] = lambda _: [
@@ -149,9 +152,17 @@ def supplies():
 def checks():
     result = [r for r in wheel.checks() if r.part in ("Hold pawl", "Shield ear") or
               (r.part == "Drive wheel" and r.check.startswith(("pawl", "notch")))]
-    for row in result:
+    # Retain the original direct 8 N m abuse test as an independent gate.
+    # The loaded torque case also includes frictionless reverse drive.
+    reverse = wheel.LEAD / (2 * math.pi * 1000)
+    base = wheel.HAND_ON_PAWL + wheel.th.F_CASE["jam"] * reverse
+    active = max(hub.BAND) * 1.045 + mc.force("jam") * reverse
+    for row in list(result):
         if row.part == "Drive wheel":
             row.part = "Keyed disc"
+        if row.case == "jam":
+            result.append(replace(row, case="abuse", check="Direct 8 N m, " + row.check))
+            row.demand *= active / base
     for case, torque in (("work", 1.1), ("screen", 1.34), ("jam", 1.34)):
         force = torque * 1000 / min(r for r, _ in PATTERNS)  # no load sharing credit
         # The grip can still see full hand effort with a blocked wheel.
@@ -163,7 +174,7 @@ def checks():
                    mc._row("Keyed disc", "one barrel bearing", case, force / (6.35*EMBED),
                            "bear", source="fold"),
                    mc._row("Free wheel", "one barrel to bore shear-out", case,
-                           force / (2*EMBED*(22.9 - 3.3 - 14.3)), "shear", source="fold"),
+                           force / (2*EMBED*(R - 3.3 - RELIEF)), "shear", source="fold"),
                    mc._row("Free wheel", "recessed spinner to edge", case,
                            hand / (2*(mc.T_MIN - DOME)*(41.5 - KNOB - 8.15)),
                            "shear", source="fold")]
@@ -203,7 +214,7 @@ def pin_envelope():
     return {"exposed_mm": SPAN, "projection_mm": PROJECTION, "pin_mm": PIN_LENGTH,
             "flush_mpa": nominal * GAP / (2 * z), "supported_mpa": nominal * SPAN / (2 * z),
             "upper_mpa_at_0.60_mm": high * .60 / (2 * zmin),
-            "tilt_deg_for_0.20_mm": math.degrees(math.atan(.20 / (26.1 + 3.175))),
+            "tilt_deg_for_0.20_mm": math.degrees(math.atan(.20 / (R + 3.175))),
             "status": "HOLD"}
 
 
@@ -214,7 +225,7 @@ def lot_screen(kg_forward, kg_reverse, *, radius=R, arm_mm=300.):
     trace cannot qualify a dynamic stop, a sleeve, a restraint or a machine.
     """
     if radius not in {r for r, _ in PATTERNS} or not math.isfinite(arm_mm) or arm_mm <= 0:
-        raise ValueError("Use one drilled pair and a measured positive lever arm")
+        raise ValueError("Use the drilled pair and a measured positive lever arm")
     window = hub.lot_window()
     if window is None:
         raise ValueError("Service variation exceeds the allowable torque band")

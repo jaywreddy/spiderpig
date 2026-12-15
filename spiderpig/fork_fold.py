@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -126,6 +127,13 @@ def study(v, model, out):
     machine = balance.sweep(data)
     rows, faults, fits = checks.evaluate(
         v, machine, landing.checks, release.checks, FINAL)
+    # Also show what a locked-up or bypassed limiter does to these exact parts.
+    unbounded, _, _ = checks.evaluate(
+        v, machine, landing.checks, release.checks, replace(FINAL, cap=2000.))
+    uncapped = [row for row in unbounded if row.case == "jam"]
+    worst = min(uncapped, key=lambda row: row.sf)
+    fallback = {"jam_n": 2000., "minimum_sf": worst.sf, "part": worst.part,
+                "check": worst.check, "failed_rows": sum(row.sf < 1.4 for row in uncapped)}
     faults.extend(data["issues"])
     tag = geometry(v)
     audit = files.ledger(rows, tag, out)
@@ -140,6 +148,8 @@ def study(v, model, out):
         faults.append("Bundle exceeds 150 L")
     if metrics["scaled_high_over_usd"]:
         faults.append("High quote estimate exceeds $300")
+    envelope = torque.release_gate(FINAL.cap)
+    faults.extend(envelope["faults"])
     gauges = gauge.evaluate(v, metrics["basket_usd"], spec=FINAL, rows=rows)
     holds = export.release_holds(rows, [
         "Qualify the installed torque distribution, oil limits and dynamic stop reaction.",
@@ -149,13 +159,14 @@ def study(v, model, out):
     report = {"geometry": tag, "gate": "HOLD", "faults": list(dict.fromkeys(faults)),
               "holds": holds, "mounts": fits, "service_mm": seats.service(v),
               "nut_stop_mm": release.clearance(), "balance": machine,
-              "pin_sensitivity": release.pin_envelope(),
+              "without_limiter": fallback,
+              "pin_sensitivity": release.pin_envelope(), "release_gate": envelope,
               "mass_area_m2": merged.area_m2(v), "viewer": data["metrics"],
               "jam_n": FINAL.cap, "torque": torque.report(), "nest": layout,
               "gauges": gauges["summary"], "row_count": len(audit),
               "governing": {case: min((r for r in audit if r["case"] == case),
                                       key=lambda r: float(r["sf"]))
-                            for case in ("work", "screen", "jam")}, **metrics}
+                            for case in ("work", "screen", "jam", "abuse")}, **metrics}
     files.save(out / "report.json", report)
     files.save(out / "gauges.json", gauges["summary"])
     files.publish(out)

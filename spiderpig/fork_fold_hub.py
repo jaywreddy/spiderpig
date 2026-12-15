@@ -1,4 +1,7 @@
-"""The Fork's shear-pin handwheel hub: a free wheel on a ball bearing, coupled to a disc keyed
+"""Pre-council 1 kN hub experiment. For the assembled 1.5 kN release see
+fork_fold_release and fork_fold_torque. Never use this experiment as a shop schedule.
+
+The Fork's shear-pin handwheel hub: a free wheel on a ball bearing, coupled to a disc keyed
 over the outer thrust nut by stock polymer pins in single shear on two bolt circles.
 
 The pins break at an installed dynamic torque of 1.10..1.34 N m in both senses, which with

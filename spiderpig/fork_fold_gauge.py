@@ -126,7 +126,7 @@ def rescale(rows, t, stack, keys):
     """(row, sf at t) for every jam row whose part is cut at t: see the module docstring."""
     out = []
     for r in rows:
-        if r.case != "jam":
+        if r.case not in ("jam", "abuse"):
             continue
         if not _wood_row(r) or not keys:
             out.append((r, r.sf))
@@ -291,7 +291,7 @@ def _score(v, g: Gauge, rows, cap):
     keys = [k for k, t in g.t_of.items() if t < T_REF]
     sfs = []
     for r in rows:
-        if r.case != "jam":
+        if r.case not in ("jam", "abuse"):
             continue
         ks = _keys_for(r, g.t_of) if _wood_row(r) else set()
         thin = sorted({g.t_of[k] for k in ks if g.t_of[k] < T_REF})
