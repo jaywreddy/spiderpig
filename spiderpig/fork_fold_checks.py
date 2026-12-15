@@ -20,9 +20,9 @@ REPLACED = {"Machine", "Landing bridge", "Stretcher bridge", "Base bridge", "Rea
 
 
 def wheel_rows(cap):
-    """Conservative spinner and drive-key loads still include the old scallop depth."""
-    rows = [r for r in wheel.checks() if r.part == "Spinner" or (r.part == "Drive wheel"
-            and r.check.startswith(("keyed nut", "spinner shear")))]
+    """Key and thrust land. The free wheel has its own spinner and seat checks."""
+    rows = [r for r in wheel.checks() if r.part == "Drive wheel"
+            and r.check.startswith("keyed nut")]
     area = math.pi / 4 * (wheel.SAE_12[0]**2 - max(13.5, wheel.SAE_12[1])**2)
     for case, load in {**path.CASES, "jam": cap}.items():
         rows.append(path._row("Thrust land", "plain annulus under SAE washer (MPa)", case,
@@ -36,7 +36,7 @@ def evaluate(v, machine, base, release, spec=drive.FOLD):
         rows = [r for r in calculation["rows"] if r.part not in REPLACED]
         rows += strength.rows(v, cap)
         rows += seats.checks(v, cap) + collar.checks(v) + wheel_rows(cap)
-        rows += balance.checks(machine) + base + release
+        rows += balance.checks(machine) + base(machine) + release()
         fits = fit.fit(v)
         faults = export.screen(rows) + fit.faults(fits)
         faults += merged.seat_faults(v)
@@ -44,4 +44,6 @@ def evaluate(v, machine, base, release, spec=drive.FOLD):
         faults += [str(rule) for rule in calculation["rules"] if not rule[-1]]
         faults += [str(stale) for stale in calculation["stale"]]
         faults += collar.faults(next(p.poly for p in v.profiles if p.key == "collar"))
+    rows = [r if isinstance(r, path.Row) else path.Row(
+        r.part, r.check, r.case, r.demand, r.allow, "fold", "inherited") for r in rows]
     return rows, faults, fits

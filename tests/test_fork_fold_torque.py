@@ -3,9 +3,11 @@ import pytest
 
 from spiderpig import fork_fold_torque as torque
 
+pytestmark = pytest.mark.construction
+
 
 def test_self_lock_has_an_oil_limit():
-    assert torque.SELF_LOCK == pytest.approx(.0471, abs=.0001)
+    assert pytest.approx(.0471, abs=.0001) == torque.SELF_LOCK
     assert torque.lowering(torque.SELF_LOCK, 0.) == pytest.approx(0.)
     assert torque.lowering(.055, 0.) > 0 > torque.lowering(.04, 0.)
 
@@ -23,5 +25,5 @@ def test_release_requires_a_qualified_drive():
     assert r["force_margin"] >= 1.15
     assert r["max_force_n"] < torque.CAP
     assert r["max_force_n"] == pytest.approx(1.34 * 1000 / 1.40)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="Invalid torque"):
         torque.envelope((1., 2.), (2., 1.))

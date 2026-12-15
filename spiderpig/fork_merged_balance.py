@@ -18,6 +18,8 @@ def properties(p):
     """Nominal kg and local centre, integrating oriented tetrahedra including voids."""
     if p["kind"] == "wood":
         density = 680
+    elif p["finish"] == "concrete":
+        density = 2.65e9 / (203.2 * 101.6 * 57.15)
     elif p["finish"] == "aluminium":
         density = 2700
     elif p["material"] == "steel":

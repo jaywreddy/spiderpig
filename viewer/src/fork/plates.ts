@@ -83,7 +83,7 @@ const HEADS: Record<PlateId, string> = {
   pour: 'Pouring',
   swing: 'Rest to pour',
   drive: 'The drive',
-  limiter: 'Axial release',
+  limiter: 'Breakaway hub',
   kit: 'Everything in the kit',
   packed: 'Packed for travel',
   setup: 'Setting up',
@@ -154,7 +154,7 @@ export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provision
           const chosen = pick(data, name, [], missing);
           views.push({ ...chosen, dir: DIRS.setup, fov: 18, shareKey: 'fold' });
         }
-        return { ...base, views, provisional: !!missing.length || !!data.provisional, size: [1600, 800] };
+        return { ...base, views, provisional: !!missing.length || !!data.provisional, size: [1600, 1067] };
       }
       for (let k = 1; k <= SETUP_STEPS; k++) {
         const i = find(data, `step${k}`);

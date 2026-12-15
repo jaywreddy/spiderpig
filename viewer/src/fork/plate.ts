@@ -65,6 +65,7 @@ function foot(spec: PlateSpec, measure = ''): HTMLElement {
     spec.missing.length
       ? `Provisional: the scene has no ${spec.missing.slice(0, 3).join(', ')}${spec.missing.length > 3 ? '…' : ''}; an earlier step stands in`
       : spec.provisional ? 'Provisional geometry: the scene is not final'
+      : spec.fold ? 'Design study · qualification pending'
       : `View ${spec.n}`);
   f.append(left, right);
   return f;
@@ -262,7 +263,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       const hd = head(spec, ...words(spec, st));
       root.append(hd);
       callouts(p, notes(studio, shot, p, st), W * 0.32, W * 0.86, W * 0.55, 50, hd.offsetTop + hd.offsetHeight + 48);
-      root.append(foot(spec, 'Cutaway for inspection · batch and full assembly tests required before use'));
+      root.append(foot(spec, 'Exploded assembly · batch and full assembly tests required before use'));
     } else if (id === 'drive') {
       const hd = head(spec, spec.fold ? st.body : 'The screw moves the nut between the bell plates. The shield, posts and long link are hidden. The guard shoe supports the two recessed bolt heads.');
       root.append(hd);
@@ -343,6 +344,23 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       caption.append(h('small', '', step(view).body));
       Object.assign(caption.style, { left: x + 'px', width: width + 'px', top: top + height + 26 + 'px', bottom: 'auto' });
       root.append(caption);
+      // Detail row. The carrier moves only 16 mm on engagement.
+      const inset = panel(root, x, 670, width, 276);
+      const last = index === count - 1;
+      const aim: Vec3 = last ? [310, 128, 302]
+        : index <= 1 ? [-24, 14, 270] : [-118, 16, 313];
+      const half = last ? 83 : index <= 1 ? 164 : 84;
+      const pts: number[] = [];
+      for (const dx of [-half, half]) for (const dz of [-half, half]) {
+        for (const dy of [0, last ? 62 : 32]) pts.push(aim[0] + dx, aim[1] + dy, aim[2] + dz);
+      }
+      studio.pose(view.step, q => last
+        ? !(['drive-wheel', 'hub-disc', 'spinner-knob'].includes(q.key ?? '') ||
+            /^(hub,|hold pawl|handwheel|spinner|thrust outer)/.test(q.where ?? ''))
+        : !(q.role === 'base' || ['guide','bridge','outrigger','runner-b'].includes(q.key ?? '')));
+      const dir: Vec3 = last ? [.52,.46,1] : [-.9, 1.4, .65];
+      const close = studio.fit(pts, dir, 17, width, 276, FULL);
+      await draw(studio, inset, close, opts.samples);
     }
     root.append(foot(spec, 'Empty setup · verify restraint and travel before loading'));
   } else {

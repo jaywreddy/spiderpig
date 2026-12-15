@@ -42,7 +42,7 @@ from spiderpig import fork_merged_checks as mc
 
 OUT = Path("build/fork/fold")
 T_REF = 12.0                       # mm, the sheet every row is drawn and rated on
-GAUGES = (3.0, 6.0, 12.0)          # mm, thinnest first: the owner's order
+GAUGES = (3.0, 3.2, 6.0, 12.0)          # mm, thinnest first: the owner's order
 SF = mc.SF_MIN["jam"]
 LASER_BED = (795.0, 395.0)         # mm, Ponoko's largest bed
 ROUTER_PANEL = (1219.2, 609.6)     # mm, 24 x 48 in
@@ -57,7 +57,7 @@ CROSS_PLY = ("rolling", "Fork block", "Bond", "bond", "glue", "Glue", "tenon", "
 E_PLY = 6000.0                     # MPa, birch ply along the face grain, for buckling only
 PONOKO_LAW = Path(os.environ.get(
     "SPIDERPIG_PONOKO_LAW",
-    "/home/agent/.t3/worktrees/spiderpig/t3-4b919ce7-a242fbf4aa469266/build/fork/thinquotes/"
+    "build/fork/thinquotes/"
     "ponoko_law.py"))
 
 # The profile keys each part name in the ledger belongs to (a row's `part`): a row counts
@@ -175,6 +175,9 @@ def layout(v, g: Gauge):
     panel_area = (ROUTER_PANEL[0] - 2 * EDGE) * (ROUTER_PANEL[1] - 2 * EDGE)
     by_t: dict[float, float] = {}
     too_big, ponoko, priced = [], 0.0, True
+    # Fit to the four whole carts in thinquotes/NOTES.md, separate
+    # from the more precise price of one line. Freight is additional.
+    minutes, cm2 = 5.95, 0.
     for p in v.profiles:
         t = g.t_of[p.key]
         n = plies(t) if g.stack or t >= T_REF else 1
@@ -188,7 +191,11 @@ def layout(v, g: Gauge):
                 too_big.append((p.key, dims))
             minx, miny, maxx, maxy = p.poly.bounds
             if law is not None and abs(t - 6.0) < 0.5:
-                ponoko += law.line_price(maxx - minx, maxy - miny, _cut_m(p), p.qty * n)
+                qty = p.qty * n
+                ponoko += law.line_price(maxx - minx, maxy - miny, _cut_m(p), qty)
+                area = (maxx - minx) * (maxy - miny) * qty
+                cm2 += area / 100
+                minutes += 1.5 + qty * _cut_m(p) * 1000 / 390.6 + 50 * area / 6e7
             else:
                 priced = False
     thin_area = sum(a for t, a in by_t.items() if t < T_REF)
@@ -199,7 +206,13 @@ def layout(v, g: Gauge):
     g.router = {"panels_at_util": math.ceil(thick / (panel_area * NEST_UTIL)) if thick
                 else 0, "panels": ROUTER_PANELS,
                 "fits_two": thick <= ROUTER_PANELS * panel_area * NEST_UTIL}
-    g.cost = {"ponoko_6mm_law_usd": round(ponoko, 2) if law is not None else None,
+    cart = None
+    if cm2 > 0 and law is not None and priced:
+        machining = law.tier(minutes, law.TIERS) * minutes
+        mat = cm2 * 1.5 * law.tier(cm2 * 1.5, law.ppc_tiers())
+        cart = round(1.1222 * (machining + mat + 1.50), 2)
+    g.cost = {"ponoko_6mm_law_usd": round(ponoko, 2) if cm2 else None,
+              "cart_fit_before_shipping": cart,
               "ponoko_calibrated": priced and law is not None and thin_area > 0,
               "note": "Ponoko law is 6.2 mm birch only (to the cent per line, before the "
                       "server's cart discount); 3 mm and router 12 mm are not priced here"}
@@ -243,9 +256,10 @@ def evaluate(v, hardware_usd, cap=None, spec=drive.FOLD, rows=None):
     out["mixed"] = _score(v, Gauge("mixed", t_of, False), rows, cap)
     for g in out.values():
         layout(v, g)
-        w = g.cost["ponoko_6mm_law_usd"]
+        w = g.cost["cart_fit_before_shipping"]
         g.cost["machine_usd_if_priced"] = (round((w + hardware_usd) * (1 + TAX), 2)
-                                           if g.cost["ponoko_calibrated"] and w else None)
+                                           if g.cost["ponoko_calibrated"] and w
+                                           and 12. not in g.t_of.values() else None)
     return {"options": out, "hardware_usd": hardware_usd, "cap_N": cap,
             "summary": summary(out)}
 
@@ -288,6 +302,9 @@ def summary(out):
                 "laser_too_big": [k for k, _ in g.laser["too_big"]],
                 "laser_beds": g.laser["beds_at_util"],
                 "router_panels": g.router["panels_at_util"],
+                "weakest": g.weakest[:2],
+                "cart_estimate": g.cost["cart_fit_before_shipping"],
+                "machine_before_laser_shipping": g.cost["machine_usd_if_priced"],
                 "ponoko_6mm_usd": g.cost["ponoko_6mm_law_usd"]}
             for n, g in out.items()}
 

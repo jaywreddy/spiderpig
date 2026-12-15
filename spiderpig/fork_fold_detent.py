@@ -7,7 +7,8 @@ compression spring into a V notch on the bore of a 12 mm ply **ring**, the part 
 grips (the merged wheel's rim, its ten pawl notches and spinner, moved outward). A ply
 **cover** bolted to the core overlaps the ring's bore to keep ring, dowels and springs in,
 a 1/2 x 3 in fender washer does the same on the inner face. Over the trip torque the
-notch flanks cam the dowels in and the ring ratchets round the hub: the screw sees no more
+notch flanks cam the dowels in and the ring ratchets round the hub. With free pin travel,
+the screw sees no more
 than the trip torque however hard the hand pulls.
 
 What is computed (no viewer, no export): the wedge torque of a dowel on a flank with flank
@@ -16,12 +17,13 @@ static breakaway, the spread over spring tolerances and friction states (greased
 humid, sticking), the dynamic overshoot of a spun wheel into a stop, the screw force the
 band admits at the target effective radius and at the merged drive's dry and oiled corners
 (`fork_merged_drive.torque_per_n`, the collar included) against the 496 N screen and the
-2 kN jam, the ply contact and wear, the tray hold after a trip, parts and cost.
+1.50 kN jam, the ply contact and wear, the tray hold after a trip, parts and cost.
 
 The headline (see `report()` and build/fork/fold/detent.md): the mechanism sizes and the
 band can be met **only** if the screw's installed effective radius is held to 1.40-1.84 mm
 per N and the detent's own friction is held greased; at the merged corners (1.04-2.51 mm)
-no fixed trip torque both passes 496 N at the high corner and stays under the jam limit
+the proposed trip band fails the 496 N screen at the dry corner and a greased detent can exceed
+the limit
 at the low one.
 """
 from __future__ import annotations
@@ -37,7 +39,7 @@ TRIP_BAND = (1.10, 1.34)        # N m, installed dynamic trip at the wheel
 EFFECTIVE = (1.40, 1.84)        # mm of wheel torque per N of screw force (N m / kN)
 SCREEN = 496.0                  # N, must never trip
 WORK = 415.0                    # N
-JAM = 2000.0                    # N, the structure's design jam
+JAM = 1500.0                    # N, the structure's design jam
 JAM_SF = 1.4                    # the ledger's minimum factor
 PLY_BEARING = 40.0              # MPa, PLASTIC_RATING bearing (short term)
 
@@ -229,7 +231,7 @@ def report(d: Detent | None = None) -> dict:
     # Needed band at the merged corners: pass the screen at the high corner, cap the jam
     # at the low corner.
     need_lo = SCREEN * hi_r / 1000
-    need_hi = JAM / JAM_SF * lo_r / 1000
+    need_hi = JAM * lo_r / 1000
     return {
         "detent": d.__dict__ | {"r_contact": d.r_contact},
         "spring_space": d.spring_space(),
@@ -241,7 +243,7 @@ def report(d: Detent | None = None) -> dict:
         "target_force": target,
         "target_force_dynamic": target_dyn,
         "target_screen_ok": target["min_N"] > SCREEN,
-        "target_jam_sf": JAM / target_dyn["max_N"],
+        "target_jam_sf": JAM_SF * JAM / target_dyn["max_N"],
         "merged_corners_mm": corners,
         "merged_force": merged,
         "merged_screen_ok": merged["min_N"] > SCREEN,

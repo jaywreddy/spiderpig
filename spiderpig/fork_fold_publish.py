@@ -50,11 +50,13 @@ def read_layout(v, folder):
 
 
 def sheets(v, out, seconds=0):
-    layout = read_layout(v, DOCS)
+    layout = read_layout(v, out)
     if seconds:
         from spiderpig import fork_fold_nest as search
 
         layout = search.solve(v, seconds=seconds, rules=nest.FLOOR)
+    if layout is None:
+        layout = read_layout(v, DOCS)
     if layout is None:
         layout = nest.nest(v, out)
     return nest.write(v, out, layout=layout)
@@ -62,8 +64,8 @@ def sheets(v, out, seconds=0):
 
 def publish(out):
     """Only copy artifacts from this calculation, leaving scratch work in build."""
-    for pattern in ("parts/parts.csv", "checks.csv", "nest.csv", "panel_24x48_*.svg",
-                    "panels*.webp"):
+    for pattern in ("hardware.csv", "parts/parts.csv", "checks.csv", "nest.csv",
+                    "panel_24x48_*.svg", "panels*.webp"):
         for file in out.glob(pattern):
             shutil.copyfile(file, DOCS / file.name)
     layout = json.loads((out / "report.json").read_text())["nest"]

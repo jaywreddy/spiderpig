@@ -3,7 +3,7 @@ import pytest
 
 from spiderpig import fork_fold_gauge as gauge
 
-pytestmark = pytest.mark.slow
+pytestmark = [pytest.mark.construction, pytest.mark.slow]
 
 
 @pytest.fixture(scope="module")

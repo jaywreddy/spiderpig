@@ -321,7 +321,7 @@ run         = '~/tools/offload.sh --timeout 245 --wait 20 -- bash -ec "uv run py
 [tasks."fork-fold"]
 description = "Generate the folding study, cut lists, checks, nested drawings and scene"
 env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
-run         = "uv run python -m spiderpig.fork_fold"
+run         = "uv run --with spyrrow==0.10.0 python -m spiderpig.fork_fold"
 
 [tasks."fork-fold-page"]
 description = "Bundle the Fold viewer offline from the exported study"

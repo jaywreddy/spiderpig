@@ -19,6 +19,7 @@ K_TEST = (1.40, 1.84)
 TRIP = (1.10, 1.34)
 SCREEN = 496.
 CAP = 1000.
+OILED_CAP = 1500.
 PARASITIC = 0.04  # N m, maximum accepted starting drag in addition to load
 
 
@@ -64,5 +65,6 @@ def report(trip=TRIP):
         "stock": envelope(trip, old, PARASITIC),
         "single_1.3": envelope((1.3, 1.3), old),
         "qualified_only": envelope(trip, K_TEST, PARASITIC),
-        "design_jam_n": CAP,
+        "conditional_jam_n": CAP, "design_jam_n": OILED_CAP,
+        "lubricated": envelope(trip, (old[0], K_TEST[1]), PARASITIC),
     }

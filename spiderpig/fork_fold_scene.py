@@ -42,18 +42,23 @@ def common(v, spec):
     if unplaced:
         raise ValueError(f"Unplaced wood {unplaced}")
     spin = sp.wheel_frame(wood)
+    if "spinner" in v.dims:
+        spin = v.dims["spinner"], 0., wheel.WHEEL_R
     knob = next(s for s in wood if s.key == "spinner-knob")
     if not np.any(knob.place[1:3, 3]):
         knob.place = sp.mat4(None, (0., *spin[0])) @ knob.place
     shop, pins, _loose = hardware.all_hardware(original, v, sp.basket(), spin)
     hard = []
     for s in shop.solids:
-        if scene.is_pawl(s) or s.role == "base" or s.where == "plain lip, in the gap":
+        if ((scene.is_pawl(s) and "spinner" not in v.dims) or s.role == "base"
+                or s.where == "plain lip, in the gap"):
             continue
         if s.where in ("plain lip, under the lock", "plain lip, lock"):
             s.place[2, 3] += seats.POST[0] - original.Z["tower"][0]
         if s.item in (sp.ITEMS["bolt45"], sp.ITEMS["bolt8"]):
-            grade = "5" if s.item == sp.ITEMS["bolt8"] else "2"
+            pivot = "O2" if s.item == sp.ITEMS["bolt8"] else {
+                "driven": "lip", "plain": "plain_lip"}.get(s.where.split()[0], s.where.split()[0])
+            grade = spec.grade(pivot)[1:]
             s.label = s.label.replace("Grade 8", f"Grade {grade}")
             s.item = s.key = s.item.replace("Grade 8", f"Grade {grade}")
             s.id = s.id.replace("Grade 8", f"Grade {grade}")
@@ -63,8 +68,8 @@ def common(v, spec):
                        shop.issues, wheel=spin, variant=v)
 
 
-def assembled(model, angle, bottle=True, guard=True):
-    return scene.assembled(model, angle, bottle=bottle, guard=guard, held=False)
+def assembled(model, angle, bottle=True, guard=True, held=True):
+    return scene.assembled(model, angle, bottle=bottle, guard=guard, held=held)
 
 
 def export(model, sequence, setup, detail, *, check=True):
@@ -79,7 +84,7 @@ def export(model, sequence, setup, detail, *, check=True):
         raise ValueError("Installed hardware and manifest differ")
     kit, table = pack.kit_layout(solids)
     frames["kit"] = {s.id: kit[s.id] @ np.linalg.inv(s.place) for s in solids}
-    anim = {"pour": [assembled(model, t) for t in scene.SWEEP]}
+    anim = {"pour": [assembled(model, t, held=False) for t in scene.SWEEP]}
     meta = scene.metrics(model, frames, {"order": list(setup)}, table)
     count = len(setup) - 1
     rep = scene.check(model, frames, pose=assembled, setup_count=count) if check else {}
