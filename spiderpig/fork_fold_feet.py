@@ -141,7 +141,9 @@ def runners(v):
     the rear bolt hole moved to the new rear bridge, the drive runner notched."""
     out = []
     for key, side in (("runner-a", "plain"), ("runner-b", "drive")):
-        poly = M._profile(v, key).poly
+        prof = M._profile(v, key)
+        assert prof is not None
+        poly = prof.poly
         z0, z1 = RUNNER_Z[side]
         holes = [Polygon(r) for r in poly.interiors]
         bolt = {i: [h for h in holes if h.distance(Point(x, BOLT_Z[side])) < 1e-6]
@@ -493,6 +495,7 @@ def faults(v):
     out = []
     for key in ("runner-a", "runner-b", "bridge", "outrigger"):
         p = M._profile(v, key)
+        assert p is not None
         fl = th.router_faults(p.poly) + M.pocket_faults(p.poly, v.pockets.get(key, []))
         out += [f"{key}: {x}" for x in fl]
     out += swing_faults(v)
@@ -567,7 +570,9 @@ def min_box(points, n=1500, seed=7):
     from scipy.spatial import ConvexHull
     from scipy.spatial.transform import Rotation
     h = points[ConvexHull(points).vertices]
-    rots = np.concatenate([Rotation.random(n, random_state=seed).as_matrix(), [np.eye(3)]])
+    # scipy's stub omits the keyword-only random_state it still takes (rng= draws others)
+    rnd = Rotation.random(n, random_state=seed)  # pyright: ignore[reportCallIssue]
+    rots = np.concatenate([rnd.as_matrix(), [np.eye(3)]])
     vols = [np.prod((h @ r.T).max(0) - (h @ r.T).min(0)) for r in rots]
     best_v, best_r = float(min(vols)), rots[int(np.argmin(vols))]
     rng = np.random.default_rng(seed)
@@ -744,6 +749,7 @@ def write(v, folder=OUT, scan=True):
     rows = []
     for key in ("runner-a", "runner-b", "bridge", "outrigger"):
         p = M._profile(v, key)
+        assert p is not None
         path = folder / f"{key}.dxf"
         A.dxf(p.poly, v.pockets.get(key, []), path)
         w_, h_ = th.bbox_wh(p.poly)

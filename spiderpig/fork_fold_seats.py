@@ -57,13 +57,16 @@ def apply(v):
     rear = one.tenoned(v_shape, rear_bank[-1][1], d={**one.DIMS, "tenon_h": REAR_TAB})
     for key in ("rib-a", "rib-b"):
         p = merged._profile(v, key)
+        assert p is not None
         slots = [thin.dog_rect(u, w, thin.LEAN_DIMS["mortise_w"], REAR_TAB + .4)
                  for u, w in rear_bank]
         keep = [r for r in p.poly.interiors if not any(Polygon(r).contains(Point(u, w))
                 for u, w in rear_bank)]
         raw = Polygon(p.poly.exterior, keep).difference(unary_union(slots))
         merged._set(v, key, p.part, raw, p.qty)
-    v.shapes["rib"] = merged._profile(v, "rib-b").poly
+    rib = merged._profile(v, "rib-b")
+    assert rib is not None
+    v.shapes["rib"] = rib.poly
     merged._set(v, "saddle-rear-a", "Rear saddle, deep single V", rear, 1)
     merged._drop(v, "saddle-rear-b")
 

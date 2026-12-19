@@ -177,6 +177,8 @@ def _law():
     if not PONOKO_LAW.exists():
         return None
     spec = importlib.util.spec_from_file_location("ponoko_law", PONOKO_LAW)
+    assert spec is not None
+    assert spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     cwd = os.getcwd()
     try:
@@ -353,6 +355,7 @@ def working():
 
 
 def main(argv=None):
+    assert __doc__ is not None
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--hardware", type=float, default=0.0, help="hardware subtotal, USD")
     ap.add_argument("--out", type=Path, default=OUT)

@@ -215,6 +215,7 @@ def pattern_for(per_pin_nmm):
     """The pattern whose nominal torque is nearest the window's centre, given a lot's
     screened single-pin force times one millimetre lever (N mm per mm == N)."""
     w = lot_window()
+    assert w is not None
     mid = (w[0] + w[1]) / 2
     return min(patterns(), key=lambda p: abs(per_pin_nmm * (p[0] * BOLT["inner"]
                                                             + p[1] * BOLT["outer"]) / 1000

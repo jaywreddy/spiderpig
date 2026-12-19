@@ -34,6 +34,7 @@ def test_trimmer_line_rejected_ptfe_reachable():
 
 def test_accept_tight_lot_and_reject_loose():
     w = hub.lot_window()
+    assert w is not None
     mid = sum(w) / 2
     ok, _ = hub.accept([mid - 0.005, mid, mid + 0.005, mid - 0.002, mid + 0.003])
     bad, _ = hub.accept([mid - 0.05, mid, mid + 0.05, mid, mid + 0.02])

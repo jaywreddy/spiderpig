@@ -30,11 +30,14 @@ def apply(v):
     v.place["guide"] = lambda _: [("y", 24., 36., "frame", "base", None)]
     for key, xy in (("bridge", (0, Z)), ("outrigger", (Z - feet.PIVOT_Z, 0))):
         p = merged._profile(v, key)
+        assert p is not None
         p.poly = p.poly.difference(Point(*xy).buffer(7.25))
     # A second hole in a side ear captures the folded foot in transit.
     toe = merged._profile(v, "outrigger")
+    assert toe is not None
     lug = feet.f.capsule((-16, 14), (-16, 51), 16.)
     edge = feet.f.join(feet.Polygon(toe.poly.exterior), lug, fillet=5)
+    assert isinstance(edge, feet.Polygon)
     moving = feet.Polygon(edge.exterior, list(toe.poly.interiors))
     toe.poly = moving.difference(Point(-16, 51).buffer(7.25))
     v.pockets["outrigger"][0].face = "underside"

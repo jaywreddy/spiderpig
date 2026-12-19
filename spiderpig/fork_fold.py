@@ -6,6 +6,7 @@ import json
 from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -52,10 +53,13 @@ STEPS = [s[0] for s in SEQUENCE]
 
 
 def variant():
-    v = deepcopy(drive.variant(FINAL))
+    v: Any = deepcopy(drive.variant(FINAL))    # Any: basket_path isn't a declared field
     v.arm = "fold"
-    merged._profile(v, "bell-band").part = "Bell band, O2 to K, 64 mm web"
-    merged._profile(v, "rib-band").part = "Rib band, lip to X, reinforced neck"
+    bell, rib = merged._profile(v, "bell-band"), merged._profile(v, "rib-band")
+    assert bell is not None
+    assert rib is not None
+    bell.part = "Bell band, O2 to K, 64 mm web"
+    rib.part = "Rib band, lip to X, reinforced neck"
     seats.apply(v)
     scene.controls(v)
     landing.apply(v)

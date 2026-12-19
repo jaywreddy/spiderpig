@@ -44,6 +44,7 @@ def common(v, spec):
     spin = sp.wheel_frame(wood)
     if "spinner" in v.dims:
         spin = v.dims["spinner"], 0., wheel.WHEEL_R
+    assert spin is not None
     knob = next(s for s in wood if s.key == "spinner-knob")
     if not np.any(knob.place[1:3, 3]):
         knob.place = sp.mat4(None, (0., *spin[0])) @ knob.place

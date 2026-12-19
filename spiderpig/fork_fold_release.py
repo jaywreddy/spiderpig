@@ -71,6 +71,7 @@ def apply(v):
          sp.mat4(None, (0., cy, cx)))]
     v.dims["spinner"] = (cy, cx)
     guard = merged._profile(v, "shield")
+    assert guard is not None
     # Move the plunger 1.5 mm inboard so the end cannot touch the free
     # wheel. The slot at its actual point is verified at every inclination.
     ear = wheel.ear(guard.poly)
@@ -78,10 +79,12 @@ def apply(v):
     old = Point(px, py)
     holes = [r for r in ear.interiors if not Polygon(r).contains(old)]
     poly = Polygon(ear.exterior, holes).difference(Point(px + OFFSET, py).buffer(6.75))
+    assert isinstance(poly, Polygon)
     # The stationary split ring covers the keyed rim. Two shoulders meet
     # the guard at z=362, clear of the pawl's nut throughout its stroke.
     head = box(235, py - 39, 317, py + 39).buffer(-6).buffer(6)
     shield = wheel.f.join(Polygon(poly.exterior), head, fillet=6)
+    assert isinstance(shield, Polygon)
     shield = Polygon(shield.exterior, list(poly.interiors))
     merged._set(v, "shield", "Shield with keyed disc catch", shield, 1)
     z = wheel.th.SCREW_Z
