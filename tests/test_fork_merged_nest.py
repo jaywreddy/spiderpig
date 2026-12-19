@@ -117,7 +117,9 @@ def test_oversize_part_is_a_fault_and_written_as_left_over(tmp_path):
         rows = list(csv.DictReader(fh))
     assert [r["key"] for r in rows if not r["panel"]] == ["huge"]
     assert nm._where(nm.nest(v, workers=0), 1) == "×1, 1 not placed"
-    order, _ = nm._warm_order(nm.pieces(v), tmp_path)
+    warm = nm._warm_order(nm.pieces(v), tmp_path)
+    assert warm is not None
+    order, _ = warm
     assert sorted(order) == [0, 1, 2]
     assert st["overflow"] is None
     polys = {p.key: p.poly for p in v.profiles}
@@ -165,7 +167,9 @@ def test_csv_rebuilds_the_panels_and_seeds_the_next_search(tmp_path):
     # an edited part re-nests from the stored order, new pieces slotted in by area
     edited = variant(*[(p.key, p.part, p.poly, p.qty) for p in v.profiles],
                      ("tab", "New tab", box(0, 0, 80, 60), 1))
-    order, mode = nm._warm_order(nm.pieces(edited), tmp_path)
+    warm = nm._warm_order(nm.pieces(edited), tmp_path)
+    assert warm is not None
+    order, mode = warm
     keys = [nm.pieces(edited)[i].key for i in order]
     assert sorted(keys) == sorted(pc.key for pc in nm.pieces(edited))
     assert keys.index("tab") > keys.index("frame")

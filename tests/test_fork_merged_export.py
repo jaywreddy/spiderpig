@@ -57,6 +57,7 @@ def test_closed_ring_slides_over_every_mouth_and_intercepts_every_shoulder():
         assert row["leg_inclination_deg"] < 27
         assert mounts._bottle(key).radius_at(row["ring_end_mm"]) == pytest.approx(
             collar.BORE - collar.PAD)
+    assert isinstance(ring, Polygon)
     closed = ring.union(min(map(Polygon, ring.interiors), key=lambda p: p.area))
     assert any("webbing" in e for e in collar.faults(closed))
 
@@ -110,7 +111,9 @@ def test_stability_uses_the_actual_contact_polygon_and_excludes_loose_items():
     model = cradle_forms.Model("test", [])
     model.panel("pad", "drive", box(-100, -100, 100, 100), 0, 12)
     pad = model.parts[0]
-    kg, centre, _ = balance.properties(dict(pad, kind="wood"))
+    props = balance.properties(dict(pad, kind="wood"))
+    assert props is not None
+    kg, centre, _ = props
     assert kg == pytest.approx(0.3264)
     steps = [{"name": name} for name in ("step4", "step11", "rest", "pour")]
 

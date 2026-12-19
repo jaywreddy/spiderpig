@@ -16,6 +16,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 import numpy as np
+from ezdxf.entities.lwpolyline import LWPolyline
 from ezdxf.filemanagement import readfile
 from scipy.spatial.transform import Rotation
 from shapely import Polygon, union_all
@@ -35,7 +36,7 @@ def dxf_volume(path: Path, thickness=12.0) -> float:
         raise ValueError(f"{path.name} must be in mm")
     layers = defaultdict(list)
     for line in doc.modelspace():
-        if line.dxftype() != "LWPOLYLINE" or not line.closed or line.has_arc:
+        if not isinstance(line, LWPolyline) or not line.closed or line.has_arc:
             raise ValueError(f"{path.name} requires closed, linear contours")
         layers[line.dxf.layer].append(Polygon(line.get_points("xy")))
     rings = sorted(layers.pop("CUT"), key=lambda p: -p.area)

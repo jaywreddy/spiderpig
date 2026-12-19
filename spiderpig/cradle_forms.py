@@ -75,7 +75,7 @@ def disc(p, r):
     return Point(p).buffer(r, quad_segs=10)
 
 
-def join(*pieces, fillet=0):
+def join(*pieces, fillet: float = 0):
     p = union_all(pieces)
     if fillet:
         p = p.buffer(fillet).buffer(-fillet)

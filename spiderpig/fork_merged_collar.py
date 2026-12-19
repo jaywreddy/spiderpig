@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 from functools import cache
 from itertools import pairwise
+from typing import cast
 
 from scipy.optimize import brentq
 from shapely import LineString, Point, Polygon, box
@@ -30,7 +31,7 @@ SLOT = 8.0
 def end(key: str) -> float:
     """Aft contact station of the lined bore on the bottle's rising shoulder, mm."""
     b = mounts._bottle(key)
-    return brentq(lambda u: b.radius_at(u) - (BORE - PAD), 64, b.shoulder)
+    return cast(float, brentq(lambda u: b.radius_at(u) - (BORE - PAD), 64, b.shoulder))
 
 
 def profile():
@@ -52,8 +53,10 @@ def _location(v):
 
 
 def apply(v):
+    ring = profile()
+    assert isinstance(ring, Polygon)
     v.profiles.append(thin.Profile("collar", "Lined shoulder ring, two bridle slots",
-                                   profile(), 1))
+                                   ring, 1))
     v.place["collar"] = _location
 
 

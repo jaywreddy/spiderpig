@@ -1,8 +1,8 @@
 {
-  "errors": 19,
+  "errors": 17,
   "by_rule": {
-    "reportReturnType": 11,
-    "reportArgumentType": 4,
+    "reportReturnType": 10,
+    "reportArgumentType": 3,
     "reportAttributeAccessIssue": 3,
     "reportGeneralTypeIssues": 1
   },

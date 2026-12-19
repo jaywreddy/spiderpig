@@ -42,6 +42,7 @@ import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import cast
 
 import numpy as np
 
@@ -2471,8 +2472,11 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
     if np.linalg.det(rot) < 0:
         vt[1] *= -1
         rot = vt.T @ u.T
-    xy = {n: tuple(float(c) for c in rot @ (np.asarray(pts[n], float).reshape(-1, 2)[0] - ca)
-                   + cb) for n in names if n in pts}
+    xy: dict[str, tuple[float, float]] = {}
+    for n in names:
+        if n in pts:
+            x_, y_ = rot @ (np.asarray(pts[n], float).reshape(-1, 2)[0] - ca) + cb
+            xy[n] = (float(x_), float(y_))
     at = {n: np.asarray(p_, float) for n, p_ in xy.items()}
     segs = []
     for c in chords:            # (split where a joint lies on it, as link_bending splits it:
@@ -2530,7 +2534,7 @@ def _carriers(res, links, theta_ok: bool = True) -> dict:
             r2 = x * x + y * y
             u = res.lateral(n, z + half)
             out = out + (u[:, 1] * x - u[:, 0] * y) / r2
-        return out / len(rods)
+        return cast(np.ndarray, out / len(rods))
 
     za, zb, zc = cr.REAR_FOOT_Z
     rear = ("Tr1", "Tr2")

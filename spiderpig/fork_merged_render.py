@@ -25,6 +25,10 @@ import sys
 import time
 from io import BytesIO
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from playwright.sync_api import ViewportSize
 
 PLATES = ("hero", "rest", "pour", "swing", "drive", "kit", "packed", "setup")
 THEMES = ("light", "dark")
@@ -35,7 +39,7 @@ THUMBS = ROOT / "build/fork/merged/render/thumbs"
 # As tests/e2e/conftest.py: the GPU through ANGLE/EGL, and no keyring wait at start-up.
 CHROME_ARGS = ["--use-angle=gl-egl", "--enable-gpu", "--ignore-gpu-blocklist",
                "--password-store=basic", "--use-mock-keychain"]
-VIEWPORT = {"width": 1600, "height": 1067}
+VIEWPORT: ViewportSize = {"width": 1600, "height": 1067}
 
 
 def name(plate: str, theme: str) -> str:
@@ -89,7 +93,7 @@ def save(png: bytes, out: Path, thumbs: Path | None, stem: str,
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or "").split("\n\n")[0])
     ap.add_argument("--html", type=Path, default=HTML,
                     help="the offline viewer (mise run fork-page)")
     ap.add_argument("--out", type=Path, default=OUT)

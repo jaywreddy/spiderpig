@@ -106,6 +106,7 @@ def baseline():
         name = p.name if total[p.name] == 1 else f"{p.name} {seen[p.name]}"
         if p.name == "Tray rib":
             face = ft.rib_face(p.poly, 3.35)
+            assert isinstance(face, Polygon)
             parts.append(Part(f"Tray rib {'idle' if p.lo < 0 else 'drive'}", _origin(face),
                               scs=((_origin(p.poly), 1), (_origin(outer[ribs]), 1))))
             ribs += 1
@@ -144,6 +145,7 @@ def keys_to_tenons(lean):
     for s in (-1, 1):
         rest = rest.union(box(min(s*131, s*139), -21, max(s*131, s*139), -9))
     rest = rest.difference(heel_slots())
+    assert isinstance(rest, Polygon)
     lean.parts[i] = Part("Heel rest", _origin(rest), 1, note="tenons 8 x 12 at both ends")
     lean.bought.append("dowel")
 
@@ -161,7 +163,9 @@ def cleats_to_standoffs(lean):
 
 def one_disc(lean):
     """The three bearing lands and the lip bearing: one 62 mm disc, 13 mm bore."""
-    disc = _origin(f.holes(f.disc((0, 0), 31), (0, 0)))
+    ring = f.holes(f.disc((0, 0), 31), (0, 0))
+    assert isinstance(ring, Polygon)
+    disc = _origin(ring)
     for i, p in enumerate(lean.parts):
         if p.name.startswith(("Bearing land", "Lip bearing")):
             lean.parts[i] = Part(p.name, disc)
@@ -348,7 +352,7 @@ def shop_usd(parts, lay):
 
 def cheapest(lean_list, res=2.0, modes=("blank", "net")):
     """Fewest-dollar stock that holds the list: one half, two halves, the 5 x 5 ft."""
-    tried = []
+    tried, parts = [], []
     for stk in (SINGLE, HALF, BALTIC):
         for mode in modes:
             parts, lay = pack(lean_list, stk, mode, res)
@@ -478,6 +482,7 @@ def dxf(lay, folder):
 def route_costs(lean_list, res=2.0):
     rows, local = scs_files(lean_list)
     parts, lay, _ = cheapest(lean_list, res)
+    assert lay is not None
     shop, cut = shop_usd(parts, lay)
     hand = lay if lay.mode == "blank" else cheapest(lean_list, res, ("blank",))[1]
     return {"scs_usd": round(sum(r[2] for r in rows) + bought_usd(lean_list), 2),
