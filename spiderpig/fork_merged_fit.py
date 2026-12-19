@@ -38,6 +38,8 @@ def fit(v) -> dict[str, dict]:
             ("saddle-neck", "saddle-rear-a", "heel-rest"), stations, seats, strict=True
         ):
             h = v.dims["tenon_h"] / 2
+            if name == "saddle-rear-a":
+                h = v.dims.get("rear_tab", h*2) / 2
             tab = box(u - v.t / 2, depth - h, u + v.t / 2, depth + h)
             mortise.extend(parts[side].distance(tab) for side in ("rib-a", "rib-b"))
             # Against the entry side of the ribs check not just the screw

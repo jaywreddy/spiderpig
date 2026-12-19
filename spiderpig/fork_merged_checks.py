@@ -36,6 +36,8 @@ Steel at 0.66 of proof.
 from __future__ import annotations
 
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import cache
 from typing import Any
@@ -81,8 +83,39 @@ SPLITS = {"eq": 0.5, "30/70": 0.3, "link": 0.0}           # host's share of a pa
 EXTREMES = {"link": 0.0, "host": 1.0}
 
 
+# A load and rating override for a study (`loading`); none for the merged design.
+_LOAD: ContextVar[tuple] = ContextVar("fork_merged_checks_load", default=())
+
+
+def force(case):
+    """The case's screw force (N): `CASES`, or the active `loading` override."""
+    return dict(_LOAD.get()).get(("case", case), CASES[case])
+
+
+def rating(kind):
+    """The short-term rating (MPa): `RATING`, or the active `loading` override."""
+    return dict(_LOAD.get()).get(("rating", kind), RATING[kind])
+
+
+@contextmanager
+def loading(cases=None, ratings=None):
+    """Evaluate under other case forces ({case: N}) and ratings ({kind: MPa}), e.g. a
+    capped jam: `with loading({"jam": 1000.0}, {"rolling": 1.64}): checks(v)`. The defaults
+    are unchanged outside the block; the memo and the scaled statics key on the override."""
+    unknown = set(cases or {}) - set(CASES) | set(ratings or {}) - set(RATING)
+    if unknown:
+        raise KeyError(f"no such case or rating: {sorted(unknown)}")
+    over = tuple(sorted([(("case", k), float(x)) for k, x in (cases or {}).items()]
+                        + [(("rating", k), float(x)) for k, x in (ratings or {}).items()]))
+    token = _LOAD.set(over)
+    try:
+        yield over
+    finally:
+        _LOAD.reset(token)
+
+
 def allow(case, kind):
-    return RATING[kind] * (1.0 if case == "jam" else SUSTAIN[kind])
+    return rating(kind) * (1.0 if case == "jam" else SUSTAIN[kind])
 
 
 @dataclass
@@ -104,12 +137,16 @@ def _steel(part, check, case, demand, grade, note=""):
                grade == "dowel", note)
 
 
-@cache
 def statics(case):
     """`fork_thin.statics` scaled to the case's screw force (linear in it)."""
+    return _statics(case, force(case))
+
+
+@cache
+def _statics(case, f_case):
     base = "jam" if case == "jam" else "work"
     st = th.statics(base)
-    k = CASES[case] / th.F_CASE[base]
+    k = f_case / th.F_CASE[base]
     return {key: (val * k if key not in ("lever", "tilt") else val)
             for key, val in st.items()}
 
@@ -1189,7 +1226,7 @@ def _half_centroid(face):
 
 def trunnion_rows(v, case, d):
     out = []
-    F = CASES[case]
+    F = force(case)
     trun = d["trunnions"]
     s = solve(v, case, 0.5, d)
     shares = {"swivel-in": [s["s_in"]], "swivel-out": [1 - s["s_in"]]}
@@ -1512,7 +1549,7 @@ def classify(v, rows=None):
 
 # ---- the public surface ------------------------------------------------------------------
 
-_MEMO: dict[int, tuple[Any, dict]] = {}
+_MEMO: dict[tuple, tuple[Any, dict]] = {}
 
 
 def _retention(v, mine, sup, stale, supports):
@@ -1537,7 +1574,7 @@ def _retention(v, mine, sup, stale, supports):
 
 def evaluate(v):
     """Everything, once per variant object: rows, superseded, rules, dims."""
-    hit = _MEMO.get(id(v))
+    hit = _MEMO.get((id(v), _LOAD.get()))
     if hit is not None and hit[0] is v:
         return hit[1]
     d, defaulted = dims(v)
@@ -1558,7 +1595,7 @@ def evaluate(v):
                 key = f"{label} p{placement}"
                 s_by[key] = s
                 op_by[key] = outer_plane(v, case, s, d, placement)
-        ip = {k: x * (CASES[case] / CASES["jam"]) for k, x in in_plane.items()}
+        ip = {k: x * (force(case) / CASES["jam"]) for k, x in in_plane.items()}
         mine += journal_rows(v, case, d) + pin_rows(v, case, d)
         mine += arm_rows(v, case, d, ip if case == "jam" else None) + link_rows(v, case, d)
         mine += tie_rows(v, case, d, op_by) + plate_rows(v, case, d, op_by, s_by)
@@ -1576,7 +1613,7 @@ def evaluate(v):
     res = {"rows": kept + mine, "mine": mine, "kept": kept, "superseded": sup,
            "stale": stale, "rules": rules(v, d), "dims": d, "defaulted": defaulted}
     _MEMO.clear()
-    _MEMO[id(v)] = (v, res)
+    _MEMO[(id(v), _LOAD.get())] = (v, res)
     return res
 
 
@@ -1625,12 +1662,12 @@ def faults(v):
 def assumptions(v):
     res = evaluate(v)
     out = [
-        f"Cases: work {CASES['work']:g} N and screen {CASES['screen']:g} N on sustained "
-        f"ratings, jam {CASES['jam']:g} N on short-term ratings; 81 poses, both senses; no "
+        f"Cases: work {force('work'):g} N and screen {force('screen'):g} N on sustained "
+        f"ratings, jam {force('jam'):g} N on short-term ratings; 81 poses, both senses; no "
         "clutch or limiter credited.",
         "Inherited rows at 496 N are reported as the screen case; the 415 N working load is "
         "covered by them on the same ratings, and checked directly by this model.",
-        f"Rolling (planar) shear {RATING['rolling']} MPa: {PROVISIONAL['rolling']}.",
+        f"Rolling (planar) shear {rating('rolling')} MPa: {PROVISIONAL['rolling']}.",
         f"G panel {G_PANEL:g} MPa, G planar {G_PLANAR[0]:g} / {G_PLANAR[1]:g} MPa (Koskisen); "
         "every torsion check takes the worse of the two ratios.",
         f"Face tension {RATING['face_tension']} MPa: {PROVISIONAL['face_tension']} (no row "

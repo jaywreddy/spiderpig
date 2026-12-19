@@ -1,0 +1,1512 @@
+{
+  "geometry": "08a994fe5fa9",
+  "gate": "HOLD",
+  "faults": [
+    "Without a qualified limiter, the 2 kN structural screen fails",
+    "frame-b-dbl #1: not placed on 2 panels",
+    "post-inner #1: not placed on 2 panels",
+    "link #1: not placed on 2 panels",
+    "link #2: not placed on 2 panels",
+    "link #3: not placed on 2 panels",
+    "cheek #1: not placed on 2 panels",
+    "thrust-mount #3: not placed on 2 panels",
+    "thrust-mount #4: not placed on 2 panels",
+    "thrust-mount #5: not placed on 2 panels",
+    "shield #1: not placed on 2 panels",
+    "installed_skus above 28",
+    "installed_pieces above 138",
+    "Bundle exceeds 150 L",
+    "High quote estimate exceeds $300"
+  ],
+  "holds": [
+    "Qualify the installed torque distribution, oil limits and dynamic stop reaction.",
+    "Test restraint, pin separation, aging, masking, access and loaded recovery.",
+    "Confirm gauged hardware, CNC stock, assembly tolerances, stability and a delivered quote.",
+    "128 provisional rows require coupon, material or preload evidence."
+  ],
+  "mounts": {
+    "standard": {
+      "tenon_centres_uv_mm": [
+        [
+          58.0,
+          -12.07148256522748
+        ],
+        [
+          219.0,
+          -32.53443169668384
+        ],
+        [
+          308.5,
+          -15
+        ]
+      ],
+      "neck_lift_from_lowest_mm": 9.95073143263306,
+      "min_clearance_mm": {
+        "both_ribs": 0.4667798304955921,
+        "washer_insertion": 0.7838749812533603,
+        "screw_and_nut": 0.31656672533733987,
+        "heel_webbing": 1.1710291815966014
+      }
+    },
+    "magnum": {
+      "tenon_centres_uv_mm": [
+        [
+          58.0,
+          -12.207259421636902
+        ],
+        [
+          254.0,
+          -45.46707772653146
+        ],
+        [
+          364.0,
+          -15
+        ]
+      ],
+      "neck_lift_from_lowest_mm": 9.814954576223638,
+      "min_clearance_mm": {
+        "both_ribs": 0.4667798304955921,
+        "washer_insertion": 0.7895500297943894,
+        "screw_and_nut": 0.31656672533733987,
+        "heel_webbing": 1.1710291815966014
+      }
+    },
+    "jeroboam": {
+      "tenon_centres_uv_mm": [
+        [
+          58.0,
+          -16.248711305964285
+        ],
+        [
+          339.0,
+          -69.71578903249574
+        ],
+        [
+          478.0,
+          -15
+        ]
+      ],
+      "neck_lift_from_lowest_mm": 5.773502691896255,
+      "min_clearance_mm": {
+        "both_ribs": 0.4667798304955921,
+        "washer_insertion": 0.7994266156934646,
+        "screw_and_nut": 0.31656672533733987,
+        "heel_webbing": 1.1710291815966014
+      }
+    },
+    "imperial": {
+      "tenon_centres_uv_mm": [
+        [
+          58.0,
+          -21.469995446270936
+        ],
+        [
+          364.0,
+          -81.310953877767
+        ],
+        [
+          501.0,
+          -15
+        ]
+      ],
+      "neck_lift_from_lowest_mm": 0.5522185515896041,
+      "min_clearance_mm": {
+        "both_ribs": 0.4667798304955921,
+        "washer_insertion": 0.7991641915410774,
+        "screw_and_nut": 0.31656672533733987,
+        "heel_webbing": 1.1710291815966014
+      }
+    },
+    "methuselah": {
+      "tenon_centres_uv_mm": [
+        [
+          58.0,
+          -22.02221399786054
+        ],
+        [
+          434.0,
+          -88.7683479157534
+        ],
+        [
+          579.0,
+          -15
+        ]
+      ],
+      "neck_lift_from_lowest_mm": 0.0,
+      "min_clearance_mm": {
+        "both_ribs": 0.46707638201000795,
+        "washer_insertion": 0.7598348757602604,
+        "screw_and_nut": 0.31656672533733987,
+        "heel_webbing": 1.1710291815966014
+      }
+    }
+  },
+  "service_mm": {
+    "gap_at_lip": 19.0,
+    "travel": 17.5,
+    "nominal_keeper_play": 7.0,
+    "lip_clearance": 1.0,
+    "tip_clearance_each_end": 0.3,
+    "plain_grip_margin": 13.08999999999999,
+    "beyond_insert": 3.507499999999988
+  },
+  "nut_stop_mm": {
+    "cowl_clearance": 1.9465310493896766,
+    "wheel_clearance": 3.1756123761939765,
+    "stop_overlap": 10.595399831364475,
+    "slot_allowance": 1.503156476866324,
+    "dome_gap": 2.5319999999999996
+  },
+  "balance": {
+    "standard": {
+      "loaded_sf": 1.6862257963831897,
+      "loaded_deg": -50,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        111.51585418731949,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 291.9839806505654,
+      "tipping_sf": 1.588408461783307,
+      "tray_glass_peak_nm": 7.53634210829709,
+      "gravity_equivalent_N": 47.88055460256159
+    },
+    "magnum": {
+      "loaded_sf": 1.7503720141337853,
+      "loaded_deg": 5,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        112.30905526247511,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 292.776868178662,
+      "tipping_sf": 1.5927218123173499,
+      "tray_glass_peak_nm": 11.84543386901732,
+      "gravity_equivalent_N": 75.62367343987398
+    },
+    "jeroboam": {
+      "loaded_sf": 1.7384291917211476,
+      "loaded_deg": 4,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        114.05754429310001,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 294.5246660433135,
+      "tipping_sf": 1.6022299261238457,
+      "tray_glass_peak_nm": 24.568119495513606,
+      "gravity_equivalent_N": 155.96725674964998
+    },
+    "imperial": {
+      "loaded_sf": 1.75912124236312,
+      "loaded_deg": 3,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        114.37933723047833,
+        99.20665218939756
+      ],
+      "tilt_deg": -50,
+      "lever_mm": 294.8463317781043,
+      "tipping_sf": 1.6039798049146923,
+      "tray_glass_peak_nm": 35.16858477306437,
+      "gravity_equivalent_N": 226.3117126176372
+    },
+    "methuselah": {
+      "loaded_sf": 1.6723625996517415,
+      "loaded_deg": 2,
+      "fill": 0.0,
+      "mass_kg": 15.249894997159577,
+      "cg_xz_mm": [
+        139.24845257882126,
+        99.12563614755581
+      ],
+      "tilt_deg": 8,
+      "lever_mm": 292.7515474211788,
+      "tipping_sf": 1.5925840660432036,
+      "tray_glass_peak_nm": 47.55564946752392,
+      "gravity_equivalent_N": 302.7656321510279
+    }
+  },
+  "without_limiter": {
+    "jam_n": 2000.0,
+    "minimum_sf": 1.0735411145938871,
+    "part": "Thrust land",
+    "check": "plain annulus under SAE washer (MPa)",
+    "failed_rows": 12
+  },
+  "pin_sensitivity": {
+    "exposed_mm": 0.55,
+    "projection_mm": 0.741,
+    "pin_mm": 19.6,
+    "flush_mpa": 64.40452215023492,
+    "supported_mpa": 17.43232636940414,
+    "upper_mpa_at_0.60_mm": 22.992421125936673,
+    "tilt_deg_for_0.20_mm": 0.4140544325627945,
+    "status": "HOLD"
+  },
+  "release_gate": {
+    "required_cap_n": 1351.2729178753987,
+    "design_n": 1500.0,
+    "headroom_n": 148.72708212460134,
+    "minimum_n": 576.0869565217391,
+    "screen_ratio": 1.1614656381486677,
+    "faults": [],
+    "physical_qualification": "HOLD"
+  },
+  "mass_area_m2": 1.2106372120499844,
+  "viewer": {
+    "wood_pieces": 57,
+    "profiles": 39,
+    "hardware_pieces": 157,
+    "hardware_items": 35,
+    "hardware_unplaced": 0,
+    "hardware": {
+      "1/16 in PTFE rod, 1 ft": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/2 ID x 3/4 OD x 0.020 in steel shim": {
+        "pieces": 5,
+        "installed_in_scene": 5
+      },
+      "1/2 ID x 3/4 OD x 1-3/8 in 6061 sleeve": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2 ID x 3/4 OD x 15/16 in aluminum spacer": {
+        "pieces": 4,
+        "installed_in_scene": 4
+      },
+      "1/2 in SAE flat washer": {
+        "pieces": 37,
+        "installed_in_scene": 37
+      },
+      "1/2 in nylon washer 4-pack": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/2 in steel dowel pin x 1 in": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2 in steel dowel pin x 1-1/2 in": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2 in steel dowel pin x 1-1/4 in": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2 in steel dowel pin x 3 in": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2 x 2 in fender washer": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/2-13 x 2 in hex bolt, zinc": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2-13 x 24 in threaded rod": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2-13 x 4-1/2 in Grade 2 hex bolt": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/2-13 x 4-1/2 in Grade 5 hex bolt": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/2-13 x 9 in Grade 8 hex bolt": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/2-13 zinc hex nut": {
+        "pieces": 10,
+        "installed_in_scene": 10
+      },
+      "1/2-13 zinc nylon lock nut": {
+        "pieces": 8,
+        "installed_in_scene": 8
+      },
+      "1/4 in SAE washer": {
+        "pieces": 6,
+        "installed_in_scene": 6
+      },
+      "1/4 x 1 in fender washer": {
+        "pieces": 13,
+        "installed_in_scene": 13
+      },
+      "1/4-20 nylon lock nut": {
+        "pieces": 13,
+        "installed_in_scene": 13
+      },
+      "1/4-20 x 1-1/2 in zinc carriage bolt": {
+        "pieces": 5,
+        "installed_in_scene": 5
+      },
+      "1/4-20 x 1-1/2 in zinc elevator bolt": {
+        "pieces": 5,
+        "installed_in_scene": 5
+      },
+      "1/4-20 x 1-1/4 in Grade 5 hex bolt": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "1/4-20 x 2 in zinc spade thumb screw": {
+        "pieces": 6,
+        "installed_in_scene": 6
+      },
+      "1/4-20 x 7 in zinc carriage bolt": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "1/4-20 zinc square nut": {
+        "pieces": 6,
+        "installed_in_scene": 6
+      },
+      "3/8 in SAE washer": {
+        "pieces": 2,
+        "installed_in_scene": 2
+      },
+      "8 in funnel": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "Holland 8 x 4 x 2-1/4 in concrete paver": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "NY6341-04-0.375 nylon barrel": {
+        "pieces": 4,
+        "installed_in_scene": 4
+      },
+      "NY6348-00-0.375 nylon liner": {
+        "pieces": 4,
+        "installed_in_scene": 4
+      },
+      "One inch cam straps 4-pack": {
+        "pieces": 4,
+        "installed_in_scene": 0
+      },
+      "R8ZZ ball bearing 1/2 x 1-1/8 x 5/16 in": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      },
+      "Spring assortment": {
+        "pieces": 1,
+        "installed_in_scene": 1
+      }
+    },
+    "packed_mm": {
+      "x": 609.7,
+      "y_up": 590.0,
+      "z": 631.1
+    },
+    "packed_litres": 227.0,
+    "packed_depth_mm": 590.0,
+    "pack_order": [
+      "packed",
+      "step1",
+      "step2",
+      "step3",
+      "step4"
+    ],
+    "kit_table_mm": [
+      3220,
+      1210
+    ]
+  },
+  "jam_n": 1500.0,
+  "torque": {
+    "self_lock_mu": 0.04711825364630636,
+    "corners": {
+      "low": {
+        "thread_mu": 0.055,
+        "collar_mm": 0.36,
+        "raising_mm": 1.0362821466160117,
+        "lowering_mm": 0.4118376991555539,
+        "thread_only_lowering_mm": 0.051837699155553925,
+        "screen_nm": 0.5139959447215419
+      },
+      "high": {
+        "thread_mu": 0.15,
+        "collar_mm": 1.2,
+        "raising_mm": 2.5132886727777164,
+        "lowering_mm": 1.872645377069205,
+        "thread_only_lowering_mm": 0.672645377069205,
+        "screen_nm": 1.2465911816977473
+      },
+      "over_oiled": {
+        "thread_mu": 0.04,
+        "collar_mm": 0.0,
+        "raising_mm": 0.5763989956680855,
+        "lowering_mm": -0.04686026798792758,
+        "thread_only_lowering_mm": -0.04686026798792758,
+        "screen_nm": 0.2858939018513704
+      },
+      "frictionless": {
+        "thread_mu": 0.0,
+        "collar_mm": 0.0,
+        "raising_mm": 0.3109642734257032,
+        "lowering_mm": -0.3109642734257032,
+        "thread_only_lowering_mm": -0.3109642734257032,
+        "screen_nm": 0.1542382796191488
+      },
+      "test_min": {
+        "thread_mu": 0.09,
+        "collar_mm": 0.54,
+        "raising_mm": 1.450079089265485,
+        "lowering_mm": 0.8214136157549335,
+        "thread_only_lowering_mm": 0.2814136157549335,
+        "screen_nm": 0.7192392282756805
+      },
+      "test_max": {
+        "thread_mu": 0.12,
+        "collar_mm": 0.72,
+        "raising_mm": 1.8313010240648377,
+        "lowering_mm": 1.1973954208838191,
+        "thread_only_lowering_mm": 0.4773954208838191,
+        "screen_nm": 0.9083253079361595
+      }
+    },
+    "stock": {
+      "k_mm": [
+        1.0362821466160117,
+        2.5132886727777164
+      ],
+      "trip_nm": [
+        1.1,
+        1.34
+      ],
+      "drag_nm": 0.04,
+      "dry_screen_nm": 1.2865911816977473,
+      "min_force_n": 421.75815754124073,
+      "max_force_n": 1293.0841319381807,
+      "torque_margin": 0.8549724385243127,
+      "force_margin": 0.8503188660105659
+    },
+    "single_1.3": {
+      "k_mm": [
+        1.0362821466160117,
+        2.5132886727777164
+      ],
+      "trip_nm": [
+        1.3,
+        1.3
+      ],
+      "drag_nm": 0.0,
+      "dry_screen_nm": 1.2465911816977473,
+      "min_force_n": 517.2505705694463,
+      "max_force_n": 1254.4846056116678,
+      "torque_margin": 1.0428438922771093,
+      "force_margin": 1.0428438922771095
+    },
+    "qualified_only": {
+      "k_mm": [
+        1.4,
+        1.84
+      ],
+      "trip_nm": [
+        1.1,
+        1.34
+      ],
+      "drag_nm": 0.04,
+      "dry_screen_nm": 0.95264,
+      "min_force_n": 576.0869565217391,
+      "max_force_n": 957.1428571428572,
+      "torque_margin": 1.1546859254282835,
+      "force_margin": 1.1614656381486677
+    },
+    "conditional_jam_n": 1000.0,
+    "design_jam_n": 1500.0,
+    "lubricated": {
+      "k_mm": [
+        1.0362821466160117,
+        1.84
+      ],
+      "trip_nm": [
+        1.1,
+        1.34
+      ],
+      "drag_nm": 0.04,
+      "dry_screen_nm": 0.95264,
+      "min_force_n": 576.0869565217391,
+      "max_force_n": 1293.0841319381807,
+      "torque_margin": 1.1546859254282835,
+      "force_margin": 1.1614656381486677
+    }
+  },
+  "nest": {
+    "geometry": "08a994fe5fa9",
+    "area_bound": {
+      "required_mm2": 1408284,
+      "available_mm2": 1423412,
+      "deficit_mm2": 0
+    },
+    "panel_mm": [
+      1219.2,
+      609.6
+    ],
+    "bit_in": 0.25,
+    "rule_trim_mm": 12.7,
+    "rule_gap_mm": 8.0,
+    "trim_mm": 12.7,
+    "gap_mm": 8.0,
+    "pieces": 57,
+    "unplaced": 10,
+    "profiles": 39,
+    "mode": "sparrow",
+    "evals": 0,
+    "cached": true,
+    "panels": [
+      {
+        "panel": 1,
+        "pieces": 28,
+        "yield_pct": 66.8,
+        "used_length_mm": 1206.0,
+        "offcut_mm": [
+          9.2,
+          609.6
+        ],
+        "cut_m": 21.9,
+        "holes": 65
+      },
+      {
+        "panel": 2,
+        "pieces": 19,
+        "yield_pct": 61.7,
+        "used_length_mm": 1173.6,
+        "offcut_mm": [
+          41.6,
+          609.6
+        ],
+        "cut_m": 18.72,
+        "holes": 64
+      }
+    ],
+    "faults": [
+      "frame-b-dbl #1: not placed on 2 panels",
+      "post-inner #1: not placed on 2 panels",
+      "link #1: not placed on 2 panels",
+      "link #2: not placed on 2 panels",
+      "link #3: not placed on 2 panels",
+      "cheek #1: not placed on 2 panels",
+      "thrust-mount #3: not placed on 2 panels",
+      "thrust-mount #4: not placed on 2 panels",
+      "thrust-mount #5: not placed on 2 panels",
+      "shield #1: not placed on 2 panels"
+    ],
+    "overflow": {
+      "pieces": 10,
+      "length_mm": 690,
+      "width_mm": 609.6,
+      "trim_mm": 12.7,
+      "gap_mm": 8.0
+    },
+    "files": [
+      "build/fork/fold/panel_24x48_1.svg",
+      "build/fork/fold/panel_24x48_2.svg",
+      "build/fork/fold/nest.csv",
+      "build/fork/fold/overflow.csv",
+      "build/fork/fold/overflow.svg",
+      "build/fork/fold/panels.webp",
+      "build/fork/fold/panels-dark.webp"
+    ],
+    "placements": "build/fork/fold/nest.csv",
+    "plate": "build/fork/fold/panels.webp"
+  },
+  "gauges": {
+    "3mm-stack": {
+      "pieces": 228,
+      "glue_lines": 171,
+      "min_jam_sf": 1.336,
+      "fails": 4,
+      "needs_review": 55,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 3.0,
+        "runner-b": 3.0,
+        "bridge": 3.0,
+        "guide": 3.0,
+        "outrigger": 3.0,
+        "receiver-pad": 3.0,
+        "rib-b": 3.0,
+        "rib-a": 3.0,
+        "saddle-rear-a": 3.0,
+        "heel-rest": 3.0,
+        "saddle-neck": 3.0,
+        "frame-b": 3.0,
+        "frame-b-dbl": 3.0,
+        "post-inner": 3.0,
+        "frame-a": 3.0,
+        "frame-a-dbl": 3.0,
+        "link": 3.0,
+        "bell": 3.0,
+        "bell-outer": 3.0,
+        "cheek": 3.0,
+        "swivel-plate": 3.0,
+        "thrust-plate": 3.0,
+        "thrust-mount": 3.0,
+        "tie": 3.0,
+        "drive-plate": 3.0,
+        "shield": 3.0,
+        "shoe": 3.0,
+        "fork-block": 3.0,
+        "fork-block-tenon": 3.0,
+        "rib-band": 3.0,
+        "rib-band-a": 3.0,
+        "bell-band": 3.0,
+        "collar": 3.0,
+        "drive-wheel": 3.0,
+        "spinner-knob": 3.0,
+        "thrust-land": 3.0,
+        "seat-keeper": 3.0,
+        "hub-disc": 3.0,
+        "rim-guard": 3.0
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 32.519999999999996,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 95918.00334508269,
+        "sf": 65.34149149560956
+      },
+      "area_m2": {
+        "3.0": 4.8425
+      },
+      "laser_too_big": [],
+      "laser_beds": 23,
+      "router_panels": 0,
+      "weakest": [
+        [
+          1.34,
+          "Shield ear",
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
+        ],
+        [
+          1.36,
+          "Bell arm",
+          "O2-K twist, rolling shear on the edges, plus side thrust, sp"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": null
+    },
+    "3mm-single": {
+      "pieces": 57,
+      "glue_lines": 0,
+      "min_jam_sf": 0.085,
+      "fails": 232,
+      "needs_review": 0,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 3.0,
+        "runner-b": 3.0,
+        "bridge": 3.0,
+        "guide": 3.0,
+        "outrigger": 3.0,
+        "receiver-pad": 3.0,
+        "rib-b": 3.0,
+        "rib-a": 3.0,
+        "saddle-rear-a": 3.0,
+        "heel-rest": 3.0,
+        "saddle-neck": 3.0,
+        "frame-b": 3.0,
+        "frame-b-dbl": 3.0,
+        "post-inner": 3.0,
+        "frame-a": 3.0,
+        "frame-a-dbl": 3.0,
+        "link": 3.0,
+        "bell": 3.0,
+        "bell-outer": 3.0,
+        "cheek": 3.0,
+        "swivel-plate": 3.0,
+        "thrust-plate": 3.0,
+        "thrust-mount": 3.0,
+        "tie": 3.0,
+        "drive-plate": 3.0,
+        "shield": 3.0,
+        "shoe": 3.0,
+        "fork-block": 3.0,
+        "fork-block-tenon": 3.0,
+        "rib-band": 3.0,
+        "rib-band-a": 3.0,
+        "bell-band": 3.0,
+        "collar": 3.0,
+        "drive-wheel": 3.0,
+        "spinner-knob": 3.0,
+        "thrust-land": 3.0,
+        "seat-keeper": 3.0,
+        "hub-disc": 3.0,
+        "rim-guard": 3.0
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 8.129999999999999,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 1498.718802266917,
+        "sf": 1.0209608046188994
+      },
+      "area_m2": {
+        "3.0": 1.2106
+      },
+      "laser_too_big": [],
+      "laser_beds": 6,
+      "router_panels": 0,
+      "weakest": [
+        [
+          0.09,
+          "Bell arm",
+          "O2-K twist, rolling shear on the edges, plus side thrust, sp"
+        ],
+        [
+          0.09,
+          "Fork block",
+          "twist and shear across the plies, rolling (MPa)"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": null
+    },
+    "3.2mm-stack": {
+      "pieces": 228,
+      "glue_lines": 171,
+      "min_jam_sf": 1.431,
+      "fails": 0,
+      "needs_review": 55,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 3.2,
+        "runner-b": 3.2,
+        "bridge": 3.2,
+        "guide": 3.2,
+        "outrigger": 3.2,
+        "receiver-pad": 3.2,
+        "rib-b": 3.2,
+        "rib-a": 3.2,
+        "saddle-rear-a": 3.2,
+        "heel-rest": 3.2,
+        "saddle-neck": 3.2,
+        "frame-b": 3.2,
+        "frame-b-dbl": 3.2,
+        "post-inner": 3.2,
+        "frame-a": 3.2,
+        "frame-a-dbl": 3.2,
+        "link": 3.2,
+        "bell": 3.2,
+        "bell-outer": 3.2,
+        "cheek": 3.2,
+        "swivel-plate": 3.2,
+        "thrust-plate": 3.2,
+        "thrust-mount": 3.2,
+        "tie": 3.2,
+        "drive-plate": 3.2,
+        "shield": 3.2,
+        "shoe": 3.2,
+        "fork-block": 3.2,
+        "fork-block-tenon": 3.2,
+        "rib-band": 3.2,
+        "rib-band-a": 3.2,
+        "bell-band": 3.2,
+        "collar": 3.2,
+        "drive-wheel": 3.2,
+        "spinner-knob": 3.2,
+        "thrust-land": 3.2,
+        "seat-keeper": 3.2,
+        "hub-disc": 3.2,
+        "rim-guard": 3.2
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 34.848,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 118027.19699065239,
+        "sf": 80.40276923477799
+      },
+      "area_m2": {
+        "3.2": 4.8425
+      },
+      "laser_too_big": [],
+      "laser_beds": 23,
+      "router_panels": 0,
+      "weakest": [
+        [
+          1.43,
+          "Thrust land",
+          "plain annulus under SAE washer (MPa)"
+        ],
+        [
+          1.43,
+          "Shield ear",
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": null
+    },
+    "3.2mm-single": {
+      "pieces": 57,
+      "glue_lines": 0,
+      "min_jam_sf": 0.098,
+      "fails": 227,
+      "needs_review": 0,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 3.2,
+        "runner-b": 3.2,
+        "bridge": 3.2,
+        "guide": 3.2,
+        "outrigger": 3.2,
+        "receiver-pad": 3.2,
+        "rib-b": 3.2,
+        "rib-a": 3.2,
+        "saddle-rear-a": 3.2,
+        "heel-rest": 3.2,
+        "saddle-neck": 3.2,
+        "frame-b": 3.2,
+        "frame-b-dbl": 3.2,
+        "post-inner": 3.2,
+        "frame-a": 3.2,
+        "frame-a-dbl": 3.2,
+        "link": 3.2,
+        "bell": 3.2,
+        "bell-outer": 3.2,
+        "cheek": 3.2,
+        "swivel-plate": 3.2,
+        "thrust-plate": 3.2,
+        "thrust-mount": 3.2,
+        "tie": 3.2,
+        "drive-plate": 3.2,
+        "shield": 3.2,
+        "shoe": 3.2,
+        "fork-block": 3.2,
+        "fork-block-tenon": 3.2,
+        "rib-band": 3.2,
+        "rib-band-a": 3.2,
+        "bell-band": 3.2,
+        "collar": 3.2,
+        "drive-wheel": 3.2,
+        "spinner-knob": 3.2,
+        "thrust-land": 3.2,
+        "seat-keeper": 3.2,
+        "hub-disc": 3.2,
+        "rim-guard": 3.2
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 8.712,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 1844.1749529789436,
+        "sf": 1.2562932692934061
+      },
+      "area_m2": {
+        "3.2": 1.2106
+      },
+      "laser_too_big": [],
+      "laser_beds": 6,
+      "router_panels": 0,
+      "weakest": [
+        [
+          0.1,
+          "Bell arm",
+          "O2-K twist, rolling shear on the edges, plus side thrust, sp"
+        ],
+        [
+          0.1,
+          "Fork block",
+          "twist and shear across the plies, rolling (MPa)"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": null
+    },
+    "6mm-stack": {
+      "pieces": 114,
+      "glue_lines": 57,
+      "min_jam_sf": 1.385,
+      "fails": 1,
+      "needs_review": 55,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 6.0,
+        "runner-b": 6.0,
+        "bridge": 6.0,
+        "guide": 6.0,
+        "outrigger": 6.0,
+        "receiver-pad": 6.0,
+        "rib-b": 6.0,
+        "rib-a": 6.0,
+        "saddle-rear-a": 6.0,
+        "heel-rest": 6.0,
+        "saddle-neck": 6.0,
+        "frame-b": 6.0,
+        "frame-b-dbl": 6.0,
+        "post-inner": 6.0,
+        "frame-a": 6.0,
+        "frame-a-dbl": 6.0,
+        "link": 6.0,
+        "bell": 6.0,
+        "bell-outer": 6.0,
+        "cheek": 6.0,
+        "swivel-plate": 6.0,
+        "thrust-plate": 6.0,
+        "thrust-mount": 6.0,
+        "tie": 6.0,
+        "drive-plate": 6.0,
+        "shield": 6.0,
+        "shoe": 6.0,
+        "fork-block": 6.0,
+        "fork-block-tenon": 6.0,
+        "rib-band": 6.0,
+        "rib-band-a": 6.0,
+        "bell-band": 6.0,
+        "collar": 6.0,
+        "drive-wheel": 6.0,
+        "spinner-knob": 6.0,
+        "thrust-land": 6.0,
+        "seat-keeper": 6.0,
+        "hub-disc": 6.0,
+        "rim-guard": 6.0
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 33.72,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 106932.86846362414,
+        "sf": 72.845064238665
+      },
+      "area_m2": {
+        "6.0": 2.4213
+      },
+      "laser_too_big": [],
+      "laser_beds": 12,
+      "router_panels": 0,
+      "weakest": [
+        [
+          1.39,
+          "Shield ear",
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
+        ],
+        [
+          1.43,
+          "Thrust land",
+          "plain annulus under SAE washer (MPa)"
+        ]
+      ],
+      "cart_estimate": 831.85,
+      "machine_before_laser_shipping": 1063.87,
+      "ponoko_6mm_usd": 1567.37
+    },
+    "6mm-single": {
+      "pieces": 57,
+      "glue_lines": 0,
+      "min_jam_sf": 0.366,
+      "fails": 129,
+      "needs_review": 0,
+      "thin_parts": [
+        "bell",
+        "bell-band",
+        "bell-outer",
+        "bridge",
+        "cheek",
+        "collar",
+        "drive-plate",
+        "drive-wheel",
+        "fork-block",
+        "fork-block-tenon",
+        "frame-a",
+        "frame-a-dbl",
+        "frame-b",
+        "frame-b-dbl",
+        "guide",
+        "heel-rest",
+        "hub-disc",
+        "link",
+        "outrigger",
+        "post-inner",
+        "receiver-pad",
+        "rib-a",
+        "rib-b",
+        "rib-band",
+        "rib-band-a",
+        "rim-guard",
+        "runner-a",
+        "runner-b",
+        "saddle-neck",
+        "saddle-rear-a",
+        "seat-keeper",
+        "shield",
+        "shoe",
+        "spinner-knob",
+        "swivel-plate",
+        "thrust-land",
+        "thrust-mount",
+        "thrust-plate",
+        "tie"
+      ],
+      "gauges_mm": {
+        "runner-a": 6.0,
+        "runner-b": 6.0,
+        "bridge": 6.0,
+        "guide": 6.0,
+        "outrigger": 6.0,
+        "receiver-pad": 6.0,
+        "rib-b": 6.0,
+        "rib-a": 6.0,
+        "saddle-rear-a": 6.0,
+        "heel-rest": 6.0,
+        "saddle-neck": 6.0,
+        "frame-b": 6.0,
+        "frame-b-dbl": 6.0,
+        "post-inner": 6.0,
+        "frame-a": 6.0,
+        "frame-a-dbl": 6.0,
+        "link": 6.0,
+        "bell": 6.0,
+        "bell-outer": 6.0,
+        "cheek": 6.0,
+        "swivel-plate": 6.0,
+        "thrust-plate": 6.0,
+        "thrust-mount": 6.0,
+        "tie": 6.0,
+        "drive-plate": 6.0,
+        "shield": 6.0,
+        "shoe": 6.0,
+        "fork-block": 6.0,
+        "fork-block-tenon": 6.0,
+        "rib-band": 6.0,
+        "rib-band-a": 6.0,
+        "bell-band": 6.0,
+        "collar": 6.0,
+        "drive-wheel": 6.0,
+        "spinner-knob": 6.0,
+        "thrust-land": 6.0,
+        "seat-keeper": 6.0,
+        "hub-disc": 6.0,
+        "rim-guard": 6.0
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 16.86,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 13366.608557953017,
+        "sf": 9.105633029833125
+      },
+      "area_m2": {
+        "6.0": 1.2106
+      },
+      "laser_too_big": [],
+      "laser_beds": 6,
+      "router_panels": 0,
+      "weakest": [
+        [
+          0.37,
+          "Bell arm",
+          "O2-K twist, rolling shear on the edges, plus side thrust, sp"
+        ],
+        [
+          0.37,
+          "Fork block",
+          "twist and shear across the plies, rolling (MPa)"
+        ]
+      ],
+      "cart_estimate": 495.7,
+      "machine_before_laser_shipping": 704.19,
+      "ponoko_6mm_usd": 1084.26
+    },
+    "12mm": {
+      "pieces": 57,
+      "glue_lines": 0,
+      "min_jam_sf": 1.41,
+      "fails": 0,
+      "needs_review": 0,
+      "thin_parts": [],
+      "gauges_mm": {},
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 34.32,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 112743.19981341624,
+        "sf": 76.80319204824036
+      },
+      "area_m2": {
+        "12.0": 1.2106
+      },
+      "laser_too_big": [],
+      "laser_beds": 0,
+      "router_panels": 3,
+      "weakest": [
+        [
+          1.41,
+          "Shield ear",
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
+        ],
+        [
+          1.43,
+          "Thrust land",
+          "plain annulus under SAE washer (MPa)"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": null
+    },
+    "mixed": {
+      "pieces": 57,
+      "glue_lines": 0,
+      "min_jam_sf": 1.41,
+      "fails": 0,
+      "needs_review": 3,
+      "thin_parts": [
+        "guide",
+        "shoe",
+        "thrust-land"
+      ],
+      "gauges_mm": {
+        "guide": 3.0,
+        "shoe": 6.0,
+        "thrust-land": 3.2
+      },
+      "link_column": {
+        "pin_spacing_mm": 306.99999999999994,
+        "width_mm": 47.0,
+        "thickness_mm": 34.32,
+        "compression_N": 1467.9494016681213,
+        "euler_N": 112743.19981341624,
+        "sf": 76.80319204824036
+      },
+      "area_m2": {
+        "12.0": 1.186,
+        "3.0": 0.0011,
+        "6.0": 0.0194,
+        "3.2": 0.0042
+      },
+      "laser_too_big": [],
+      "laser_beds": 1,
+      "router_panels": 3,
+      "weakest": [
+        [
+          1.41,
+          "Shield ear",
+          "Direct 8 N m, pawl couple and 67 mm arm at the root"
+        ],
+        [
+          1.43,
+          "Thrust land",
+          "plain annulus under SAE washer (MPa)"
+        ]
+      ],
+      "cart_estimate": null,
+      "machine_before_laser_shipping": null,
+      "ponoko_6mm_usd": 27.07
+    }
+  },
+  "row_count": 990,
+  "governing": {
+    "work": {
+      "part": "Block clamp",
+      "check": "washer (14.3 mm) on the plate face at the declared 400 N preload (MPa)",
+      "case": "work",
+      "demand": 3.275424901241656,
+      "allow": 5.0,
+      "source": "merged",
+      "rating": "face",
+      "provisional": false,
+      "note": "",
+      "geometry": "08a994fe5fa9",
+      "sf": 1.5265195053333653
+    },
+    "screen": {
+      "part": "Block clamp",
+      "check": "washer (14.3 mm) on the plate face at the declared 400 N preload (MPa)",
+      "case": "screen",
+      "demand": 3.275424901241656,
+      "allow": 5.0,
+      "source": "merged",
+      "rating": "face",
+      "provisional": false,
+      "note": "",
+      "geometry": "08a994fe5fa9",
+      "sf": 1.5265195053333653
+    },
+    "jam": {
+      "part": "Thrust land",
+      "check": "plain annulus under SAE washer (MPa)",
+      "case": "jam",
+      "demand": 3.4931126055834367,
+      "allow": 5.0,
+      "source": "fold",
+      "rating": "face",
+      "provisional": false,
+      "note": "",
+      "geometry": "08a994fe5fa9",
+      "sf": 1.4313881527918495
+    },
+    "abuse": {
+      "part": "Shield ear",
+      "check": "Direct 8 N m, pawl couple and 67 mm arm at the root",
+      "case": "abuse",
+      "demand": 21.275387667626845,
+      "allow": 30.0,
+      "source": "fold",
+      "rating": "inherited",
+      "provisional": false,
+      "note": "",
+      "geometry": "08a994fe5fa9",
+      "sf": 1.410080063812362
+    }
+  },
+  "wood": 57,
+  "profiles": 39,
+  "pocketed_profiles": 10,
+  "through_cut_m": 50.7641,
+  "installed_skus": 35,
+  "installed_pieces": 157,
+  "upstate_usd": 324.07,
+  "below_upstate_minimum": [
+    "guide",
+    "swivel-plate",
+    "thrust-plate",
+    "fork-block",
+    "drive-wheel",
+    "spinner-knob",
+    "thrust-land",
+    "seat-keeper",
+    "hub-disc"
+  ],
+  "basket_usd": 162.42,
+  "wood_ceiling_usd": 117.95,
+  "fixed_145_total_usd": 328.94,
+  "scaled_wood_usd": [
+    144.29,
+    209.23
+  ],
+  "scaled_total_usd": [
+    328.18,
+    397.66
+  ],
+  "scaled_high_over_usd": 97.66
+}

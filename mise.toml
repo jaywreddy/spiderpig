@@ -300,3 +300,39 @@ run         = "uv run python -m tests.pyright_baseline"
 [tasks."engine-version"]
 description = "Print the engine version (the stores' and the test cache's key)"
 run         = "uv run python -m spiderpig.tools.engine_version"
+
+[tasks."test-fork-viewer"]
+description = "Check the Fork viewer on the offload runner, which has no mise installation"
+run         = '''
+# The runner's rsync filter omits JSON, even tracked manifests and fixtures.
+stage=$(mktemp viewer/.fold-data-XXXXXX)
+trap 'rm -f "$stage"' EXIT
+tar -czf "$stage" viewer/package*.json viewer/tsconfig.json tests/fixtures
+~/tools/offload.sh --timeout 245 --wait 20 -- bash -ec '
+tar -xzf "$1"
+cd viewer && npm ci && npm run typecheck && npm test
+' bash "$stage"
+'''
+
+[tasks."test-fork-fold"]
+description = "Run the folding study tests on the offload runner"
+run         = '~/tools/offload.sh --timeout 245 --wait 20 -- bash -ec "uv run pytest -p no:warnings -n 4 --dist loadfile --tb=short tests/test_fork_fold*.py"'
+
+[tasks."fork-fold"]
+description = "Generate the folding study, cut lists, checks, nested drawings and scene"
+env         = { OPENBLAS_NUM_THREADS = "1", OMP_NUM_THREADS = "1" }
+run         = "uv run --with spyrrow==0.10.0 python -m spiderpig.fork_fold"
+
+[tasks."fork-fold-page"]
+description = "Bundle the Fold viewer offline from the exported study"
+depends     = ["viewer-install"]
+dir         = "{{config_root}}/viewer"
+run         = "node fork-export.mjs ../build/fork/fold/scene.json ../docs/agentlib/pourer/forms/fold/assembly.html"
+
+[tasks."fork-fold-plates"]
+description = "Shoot the Fold views from the published offline page"
+run         = "uv run python -m spiderpig.fork_merged_render --html docs/agentlib/pourer/forms/fold/assembly.html --out docs/agentlib/pourer/forms/fold --thumbs build/fork/fold/thumbs --plates hero,rest,pour,swing,drive,limiter,kit,packed,setup"
+
+[tasks."fork-fold-audit"]
+description = "Check published Fold views, panels and data against the regenerated DXF package"
+run         = "uv run python -m spiderpig.fork_fold --audit"

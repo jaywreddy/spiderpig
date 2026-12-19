@@ -18,6 +18,8 @@ def properties(p):
     """Nominal kg and local centre, integrating oriented tetrahedra including voids."""
     if p["kind"] == "wood":
         density = 680
+    elif p["finish"] == "concrete":
+        density = 2.65e9 / (203.2 * 101.6 * 57.15)
     elif p["finish"] == "aluminium":
         density = 2700
     elif p["material"] == "steel":
@@ -38,7 +40,7 @@ def properties(p):
     return abs(float(vols.sum())) * density * 1e-9, center, xyz
 
 
-def measure(scene):
+def measure(scene, views=("plain", "drive", "rest", "step11", "pour"), *, unsupported=()):
     """At setup step 4, on each runner alone. Then assembled, empty and unrestrained."""
     indices = {s["name"]: i for i, s in enumerate(scene["steps"])}
     components = []
@@ -65,7 +67,7 @@ def measure(scene):
             r = Rotation.from_quat(frame[3:])
             mass += kg
             moment += kg * (r.apply(c) + frame[:3])
-            if p["kind"] == "wood":
+            if p["kind"] == "wood" and p.get("key") not in unsupported:
                 pts = r.apply(xyz) + frame[:3]
                 contacts.extend(pts[np.abs(pts[:, 1]) < 0.025][:, [0, 2]])
         cg = moment / mass
@@ -84,7 +86,7 @@ def measure(scene):
             "sf": {k: mass * 9.81 * arm / (LATERAL * LIP_XY[1]) for k, arm in arms.items()},
         }
 
-    return {k: pose(k) for k in ("plain", "drive", "rest", "step11", "pour")}
+    return {k: pose(k) for k in views}
 
 
 def faults(measurements):

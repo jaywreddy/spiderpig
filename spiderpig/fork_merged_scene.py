@@ -485,7 +485,7 @@ def glass(size="methuselah", step=5.0):
                  "tray", "glass", "", "bottle", prisms, sp.along("x", (0.0, 0.0, 0.0)))
 
 
-def check(scene, frames, cache=None):
+def check(scene, frames, cache=None, *, pose=assembled, setup_count=11):
     """Volume shared by any two solids at each assembled tilt (machine sweep), packed, and
     each setup step; kit overlaps in plan. Returns a report."""
     cache = {} if cache is None else cache
@@ -499,11 +499,11 @@ def check(scene, frames, cache=None):
     bottle = glass()
     by[bottle.id] = bottle
     for t in (REST, -25.0, LEVEL, HERO, POUR):
-        st = assembled(scene, t)
+        st = pose(scene, t)
         st[bottle.id] = sp.bodies(sp.tilt_index(t))["tray"]
         rep[f"assembled {t:+.0f}"] = run("a", st)
     rep["packed"] = run("packed", frames["packed"])
-    for n in range(1, 12):
+    for n in range(1, setup_count + 1):
         key = f"step{n}"
         rep[key] = run(key, frames[key])
     # kit: plan footprints must not overlap
@@ -583,12 +583,12 @@ CAMERA = {"hero": (-0.62, 0.42, 0.66), "rest": (0.0, 0.05, 1.0), "pour": (0.0, 0
           "step5": (0.35, 0.9, -1.0)}
 
 
-def export(scene, frames, anim, meta, rep):
+def export(scene, frames, anim, meta, rep, *, sequence=STEPS, focus=focus_box):
     steps = []
-    for name, kind, tilt, title, body in STEPS:
+    for name, kind, tilt, title, body in sequence:
         lo, hi = bounds_of(scene, frames[name])
         d = np.array(CAMERA.get(name, (-0.62, 0.42, 0.66)))
-        flo, fhi = focus_box(scene, name, frames[name]) or (lo, hi)
+        flo, fhi = focus(scene, name, frames[name]) or (lo, hi)
         r = float(np.linalg.norm(fhi - flo)) / 2
         if flo is not lo:
             r = max(FOCUS_MIN_R, 1.1 * r)
@@ -610,7 +610,7 @@ def export(scene, frames, anim, meta, rep):
         mid = (v.min(0) + v.max(0)) / 2
         off = mat4(None, mid)
         fr = []
-        for name in NAMES:
+        for name, *_ in sequence:
             w = frames[name].get(s.id)
             fr.append(frame(None if w is None else w @ off, w is not None))
         p = {"id": s.id, "name": s.name, "label": s.label, "kind": s.kind,

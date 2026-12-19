@@ -7,7 +7,7 @@ import type { ForkData, ForkMaterial, ForkPart, Vec3 } from './data';
 import { applyPose, poseAt } from './timeline';
 
 export const PLATE_IDS = ['hero', 'rest', 'pour', 'swing', 'drive', 'kit', 'packed', 'setup'] as const;
-export type PlateId = (typeof PLATE_IDS)[number];
+export type PlateId = (typeof PLATE_IDS)[number] | 'limiter';
 
 export const SETUP_STEPS = 11;
 /** Setup steps from this one on zoom on what they change (the scene's step camera). */
@@ -55,6 +55,7 @@ export interface PlateSpec {
   /** Plate number in the set, 1-based. */
   n: number;
   head: string;
+  fold?: boolean;
   views: PlateView[];
   /** Steps the plate wanted and the scene lacks. */
   missing: string[];
@@ -82,6 +83,7 @@ const HEADS: Record<PlateId, string> = {
   pour: 'Pouring',
   swing: 'Rest to pour',
   drive: 'The drive',
+  limiter: 'Breakaway hub',
   kit: 'Everything in the kit',
   packed: 'Packed for travel',
   setup: 'Setting up',
@@ -105,13 +107,13 @@ function pick(data: Pick<ForkData, 'steps'>, name: string, fallbacks: readonly s
 }
 
 export function isPlate(id: string | null): id is PlateId {
-  return !!id && (PLATE_IDS as readonly string[]).includes(id);
+  return id === 'limiter' || (!!id && (PLATE_IDS as readonly string[]).includes(id));
 }
 
-export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provisional'>): PlateSpec {
+export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provisional' | 'foldActions'>): PlateSpec {
   const missing: string[] = [];
-  const n = PLATE_IDS.indexOf(id) + 1;
-  const base = { id, n, head: HEADS[id], missing, size: [1600, 1067] as [number, number] };
+  const n = id === 'limiter' ? PLATE_IDS.length + 1 : PLATE_IDS.indexOf(id) + 1;
+  const base = { id, n, fold: !!data.foldActions, head: HEADS[id], missing, size: [1600, 1067] as [number, number] };
   let views: PlateView[];
   switch (id) {
     case 'hero':
@@ -130,6 +132,11 @@ export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provision
         { ...pick(data, 'pour', ['ready'], missing), dir: DIRS.side, fov: 12, shareKey: 'side', label: 'Pouring' },
       ];
       break;
+    case 'limiter': {
+      const pickStep = pick(data, id, ['drive'], missing);
+      views = [{ ...pickStep, dir: data.steps[pickStep.step]?.camera?.dir ?? DIRS.drive, fov: 16 }];
+      break;
+    }
     case 'drive':
       views = [{ ...pick(data, 'drive', ['ready'], missing), dir: DIRS.drive, fov: 16, focus: ['drive'] }];
       break;
@@ -141,6 +148,14 @@ export function plateSpec(id: PlateId, data: Pick<ForkData, 'steps' | 'provision
       break;
     case 'setup': {
       views = [];
+      if (data.foldActions) {
+        const names = ['packed', ...Array.from({length: data.foldActions}, (_, i) => `step${i+1}`)];
+        for (const name of names) {
+          const chosen = pick(data, name, [], missing);
+          views.push({ ...chosen, dir: DIRS.setup, fov: 18, shareKey: 'fold' });
+        }
+        return { ...base, views, provisional: !!missing.length || !!data.provisional, size: [1600, 1067] };
+      }
       for (let k = 1; k <= SETUP_STEPS; k++) {
         const i = find(data, `step${k}`);
         if (i >= 0) views.push({ step: i, stepName: `step${k}`, dir: DIRS.setup, fov: 20, shareKey: 'setup' });

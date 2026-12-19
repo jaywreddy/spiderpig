@@ -1,0 +1,11 @@
+panel,number,copy,key,part,seq,mode,turn_deg,dx_mm,dy_mm,x0_mm,y0_mm,x1_mm,y1_mm,area_cm2,cut_m,holes,pockets,grain_locked,rule_trim_mm,rule_gap_mm,sha,geometry
+1,13,1,frame-b-dbl,"Drive-side frame, partial doubler",1,x,90,602.6876562520,235.5621074747,12.70,165.56,588.69,280.56,557.8,1.417,2,0,True,12.7,8.0,1e1654e0ee42,08a994fe5fa9
+1,14,1,post-inner,"Drive post inner ply, lip to below O2 (held on both axles)",3,x,90,602.6776676293,458.0467156930,12.70,388.05,575.68,503.05,542.0,1.397,2,0,True,12.7,8.0,328a5a748d68,08a994fe5fa9
+1,17,1,link,X-K link,4,x,0,42.6877336756,541.0367836071,12.70,511.05,379.67,571.02,175.8,0.888,2,0,True,12.7,8.0,75be180522b5,08a994fe5fa9
+1,17,2,link,X-K link,5,x,0,146.0888100099,123.9877336756,116.10,94.00,483.07,153.98,175.8,0.888,2,0,True,12.7,8.0,75be180522b5,08a994fe5fa9
+1,17,3,link,X-K link,6,x,0,152.6889384565,42.6877336756,122.70,12.70,489.67,72.68,175.8,0.888,2,0,True,12.7,8.0,75be180522b5,08a994fe5fa9
+1,20,1,cheek,"Inner cheek, fork bridge land",0,x,171.064386,63.6875739414,-8.5413245573,12.70,12.70,114.70,188.39,114.1,0.891,3,0,False,12.7,8.0,31111d4deb53,08a994fe5fa9
+1,23,3,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",7,x,270,452.7377577350,576.5635957104,465.74,288.56,664.24,374.24,140.7,0.893,5,0,False,12.7,8.0,ee019e1829b9,08a994fe5fa9
+1,23,4,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",8,x,0,381.3520361379,365.0274197700,583.68,378.03,669.35,576.53,140.7,0.893,5,0,False,12.7,8.0,ee019e1829b9,08a994fe5fa9
+1,23,5,thrust-mount,"Thrust mount and cap, one profile (4 mounts + cap): A bore, column, two tie mortises",9,x,0,388.6899021016,-0.3001835520,591.02,12.70,676.69,211.20,140.7,0.893,5,0,False,12.7,8.0,ee019e1829b9,08a994fe5fa9
+1,26,1,shield,Shield with keyed disc catch,2,x,0,140.7000008699,212.5615322047,12.70,288.56,457.74,380.62,390.2,1.092,1,0,True,12.7,8.0,f6f1891488b9,08a994fe5fa9

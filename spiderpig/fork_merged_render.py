@@ -112,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     plates = [p.strip() for p in args.plates.split(",") if p.strip()]
-    bad = [p for p in plates if p not in PLATES]
+    bad = [p for p in plates if p not in (*PLATES, "limiter")]
     if bad:
         ap.error(f"unknown plate(s): {', '.join(bad)}")
     themes = THEMES if args.theme == "both" else (args.theme,)

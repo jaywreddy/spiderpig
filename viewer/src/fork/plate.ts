@@ -52,7 +52,7 @@ const KICKER = 'Fork pourer, merged design';
 
 function head(spec: PlateSpec, lede: string, note = ''): HTMLElement {
   const hd = h('header', 'plate-head');
-  hd.append(h('p', 'kicker', KICKER), h('h1', '', spec.head));
+  hd.append(h('p', 'kicker', spec.fold ? 'Fork pourer · folding study' : KICKER), h('h1', '', spec.head));
   if (lede) hd.append(h('p', 'lede', lede));
   if (note) hd.append(h('p', 'note', note));
   return hd;
@@ -65,6 +65,7 @@ function foot(spec: PlateSpec, measure = ''): HTMLElement {
     spec.missing.length
       ? `Provisional: the scene has no ${spec.missing.slice(0, 3).join(', ')}${spec.missing.length > 3 ? '…' : ''}; an earlier step stands in`
       : spec.provisional ? 'Provisional geometry: the scene is not final'
+      : spec.fold ? 'Design study · qualification pending'
       : `View ${spec.n}`);
   f.append(left, right);
   return f;
@@ -212,7 +213,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
   const step = (v: PlateView): ForkData['steps'][number] => data.steps[v.step]!;
   if (opts.dir) for (const v of spec.views) v.dir = opts.dir;
 
-  if (id === 'hero' || id === 'rest' || id === 'pour' || id === 'drive' || id === 'packed' || id === 'kit') {
+  if (id === 'limiter' || id === 'hero' || id === 'rest' || id === 'pour' || id === 'drive' || id === 'packed' || id === 'kit') {
     const v = spec.views[0]!;
     const p = panel(root, 0, 0, W, H);
     const hide = id === 'drive' ? (q: ForkPart) => !!q.group && (
@@ -222,7 +223,7 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     ) : none;
     studio.pose(v.step, hide);
     const safe: Safe = id === 'hero' ? { x0: 0.3, y0: 0.06, x1: 0.84, y1: 0.93 }
-      : id === 'drive' ? { x0: 0.36, y0: 0.1, x1: 0.8, y1: 0.88 }
+      : id === 'drive' || id === 'limiter' ? { x0: 0.36, y0: 0.1, x1: 0.8, y1: 0.88 }
         : id === 'packed' ? { x0: 0.4, y0: 0.16, x1: 0.92, y1: 0.84 }
           : id === 'kit' ? { x0: 0.04, y0: 0.2, x1: 0.96, y1: 0.63 }
             : { x0: 0.34, y0: 0.12, x1: 0.95, y1: 0.86 };
@@ -258,8 +259,13 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
       root.append(head(spec, ...words(spec, st)), foot(spec, v.shareKey === 'side'
         ? `Side elevation from the ${v.dir[2] >= 0 ? 'drive' : 'plain'} side`
         : 'From the front, plain side: the mouth over the funnel'));
+    } else if (id === 'limiter') {
+      const hd = head(spec, ...words(spec, st));
+      root.append(hd);
+      callouts(p, notes(studio, shot, p, st), W * 0.32, W * 0.86, W * 0.55, 50, hd.offsetTop + hd.offsetHeight + 48);
+      root.append(foot(spec, 'Exploded assembly · batch and full assembly tests required before use'));
     } else if (id === 'drive') {
-      const hd = head(spec, 'The screw moves the nut between the bell plates. The shield, posts and long link are hidden. The guard shoe supports the two recessed bolt heads.');
+      const hd = head(spec, spec.fold ? st.body : 'The screw moves the nut between the bell plates. The shield, posts and long link are hidden. The guard shoe supports the two recessed bolt heads.');
       root.append(hd);
       const seen = new Set<string>();
       const items: Callout[] = notes(studio, shot, p, st);
@@ -321,6 +327,44 @@ export async function renderPlate(data: ForkData, id: PlateId, opts: PlateOption
     root.append(rule);
     root.append(head(spec, 'The bottle turns through 80° around the lip. Both elevations use the same scale.'));
     root.append(foot(spec));
+  } else if (spec.fold) {
+    const count = spec.views.length;
+    const gap = 22, top = 190, height = 320, width = (W - 128 - (count - 1) * gap) / count;
+    const hd = head(spec, `${count - 1} hand operations · no loose structural parts`);
+    hd.classList.add('wide');
+    root.append(hd);
+    const safe = { x0: 0.035, y0: 0.035, x1: 0.965, y1: 0.965 };
+    const shot = sharedShot(studio, spec.views, width, height, safe, none);
+    for (const [index, view] of spec.views.entries()) {
+      const x = 64 + index * (width + gap);
+      const p = panel(root, x, top, width, height);
+      studio.pose(view.step, none);
+      await draw(studio, p, shot, opts.samples);
+      const caption = h('div', 'viewlabel', (index ? index + ' · ' : '') + step(view).title);
+      caption.append(h('small', '', step(view).body));
+      Object.assign(caption.style, { left: x + 'px', width: width + 'px', top: top + height + 26 + 'px', bottom: 'auto' });
+      root.append(caption);
+      // Detail row. The carrier moves only 16 mm on engagement.
+      const inset = panel(root, x, 670, width, 276);
+      const last = index === count - 1;
+      const aim: Vec3 = last ? [310, 128, 302]
+        : index === 0 ? [0, 32, 0] : index === 1 ? [-24, 14, 270] : [-118, 16, 313];
+      const half = last ? 83 : index <= 1 ? 164 : 84;
+      const pts: number[] = [];
+      for (const dx of [-half, half]) for (const dz of [-half, half]) {
+        for (const dy of [0, last ? 62 : 32]) pts.push(aim[0] + dx, aim[1] + dy, aim[2] + dz);
+      }
+      studio.pose(view.step, q => last
+        ? !(['drive-wheel', 'hub-disc', 'spinner-knob'].includes(q.key ?? '') ||
+            /^(hub,|hold pawl|handwheel|spinner|thrust outer)/.test(q.where ?? ''))
+        : index === 0 ? !(q.key === 'collar' || q.group === 'loose' || q.role === 'base' ||
+            (q.where ?? '').includes('funnel') || ['bridge','runner-a'].includes(q.key ?? ''))
+        : !(q.role === 'base' || ['guide','bridge','outrigger','runner-b'].includes(q.key ?? '')));
+      const dir: Vec3 = last ? [.52,.46,1] : [-.9, 1.4, .65];
+      const close = studio.fit(pts, dir, 17, width, 276, FULL);
+      await draw(studio, inset, close, opts.samples);
+    }
+    root.append(foot(spec, 'Empty setup · verify restraint and travel before loading'));
   } else {
     // setup: 4 x 3, the head in the first cell
     root.classList.add('grid');
@@ -438,6 +482,8 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
   lines: { text: string; qty: number; kind: string; parts: ForkPart[] }[], W: number, H: number): void {
   const key = h('div', 'kitkey');
   Object.assign(key.style, { left: '72px', top: `${Math.round(H * 0.665)}px`, width: `${W - 144}px`, height: `${Math.round(H * 0.265)}px` });
+  const dense = lines.filter(l => l.kind === 'hardware').length > 32;
+  if (dense) key.style.gridTemplateColumns = 'minmax(0, 1fr) minmax(0, 1fr)';
   const marks: [number, number][] = [];
   let n = 0;
   for (const kind of ['wood', 'hardware']) {
@@ -446,6 +492,7 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
     const sec = h('section', '');
     sec.append(h('h2', '', kind === 'wood' ? 'Wood' : 'Hardware'));
     const ol = h('ol', '');
+    if (dense) ol.style.columnCount = '3';
     for (const l of mine) {
       n += 1;
       const li = h('li', '');
@@ -471,7 +518,7 @@ function kitLegend(root: HTMLElement, studio: Studio, shot: Shot, p: Panel,
   }
   root.append(key);
   // set smaller until the key fits its column
-  for (let fs = 14; fs >= 10 && key.scrollHeight > key.clientHeight + 1; fs -= 0.5) key.style.fontSize = `${fs}px`;
+  for (let fs = 14; fs >= 8 && key.scrollHeight > key.clientHeight + 1; fs -= 0.5) key.style.fontSize = `${fs}px`;
 }
 
 export function plateTheme(raw: string | null): ThemeName {
