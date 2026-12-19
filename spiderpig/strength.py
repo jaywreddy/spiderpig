@@ -503,11 +503,21 @@ def link_rows(config: BuildConfig, loads: dict, holes: dict[str, float] | None =
         # the net section (mm^2) at each pin's hole: a crank rider's bore is the crank's
         # (an aluminium rider's end grown to a boss of 1 x t of web round it,
         # plates.rider_bosses), else the pivot's hole (LINK_HOLE, a bearing's seat)
-        boss_w = max(w, bore + 2 * (RIDER_BOSS_T * t + 0.1)) if sh.metal else w
+        # (``loads["eyes"]``: a what-if's eyes, the link's width round its pins times it,
+        # the strip between them as drawn: cradle_whatif's ``widen={"eyes": ...}``)
+        eye = w * float(loads.get("eyes") or 1.0)
+        boss_w = max(eye, bore + 2 * (RIDER_BOSS_T * t + 0.1)) if sh.metal else eye
         net = {pin: (boss_w - bore) * t if pin in crank_pins
-               else (w - holes[pin]) * t if holes and pin in holes
-               else (w - hole[framed.get(pin, False)]) * t for pin in at}
+               else (eye - holes[pin]) * t if holes and pin in holes
+               else (eye - hole[framed.get(pin, False)]) * t for pin in at}
         zg = t * w * w / 6
+
+        def pin_d(pin: str, t=t) -> float:
+            """The hole ``pin`` bears in (mm)."""
+            if pin in crank_pins:
+                return bore
+            return holes[pin] if holes and pin in holes else hole[framed.get(pin, False)]
+
         pins = [n for n in at if n in pts]
         span = max((math.dist(pts[a], pts[b]) for a in pins for b in pins), default=0.0)
         bending = len(pins) >= 3
@@ -532,8 +542,19 @@ def link_rows(config: BuildConfig, loads: dict, holes: dict[str, float] | None =
                 sig = max(sig, F * span / 4 / zg)
             if foot_lever and fr is None:
                 sig = max(sig, F * foot_lever / zn)
-            sf = allow / sig if sig > 0 else None
+            # (a plastic's sustained allowable walking: materials.allowable_mpa's case)
+            allow_t = allowable_mpa(config, sh.key, tag)
+            sf = allow_t / sig if sig > 0 else None
             row[tag] = {"stress_mpa": round(sig, 2), "load_n": round(F, 2)}
+            if allow_t != allow:
+                row[tag]["allowable_mpa"] = allow_t
+            if sh.bearing_mpa:      # a pin's bore in a soft sheet: its projected area
+                bear = max(f[i] / (pin_d(pin) * t) for pin, f in at.items())
+                row[tag]["bearing_mpa"] = round(bear, 2)
+                cap = sh.bearing_mpa * allow_t / allow
+                if bear > 0 and (sf is None or cap / bear < sf):
+                    sf = cap / bear
+                    row[tag]["governs"] = "bearing in a pin's bore"
             if fr is not None:
                 row[tag]["chord"] = f"{fr['worst']['chord']} at {fr['worst']['at']}"
                 row[tag]["moment_nm"] = fr["worst"]["moment_nm"]
@@ -1003,8 +1024,8 @@ def check(notes: dict, meta: dict, config: BuildConfig, loads: dict, design=None
     for kind in ("pin", "pillar", "crank", "link", "chassis", "column", "frame", "box"):
         ks = [r for r in rows if r["kind"] == kind]
         for tag in ("walk", "jam"):
-            have = [r for r in ks if r.get(tag)]
-            if have:
+            have = [r for r in ks if r.get(tag) and r[tag].get("safety") is not None]
+            if have:        # (a part with no load in a case has no factor: not ranked)
                 w = min(have, key=lambda r: r[tag]["safety"])
                 worst.setdefault(kind, {})[tag] = {"safety": w[tag]["safety"],
                                                    "joint": w["joint"]}

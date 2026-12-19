@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-neck pourers · Compare the eight studies</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:920px;color:var(--foreground,#253238);font:14px/1.42 var(--font-sans,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;background:transparent;border:0;cursor:pointer}button:hover{background:var(--secondary,#f3eee7)}select{background:var(--background,#fff);border:1px solid var(--border,#dbd9d1);padding:4px 6px;border-radius:5px;max-width:100%}
+nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}nav{border-bottom:1px solid var(--border,#dbd9d1);margin-bottom:12px;flex-wrap:nowrap}
+nav button{flex:1;padding:8px 1px;white-space:nowrap;border-bottom:2px solid transparent}button[aria-pressed=true]{font-weight:650;border-color:var(--chart-2,#167766)}
+.pairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}figure{margin:0}figure select{font:normal 23px Georgia,serif;margin-bottom:7px;width:100%;border:none}
+img{display:block;width:100%;border-radius:var(--radius,10px)}.rating{display:flex;gap:12px;justify-content:space-between;margin:9px 0 6px}
+.rating span{font-size:12px;color:var(--muted-foreground,#596768)}.rating b{display:block;font-size:18px;font-weight:610;color:var(--foreground,#253238)}
+hr{border:0;border-top:1px solid var(--border,#dbd9d1);margin:12px 0 8px}.minor,.minor button,small{font-size:12px;color:var(--muted-foreground,#596768)}
+.row button{padding:5px 6px;text-decoration:underline;text-underline-offset:3px}
+p{margin:7px 0}svg{background:#f6f3ec;border-radius:var(--radius,10px);display:block;width:100%;margin:12px 0}#tray{max-height:281px}#fall{max-height:310px}
+.num{font-size:20px;font-weight:550}table{border-collapse:collapse;text-align:right;width:100%;font-size:13px}th,td{padding:7px 5px;border-bottom:1px solid var(--border,#dbd9d1)}th:first-child,td:first-child{text-align:left}th{font-weight:530}td[class=best]{color:var(--chart-2,#167766);font-weight:700}
+.meter{height:7px;text-align:left;border-radius:4px;overflow:hidden;background:var(--secondary,#e6e4dd);margin:3px 0}.meter i{display:block;height:100%;background:var(--chart-2,#167766)}
+tr td:nth-child(3) .meter i{background:var(--chart-1,#865033)}
+input[type=range]{flex:1;min-width:60px;accent-color:var(--chart-2,#167766)}.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}output{font-weight:600}
+.fitstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.fitstats div{border-left:2px solid var(--border,#d6cec4);padding-left:10px}
+svg text{font:17px system-ui;fill:#33494d}svg .dim{font-size:15px}
+[hidden]{display:none!important}
+@media(max-width:540px){nav{gap:5px}nav button,.minor,.minor button,small{font-size:11px}body,select{font-size:12px}.rating{gap:4px;flex-wrap:wrap}.rating b{font-size:15px}.rating span{font-size:10px}figure select{font-size:20px}.pairs{gap:8px}.row{gap:4px}.controls{grid-template-columns:1fr;gap:2px}.num{font-size:16px}table{font-size:11px}td,th{padding:6px 2px}.fitstats div{padding-left:5px}}
+</style></head><body>
+<nav><button aria-pressed="true">Side by side</button><button>Bottle fit</button><button>Drips</button><button>Ratings</button><button>Packing</button></nav>
+<section>
+<div class="pairs">
+<figure><select id="left" aria-label="Left design"></select><img id="il" src="loop.webp" alt="Loop pourer"><div id="rl" class="rating"></div><div id="txtl"></div></figure>
+<figure><select id="right" aria-label="Right design"></select><img id="ir" src="fork.webp" alt="Fork pourer"><div id="rr" class="rating"></div><div id="txtr"></div></figure>
+</div>
+<hr>
+<div class="row minor"><button onclick="pair('loop','fork')">Jury favorites</button><button onclick="pair('relay','reed')">Relay vs Reed</button><button onclick="pair('fork','reed')">Neck vs body</button><button onclick="pair('pantograph','loop')">Two wheel drives</button></div>
+<p class="minor">Select either name to swap designs. Two independent AI reviewers scored the renders out of 10. The new drive covers are hidden for comparison. All views show +21°.</p>
+</section>
+<section hidden>
+<div class="row"><label for="style">Tray</label><select id="style"><option>Reed</option><option>Fork</option><option>Loop</option></select><label for="size">Bottle</label><select id="size"></select></div>
+<svg id="tray" viewBox="-62 -125 704 263" aria-label="Bottle at level, with adjustable V supports and heel gate"></svg>
+<div class="fitstats" id="settings"></div>
+<svg id="seats" viewBox="0 0 720 260" style="max-height:162px" aria-label="End view of the front and rear V supports, shown to the same scale"></svg>
+<p id="how"></p><p class="minor">Horizontal dimensions run from the lip to the seat centers and the padded gate’s wood face. Drop is from the bottle axis to the wood V apex. Side rails are hidden. Change settings with the tray unloaded.</p>
+</section>
+<section hidden>
+<div class="row"><label for="case">6 L Champagne</label><select id="case"><option>Reed</option><option>Fork</option><option>Loop</option><option>Relay</option></select><select id="release" aria-label="Drop source"><option value="28">Drip from band</option><option value="0">Drip from lip</option><option value="jet">Free stream</option></select></div>
+<label class="minor"><input type="checkbox" id="wide"> Try a 240 mm funnel, shifted 20 mm forward</label>
+<svg viewBox="-219 -590 489 322" id="fall" aria-label="Side section of glass neck, falling liquid, wood and receiving funnel"></svg>
+<div class="controls">
+<label class="row">Tilt<input id="tilt" type="range" min="-50" max="30" step="1" value="-30"><output id="degrees"></output></label>
+<label class="row" id="flow">Speed<input id="speed" type="range" min=".3" max=".9" step=".05" value=".65"><output id="speedval"></output></label>
+</div>
+<p id="drop-result"></p>
+<p class="minor">A burgundy line traces the drop to the first impact. The gold line marks the clear opening. Brown shapes show the center slice of wood below the bottle. The 240 mm option is a clearance study. The model assumes liquid detaches. Wicking, splash and real flow require water tests.</p>
+</section>
+<section hidden><table id="scores"></table><p class="minor">Mean of two independent render reviews, with equal weight for each criterion. Reviewers saw lettered renders without costs, names or engineering claims. A score measures visual impression only.</p></section>
+<section hidden><table id="pack"></table><p>Reed, Fork and Loop come apart at six seat and heel locks plus four base bolts. The pivots stay on the two sides. The other five require removing pivots or trunnion stubs.</p>
+<p class="minor">Modeled bounding boxes with 10 mm between groups, before a case or padding. Dimensions are length × width × stack height. Removing three more pins on Reed or Fork gives 757 × 630 × 338 mm. The wheel options omit a drive and brake.</p></section>
+<aside hidden id="sources"><img src="loop.webp"><img src="fork.webp"><img src="reed.webp"><img src="orbit.webp"><img src="relay.webp"><img src="pantograph.webp"><img src="crescent.webp"><img src="panel.webp"></aside>
+<script>
+const $=id=>document.getElementById(id), data={"loop": ["Loop", 8.5, 7.75, 0.301, 757, 482, 316, 115.4, 10.72], "fork": ["Fork", 7.75, 8.0, 0.733, 803, 567, 418, 190.3, 11.87], "reed": ["Reed", 6.75, 8.0, 0.312, 803, 567, 418, 190.3, 11.78], "orbit": ["Orbit", 7.25, 7.25, 2.483, 757, 476, 459, 165.5, 12.83], "relay": ["Relay", 6.75, 7.5, 2.506, 875, 627, 360, 197.4, 13.98], "pantograph": ["Pantograph", 5.25, 9.0, 2.654, 757, 559, 574, 243.0, 15.41], "crescent": ["Crescent", 5.25, 5.5, 2.565, 757, 571, 537, 231.9, 14.6], "panel": ["Panel", 3.0, 1.5, 2.876, 760, 572, 567, 246.6, 27.9]}, fit=[["750 mL", [[0.0, 12.43], [2.0, 13.44], [5.0, 13.44], [7.0, 14.46], [10.0, 14.71], [15.0, 14.71], [17.0, 13.7], [20.0, 13.7], [43.0, 14.2], [72.0, 15.47], [75.0, 16.49], [78.0, 18.26], [87.0, 27.92], [94.0, 32.89], [101.0, 36.02], [108.0, 37.79], [112.0, 38.3], [300.5, 38.3]], 143, -46.53, 225.0, -46.53, 302.5, [176.5, 258.5], -20.07], ["1.5 L", [[0.0, 15.5], [85.0, 15.5], [93.125, 16.794047947308126], [101.25, 20.47918471982869], [109.375, 25.994381649793475], [117.5, 32.5], [125.625, 39.005618350206525], [133.75, 44.520815280171306], [141.875, 48.20595205269188], [150.0, 49.5], [356.0, 49.5]], 180, -59.47, 260.0, -59.47, 358.0, [213.5, 293.5], -20.21], ["3 L", [[0.0, 19.0], [105.0, 19.0], [115.625, 20.960102037834368], [126.25, 26.5420003844464], [136.875, 34.895901616598934], [147.5, 44.75], [158.125, 54.60409838340106], [168.75, 62.9579996155536], [179.375, 68.53989796216564], [190.0, 70.5], [470.0, 70.5]], 260, -83.72, 345.0, -83.72, 472.0, [293.5, 378.5], -24.25], ["6 L Bordeaux", [[0.0, 20.84], [3.0, 21.71], [6.0, 21.91], [8.0, 23.61], [9.0, 23.73], [22.0, 23.73], [24.0, 21.71], [30.0, 21.71], [81.0, 24.02], [85.0, 24.6], [92.0, 26.39], [102.0, 30.87], [108.0, 34.83], [112.0, 38.24], [116.0, 42.52], [123.0, 52.4], [129.0, 59.55], [136.0, 65.95], [143.0, 70.91], [152.0, 75.54], [161.0, 79.02], [170.0, 81.04], [175.0, 81.62], [184.0, 82.2], [215.0, 82.2], [217.0, 81.91], [243.0, 81.91], [244.0, 81.62], [271.0, 81.62], [272.0, 81.33], [477.0, 79.31], [487.0, 78.44], [490.0, 77.48], [493.0, 74.96]], 285, -96.56, 370.0, -95.31, 495.0, [318.5, 403.5], -29.47], ["6 L Champagne", [[0.0, 24.0], [128.0, 24.0], [140.875, 26.397794725894467], [153.75, 33.22613639262375], [166.625, 43.44547188049967], [179.5, 55.5], [192.375, 67.55452811950033], [205.25, 77.77386360737624], [218.125, 84.60220527410553], [231.0, 87.0], [571.0, 87.0]], 310, -102.77, 440.0, -102.77, 573.0, [343.5, 473.5], -30.02]], keys=Object.keys(data), opts=Object.values(data);
+const notes={
+ loop:'The dark cradle and spoked wheel won on elegance. The most compact of the three new designs. Drive and brake unpriced.',
+ fork:'The jury’s favorite screw drive. The first support starts 34 mm behind the lip, still close enough to catch a returning drip.',
+ reed:'Best for spill clearance. With the 6 L Champagne bottle the first support starts 292 mm behind the lip. The low four-bar drive stays.',
+ orbit:'The earlier wheel linkage has a heavier tray and a rigid cross box. It needs a braked drive.',
+ relay:'The old front box starts directly under the mouth. A slow drip can hit the box as the tray returns upright.',
+ pantograph:'Highest mechanical score. Its double parallelogram keeps the lip fixed without a pin there. More joints need alignment.',
+ crescent:'The original direct screw has fewer moving joints but crosses the view beneath the neck.',
+ panel:'The original plywood box hides the mechanism and packs with its full hood attached.'};
+const tabs=[...document.querySelectorAll('nav button')];
+function show(i){document.querySelectorAll('section').forEach((s,k)=>s.hidden=i!==k);tabs.forEach((b,k)=>b.setAttribute('aria-pressed',String(i===k)))}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));
+for(const id of ['left','right']){
+ $(id).innerHTML=keys.map(k=>'<option value="'+k+'">'+data[k][0]+'</option>').join('');
+ $(id).onchange=()=>choose(id,$(id).value);
+}
+function choose(id,k){let d=data[k],s=id[0];$(id).value=k;$('i'+s).src=$('sources').children[keys.indexOf(k)].src;$('i'+s).alt=d[0]+' concept';
+ $('r'+s).innerHTML=['Elegance','Mechanics','Wood'].map((n,i)=>'<span>'+n+'<b>'+[d[1],d[2],d[8]+' L'][i]+'</b></span>').join('');$('txt'+s).textContent=notes[k]}
+function pair(a,b){choose('left',a);choose('right',b)}pair('loop','fork');
+function table(id,labels,items){$(id).innerHTML='<tr>'+labels.map(n=>'<th>'+n+'</th>').join('')+'</tr>'+items.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')}
+const bar=(n,max)=>n+'<div class="meter"><i style="width:'+100*n/max+'%"></i></div>';
+table('scores',['Design','Elegance','Mechanics','Mean'],[...opts].sort((a,b)=>b[1]+b[2]-a[1]-a[2]).map(d=>[d[0],bar(d[1],10),bar(d[2],10),((d[1]+d[2])/2).toFixed(2)]));
+table('pack',['Design','Size in mm','Volume, L','Pivots out'],[...opts].sort((a,b)=>a[7]-b[7]).map(d=>[d[0],d.slice(4,7).join(' × '),d[7],['Loop','Fork','Reed'].includes(d[0])?0:['Crescent','Pantograph','Panel'].includes(d[0])?4:3]));
+$('size').innerHTML=fit.map((v,i)=>'<option value="'+i+'">'+v[0]+'</option>').join('');$('size').value='4';
+const path=(pts,fill,stroke='none',width=1)=>'<path d="M'+pts.map(p=>p.join(',')).join(' L')+'" stroke="'+stroke+'" stroke-width="'+width+'" fill="'+fill+'"/>';
+const text=(x,y,s,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+s+'</text>';
+const rect=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="3"/>';
+function draw(){
+ const [name,profile,u,v,rear,rv,heel,straps,nv]=fit[+$('size').value], neck=$('style').value==='Fork', a=neck?52:u,b=neck?nv:v;
+ let svg=path([[-28,0],[608,0]],'none','#91a8ab',1.5)+rect(-3,-108,3,226,'#94314c')+text(-8,-86,'Lip','end');
+ svg+=path([...profile,...profile.slice().reverse().map(([x,y])=>[x,-y])],'#275044')+rect(1,-profile[0][1]-1,22,2*profile[0][1]+2,'#973b4d');
+ svg+=rect(22,-25,6,50,'#cda169');
+ for(const p of straps){let rad=profile.at(-1)[1];svg+=rect(p-12.5,-rad-3,25,rad*2+6,'#101f20')}
+ const r=profile.at(-1)[1];
+ for(const [x,y,t] of [[a,b,'Front'],[rear,rv,'Rear']]){
+ svg+=rect(x-18,-y,36,18,'#c18a4c')+rect(x-18,-y-2,36,2,'#374a57');
+ svg+=path([[x,-y-2],[x,-98]],'none','#b9824d',1.8)+text(x,-103,t)}
+ svg+=rect(heel,-42,18,100,'#80502e')+path([[heel+9,-42],[heel+9,-98]],'none','#80502e',1.5)+text(heel+9,-103,'Heel');
+ $('tray').innerHTML=svg;
+ $('settings').innerHTML=[['Front',a+' / '+(-b).toFixed(1)],['Rear',rear+' / '+(-rv).toFixed(1)],['Heel',heel+' mm']].map(([k,v])=>'<div><small>'+k+'</small><br><span class="num">'+v+'</span></div>').join('');
+ function seat(x,y,short,caption){
+  const rise=short?24:34,q=rise*Math.sqrt(3),r=-y*Math.sin(Math.PI/3)-2;
+  const points=[[-131,18],[131,18],[131,-rise],[q,-rise],[0,0],[-q,-rise],[-131,-rise]].map(([a,b])=>[x+a,107-y+b]);
+  return '<circle cx="'+x+'" cy="107" r="'+r+'" fill="#275044"/>'+path(points,'#b67c45','#835736',1.2)+path(points.slice(3,6),'none','#242626',3)+path([[x-142,107],[x+142,107]],'none','#90aaa6',1)+text(x,248,caption+' · Ø'+(2*r).toFixed(0)+' mm');
+ }
+ $('seats').innerHTML=seat(175,b,neck,'Front')+seat(545,rv,false,'Rear');
+ $('how').textContent='Keep the lip on the pivot line. Set the '+(neck?'short neck V':'front body V')+' and rear V, move the heel stop, then center the straps at '+straps.join(' and ')+' mm.';
+}
+$('size').onchange=$('style').onchange=draw;draw();
+function drops(){
+ const key=$('case').value,old=key==='Relay',mode=$('release').value,jet=mode==='jet';
+ $('tilt').min=jet?'-10':'-50';$('flow').hidden=!jet;
+ let angle=+$('tilt').value,a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a),v=jet?+$('speed').value*1000:0;
+ $('speedval').textContent=v/1000+' m/s';$('degrees').textContent=angle+'°';
+ $('wide').disabled=old;
+ const wide=$('wide').checked&&!old, R=wide?118:98;
+ const cx=old?-75:wide?-72:-52,H=old?318:336, u=jet?0:+mode,r=jet?12:u?26:24;
+ let wood=old?[[0,108,-76,-58],[0,108,-175,-157],[0,18,-157,-76],[90,108,-157,-76],[42,60,-58,-30]]:key==='Fork'?[[34,70,-48,-30]]:[[292,328,-121,-103]];
+ const world=([x,y])=>[x*c-y*s,-550-x*s-y*c];
+ let pic=path([[-210,-H],[260,-H]],'none','#c2c5bc');
+ pic+=path([[cx-R-2,-H],[cx-14,70-H],[cx+14,70-H],[cx+R+2,-H]],'#dae7e4','#518682',2)+path([[cx-R,-H],[cx+R,-H]],'none','#bb833f',4);
+ pic+=path([[0,24],[128,24],[160,38],[230,87],[570,87],[570,-87],[230,-87],[160,-38],[128,-24],[0,-24]].map(world),'#205247');
+ pic+=path([[0,24],[21,24],[21,-24],[0,-24]].map(world),'#973848');
+ if(!old)pic+=path([[22,26],[28,26],[28,-26],[22,-26]].map(world),'#192f31');
+ for(const [l,h,b,t] of wood)pic+=path([[l,b],[l,t],[h,t],[h,b]].map(world),'#ba8150','#69412d');
+ let [x,y]=world([u,-r]),time=(Math.sqrt((v*s)**2+19620*(-y-H))-v*s)/9810,hit=false,pts=[];
+ for(let j=0;j<=300;j++){let t=time*j/300,X=x-v*c*t,Y=y+v*s*t+4905*t*t,U=X*c-(Y+550)*s,V=-X*s-(Y+550)*c;
+ pts.push([X,Y]);if(wood.some(([l,h,b,q])=>U>=l-1e-6&&U<=h+1e-6&&V>=b-1e-6&&V<=q+1e-6)){hit=true;break}}
+ let [end,ey]=pts.at(-1),margin=R-Math.abs(end-cx);
+ pic+=path(pts,'none','#a01442',4)+'<circle cx="'+end+'" cy="'+ey+'" r="6" fill="#a01442"/>';
+ $('fall').innerHTML=pic;
+ $('drop-result').textContent=hit?'The drop meets wood before reaching the funnel.':'Point lands '+Math.abs(margin).toFixed(1)+' mm '+(margin<0?'outside':'inside')+' the clear rim.';
+}
+for(const k of ['case','release','tilt','speed','wide'])$(k).oninput=drops;drops();
+</script></body></html>

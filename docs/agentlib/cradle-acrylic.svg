@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 924 455" role="img" aria-labelledby="title details">
+  <title id="title">Paired outer sheets on the drive side</title>
+  <desc id="details">The two midpoint standoffs shorten the long spans to the crank. Viewed from the edge, the outer sheets are each 12 mm thick with 23 mm between faces. The far sheet intersects the original gearbox and the near sheet intersects the cleats.</desc>
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="7" height="7" patternTransform="rotate(45)">
+      <rect width="7" height="7" fill="#ffe4d5"/><path d="M0 0V7" stroke="#be4721" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect width="924" height="455" rx="10" fill="#f7f9fc"/>
+  <g fill="#18324b" font-size="15" font-family="Arial, sans-serif">
+    <g font-size="19" font-weight="bold">
+      <text x="22" y="32">Outer profile</text>
+      <text x="466" y="32">Drive side viewed from the edge</text>
+    </g>
+    <path d="M446 15V435" stroke="#c4d1dd"/>
+    <path fill="#c5e9f4" stroke="#276982" stroke-width="2" fill-rule="evenodd"
+          transform="translate(35 390) scale(.72 -.72)" d="M500.87 167.82 A20.00 20.00 0 0 0 503.83 180.71 A56.80 56.80 0 0 1 443.34 266.43 A20.00 20.00 0 0 0 428.80 268.72 L106.90 458.58 A36.00 36.00 0 0 1 67.81 398.19 A20.00 20.00 0 0 0 76.26 381.71 L75.50 281.09 A20.00 20.00 0 0 0 65.37 263.85 A44.00 44.00 0 0 1 51.06 200.31 A20.00 20.00 0 0 0 53.89 183.23 L19.21 64.40 A20.00 20.00 0 0 0 12.00 54.00 A30.00 30.00 0 0 1 30.04 0.00 L442.87 0.49 A20.00 20.00 0 0 0 447.02 0.06 A3.00 3.00 0 0 1 447.64 0.00 L500.79 0.06 A3.00 3.00 0 0 1 502.80 0.84 A40.00 40.00 0 0 1 515.75 34.99 L500.87 167.82 Z M86.31 60.07 A20.00 20.00 0 0 0 67.08 85.67 L90.60 166.24 A20.00 20.00 0 0 0 110.59 180.62 L129.65 179.86 A20.00 20.00 0 0 0 137.83 177.76 L296.49 98.19 A20.00 20.00 0 0 0 287.55 60.31 L86.31 60.07 Z M426.60 112.25 A20.00 20.00 0 0 0 397.75 92.15 L313.62 134.35 A20.00 20.00 0 0 0 323.37 172.21 L403.14 169.06 A20.00 20.00 0 0 0 422.22 151.30 L426.60 112.25 Z M118.77 268.36 A20.00 20.00 0 0 0 99.56 288.50 L99.98 344.21 A20.00 20.00 0 0 0 130.14 361.28 L231.41 301.56 A20.00 20.00 0 0 0 220.46 264.34 L118.77 268.36 Z M27.25 30.00a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M49.63 108.23a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M246.80 30.26a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M83.89 225.58a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M306.80 30.34a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M473.25 30.53a2.75 2.75 0 1 0 5.50 0a2.75 2.75 0 1 0 -5.50 0Z M421.47 180.92a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.57 180.99a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M436.78 211.01a19.00 19.00 0 1 0 38.00 0a19.00 19.00 0 1 0 -38.00 0Z M85.41 427.57a3.20 3.20 0 1 0 6.40 0a3.20 3.20 0 1 0 -6.40 0Z M421.40 241.03a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z M481.50 241.10a4.30 4.30 0 1 0 8.60 0a4.30 4.30 0 1 0 -8.60 0Z"/>
+    <g fill="none" stroke="#007563" stroke-dasharray="5 4" stroke-width="1.7">
+      <path d="M99 82L363 238L98 227.58"/>
+    </g>
+    <g stroke="#007563" stroke-width="3" fill="white">
+      <circle cx="231" cy="160" r="6"/><circle cx="230.5" cy="232.8" r="6"/>
+    </g>
+    <g font-weight="bold"><text x="40" y="86">O1</text><text x="40" y="232">O2</text>
+      <text x="384" y="243">O</text></g>
+    <path d="M234 153L254 103H315M236 227L294 103" fill="none" stroke="#007563" stroke-width="1.4"/>
+    <text x="230" y="77" fill="#006452">Two proposed</text>
+    <text x="230" y="95" fill="#006452">midpoint posts</text>
+    <g stroke="#b4431c" stroke-width="2.5" fill="none">
+      <path d="M304 205l12 12m0-12l-12 12M88 350l12 12m0-12l-12 12"/>
+    </g>
+    <text x="25" y="418" fill="#a33210">×  Interference with existing hardware</text>
+    <text x="25" y="438" font-size="13" fill="#476481">Original outline and holes shown for reference</text>
+    <g text-anchor="middle">
+      <text x="524" y="72">Inner plate</text>
+      <text x="718" y="72">Near skin</text>
+      <text x="809" y="72">Far skin</text>
+      <text x="524" y="91">4.75 mm</text>
+      <text x="718" y="91">12 mm</text>
+      <text x="809" y="91">12 mm</text>
+    </g>
+    <g stroke="#25415a" stroke-width="1.5">
+      <rect x="511.65" y="108" width="12.35" height="245" fill="#99afbf"/>
+      <g fill="#c5e9f4" stroke="#276982">
+        <rect x="709.77" y="108" width="31.2" height="245"/>
+        <rect x="800.77" y="108" width="31.2" height="245"/>
+      </g>
+      <rect x="524" y="139" width="308" height="14" fill="#99afbf"/>
+      <rect x="708.5" y="133" width="33.7" height="26" fill="#507989"/>
+      <rect x="799.5" y="133" width="33.7" height="26" fill="#507989"/>
+    </g>
+    <g stroke="#25415a" fill="none" stroke-width="1.2">
+      <path d="M524 174H709.77M524 168V180M709.77 168V180M740.97 174H800.77M740.97 168V180M800.77 168V180"/>
+    </g>
+    <g text-anchor="middle"><text x="617" y="193">71.45 mm</text>
+      <text x="617" y="212">moving gap</text>
+      <text x="771" y="193" font-size="14">23 mm</text></g>
+    <g stroke="#b4431c" stroke-width="1.2">
+      <path d="M781 232H901V284H781Z" stroke-dasharray="4 3" fill="#f9ceba" fill-opacity=".55"/>
+      <rect x="801" y="232" width="31" height="52" fill="url(#hatch)"/>
+      <rect x="722.2" y="330" width="67.6" height="23" fill="#f9ceba"/>
+      <rect x="722.2" y="330" width="18.8" height="23" fill="url(#hatch)"/>
+      <path d="M674 257H781M674 341H721"/>
+    </g>
+    <text x="550" y="251" fill="#a33210">Gearbox</text>
+    <text x="550" y="270" fill="#a33210">interference</text>
+    <text x="550" y="335" fill="#a33210">Cleat</text>
+    <text x="550" y="354" fill="#a33210">interference</text>
+    <path d="M709.77 377H831.97M709.77 371V383M831.97 371V383" stroke="#18324b" stroke-width="1.3"/>
+    <text x="771" y="399" text-anchor="middle" font-weight="bold">47 mm overall</text>
+    <text x="466" y="438" font-size="13" fill="#476481">Axial dimensions to scale · hardware positions schematic</text>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fork packing</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <link rel="icon" href="data:," />
+  <meta name="description" content="The Fork pourer taken apart in the field: two bundles, laid flat in their case, step by step." />
+</head>
+<body class="forms fork">
+  <header class="mast">
+    <h1>Fork <span class="sub">· field assembly and packing</span></h1>
+    <a class="back" href="./forms.html?design=travel">Five bottle settings</a>
+  </header>
+
+  <main class="stage" id="stage-wrap">
+    <canvas id="stage" aria-label="The Fork in 3D at the current step: drag to orbit, scroll to zoom"></canvas>
+    <section class="caption" aria-live="polite">
+      <p class="count" id="step-count"></p>
+      <h2 id="step-title"></h2>
+      <p id="step-body" class="note"></p>
+    </section>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Camera">
+        <button type="button" data-view="three-quarter" aria-pressed="true">¾</button>
+        <button type="button" data-view="front">Front</button>
+        <button type="button" data-view="side">Side</button>
+        <button type="button" data-view="top">Top</button>
+        <button type="button" id="fit" title="Fit this step along the current orbit (F)">Fit</button>
+      </div>
+      <dl class="case" id="case" hidden>
+        <dt>Case inside <span class="axes">L × W × H</span></dt>
+        <dd id="case-dims"></dd>
+      </dl>
+    </div>
+    <p id="status" role="status">Loading the Fork…</p>
+    <noscript><p class="noscript">This page draws the Fork in 3D and needs JavaScript.</p></noscript>
+  </main>
+
+  <footer class="dock">
+    <div class="scrub">
+      <div class="transport">
+        <button type="button" class="nav" id="prev" aria-label="Previous step">‹</button>
+        <button type="button" id="play" aria-pressed="false">Play</button>
+        <button type="button" class="nav" id="next" aria-label="Next step">›</button>
+      </div>
+      <label class="range">
+        <span class="sr">Step</span>
+        <input id="pos" type="range" min="0" max="0" step="0.001" value="0" />
+      </label>
+      <output id="pos-out" for="pos"></output>
+    </div>
+    <ol id="steps" class="steps" aria-label="Steps"></ol>
+  </footer>
+
+  <script type="module" src="/src/fork/main.ts"></script>
+</body>
+</html>

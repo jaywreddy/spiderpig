@@ -1,0 +1,149 @@
+/* Hallmark · plates: fork render plates (stills) · design system: forms.css tokens, extended · theme: paper and ink, light and dark · genre: editorial · signature: the Fork itself, lit like a product shot on the page's own paper */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R5 V3 · weakest: V, the plates share one grammar on purpose (one set); variety comes from the views, not the type */
+/* answered: 12 13 44b, a plate is a still with no actions; 26a, no interactive elements in plate mode */
+
+:root {
+  --plate-paper: #f1ece2;
+  --plate-paper-hi: #f8f5ef;
+  --plate-ink: #24211c;
+  --plate-ink-2: #5d574d;
+  --plate-ink-3: #8a8275;
+  --plate-rule: #cfc6b5;
+  --plate-signal: #7b2432;
+  --plate-chip: rgba(241, 236, 226, 0.86);
+  --plate-serif: "Iowan Old Style", "Palatino Linotype", Palatino, P052, "Book Antiqua", Georgia, serif;
+  --plate-sans: Figtree, "Segoe UI", Lato, Roboto, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  --plate-paper: #1b1a18;
+  --plate-paper-hi: #292724;
+  --plate-ink: #eee8dc;
+  --plate-ink-2: #b9b1a3;
+  --plate-ink-3: #8d8577;
+  --plate-rule: #4a463f;
+  --plate-signal: #d07f86;
+  --plate-chip: rgba(27, 26, 24, 0.82);
+}
+
+html.plate-mode, html.plate-mode body {
+  margin: 0;
+  overflow-x: clip;
+  background: var(--plate-paper);
+  color: var(--plate-ink);
+}
+
+html.plate-mode body > :not(.plate) { display: none !important; }
+
+.plate {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 60% at 58% 52%, var(--plate-paper-hi), transparent 72%),
+    var(--plate-paper);
+  font-family: var(--plate-sans);
+  font-size: 16px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums lining-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+.plate .panel { position: absolute; }
+.plate .panel canvas, .plate .panel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.plate .panel .labels { position: absolute; inset: 0; }
+
+.plate-head {
+  position: absolute; left: 72px; top: 64px; max-width: 470px; min-width: 0;
+}
+.plate-head.wide { max-width: 900px; }
+.plate-head.wide .lede { max-width: none; }
+.plate-head .kicker {
+  margin: 0 0 16px; font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink-2);
+}
+.plate-head h1 {
+  margin: 0; font: 400 60px/1.02 var(--plate-serif); letter-spacing: -0.01em;
+  color: var(--plate-ink); overflow-wrap: break-word; min-width: 0; text-wrap: balance;
+}
+.plate-head .lede {
+  margin: 20px 0 0; font: 400 18px/1.45 var(--plate-sans); color: var(--plate-ink-2); max-width: 36ch;
+}
+.plate-head .note {
+  margin: 12px 0 0; font: 400 15px/1.5 var(--plate-sans); color: var(--plate-ink-3); max-width: 44ch;
+}
+
+.plate-foot {
+  position: absolute; left: 72px; right: 72px; bottom: 48px;
+  display: flex; justify-content: space-between; align-items: baseline; gap: 24px;
+  font: 400 14px/1.3 var(--plate-sans); color: var(--plate-ink-3);
+}
+.plate-foot .measure { font-size: 15px; color: var(--plate-ink-2); }
+.plate-foot .prov { color: var(--plate-signal); }
+
+/* callouts and dimensions */
+.plate .ink line, .plate .ink path { stroke: var(--plate-ink-2); stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
+.plate .ink .dim { stroke: var(--plate-ink); }
+.plate .ink .ext { stroke: var(--plate-ink-3); }
+.plate .ink .ghost { stroke: var(--plate-ink-3); stroke-dasharray: 3 4; opacity: 0.8; }
+.plate .ink circle { fill: var(--plate-paper); stroke: var(--plate-ink); stroke-width: 1.25; }
+.plate .ink .tick { stroke: var(--plate-ink); stroke-width: 1.25; }
+
+.callout {
+  position: absolute; white-space: nowrap;
+  font: 500 15px/1.2 var(--plate-sans); color: var(--plate-ink);
+  transform: translateY(-50%);
+  background: var(--plate-chip); padding: 4px 8px; border-radius: 3px;
+}
+.callout { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.callout.left { transform: translate(-100%, -50%); text-align: right; }
+.callout small { display: block; font-weight: 400; font-size: 13px; color: var(--plate-ink-3); margin-top: 2px; }
+
+.dimtext {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap;
+  font: 500 16px/1 var(--plate-sans); color: var(--plate-ink);
+  background: var(--plate-chip); padding: 4px 8px; border-radius: 3px;
+}
+
+
+.viewlabel {
+  position: absolute; left: 0; bottom: 0;
+  font: 400 26px/1.1 var(--plate-serif); color: var(--plate-ink);
+}
+.viewlabel small { display: block; margin-top: 8px; font: 400 14px/1.4 var(--plate-sans); color: var(--plate-ink-3); }
+
+/* the setup strip: a 4 x 3 grid, the title in the first cell */
+.plate.grid .cell { position: absolute; }
+.plate.grid .cell .num {
+  position: absolute; left: 0; top: 0;
+  font: 400 30px/1 var(--plate-serif); color: var(--plate-ink);
+}
+.plate.grid .cell .cap {
+  position: absolute; left: 0; right: 8px; bottom: 0;
+  font: 400 14px/1.3 var(--plate-sans); color: var(--plate-ink-2);
+}
+.plate.grid .plate-head { left: 0; top: 0; position: relative; }
+.plate.grid .plate-head h1 { font-size: 44px; }
+.plate.grid .plate-head .lede { font-size: 16px; }
+.plate.grid .rule { position: absolute; background: var(--plate-rule); }
+
+html.plate-mode body.forms { display: block; height: auto; overflow: visible; }
+
+/* the kit's numbered key */
+.kitnum {
+  position: absolute; transform: translate(-50%, -50%);
+  min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px;
+  display: grid; place-items: center;
+  font: 600 11px/1 var(--plate-sans); color: var(--plate-ink);
+  background: var(--plate-chip); box-shadow: 0 0 0 1px var(--plate-ink-3);
+}
+.kitkey { position: absolute; overflow: hidden; font-size: 14px; color: var(--plate-ink); }
+.kitkey { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; }
+.kitkey h2 { margin: 0 0 0.4em; font: 400 1.5em/1.1 var(--plate-serif); color: var(--plate-ink); }
+.kitkey ol { list-style: none; margin: 0; padding: 0; column-count: 3; column-gap: 1.6em; }
+.kitkey section + section ol { column-count: 2; }
+.kitkey li {
+  break-inside: avoid; display: grid; grid-template-columns: 2em minmax(0, 1fr) auto; gap: 0.4em;
+  padding: 0.18em 0; border-top: 1px solid var(--plate-rule); line-height: 1.25;
+}
+.kitkey .n { color: var(--plate-ink-3); font-weight: 600; }
+.kitkey .t { min-width: 0; overflow-wrap: break-word; }
+.kitkey .q { color: var(--plate-ink-2); }

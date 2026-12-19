@@ -274,7 +274,7 @@ def _acrylic(key: str, t: float, price: float | None = None) -> Item:
 SCS_PLY = "https://sendcutsend.com/materials/baltic-birch-plywood/"
 
 
-def _plywood(key: str, inch: float, mm: float) -> Item:
+def _plywood(key: str, inch: float, mm: float, rated: bool = False) -> Item:
     """SendCutSend's Baltic birch plywood, CNC routed (its 9.0 and 12.0 mm; the 3.2 and 6.3
     mm are lasered). Its routed rules from the material's spec table (the page's
     ``materials?sku=`` data, PLYWOODBIRCH-354; fetched 2026-10-10, unchanged 2026-10-15):
@@ -298,10 +298,108 @@ def _plywood(key: str, inch: float, mm: float) -> Item:
               "corner_r": 0.063 * IN, "min_part": (1.0 * IN, 2.0 * IN), "metal": False,
               "kerf_mm": 0.0, "sheet_mm": SCS_MAX_MM, "sku": f"PLYWOODBIRCH-{round(inch * 1000)}",
               # (its table's +.016/-.024 in is the .354 in's: the one registered)
-              "thickness_tol": (round(0.016 * IN, 3), round(0.024 * IN, 3))},
+              "thickness_tol": (round(0.016 * IN, 3), round(0.024 * IN, 3)),
+              # a structure in it (``rated``: PLASTIC_RATING's plywood; a part is cut at any
+              # angle to the face grain, so its stiffness is the weaker direction's: 6.8 GPa
+              # across against 10.7 along, the Handbook of Finnish Plywood's 12 mm birch)
+              **({"sustained_mpa": PLASTIC_RATING["plywood"][1],
+                  "bearing_mpa": PLASTIC_RATING["plywood"][2],
+                  "face_mpa": PLASTIC_RATING["plywood"][3], "modulus_gpa": 6.8}
+                 if rated else {})},
         notes="Baltic birch plywood (SendCutSend: 'not weather-proof'; routed edges may show "
               "witness marks and light burning: sand and oil it).",
     )
+
+
+SCS_PC = "https://sendcutsend.com/materials/polycarbonate/"
+SCS_ACRYLIC_THICK = {"acrylic_4p5mm": 0.177, "acrylic_9p5mm": 0.375,
+                     "acrylic_12p7mm": 0.500}
+"""SendCutSend's cast acrylic a structure is rated in (its .177, .375 and .500 in, laser
+cut): a decanting cradle's stand and links rated in acrylic (simplification round 4,
+2026-12-13)."""
+PLASTIC_RATING = {
+    # material: (short-term allowable MPa, sustained MPa, a pin bore's bearing MPa, its face's
+    # under a clamp that stays MPa)
+    "acrylic": (27.0, 5.0, 40.0, 5.0),
+    "polycarbonate": (62.0, 14.0, 62.0, 14.0),
+    "plywood": (30.0, 15.0, 40.0, 5.0),
+}
+"""What a structure is rated on in each non-metal sheet (handbook figures, none measured
+here):
+
+- **cast acrylic**: tensile strength 70-76 MPa (ISO 527, Röhm PLEXIGLAS GS), brittle: a
+  pin bore's stress concentration (about 2.6 on the net section) is not yielded away as in
+  a metal, so a momentary load is rated at 70 / 2.6 = 27 on the net section the checks
+  take; a load that rests on it at 5 MPa (Röhm's design guidance for continuous load
+  indoors is 5-10 MPa, over it PMMA crazes; the lower end here: a laser-cut edge carries
+  tensile residual stress and crazes sooner where alcohol wets it, and a decanting cradle
+  is wetted with wine); a bore's bearing 40;
+- **polycarbonate**: yield 62 MPa (ISO 527, Makrolon), ductile; a resting load at 14 MPa (the
+  usual long-term limit at room temperature in air; notch sensitive, so inside corners are
+  filleted);
+- **Baltic birch plywood**: characteristic bending strength 43 MPa along the face grain, 33
+  across it at 12 mm (Handbook of Finnish Plywood, birch; a part is cut at any angle, so the
+  weaker), rated at 30 for a short load and half of it for a resting one (EN 1995's k_mod
+  0.9 and 0.6 over its material factor); a dowel's embedment 0.11 (1 - 0.01 d) rho = 64 MPa
+  characteristic at 8 mm and 630 kg/m^3 (EN 1995-1-1 8.3), rated at 40.
+
+The fourth figure is a face's, through the thickness under a screwed post's end or a washer
+(``Sheet.face_mpa``, :func:`spiderpig.cradle_report.post_joints`): the clamp never lets go,
+so a plastic's is its sustained allowable, and the plywood's its compression across the plies
+(about 9 MPa characteristic for birch, a figure recalled by the council's structures review,
+2026-12-13, **unverified**) at the resting load's k_mod 0.6: 5. A bore's embedment is in the
+plane and momentary, and was wrongly used for the faces until that review.
+"""
+
+
+def _plastic(key: str, name: str, material: str, t: float, url: str, note: str,
+             rules: dict, cut: dict, density: float) -> Item:
+    """A plastic sheet a structure is rated in (:data:`PLASTIC_RATING`), cut by SendCutSend."""
+    short, sustained, bearing, face = PLASTIC_RATING[material]
+    return Item(key, name, "sheet", (Offer("SendCutSend", url, note=note),),
+                dims={"thickness": t, "material": material, "density": density,
+                      "yield_mpa": short, "sustained_mpa": sustained, "bearing_mpa": bearing,
+                      "face_mpa": face,
+                      "sheet_mm": SCS_MAX_MM, **rules, **cut},
+                notes=f"Rated at {short:g} MPa momentary, {sustained:g} MPa under a resting "
+                      f"load, {bearing:g} MPa in a pin's bore, {face:g} MPa on a clamped face "
+                      "(handbook figures: "
+                      "sheet_catalog.PLASTIC_RATING).")
+
+
+def _thick_acrylic(key: str, inch: float) -> Item:
+    """SendCutSend's thick cast acrylic. Its rules: the 3 mm table's
+    (``hardware.parts.SCS_RULES_ACRYLIC``) with the least hole and web at half the thickness
+    (no table read for these gauges: an assumption on the safe side of its 3 mm's 0.4 t).
+    Its price is an **estimate, no quote**: the 5.4 mm fit's rate per area scaled by the
+    thickness (2.6 + 0.097 USD / cm^2 at 5.4 mm, ``hardware.parts``), +-35 %."""
+    from spiderpig.hardware.parts import CUT_ACRYLIC, SCS_RULES_ACRYLIC
+
+    t = round(inch * IN, 2)
+    rules = {**SCS_RULES_ACRYLIC, "min_hole": round(t / 2.0, 2), "edge_mm": round(t / 2.0, 2)}
+    cut = {**CUT_ACRYLIC, "cut_fixed_usd": 2.6, "cut_usd_cm2": round(0.097 * t / 5.4, 3),
+           "cut_min_usd": 2.6}
+    return _plastic(key, f"{t:g} mm ({inch:.3f} in) cast acrylic sheet, cut by SendCutSend",
+                    "acrylic", t, SCS_ACRYLIC,
+                    f"its {inch:.3f} in cast acrylic; price an estimate scaled from the "
+                    "5.4 mm quotes (no quote of this gauge)", rules, cut, 1.19)
+
+
+def _polycarbonate(key: str, inch: float) -> Item:
+    """SendCutSend's polycarbonate (its .118, .177 and .220 in, read 2026-12-13 by the council's
+    cost review; the .220 in CNC routed: a routed inside corner is the bit's .063 in). Its
+    price is an **estimate, no quote**: about 1.55 x the 5.4 mm acrylic's rate per area (the
+    council's router budget, +-50 %)."""
+    t = round(inch * IN, 2)
+    rules = {"service": "SendCutSend", "process": "CNC router", "min_hole": 0.125 * IN,
+             "edge_t": 0.0, "edge_mm": round(t, 2), "corner_r": 0.063 * IN,
+             "min_part": (1.0 * IN, 2.0 * IN), "metal": False, "kerf_mm": 0.0}
+    cut = {"cut_qty_factors": ((1, 1.0), (2, 0.70), (10, 0.56), (50, 0.45)), "cut_usd_cm": 0.0,
+           "cut_fixed_usd": 4.0, "cut_usd_cm2": 0.150, "cut_min_usd": 4.0}
+    return _plastic(key, f"{t:g} mm ({inch:.3f} in) polycarbonate sheet, routed by "
+                    "SendCutSend", "polycarbonate", t, SCS_PC,
+                    f"its {inch:.3f} in polycarbonate, CNC routed; price an estimate (no "
+                    "quote)", rules, cut, 1.20)
 
 
 WOODCRAFT_BB = ("https://www.woodcraft.com/products/woodcraft-woodshop-baltic-birch-plywood"
@@ -360,6 +458,12 @@ register(
     _al("al6061_3p2mm", 0.125, alloy="6061", price=32.0),
     # a decanting cradle's base board (2026-10-13, the user's "the bottom board in wood")
     _plywood("birch_9mm", 0.354, 9.0),
+    # a structure in plastic or plywood (simplification round 4, 2026-12-13: a decanting
+    # cradle's stand and links rated in them; SendCutSend's 12 mm birch is routed as its 9)
+    _plywood("birch_12mm", 0.472, 12.0, rated=True),
+    *(_thick_acrylic(k, v) for k, v in SCS_ACRYLIC_THICK.items()),
+    _polycarbonate("pc_4p5mm", 0.177),
+    _polycarbonate("pc_5p6mm", 0.220),
     # its cleats and riser locator, cut at home (simplification round 1, the user's choice)
     _carvera_panel(),
     *(_al(k, v, price=18.0) for k, v in AL_THIN.items()),

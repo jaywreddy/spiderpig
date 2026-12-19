@@ -3203,7 +3203,8 @@ a first-time user with the generated guide. What changed:
   seat (0 to 0.7 mm, the go/no-go).
 - **The clutch on plungers** (B-1; `handcrank.clutch`, `clutch_slip`, `clutch_drift`):
   three McMaster 5901A17 ball-nose spring plungers (1/2"-13, a 7.14 mm 440C ball, 6-12 lbf,
-  USD 4.59; the listing rendered 2026-10-14) through hex nuts in the arm's boss, a jam nut
+  USD 4.59; the listing rendered 2026-10-14) through nuts in the arm's boss (hex nuts then,
+  jam nuts since 2026-11-20), a jam nut
   on each, on a 0.125 in 6061 seat ring cut with the crank plates: six 3.57 mm holes on a 40
   mm circle, each ball on its hole's edge, a 30° seat. Not the reviewer's 3408A81: a 30°
   seat for its 4.8 mm ball is a 2.4 mm hole, under SendCutSend's least hole in 0.125 in
@@ -3673,7 +3674,8 @@ their numbers.
     -0.49 mm at worst, its Y -0.06; A's E -0.52.
 - **The BOM's laser size** is the flat blank for a product (minor 8).
 - **The links' shapes (parts M3, M4, minor 1, minor 4).**
-  - The rods b1 are 26 mm wide (`config.PRODUCT_CHORD_R`): SendCutSend's free deburr.
+  - The rods b1 are 26 mm wide (`config.PRODUCT_CHORD_R`): SendCutSend's free deburr
+    (ordered as cut since 2026-11-20, the width kept).
   - **Fillets.** Each product link's chords and bosses are closed: grown by a radius and
     shrunk back (`plates.product_outline`). So every inside corner, elbow, boss cusp and
     window corner is rounded to that radius, and a window narrower than twice it is filled.
@@ -5289,3 +5291,185 @@ On the old fit 0d9449b was B 1,007.55 and A 847.47.
   runner image's update: two of the five causes of November's red runs) shows on the next PR, not
   the next morning. Run `gh workflow run ci.yml --ref master` to check before a PR.
 - **Where:** `.github/workflows/ci.yml`; `docs/agentlib/TESTING.md` ("The heavy jobs").
+
+### 2026-11-20: The cradles' small aluminium parts are ordered as cut, and two hardware lines go
+
+- **What:** SendCutSend's deburring is unticked on the cradles' files on 0.125 and 0.187 in
+  6061 and 0.250 in 5052 (`bom.CRADLE_AS_CUT_SHEETS`); the crankpin's end screws are M6 x 12
+  A2-70 (`handcrank.CRANKPIN_SCREW`) and the plungers' pressed nuts are jam nuts
+  (`handcrank.NUT_HALF`); the print note covers the riser and the solid rings
+  (`bom.CRADLE_PRINT_NOTE`).
+- **Why:** the user asked for parts cheap to make and easy to put together. Those sheets'
+  parts are worked at the bench in the guide whatever the service does, and its pass is
+  priced per part (USD 1.47 in the fit). The two fasteners were each the only use of their
+  line, beside a line that does the job: the longer screw has 10.4 mm in the 12 mm tap, the
+  jam nut leaves the pocket's floor 3.17 mm thicker.
+- **What it costs:** B USD 969.62 -> 950.75, 56 lines -> 54; A 797.67 -> 781.74.
+- **Not done:** PETG for every print (the clutch's cap margins), spiral-point taps (blind
+  holes), a bought riser stud. The gate and the audit were not run.
+- **Where:** `spiderpig/hardware/bom.py`, `spiderpig/construction/handcrank.py`;
+  `docs/agentlib/DECANTER.md` ("Simplification round 3").
+
+### 2026-12-13: The cradle stays aluminium; acrylic and a gearbox on the driven pivot were rated, neither is a dependable saving
+
+- **What:** no part changes. `spiderpig/cradle_whatif.py` rates the drawn cradle in other
+  sheets, with wider members and with its gearbox on the driven arm's pivot; a soft sheet is
+  rated on its own sustained, bore and face allowables (`sheet_catalog.PLASTIC_RATING`), a
+  post's end in it on both faces and at the preload they keep.
+- **Why:** the user asked whether parallel sheets on standoffs could make it strong in
+  acrylic, cheaper, simpler and easier to pack. Each side already is two sheets on posts
+  (machined from rod, not bought). Acrylic fails as a stand on today's drive at the drawn
+  widths, as links with the original eyes even on wider strips, and at every drawn screwed post end
+  (113 MPa under a bare M6 head against 5). A
+  12 mm birch stand's plates pass 1.5 times as wide, or at the drawn widths with the gearbox
+  on the pivot, which about halves a couple jam's joint loads; its post joint is unsolved in
+  either case.
+- **What it costs:** nothing ordered. The council's ledger for the pivot-drive candidate:
+  about USD 988 in aluminium (+/- 110; 950.75 as drawn), 1,047 in birch from the service
+  (+/- 180), 772 (+/- 105) with a redesigned all-12 mm wood kit routed locally by a trained
+  operator and its joints proven. Estimates of parts and cutting only (no guard, delivery,
+  tooling or labour). No improvement in bench hours, the take-apart (already by hand) or
+  the pack is shown.
+- **Not done:** the candidate is not drawn (four stand plates, a 063 gearbox, a hub on b2,
+  priced stops or an unpriced turn limiter, an outboard bearing on an assumed journal
+  extension); its hub clearance, sway, tipping and the
+  063's self-locking are unknown; a block at the front saddle is under the floor with either
+  drive and wants a guard. The fabrication fixtures, the tray pack and the routed wood kit
+  the council proposed are not drawn either. The gate and the audit were not run.
+- **Where:** `spiderpig/cradle_whatif.py`, `spiderpig/cradle_report.py`,
+  `spiderpig/hardware/sheet_catalog.py`, `spiderpig/materials.py`;
+  `docs/agentlib/DECANTER.md` ("Simplification round 4").
+
+### 2026-12-13 — Supplier quotes and joint tests for cradle B
+
+Keep the 6 L structure and crank in aluminum. The [supplier and joint study](CRADLE-STUDY.md)
+records guest prices for eight profiles, including the sheet size rejection at Ponoko.
+OSH Cut Standby is the lowest one-set aluminum quote with most edges deburred.
+SendCutSend wins at five. Freight and finishing still matter. The 18 mm birch and
+metal sleeve option advances only to a coupon. Enlarged eyes help the acrylic net
+section, while buckling, clamp pressure and obstruction loads still rule out a direct
+swap. The front saddle needs guarding even with ideal rod force limiting. The study
+commands leave the build, quoting model and production drawings unchanged.
+
+### 2026-12-13 — Where acrylic can carry the pourer's loads
+
+The [acrylic study](CRADLE-ACRYLIC.md) keeps the 6 L production geometry,
+links and order unchanged. Ordinary posts through the existing moving gap
+do little for sway. At the inner plate, a tapered shoulder around the
+lower pivot roughly halves peak in-plane jam stress across the plate in
+the 19.05 mm simulation. Preserve the narrow upper end for front tie clearance.
+
+For a transparent structural test, put the second outer wall inside the
+linkage gap and relieve it at the crank. Two measured 15 mm walls on 30 mm
+centers with a metal inner plate warrant a gearbox and pivot coupon only.
+Contact, the perforated drive boss, clearance and front blockage remain
+unresolved. The loose sheet stack grows by 50.5 mm. No saving is established.
+The cast-sheet sweep and the paired-strip model are available through
+`mise run cradle-study -- --acrylic` and `mise run cradle-skins`.
+
+The [supplier study](CRADLE-STUDY.md) now includes the shear offset between
+post face and bore center. This supersedes the earlier sleeve estimate.
+A 16 mm sleeve falls short in 18 mm birch with the original crank.
+The next wood coupon would use measured 21 mm stock. Its price and
+clearance are unverified.
+
+### 2026-12-13 — Recheck load paths with broad pads and captive feet
+
+[Illustrations](cradle-weak-spots.html) and [recheck](CRADLE-FEET.md).
+Test the two original profiles on each side before duplicating the outer
+wall. Capture the lower inner edge against uplift and use a stiff backing
+behind broad removable pads. A fitted shoulder must carry shear when a
+pad slips. A narrow foot, a loose spacer and a stiff sandwich behave
+differently. The old 6.02 MPa gearbox strip calculation cannot establish
+fracture of the real boss. No production geometry or rating changed.
+
+### 2026-12-13 — Positive location at the lower pivot and base
+
+The [joint study](CRADLE-MOUNTS.md) moves the service split to a straight
+socket on the outer plate and integrates the inner flange into the post.
+The larger outer disc controls opening under bending. Two keys resist
+base shear. The low-clamp trial shows why a bedded pilot helps and why
+a hot or less grippy joint can still slide. The lower pivot and base
+samples remain separate CAD studies. No product dimension has changed.
+
+### 2026-12-13 — Full acrylic presentation and one-off budget
+
+The [full pourer gallery](pourer/index.html) places the revised lower pivots
+and base shoes in the 6 L linkage. The two plate profiles on each side are
+15 mm thick. Preserving the 71.45 mm linkage gap gives 239.5 mm between the
+inner walls. The bottle, label, flow, colors and ancillary supports are
+illustrative. The assembly still needs fit, load, and guarding checks.
+
+The [cost inputs](pourer/cost.csv) give a US planning range of approximately
+$2,000–3,300 with makerspace machining and $2,900–4,900 with shop machining.
+Both assume owner printing and assembly. The custom work has no supplier
+quote. No production drawings, order files or operating limits changed.
+
+### 2026-12-13 — $300 maximum for the complete pourer
+
+The [cost reset](pourer/budget.md) supersedes the acrylic build recommendation.
+The existing mechanism exceeds $300 even before the frame. The next concept
+to evaluate is a real mouth-axis hinge with a hand-driven screw. Preserve
+the 6 L design case in any checks. A steel price reference does not change
+the structural material preference. Require a complete cost check before
+any detailed build. No production part changed.
+
+### 2026-12-13 — Single-sheet pourer and stock drive hardware
+
+The $300 study allows stock steel drive parts and fasteners. A real lip
+pivot and an outboard hand screw replace the metal linkage and gearbox.
+The [plywood candidate](pourer/budget.md) uses one sheet for the base,
+both continuous towers, tray, wheel, fork and guards. The [drawing](pourer/panel.html)
+shows the drive exposed and covered, the sweep, the blank layout and cost.
+The [cash worksheet](pourer/target.csv) includes allowances. This remains a
+prototype study. It does not change the existing products or their orders.
+
+The original vertical screw fouled the table. A short horizontal arm missed
+the stiffness target. The deeper arm and the revised cheek edges clear the
+modeled envelope with the 6 L bottle. The drive needs about 81 crank turns.
+The final hand sweep moved the screw 25 mm farther out. The increased
+eccentricity needs a bonded doubler from the drive panel offcut. A funnel
+75 mm forward of the mouth addresses the sample stream trajectories.
+The estimated moving mass led to a heavier 7.8 kg tray load case. Verify
+the two-way jam release, automatic catch, local stops, guarding, stiffness,
+actual weights and complete delivered price before a loaded build.
+
+### 2026-12-13 — Open plywood variants in the decanter viewer
+
+The [four design studies](pourer/forms/README.md) keep the 6 L bottle,
+receiver and lip coordinates shared. Orbit and Pantograph draw on the
+registered hinge and virtual hinge programs. Relay takes a single
+parallelogram down to the screw at the base. Crescent keeps the direct
+screw and arch. Two design critiques and engineering and integration
+checks led to a lower tray rail, distinctive pivot faces, more compact
+drive, revised foot brace and a common-angle 3D comparison.
+
+The two screw candidates nominally fit the $300 ceiling using two
+project panels. Prices and core quality are open. The two historic
+rotary forms need separate drive and brake work. Wood figures are
+net modeled volumes. The reductions in tip resistance remain important.
+No production profile, gearbox selection or ordering data changed.
+
+### 2026-12-14 — Open tip, movable supports and packing
+
+The [open-tip comparison](pourer/forms/OPEN-TIP.md) keeps Relay's low
+drive for Reed and Fork and Orbit's wheel for Loop. Reed and Loop use
+the same two body seats at five indexed settings. Fork keeps a shallow
+neck support, with a runback risk when the tray returns. The old and
+new geometry are selectable side by side. The two independent visual
+reviews favored Loop and Fork. The first water test should use Reed.
+
+Packing leaves the side linkages pinned and releases the two supports
+and heel. Moving the Loop bearing outward cleared the small bottle seat.
+The 200 mm catch has a fast-stream limit in the point-trajectory study.
+There is no loaded, certified or fully priced redesign here.
+
+### 2026-12-14 — Fork Travel
+
+The [assembly study](pourer/forms/FORK-TRAVEL.md) keeps the mechanism pinned
+to two runner-mounted sides. Three supports and two bridges travel on the
+plain side. A level service position, different inner and outer rib cuts and
+guided release slots address screw access. A slimmer blade and a wider flare
+improve the drip screen. All five profiles need positive shoulder retention.
+The checked supplier subset is $1,440.19. The $300 cap remains in effect.
+Keep this a study pending physical tests, drive detailing and a cost redesign.

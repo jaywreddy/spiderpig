@@ -40,7 +40,9 @@ from __future__ import annotations
 import itertools
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
+from typing import cast
 
 import numpy as np
 
@@ -81,7 +83,6 @@ SHARE = 1.0             # a pin on both sides of the cradle carries this share o
 TOGGLE_DEG = 30.0       # the jam case leaves out crank angles this close to a toggle: there
 #                         the cradle moves under 1° per 10° of crank (it is at its end), and a
 #                         block's force grows without bound
-E_ALU = 69000.0         # MPa, 5052 / 6061
 WARN_HANDLE_N = LIGHT_LOAD_N    # the grip force a light-load crank takes (MIL-STD-1472H)
 JAM_HAND_N = 40.0       # a firm push at the grip against a blocked cradle (about twice the
 #                         worst turn's: a hand that feels it stop and pushes on): no bound by
@@ -249,20 +250,31 @@ def block_point(config: BuildConfig, ts, at: tuple[float, float]) -> np.ndarray:
 
 
 def statics(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm: float = 0.0, *,
-            block: tuple[float, float] | None = None) -> tuple[np.ndarray, np.ndarray]:
+            block: tuple[float, float] | None = None, drive: str | None = None
+            ) -> tuple[np.ndarray, np.ndarray]:
     """Per crank angle: the crank torque that holds the cradle under gravity (N·m, positive
     turns the crank forward) and every joint's force (N); with ``jam_nm``, the cradle
     blocked and ``jam_nm`` on the crank instead: its rotation held by a free moment on the
     cradle link (a pure couple: the "torque" returned is that moment, N·m) or, with
     ``block`` (a point in the cradle's frame, :func:`block_point`), by a force there along
     its motion about the mouth (the "torque" returned is that force, N). (Lengths are mm:
-    moments are solved in N·mm.)"""
-    torques, forces, _ = statics_vectors(config, rigid, joints, ts, jam_nm, block=block)
+    moments are solved in N·mm.) ``drive``: the body the drive's torque turns (default the
+    crank; a link on a ground pivot for a gearbox there, :func:`at_pivot`)."""
+    torques, forces, _ = statics_vectors(config, rigid, joints, ts, jam_nm, block=block,
+                                         drive=drive)
     return torques, forces
 
 
+def at_pivot(config: BuildConfig, rigid: list[Rigid]) -> list[Rigid]:
+    """``rigid`` for a drive on a ground pivot (:func:`statics`'s ``drive``): the crank and
+    what rides its crankpin (the rod) weigh nothing, so they carry nothing; the mechanism's
+    poses per ``ts`` stay the crank's, the same swing."""
+    gone = {"conn", *(n for n, (js, _) in config.lk.links.items() if config.lk.crank[1] in js)}
+    return [replace(r, mass=0.0) if r.name in gone else r for r in rigid]
+
+
 def statics_vectors(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm: float = 0.0,
-                    *, block: tuple[float, float] | None = None
+                    *, block: tuple[float, float] | None = None, drive: str | None = None
                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """:func:`statics` and every joint's force vector, ``(n, joints, 2)``: the force on the
     joint's first body from its second (or from the ground)."""
@@ -273,7 +285,7 @@ def statics_vectors(config: BuildConfig, rigid: list[Rigid], joints, ts, jam_nm:
     nj = len(joints)
     n_unk = 2 * nj + 1
     n_eq = 3 * len(rigid)
-    crank_i = idx["conn"]
+    crank_i = idx[drive or "conn"]
     cradle = cr.cradle_link(lk)
     torques = np.zeros(len(ts))
     forces = np.zeros((len(ts), nj))
@@ -419,11 +431,12 @@ def report(config: BuildConfig, clash_angles: int = 6, store=None) -> dict:
     t_rod = design.ctx.sheet_t("link", rider)
     far = next(j for j in lk.links[rider][0] if j != lk.crank[1])
     from spiderpig.config import chord_r
-    from spiderpig.materials import allowable_mpa, link_sheets
+    from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa
 
     w = 2 * chord_r(config, rider, lk.crank[1], far)
     inertia = w * t_rod ** 3 / 12.0
-    p_cr = math.pi ** 2 * E_ALU * inertia / rod_len ** 2
+    e_rod = modulus_mpa(link_sheets(config).get(rider, config.sheet))
+    p_cr = math.pi ** 2 * e_rod * inertia / rod_len ** 2
     rod_jk = next(jk for jk, (j, b1, b2) in enumerate(joints) if j == lk.crank[1])
     f_rod = float(forces[:, rod_jk].max())
     f_rod_jam = float(jam_f[:, rod_jk].max())
@@ -434,11 +447,13 @@ def report(config: BuildConfig, clash_angles: int = 6, store=None) -> dict:
                   "jam_n": round(f_rod_jam, 1), "sf_bottle": round(p_cr / max(f_rod, 1e-9), 2),
                   "sf_jam": round(p_cr / max(f_rod_jam, 1e-9), 2),
                   "eccentricity_mm": round(span / 2, 2),
+                  "modulus_mpa": e_rod,
                   "yield_mpa": allowable_mpa(config, link_sheets(config).get(rider,
                                                                              config.sheet))}
     for tag, f in (("bottle", f_rod), ("jam", f_rod_jam)):
-        out["rod"][f"sf_secant_{tag}"] = round(float(rod_secant_sf(np.array([f]),
-                                                                    out["rod"])[0]), 2)
+        on = {**out["rod"], "yield_mpa": allowable_mpa(
+            config, link_sheets(config).get(rider, config.sheet), tag)}
+        out["rod"][f"sf_secant_{tag}"] = round(float(rod_secant_sf(np.array([f]), on)[0]), 2)
     # the gearbox's output shaft: the rod's force at its plane, walking (the toggles' at the
     # cap: jam_capped's rows)
     outp = out["drive"]["output_overhung"]
@@ -1640,6 +1655,8 @@ def loads_doc(config: BuildConfig, rows: list[dict], crank_nm: float,
                           "clutch's cap jammed"}
     if struct is not None:
         out["link_frames"] = struct["link_frames"]
+        if "eyes" in struct:
+            out["eyes"] = struct["eyes"]
         out["posts"] = struct["pillars"]
         out["rated"] = struct["rated"]
     return out
@@ -1794,7 +1811,7 @@ def _side_posts(config: BuildConfig, notes: dict, joints, pts, mech=None
     fabricated parts must (:func:`check_spans`; design review round 3's B1: B's O1, a
     cantilever, had been rated on the plates' full gap)."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import sheet_of, thickness
+    from spiderpig.materials import modulus_mpa, shear_mpa, sheet_of, thickness
 
     lk = config.lk
     stand = cr.stand_of(lk)
@@ -1813,7 +1830,8 @@ def _side_posts(config: BuildConfig, notes: dict, joints, pts, mech=None
             w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r))
             segs += [(s, w) for s in cs._split(list(at), at, [pr], tol=1.0)]
         return cs.plate_spring(xy[n], [(xy[b if a == n else a], w) for (a, b), w in segs
-                                       if n in (a, b)], t_frame)
+                                       if n in (a, b)], t_frame,
+                               modulus_mpa(config.frame_sheet), shear_mpa(config.frame_sheet))
 
     out = []
     length = None
@@ -1889,7 +1907,10 @@ def _post_row(name: str, kind: str, got: dict[str, dict], d: float, bore: float,
 def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=None,
               skip=None, bottle: cr.BottleSize | None = cr.DESIGN,
               block: tuple[float, float] | None = None,
-              jam: tuple[np.ndarray, np.ndarray] | None = None) -> dict:
+              jam: tuple[np.ndarray, np.ndarray] | None = None,
+              drive: tuple[str, str] | None = None,
+              widen: Mapping[str, float] | None = None,
+              post_bore: float | None = None) -> dict:
     """The cradle's structure from the statics' force vectors (:mod:`cradle_structure`):
     "walk" ``bottle`` sealed and full, "jam" ``crank_nm`` at the crank (default the jam
     case's, :func:`jam_nm`) on a blocked cradle (a couple; with ``block``, a force at that
@@ -1909,24 +1930,40 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     mid-planes, the worse), second order with the side's buckling per angle (``buckling``,
     a rated row), each plate section's stresses combined, every part on its specified
     minimum yield (:func:`materials.allowable_mpa`), and the posts' screwed ends
-    (``joints``, :func:`post_joints`)."""
+    (``joints``, :func:`post_joints`). ``drive`` (a link and its ground pivot,
+    :mod:`spiderpig.cradle_whatif`): the gearbox on that pivot, not on the crank
+    (:func:`at_pivot`): ``crank_nm`` its jam torque there (required), no angle skipped by
+    default, the torque into the link a couple at the pivot and its reaction on the outer
+    plate there. ``widen`` (a what-if too): a factor on the widths rated, the frame plates'
+    members' (``"frame"``) and a link's strip and chords (by its name; ``"links"`` every
+    other link's); holes, bosses and bands stay as drawn, but ``"eyes"``: every link's width
+    round its pins (the net section :func:`spiderpig.strength.link_rows` rates beside each
+    hole: a link cut as a dog bone, its strip as drawn). ``post_bore`` screens larger holes
+    for shoulder inserts in the plate section check only. The global stiffness model and
+    screwed-end ratings still describe the original posts."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import allowable_mpa, link_sheets, thickness
+    from spiderpig.materials import allowable_mpa, link_sheets, modulus_mpa, thickness
 
     lk = config.lk
     if ts is None:
         ts = np.linspace(0.0, 2.0 * math.pi, 360, endpoint=False)
     ts = np.asarray(ts, float)
     if crank_nm is None:
+        if drive is not None:
+            raise ValueError("a drive on a pivot names its jam torque (crank_nm)")
         crank_nm = jam_nm(config)
     if skip is None:
-        skip = _toggles(config, ts)
+        skip = _toggles(config, ts) if drive is None else np.zeros(len(ts), bool)
     skip = np.asarray(skip, bool)
     rigid, joints = planar_model(config, mech, 1.0, bottle)
+    turned = drive[0] if drive is not None else None
+    if drive is not None:
+        rigid = at_pivot(config, rigid)
     pts = _world_joints(config, ts)
-    walk_t, _, walk_v = statics_vectors(config, rigid, joints, ts)
+    walk_t, _, walk_v = statics_vectors(config, rigid, joints, ts, drive=turned)
     if jam is None:
-        _, _, jam_v = statics_vectors(config, rigid, joints, ts, jam_nm=crank_nm, block=block)
+        _, _, jam_v = statics_vectors(config, rigid, joints, ts, jam_nm=crank_nm, block=block,
+                                      drive=turned)
         jam_torque = np.full(len(ts), crank_nm)
     else:
         jam_torque, jam_v = jam
@@ -1935,12 +1972,19 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     notes = mech.meta.get("wobble") or {}
     holes = _holes(config, notes)
     w = 2 * config.params.link_radius
+    widen = dict(widen or {})
+
+    def wider(name: str) -> float:
+        return float(widen.get(name, widen.get("links", 1.0)))
+
     sheets = link_sheets(config)
-    sections = {}
+    sections: dict[str, dict] = {tag: {} for tag in cases}
     for name in lk.links:
         key = sheets.get(name, config.sheet)
-        sections[name] = cs.LinkSection(w, thickness(config, key), allowable_mpa(config, key),
-                                        key)
+        for tag in cases:       # (a plastic's sustained allowable walking: allowable_mpa)
+            sections[tag][name] = cs.LinkSection(w * wider(name), thickness(config, key),
+                                                 allowable_mpa(config, key, tag), key,
+                                                 modulus_mpa(key))
     link = cr.cradle_link(lk)
     ties = [j for j in lk.links[link][0] if j.startswith("T")]
     on = {"walk": ties, "jam": ties}
@@ -1951,7 +1995,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     from spiderpig.config import chord_r
 
     def width(name: str, a: str, b: str) -> float:
-        return 2 * chord_r(config, name, a, b)
+        return 2 * chord_r(config, name, a, b) * wider(name)
 
     from spiderpig.config import PRODUCT_BOSS_R
 
@@ -1959,21 +2003,28 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     # the racking brace (simplification round 2, 2026-10-21) carries the jam's couple across
     # the bay: it comes into the cradle link at its socket, a couple, not at the tie rods
     braced = next(iter(box_brace(config)), None)
-    couple = {"jam": {link: braced}} if braced is not None and block is None else {}
+    couple: dict[str, dict[str, str]] = {tag: {} for tag in cases}
+    if braced is not None and block is None:
+        couple["jam"][link] = braced
+    if drive is not None:       # the gearbox's shaft turns its link: a couple at the pivot
+        for tag in cases:
+            couple[tag][drive[0]] = drive[1]
     from spiderpig.config import band
 
     bands = {n: b for n in lk.links if (b := band(config, n)) is not None}
-    frames = {tag: cs.link_bending(lk, pts, joints, v, sections, holes, {link: on[tag]}, sk,
+    frames = {tag: cs.link_bending(lk, pts, joints, v, sections[tag], holes, {link: on[tag]},
+                                   sk,
                                    width, bosses, keep_forces=(link,),
-                                   couples=couple.get(tag), bands=bands)
+                                   couples=couple[tag], bands=bands)
               for tag, (v, sk, _) in cases.items()}
     inplane = {tag: fr.pop(link + ":forces", {}).get("forces", {})
                for tag, fr in frames.items()}
     side, length = _side_posts(config, notes, joints, pts, mech)
-    faces = side_plates(config, pts)
+    faces = side_plates(config, pts, float(widen.get("frame", 1.0)))
     o_joint = next(jk for jk, (j, b1, b2) in enumerate(joints)
                    if j == lk.crank[0] and b2 == "ground")
     z_rod = rod_height(config, notes, mech.meta.get("hand_crank"))
+    box_at = drive[1] if drive is not None else lk.crank[0]    # the gearbox's node
 
     def turns(v: np.ndarray) -> dict[str, np.ndarray]:
         """The gearbox's turn on the outer plate at the crank: its shaft carries the rod's
@@ -1984,8 +2035,9 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     stand = cr.stand_of(lk)
     xy = faces.xy
     t_frame = faces.t
-    y_frame = allowable_mpa(config, config.frame_sheet)
-    widths = _stand_widths(stand)
+    y_frames = {tag: allowable_mpa(config, config.frame_sheet, tag) for tag in cases}
+    e_frame = modulus_mpa(config.frame_sheet)
+    widths = {k: v * float(widen.get("frame", 1.0)) for k, v in _stand_widths(stand).items()}
     post_nodes = [p.name.split(":", 1)[-1] for p in side]
     web = _frame_web(config)
     stiff = side_stiffness(config, side, length, faces, len(joints))
@@ -2005,7 +2057,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     stiff["sway_mm"] = round(max(SWAY_PUSH_N / (2 * k) + rock[n]
                                  for n, k in stiff["pivots_n_mm"].items()), 2)
 
-    def in_plane(got_t: dict, v: np.ndarray, sk: np.ndarray, torque: np.ndarray) -> dict:
+    def in_plane(got_t: dict, v: np.ndarray, sk: np.ndarray, torque: np.ndarray,
+                 y_frame: float) -> dict:
         """Both plates in their plane: the outer pinned at its feet, the posts' feet and the
         gearbox on it; the inner floating on its posts' ends."""
         keep = ~sk
@@ -2015,13 +2068,15 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
         outer = cs.members({k: xy[k] for k in {*(q for pr in stand.outer for q in pr),
                                                *ld_o, *_on_members(stand, "outer")}},
                            stand.outer, widths, t_frame, y_frame, ld_o, stand.feet,
-                           (lk.crank[0], -torque[keep] * 1000.0),
-                           tied=[*stand.feet, *post_nodes], across_k=stiff["across_n_mm"])
+                           (box_at, -torque[keep] * 1000.0),
+                           tied=[*stand.feet, *post_nodes], across_k=stiff["across_n_mm"],
+                           e=e_frame)
         ld_i = {(p.name.split(":", 1)[-1]): -got_t[p.name]["forces"]["box"]["end"]
                 for p in side}
         inner = cs.members({k: xy[k] for k in {*(q for pr in stand.inner for q in pr),
                                                *ld_i, *_on_members(stand, "inner")}},
-                           stand.inner, widths, t_frame, y_frame, ld_i, (), tied=post_nodes)
+                           stand.inner, widths, t_frame, y_frame, ld_i, (), tied=post_nodes,
+                           e=e_frame)
         return {"outer": outer, "inner": inner}
 
     # each side as one frame, rated both ways its plates may be idealized (design review
@@ -2035,19 +2090,20 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     plates: dict[str, dict] = {}
     lam: dict[str, tuple[float, float, float]] = {}
 
-    def chain(plates_, v, sk, torque) -> tuple:
+    def chain(plates_, v, sk, torque, y_frame) -> tuple:
         """One case's side frame first order, its plates in their plane, then second order
         (memoized by the mechanism, the idealization and the case's vectors: the walking
         case is the same in every call of a report)."""
         key = (id(mech), plates_.mid, hash(np.ascontiguousarray(v).tobytes()),
                hash(np.ascontiguousarray(sk).tobytes()), hash(np.asarray(torque).tobytes()),
-               round(length, 6), z_rod)
+               round(length, 6), z_rod, y_frame, e_frame, plates_.t, plates_.g, drive,
+               float(widen.get("frame", 1.0)))
         hit = _CHAIN.get(key)
         if hit is not None and hit[0] is mech:
             return hit[1]
         first = cs.side_frame_solve(side, length, v, plates_, sk, turns=turns(v),
                                     second_order=False)
-        mem = in_plane(first.posts, v, sk, torque)
+        mem = in_plane(first.posts, v, sk, torque, y_frame)
         axial = {pl: cs.grillage_axial(getattr(plates_, pl), xy, mem[pl]["forces"])
                  for pl in ("outer", "inner")}
         frame = cs.side_frame_solve(side, length, v, plates_, sk, turns=turns(v),
@@ -2059,7 +2115,8 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
 
     for plates_ in (faces, replace(faces, mid=True)):
         for tag, (v, sk, torque) in cases.items():
-            mem, axial, frame = chain(plates_, v, sk, torque)
+            y_frame = y_frames[tag]
+            mem, axial, frame = chain(plates_, v, sk, torque, y_frame)
             if frame.buckling is not None and len(frame.buckling):
                 i = int(np.argmin(frame.buckling))
                 at = float(np.degrees(ts[~sk][i]))
@@ -2085,7 +2142,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
                 into = plates.setdefault(plate, {}).setdefault(tag, {})
                 rows = [*mem[plate]["members"],
                         *cs.plate_rows(frame.grillages[plate], segs, xy, t_frame, y_frame,
-                                       plate_holes(config, plate), web,
+                                       plate_holes(config, plate, post_bore), web,
                                        inplane=axial[plate]).values()]
                 for m_ in rows:
                     have_ = into.get(m_["member"])
@@ -2154,6 +2211,7 @@ def structure(config: BuildConfig, mech, *, crank_nm: float | None = None, ts=No
     return {"crank_nm": crank_nm, "skipped_deg": round(float(skip.sum()) * 360.0 / len(ts), 1),
             "plates_gap_mm": round(length, 2), "rod_over_plate_mm": round(z_rod, 2),
             "link_frames": frames, "posts": strip,
+            **({"eyes": widen["eyes"]} if "eyes" in widen else {}),
             "plates": {plate: {tag: list(ms.values()) for tag, ms in by.items()}
                        for plate, by in plates.items()},
             "buckling": {tag: {"factor": round(lv, 2) if math.isfinite(lv) else None,
@@ -2183,13 +2241,13 @@ def _frame_web(config: BuildConfig) -> float:
     return boss_web(config.frame_sheet)
 
 
-def side_plates(config: BuildConfig, pts):
+def side_plates(config: BuildConfig, pts, widen: float = 1.0):
     """The drive side's two frame plates out of their plane for
     :func:`cradle_structure.side_frame`: each plate's members split at every node on them
-    (posts, feet, screws), their widths, the frame sheet's thickness, the outer plate's
-    feet."""
+    (posts, feet, screws), their widths (times ``widen``, :func:`structure`'s what-if), the
+    frame sheet's thickness, the outer plate's feet."""
     from spiderpig import cradle_structure as cs
-    from spiderpig.materials import sheet_of, thickness
+    from spiderpig.materials import modulus_mpa, shear_mpa, sheet_of, thickness
 
     stand = cr.stand_of(config.lk)
     xy = _stand_xy(config, pts)
@@ -2198,15 +2256,18 @@ def side_plates(config: BuildConfig, pts):
     def segs(pairs) -> list:
         out = []
         for pr in pairs:
-            w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r))
+            w = widths.get(pr, widths.get(pr[::-1], 2 * stand.member_r)) * widen
             out += [(s, w) for s in cs._split(list(xy), xy, [pr], tol=1.0)]
         return out
 
     return cs.SidePlates(xy, segs(stand.outer), segs(stand.inner),
-                         thickness(config, sheet_of(config, "frame")), stand.feet)
+                         thickness(config, sheet_of(config, "frame")), stand.feet,
+                         e=modulus_mpa(sheet_of(config, "frame")),
+                         g=shear_mpa(sheet_of(config, "frame")))
 
 
-def plate_holes(config: BuildConfig, plate: str) -> dict[str, float]:
+def plate_holes(config: BuildConfig, plate: str,
+                post_bore: float | None = None) -> dict[str, float]:
     """The holes a frame plate has at the stand's nodes (mm): the posts' end screws' (a
     pillar's, a column's), the feet's screws (the outer), a bay tie's (the inner)."""
     from spiderpig.construction.pivots.standoff import StandoffAxle
@@ -2216,6 +2277,10 @@ def plate_holes(config: BuildConfig, plate: str) -> dict[str, float]:
     out = dict.fromkeys((j for j in lk.frame if j != lk.crank[0]),
                         StandoffAxle().cradle_shaft().end_hole)
     out.update(dict.fromkeys(stand.columns, cr.column_parts(stand).hole))
+    if post_bore is not None:
+        if not max(out.values()) <= post_bore < math.inf:
+            raise ValueError("a post bore must be finite and fit the original screws")
+        out = dict.fromkeys(out, post_bore)
     out.update(dict.fromkeys(_on_members(stand, plate), cr.TIE_HOLE))
     return out
 
@@ -2261,7 +2326,8 @@ def side_stiffness(config: BuildConfig, side, length: float, plates, n_joints: i
     from spiderpig import cradle_structure as cs
 
     lk = config.lk
-    memo = (lk.key, round(length, 6), n_joints, plates.t, plates.mid, tuple(plates.feet),
+    memo = (lk.key, round(length, 6), n_joints, plates.t, plates.mid, plates.e, plates.g,
+            tuple(plates.feet),
             tuple((ab, w) for ab, w in (*plates.outer, *plates.inner)),
             tuple((n, tuple(np.round(np.asarray(p, float), 6))) for n, p in
                   sorted(plates.xy.items())),
@@ -2387,7 +2453,13 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
     from spiderpig import cradle_structure as cs
     from spiderpig.config import chord_r
     from spiderpig.linkages.decanters import BRACE, TIES
-    from spiderpig.materials import allowable_mpa, link_sheets, thickness
+    from spiderpig.materials import (
+        allowable_mpa,
+        link_sheets,
+        modulus_mpa,
+        shear_mpa,
+        thickness,
+    )
 
     lk = config.lk
     link = cr.cradle_link(lk)
@@ -2400,8 +2472,11 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
     if np.linalg.det(rot) < 0:
         vt[1] *= -1
         rot = vt.T @ u.T
-    xy = {n: tuple(float(c) for c in rot @ (np.asarray(pts[n], float).reshape(-1, 2)[0] - ca)
-                   + cb) for n in names if n in pts}
+    xy: dict[str, tuple[float, float]] = {}
+    for n in names:
+        if n in pts:
+            x_, y_ = rot @ (np.asarray(pts[n], float).reshape(-1, 2)[0] - ca) + cb
+            xy[n] = (float(x_), float(y_))
     at = {n: np.asarray(p_, float) for n, p_ in xy.items()}
     segs = []
     for c in chords:            # (split where a joint lies on it, as link_bending splits it:
@@ -2431,7 +2506,8 @@ def box_links(config: BuildConfig, joints, pts, tie_mm: float,
                        ties=tuple(TIES), length=float(tie_mm), holes=hole,
                        bosses={j: r for j, r in bosses.items() if j in used},
                        band=(cs.Band.of(xy[bd[0]], xy[bd[1]], bd[2], bd[3])
-                             if bd is not None else None))
+                             if bd is not None else None),
+                       e=modulus_mpa(key), g=shear_mpa(key))
 
 
 def _carriers(res, links, theta_ok: bool = True) -> dict:
@@ -2458,7 +2534,7 @@ def _carriers(res, links, theta_ok: bool = True) -> dict:
             r2 = x * x + y * y
             u = res.lateral(n, z + half)
             out = out + (u[:, 1] * x - u[:, 0] * y) / r2
-        return out / len(rods)
+        return cast(np.ndarray, out / len(rods))
 
     za, zb, zc = cr.REAR_FOOT_Z
     rear = ("Tr1", "Tr2")
@@ -2535,6 +2611,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
     its teeth's bearing, and two more rows: the tube on its least yield, its sockets' teeth
     (the cradle link's sheet, bearing on its yield, and their roots in shear)."""
     from spiderpig import cradle_structure as cs
+    from spiderpig.materials import allowable_mpa, link_sheets
 
     lk = config.lk
     link = cr.cradle_link(lk)
@@ -2598,6 +2675,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
             q = pts[j] - mouth
             m += q[:, 0] * f[:, 1] - q[:, 1] * f[:, 0]
         share = JAM_SHARE if tag == "jam" else PASSIVE_SHARE
+        y_link = allowable_mpa(config, link_sheets(config).get(link, config.sheet), tag)
         cross = share * m[keep]                         # N·mm, signed
         if not len(cross):
             continue
@@ -2615,9 +2693,9 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
                 sf = br.yield_mpa / np.maximum(br.stress(end, tw), 1e-9)
                 f_t = br.tooth_n(tw)
                 bear = f_t / (br.wall * links.t)
-                t_sf = np.minimum.reduce([links.yield_mpa / np.maximum(bear, 1e-9),
+                t_sf = np.minimum.reduce([y_link / np.maximum(bear, 1e-9),
                                           br.yield_mpa / np.maximum(bear, 1e-9),
-                                          0.577 * links.yield_mpa * br.tooth * links.t
+                                          0.577 * y_link * br.tooth * links.t
                                           / np.maximum(f_t, 1e-9)])
                 i, k = int(np.argmin(sf)), int(np.argmax(f_t))
                 bp[n] = {"twist_nm": round(float(tw.max()) / 1000, 2),
@@ -2686,7 +2764,7 @@ def box_racking(config: BuildConfig, joints, pts, cases: dict, tie_mm: float,
                                  span(at_e + s_b * v, w / 2))]
                     for mo_, mi_, w_, d_, s_, sp in cuts:
                         vm, sf = cs.combined_sf(n_, mi_, np.abs(mo_), np.abs(tw), w_, links.t,
-                                                d_, links.yield_mpa, sp)
+                                                d_, y_link, sp)
                         i = int(np.argmin(sf))
                         if worst is None or sf[i] < worst["safety"]:
                             worst = {"chord": f"{a}-{b}", "at": end,
@@ -2855,6 +2933,17 @@ def head_area() -> float:
     return math.pi * (od * od - hole * hole) / 4
 
 
+HEAD_WASHER = (12.0, 1.6)   # the DIN 125 A 6.4 under a washed head (OD, thickness, mm)
+
+
+def washed_head_area() -> float:
+    """A washed head's bearing annulus on its plate (mm^2): the head's spread through its
+    DIN 125 at 45 degrees, no wider than the washer (:data:`HEAD_WASHER`)."""
+    w_od, w_t = HEAD_WASHER
+    od = min(w_od, HEAD_BEARING[0] + 2 * w_t)
+    return math.pi * (od * od - HEAD_BEARING[1] ** 2) / 4
+
+
 def contact_peak(clamp: np.ndarray, moment: np.ndarray, od: float, bore: float) -> np.ndarray:
     """The peak pressure (MPa) an annulus ``od`` / ``bore`` (mm) clamped by ``clamp`` (N)
     takes under ``moment`` (N·mm), per case: linear while it stays closed (``F / A + M /
@@ -2903,7 +2992,8 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     proof (``screw_sf``), the face's peak pressure on the plate at the most preload (the
     no-tension contact, :func:`contact_peak`; at an end with a fender washer,
     ``POST_WASHED``, spread through it at 45°) over the plate's limiting surface pressure
-    (:data:`P_LIMIT_MPA`, ``bearing_sf``: VDI 2230's S_P), what strips the M6 thread tapped
+    (:data:`P_LIMIT_MPA`, or a soft sheet's own face allowable, ``Sheet.face_mpa``;
+    ``bearing_sf``: VDI 2230's S_P), what strips the M6 thread tapped
     in the 6061 post's end over the screw's most tension (``strip_sf``, :func:`thread_strip`
     over :func:`post_engaged`: the simplification round 1, 2026-10-21),
     and the shear over the face's friction at the least preload (``slip_x``). An end whose
@@ -2913,8 +3003,13 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     screw's most tension over :data:`P_LIMIT_MPA` (``head_sf``, on :data:`HEAD_BEARING`'s
     annulus); a washered end's is ``None``. Walking, every
     face must stay shut and not slip (fretting each pour); at the clutch's cap a face may
-    lift (the guide re-tightens them after a slip) if the screw and the plate hold."""
+    lift (the guide re-tightens them after a slip) if the screw and the plate hold. On a
+    soft plate (``Sheet.face_mpa``) the joint is rated a second time at the preload its faces
+    keep for good (``relaxed_n``: the face's allowable over the smaller of the head's and
+    the post's bearing areas, no more than the least preload; a sheet that creeps sheds the
+    rest): ``open_x_relaxed``, ``slip_x_relaxed``, ``inf`` where nothing clamps."""
     from spiderpig.hardware.fasteners import BUTTON_10_9_PROOF_N, BUTTON_A2_70_NM, preload_band
+    from spiderpig.materials import sheet
 
     nm, steel_nm = BUTTON_A2_70_NM["6"], cr.TIE_TIGHTEN_NM
     steel = cr.STEEL_FEET.get(config.linkage, ())
@@ -2927,7 +3022,8 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
     strip_y, strip_u = thread_strip(engaged)
     w_od, w_t = POST_WASHER
     spread = min(w_od, od + 2 * w_t)                # its plate's face under the washer
-    plate = P_LIMIT_MPA
+    soft = sheet(config.frame_sheet).face_mpa        # (a plastic's, plywood's: its own)
+    plate = soft if soft is not None else P_LIMIT_MPA
     rows: dict[str, dict] = {}
     worst: dict[str, dict] = {}
     for p in side:
@@ -2969,11 +3065,21 @@ def post_joints(config: BuildConfig, side, got: dict) -> dict:
                        "head_sf": (round(plate / (float(screw.max()) / head_area()), 2)
                                    if bare else None),
                        "slip_x": round(float(slip.max()), 2), "at": int(i)}
+                if soft is not None:
+                    post_a = math.pi * (face * face - bore * bore) / 4
+                    keeps = min(f_lo, soft * min(post_a, head_area() if bare
+                                                 else washed_head_area()))
+                    c_rel = np.maximum(keeps - pull, 0.0)
+                    row["relaxed_n"] = round(keeps)
+                    for k, load, per in (("open_x_relaxed", m, kern),
+                                         ("slip_x_relaxed", v, SLIP_MU)):
+                        x = float((load / np.maximum(c_rel * per, 1e-9)).max())
+                        row[k] = round(x, 2) if x < 1e6 else math.inf
                 rows.setdefault(f"{p.name} {end}", {})[tag] = row
                 w = worst.setdefault(tag, {"open_x": 0.0, "slip_x": 0.0, "screw_sf": math.inf,
                                            "bearing_sf": math.inf, "strip_sf": math.inf})
-                for k in ("open_x", "slip_x"):
-                    if row[k] > w[k]:
+                for k in ("open_x", "slip_x", "open_x_relaxed", "slip_x_relaxed"):
+                    if k in row and row[k] > w.get(k, 0.0):
                         w[k], w[k + "_at"] = row[k], f"{p.name} {end}"
                 for k in ("screw_sf", "bearing_sf", "strip_sf", "head_sf"):
                     if row[k] is not None and row[k] < w.get(k, math.inf):

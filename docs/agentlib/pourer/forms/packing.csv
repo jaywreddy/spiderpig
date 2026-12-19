@@ -1,0 +1,12 @@
+Design,Breakdown,L mm,W mm,Stack height mm,L packed,Groups,Floor bolts,Crosspiece ends,Pin releases
+reed,packing,802.9,567.0,418.0,190.3,7,4,6,none
+reed,ribs_removed,757.0,629.8,338.0,161.1,10,4,6,"Lip,Lip,X"
+fork,packing,802.9,567.0,418.0,190.3,7,4,6,none
+fork,ribs_removed,757.0,629.8,338.0,161.1,10,4,6,"Lip,Lip,X"
+loop,packing,757.0,482.4,316.0,115.4,7,4,6,none
+loop,ribs_removed,757.0,476.0,341.0,122.9,10,4,6,"Lip,G,E"
+relay,packing,875.0,627.1,359.8,197.4,5,4,0,"Lip,Lip,X"
+crescent,packing,757.0,570.8,536.7,231.9,5,4,0,"Lip,Lip,Nut,Nut"
+orbit,packing,757.0,476.0,459.3,165.5,5,4,0,"Lip,G,E"
+pantograph,packing,757.0,559.0,574.3,243.0,5,4,0,"Y,Y,X,X"
+panel,packing,760.0,572.0,567.3,246.6,5,4,0,"Lip,Lip,Nut,Nut"

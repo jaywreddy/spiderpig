@@ -4,14 +4,7 @@
 // What ships in the bundle stays `npm audit --omit=dev` at any severity, with no exceptions.
 import { spawnSync } from 'node:child_process';
 
-const ALLOW = [
-  {
-    id: 'GHSA-fc5q-39xc-vjpf',
-    why: 'picomatch <= 4.0.7 (no fixed release yet) backtracks on a crafted glob pattern; '
-      + "its patterns here come from vite's and vitest's config, never from a request",
-    until: '2027-01-31',
-  },
-];
+const ALLOW = [];
 const LEVELS = new Set(['high', 'critical']);
 
 const run = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8' });

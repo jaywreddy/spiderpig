@@ -57,6 +57,16 @@ class Sheet:
     yield_min_mpa: float | None = None  # its alloy and temper's specified minimum yield in
     #                                     this gauge (None: none known): a product is rated
     #                                     on it (:func:`allowable_mpa`)
+    shear_gpa: float = 0.0  # shear modulus, GPa (the item's, else the material's)
+    sustained_mpa: float | None = None  # the stress it carries for as long as a load rests
+    #                                     on it (a plastic's: under its crazing and creep
+    #                                     rupture; None: its yield, a metal at room
+    #                                     temperature): :func:`allowable_mpa`'s "walk"
+    bearing_mpa: float | None = None    # what a pin's bore in it bears (projected area;
+    #                                     None: its allowable, the cradles' rule so far)
+    face_mpa: float | None = None       # what its face bears under a clamp that stays (a
+    #                                     screwed post's end, a washer: through the thickness,
+    #                                     for good; None: a metal's limiting surface pressure)
 
     @property
     def min_edge(self) -> float:
@@ -85,7 +95,7 @@ def sheet(key: str) -> Sheet:
     d = it.dims
     t = float(d["thickness"])
     material = d.get("material") or ("plywood" if "plywood" in key else "acrylic")
-    from spiderpig.hardware.mass import CTE_UM_PER_M_K, DENSITY, MODULUS_GPA
+    from spiderpig.hardware.mass import CTE_UM_PER_M_K, DENSITY, MODULUS_GPA, SHEAR_GPA
 
     return Sheet(
         key=key, name=it.name, material=material, thickness=t,
@@ -98,20 +108,44 @@ def sheet(key: str) -> Sheet:
         sheet_mm=_pair(d.get("sheet_mm", (300.0, 300.0))),
         modulus_gpa=_constant(d, "modulus_gpa", MODULUS_GPA, material, key),
         cte_um_per_m_k=_constant(d, "cte_um_per_m_k", CTE_UM_PER_M_K, material, key),
-        yield_min_mpa=(float(d["yield_min_mpa"]) if d.get("yield_min_mpa") else None))
+        yield_min_mpa=(float(d["yield_min_mpa"]) if d.get("yield_min_mpa") else None),
+        shear_gpa=_constant(d, "shear_gpa", SHEAR_GPA, material, key),
+        sustained_mpa=(float(d["sustained_mpa"]) if d.get("sustained_mpa") else None),
+        bearing_mpa=(float(d["bearing_mpa"]) if d.get("bearing_mpa") else None),
+        face_mpa=(float(d["face_mpa"]) if d.get("face_mpa") else None))
 
 
-def allowable_mpa(config, key: str) -> float:
+SUSTAINED_CASES = ("walk", "bottle")
+"""The load cases a load rests in (a bottle in the cradle, for an evening): a sheet with a
+sustained allowable (``Sheet.sustained_mpa``) is rated on it there; a jam is momentary."""
+
+
+def allowable_mpa(config, key: str, case: str | None = None) -> float:
     """The yield a strength check rates sheet ``key`` at in ``config``'s build: a product's
     (a decanting cradle, parts ordered to carry a bottle) at its alloy's specified minimum in
     that gauge (``Sheet.yield_min_mpa``: design review round 3's M1, the cradles had been
     rated on 5052-H32's typical 193 MPa against ASTM B209's 159), a walker's at the typical
-    value its rules and audits were set on (``Sheet.yield_mpa``)."""
+    value its rules and audits were set on (``Sheet.yield_mpa``). In a sustained ``case``
+    (:data:`SUSTAINED_CASES`), a sheet that creeps or crazes on its lower sustained allowable
+    (``Sheet.sustained_mpa``: the plastics')."""
     sh = sheet(key)
+    if case in SUSTAINED_CASES and sh.sustained_mpa:
+        return sh.sustained_mpa
     lk = getattr(config, "lk", None)
     if getattr(lk, "product", "") and sh.yield_min_mpa:
         return sh.yield_min_mpa
     return sh.yield_mpa
+
+
+def modulus_mpa(key: str) -> float:
+    """Sheet ``key``'s Young's modulus, MPa (a structure's stiffness, deflection and
+    buckling: nothing there is aluminium by assumption)."""
+    return sheet(key).modulus_gpa * 1000.0
+
+
+def shear_mpa(key: str) -> float:
+    """Sheet ``key``'s shear modulus, MPa (a strip's twist)."""
+    return sheet(key).shear_gpa * 1000.0
 
 
 def _constant(dims: dict, name: str, table: dict, material: str, key: str) -> float:

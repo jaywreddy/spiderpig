@@ -1,0 +1,6 @@
+route,wood,cutting,guard,bought parts,freight,tax (7%),total USD,status,evidence
+SendCutSend profiles + McMaster (previous),incl. in cutting,1065.64,76.75,297.80,not quoted,not included,1440.19+,over the cap; several lines unpriced,fork-cutting.csv; fork-hardware.csv
+"Local, hand cut: two 3/4 x 24 x 48 in PureBond birch panels (Home Depot pickup)",62.92,own jigsaw and drill,18.98,115.49,0,13.82,211.21,"under the cap; not Baltic birch (more voids at pivot bores)","stock nest: 51 pieces on 2 panels, rectangular blanks; fork-basket.csv"
+"Local, CNC nested: three 3/4 x 20 x 30 in Baltic birch blanks (Ocooch, delivered)",66.89,"makerspace time not included (e.g. HackPGH $75/month + $55-95 training)",18.98,115.49,in wood,9.41,210.77,"under the cap only with router access; parts nest inside other parts' openings","Ocooch guest cart to 15206; full list nests on 3 blanks in net mode, 4 when hand cut"
+"Outsourced CNC, per part (Upstate CNC, 3/4 in Baltic birch)",incl. in cutting + 41.98 board,208.72,18.98,115.49,25-40 (estimate),not included,410-425+,over the cap,"live estimate; FAQ: no nested files, per-part quoting"
+"Outsourced CNC, nested sheets (Upstate, if accepted)",incl. in cutting,143.51-185.25,18.98,115.49,25-40 (estimate),not included,303-360+,"over the cap, and the FAQ refuses nested files",live estimate

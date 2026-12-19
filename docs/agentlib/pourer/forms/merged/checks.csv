@@ -1,0 +1,860 @@
+case,part,check,demand,allow,sf,rating,source,provisional,note,geometry
+screen,Tray rib,in-plane cut sweep,1.9134958472946297,15.0,7.839055423719653,inherited,inherited:thin,False,,9d3714e13455
+screen,Tray rib,lip bore bearing (rib alone),2.502285274657409,26.7,10.670246222687592,inherited,inherited:thin,False,,9d3714e13455
+screen,Tray rib,lip bore shear-out (rib alone),0.47587556126132985,4.7,9.876531561197293,inherited,inherited:thin,False,,9d3714e13455
+screen,Tray rib,X bore bearing (rib alone),3.1850520701110594,26.7,8.382908477558736,inherited,inherited:thin,False,,9d3714e13455
+screen,Tray rib,X bore shear-out (rib alone),0.6879173029289459,4.7,6.832216576016924,inherited,inherited:thin,False,,9d3714e13455
+screen,X-K link,shank axial,0.28090389785007264,15.0,53.39904542017419,inherited,inherited:thin,False,,9d3714e13455
+screen,X-K link,eye bearing,1.0616840233703533,26.7,25.1487254326762,inherited,inherited:thin,False,,9d3714e13455
+screen,X-K link,eye shear-out,0.28688057652773374,4.7,16.383123796272887,inherited,inherited:thin,False,,9d3714e13455
+screen,Lower bell,in-plane cut sweep (inner plate alone),1.8712197906004548,15.0,8.016161476780159,inherited,inherited:thin,False,,9d3714e13455
+screen,Lower bell,O2 bore bearing,1.5442247790931372,26.7,17.290228962444097,inherited,inherited:thin,False,,9d3714e13455
+screen,Lower bell,K bore bearing,3.1850520701110594,26.7,8.382908477558736,inherited,inherited:thin,False,,9d3714e13455
+screen,Lower bell,K bore shear-out,0.6869445983947837,4.7,6.841890905005608,inherited,inherited:thin,False,,9d3714e13455
+screen,Outer bell plate,O2-N arm axial (54 mm),0.328298331507109,15.0,45.690149965551036,inherited,inherited:thin,False,,9d3714e13455
+screen,Outer bell plate,O2 bore bearing,2.8678460183158263,26.7,9.310123287469898,inherited,inherited:thin,False,,9d3714e13455
+screen,Nut cheek,N stub bore bearing,1.4391058260574576,26.7,18.553187344913145,inherited,inherited:thin,False,,9d3714e13455
+screen,Nut cheek,N stub bore shear-out,0.31090583488460116,4.7,15.117117379751004,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive frame,in-plane cut sweep,0.7447880581902544,15.0,20.139957716894923,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive frame,lip bore bearing,1.3654307789841735,26.7,19.55426844842603,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive frame,lip bore shear-out (frame 30.3 + doubler 30.3 mm ligaments),0.2866034362298076,4.7,16.39896597831225,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive frame,O2 bore bearing,0.7813042037078374,26.7,34.1736290081248,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive frame,O2 bore shear-out,0.12034223202174645,4.7,39.05528359446322,inherited,inherited:thin,False,,9d3714e13455
+screen,Plain tower,in-plane cut sweep,0.6491784224552246,15.0,23.106128425016447,inherited,inherited:thin,False,,9d3714e13455
+screen,Plain tower,lip bore bearing (tower + boss),0.6443145278261196,26.7,41.43938844601917,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive plate,in-plane cut sweep from the O2 axle to the cap,2.5279784144065878,15.0,5.933594968421069,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive plate,O2 bore bearing,2.8494623899932887,26.7,9.370188599001963,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive plate,O2 bore shear-out,0.6601620683818649,4.7,7.119463878802147,inherited,inherited:thin,False,,9d3714e13455
+screen,Rear saddle,"mid-span bending, 30 mm under the apex",1.05075,15.0,14.275517487508921,inherited,inherited:thin,False,,9d3714e13455
+screen,Heel rest,heel thrust 83 N out of plane,1.4993333333333334,15.0,10.00444642063139,inherited,inherited:thin,False,,9d3714e13455
+screen,Neck blade,"front reaction (x3 handling momentary), 9 mm under the drain",5.330246913580247,15.0,2.814128546612623,inherited,inherited:thin,False,,9d3714e13455
+screen,Seat tenon,tenon bearing on the rib mortise edge (12 x 8),0.4864583333333334,26.7,54.8865096359743,inherited,inherited:thin,False,,9d3714e13455
+screen,Seat tenon,prong root shear beside the T-slot (9.75 mm),0.39914529914529917,4.7,11.775160599571734,inherited,inherited:thin,False,,9d3714e13455
+screen,Seat tenon,"prong bending, load at mid-engagement",0.9825115055884287,15.0,15.266996788008564,inherited,inherited:thin,False,,9d3714e13455
+screen,Plain-side runner,"spans 274 mm end to sole, half the weight",7.721446191987187,15.0,1.9426412652549494,inherited,inherited:thin,False,,9d3714e13455
+screen,Drive-side runner,"spans 207 mm end to sole, half the weight",5.748086578774278,15.0,2.6095640339499897,inherited,inherited:thin,False,,9d3714e13455
+screen,Landing bridge,80 N receiver at mid-span 226 mm,2.9427083333333335,15.0,5.097345132743363,inherited,inherited:thin,False,,9d3714e13455
+jam,Tray rib,in-plane cut sweep,10.187210373597505,30.0,2.9448689974786313,inherited,inherited:thin,False,,9d3714e13455
+jam,Tray rib,lip bore bearing (rib alone),10.612369834998367,40.0,3.7691863949261015,inherited,inherited:thin,False,,9d3714e13455
+jam,Tray rib,lip bore shear-out (rib alone),2.018222103886248,7.0,3.468399234415747,inherited,inherited:thin,False,,9d3714e13455
+jam,Tray rib,X bore bearing (rib alone),12.842951895609112,40.0,3.114548767692234,inherited,inherited:thin,False,,9d3714e13455
+jam,Tray rib,X bore shear-out (rib alone),2.7738600924554278,7.0,2.5235591438224207,inherited,inherited:thin,False,,9d3714e13455
+jam,X-K link,shank axial,1.1326770074599701,30.0,26.485926528406402,inherited,inherited:thin,False,,9d3714e13455
+jam,X-K link,eye bearing,4.280983965203037,40.0,9.343646303076703,inherited,inherited:thin,False,,9d3714e13455
+jam,X-K link,eye shear-out,1.1567765182569907,7.0,6.0512984915595185,inherited,inherited:thin,False,,9d3714e13455
+jam,X-K link,Euler buckling out of plane (N),1957.2658688908284,132892.17235082097,67.89684245918528,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,in-plane cut sweep (inner plate alone),7.545241091130865,30.0,3.9760160924829586,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,O2 bore bearing,6.22671281892394,40.0,6.4239352549605035,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,K bore bearing,12.842951895609112,40.0,3.114548767692234,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,K bore shear-out,2.7699378967531603,7.0,2.527132470444624,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,arm ON buckling out of plane (N),2653.4010097748073,161158.98957632107,60.73676349056584,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,arm OK buckling out of plane (N),2710.1460972497707,12129.872900078431,4.475726571489155,inherited,inherited:thin,False,,9d3714e13455
+jam,Lower bell,arm NK buckling out of plane (N),2702.493917962585,5595.670625049153,2.070558082612722,inherited,inherited:thin,False,,9d3714e13455
+jam,Outer bell plate,O2-N arm axial (54 mm),1.3237835947867298,30.0,22.662314382913316,inherited,inherited:thin,False,,9d3714e13455
+jam,Outer bell plate,O2 bore bearing,11.563895235144463,40.0,3.459042060363348,inherited,inherited:thin,False,,9d3714e13455
+jam,Nut cheek,N stub bore bearing,5.802846072812329,40.0,6.893169230769228,inherited,inherited:thin,False,,9d3714e13455
+jam,Nut cheek,N stub bore shear-out,1.2536525600185529,7.0,5.583684206648456,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,in-plane cut sweep,2.665768444186225,30.0,11.253790652907984,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,lip bore bearing,5.672075821977651,40.0,7.052091906989604,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,lip bore shear-out (frame 30.3 + doubler 30.3 mm ligaments),1.1905667033111809,7.0,5.8795529729932285,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,O2 bore bearing,3.1504201762412793,40.0,12.696719092157231,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,O2 bore shear-out,0.4852509355715582,7.0,14.425526025529395,inherited,inherited:thin,False,,9d3714e13455
+jam,Plain tower,in-plane cut sweep,1.8283105304847636,30.0,16.40859115548917,inherited,inherited:thin,False,,9d3714e13455
+jam,Plain tower,lip bore bearing (tower + boss),1.8146121242193052,40.0,22.04327826653813,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive plate,in-plane cut sweep from the O2 axle to the cap,10.193461348413663,30.0,2.943063104336849,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive plate,O2 bore bearing,11.48976770158584,40.0,3.48135846075279,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive plate,O2 bore shear-out,2.6619438241204225,7.0,2.629657296510751,inherited,inherited:thin,False,,9d3714e13455
+jam,Rear saddle,"mid-span bending, 30 mm under the apex",9.588637088539786,30.0,3.1287032477071857,inherited,inherited:thin,False,,9d3714e13455
+jam,Heel rest,"heel-end block in plane, 262 mm span",1.839833142616805,30.0,16.305826493227983,inherited,inherited:thin,False,,9d3714e13455
+jam,Neck blade,"front reaction (x3 handling momentary), 9 mm under the drain",15.990740740740739,30.0,1.8760856977417488,inherited,inherited:thin,False,,9d3714e13455
+jam,Seat tenon,tenon bearing on the rib mortise edge (12 x 8),4.439183837286937,40.0,9.010665353396694,inherited,inherited:thin,False,,9d3714e13455
+jam,Seat tenon,prong root shear beside the T-slot (9.75 mm),3.642407251107231,7.0,1.9218059699041388,inherited,inherited:thin,False,,9d3714e13455
+jam,Seat tenon,"prong bending, load at mid-engagement",8.96592554118703,30.0,3.346001465458099,inherited,inherited:thin,False,,9d3714e13455
+jam,Landing bridge,half the tower roll moment at the runner,5.025584795321637,30.0,5.969454545454545,inherited,inherited:thin,False,,9d3714e13455
+jam,Stretcher bridge,half the tower roll moment at the runner,5.025584795321637,30.0,5.969454545454545,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,tabs in the runner: sway moment as edge bearing,11.458333333333334,30.0,2.618181818181818,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,tabs in the runner: lip reaction in bearing on the slot ends,5.989189309422506,40.0,6.67870022693554,inherited,inherited:thin,False,,9d3714e13455
+jam,Plain tower,tabs in the runner: sway moment as edge bearing,12.06140350877193,30.0,2.4872727272727273,inherited,inherited:thin,False,,9d3714e13455
+jam,Plain tower,tabs in the runner: lip reaction in bearing on the slot ends,0.9600860010435268,40.0,41.66293431684621,inherited,inherited:thin,False,,9d3714e13455
+jam,Drive frame,"sway: 50 N sideways at the lip, weak axis",1.8131536627060518,30.0,16.545757051405296,inherited,inherited:thin,False,,9d3714e13455
+jam,Plain tower,"sway: 50 N sideways at the lip, weak axis",4.545454545454546,30.0,6.6,inherited,inherited:thin,False,,9d3714e13455
+screen,Swivel nut,swivel-in pin on the channel walls (11.4 mm),1.5148482379552208,26.7,17.62552797766746,inherited,inherited:onetool,False,,9d3714e13455
+screen,Swivel nut,swivel-out pin on the channel walls (17.4 mm),1.2520602412383195,26.7,21.32485252753735,inherited,inherited:onetool,False,,9d3714e13455
+screen,Thrust case,thrust-in pin on the channel walls (12.5 mm),1.450618672665917,26.7,18.405939826302728,inherited,inherited:onetool,False,,9d3714e13455
+screen,Thrust case,thrust-out pin on the channel walls (18.8 mm),1.405984251968504,26.7,18.990255376344084,inherited,inherited:onetool,False,,9d3714e13455
+screen,Thrust mount,"inner pin bearing, the top mount plate alone",1.5110611173603303,26.7,17.669702233250614,inherited,inherited:onetool,False,,9d3714e13455
+screen,Thrust cap,outer pin bearing in the cap bore,2.196850393700788,26.7,12.153763440860212,inherited,inherited:onetool,False,,9d3714e13455
+screen,Thrust case,fender washer on the plate pair's end face (ply edges),0.5038823328692088,15.0,29.768854793115963,inherited,inherited:onetool,False,,9d3714e13455
+screen,Swivel nut,nuts on the window end walls (99 mm2 of edge),5.004817141158238,26.7,5.334860245028045,inherited,inherited:onetool,False,,9d3714e13455
+screen,Swivel nut,"end wall bending at the rod channel (10 mm of floors, 24.6 deep)",4.618712027921744,15.0,3.247658634987353,inherited,inherited:onetool,False,,9d3714e13455
+screen,Swivel nut,end wall shear-out beside the window (two plates),0.42056708723375386,4.7,11.175387096774195,inherited,inherited:onetool,False,,9d3714e13455
+screen,Outer bell plate,"N pin in its 7 mm blind pocket, bearing",3.1122640282209626,26.7,8.57896366050354,inherited,inherited:onetool,False,,9d3714e13455
+screen,Outer bell plate,N pin pocket shear-out (pocket depth only),0.6734560074325588,4.7,6.9789265343670825,inherited,inherited:onetool,False,,9d3714e13455
+jam,Swivel nut,swivel-in pin on the channel walls (11.4 mm),6.108259024012988,40.0,6.548510769230756,inherited,inherited:onetool,False,,9d3714e13455
+jam,Swivel nut,swivel-out pin on the channel walls (17.4 mm),5.048630004993225,40.0,7.922941463414624,inherited,inherited:onetool,False,,9d3714e13455
+jam,Thrust case,thrust-in pin on the channel walls (12.5 mm),5.849268841394825,40.0,6.838461538461539,inherited,inherited:onetool,False,,9d3714e13455
+jam,Thrust case,thrust-out pin on the channel walls (18.8 mm),5.669291338582677,40.0,7.055555555555556,inherited,inherited:onetool,False,,9d3714e13455
+jam,Thrust mount,"inner pin bearing, the top mount plate alone",6.092988376452944,40.0,6.564923076923076,inherited,inherited:onetool,False,,9d3714e13455
+jam,Thrust cap,outer pin bearing in the cap bore,8.858267716535435,40.0,4.515555555555554,inherited,inherited:onetool,False,,9d3714e13455
+jam,Thrust case,fender washer on the plate pair's end face (ply edges),2.0317836002790677,30.0,14.765351977385519,inherited,inherited:onetool,False,,9d3714e13455
+jam,Swivel nut,nuts on the window end walls (99 mm2 of edge),20.180714278863864,40.0,1.982090398152742,inherited,inherited:onetool,False,,9d3714e13455
+jam,Swivel nut,"end wall bending at the rod channel (10 mm of floors, 24.6 deep)",18.6238388222651,30.0,1.610838682953727,inherited,inherited:onetool,False,,9d3714e13455
+jam,Swivel nut,end wall shear-out beside the window (two plates),1.6958350291683624,7.0,4.12776,inherited,inherited:onetool,False,,9d3714e13455
+jam,Outer bell plate,"N pin in its 7 mm blind pocket, bearing",12.54945172669743,40.0,3.1873902439024384,inherited,inherited:onetool,False,,9d3714e13455
+jam,Outer bell plate,N pin pocket shear-out (pocket depth only),2.7155484170667696,7.0,2.5777481837577136,inherited,inherited:onetool,False,,9d3714e13455
+jam,Seat tenon,"square nut on the 7 mm slot's shoulders (2.07 mm each, finger preload)",8.701913768385511,40.0,4.596690000000001,inherited,inherited:onetool,False,,9d3714e13455
+jam,Seat tenon,1 in washer on the rib beside the mortise (5 MPa face),12.52930746825329,30.0,2.394386128364547,inherited,inherited:onetool,False,,9d3714e13455
+jam,Runner,"elevator head on pocket floor, half contact (MPa)",2.42737936897668,5,2.059834595244117,inherited,inherited:onetool,False,,9d3714e13455
+jam,Base bridge,wing washer beside open slot (MPa),1.7597309230130094,5,2.8413434887187217,inherited,inherited:onetool,False,,9d3714e13455
+screen,Plain lip journal,edge bearing with eccentric couple (MPa),7.816897188199405,26.7,3.415677519758994,inherited,inherited:layout:bearing,False,,9d3714e13455
+jam,Plain lip journal,edge bearing with eccentric couple (MPa),22.015080832245996,40.0,1.8169363221874288,inherited,inherited:layout:bearing,False,,9d3714e13455
+screen,Lower bell,combined in-plane and weak-axis bending (MPa),3.65938049351239,15.0,4.099054478372246,inherited,inherited:layout:host,False,,9d3714e13455
+screen,Tray rib,combined in-plane and weak-axis bending (MPa),3.7196167744460196,15.0,4.032673500950652,inherited,inherited:layout:host,False,,9d3714e13455
+jam,Lower bell,combined in-plane and weak-axis bending (MPa),14.755566506098344,30.0,2.0331310212726343,inherited,inherited:layout:host,False,,9d3714e13455
+jam,Tray rib,combined in-plane and weak-axis bending (MPa),17.46995604759504,30.0,1.7172338567005083,inherited,inherited:layout:host,False,,9d3714e13455
+jam,Handwheel,spinner shear-out at 2 N m (MPa),0.28499772001823986,7.0,24.5616,inherited,inherited:layout:wheel,False,"the drive worker owns the wheel, hold and interlock checks",9d3714e13455
+work,X journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",3.9439260874386664,26.7,6.769903747699283,bear,merged,False,,9d3714e13455
+work,X journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",4.292399884998987,26.7,6.220296504365949,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",3.9439260874386664,26.7,6.769903747699283,bear,merged,False,,9d3714e13455
+work,X journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",4.292399884998987,26.7,6.220296504365949,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, elastic edge bearing, split eq (MPa)",3.928639552216037,26.7,6.796245785628073,bear,merged,False,,9d3714e13455
+work,K journal,"bell 34.3 mm, elastic edge bearing, split eq @tol (MPa)",4.275580136233317,26.7,6.244766592896106,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",3.928639552216037,26.7,6.796245785628073,bear,merged,False,,9d3714e13455
+work,K journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",4.275580136233317,26.7,6.244766592896106,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",3.4837509497582313,26.7,7.66415291594049,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",3.791067813167783,26.7,7.042870588402827,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, split eq (MPa)",3.7002858972913684,158.4,42.807503094814855,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, elastic edge bearing, split eq (MPa)",2.4049414286226596,26.7,11.102141483458675,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, split eq @tol (MPa)",3.7924863641097466,158.4,41.76679486550587,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.3 mm, elastic edge bearing, split eq @tol (MPa)",2.464865642195502,26.7,10.832233426004432,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",2.733232497806332,26.7,9.76865305876071,bear,merged,False,,9d3714e13455
+work,X journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",2.960275782757922,26.7,9.019429931330626,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",5.154619677071001,26.7,5.179819593435394,bear,merged,False,,9d3714e13455
+work,X journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",5.6245239872400505,26.7,4.747068384910857,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, elastic edge bearing, split 30/70 (MPa)",2.724060576672754,26.7,9.801544146500643,bear,merged,False,,9d3714e13455
+work,K journal,"bell 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",2.9501839334985207,26.7,9.050283169408152,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",5.133218527759319,26.7,5.201415029500938,bear,merged,False,,9d3714e13455
+work,K journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",5.600976338968114,26.7,4.767026029772342,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",3.4661504484497194,26.7,7.703070134172023,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",3.77191511455969,26.7,7.078632256844092,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, split 30/70 (MPa)",3.6815175211245164,158.4,43.02573574378015,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, elastic edge bearing, split 30/70 (MPa)",2.3927432237691706,26.7,11.158740200271387,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, split 30/70 @tol (MPa)",3.773250213749474,158.4,41.979723322561775,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",2.452363415012868,26.7,10.88745649871795,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",0.8649006396125369,26.7,30.870598051541755,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 0 (MPa)",6.910977762421223,158.4,22.92005638642157,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 0 (MPa)",2.730616806373907,26.7,9.778010571705217,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",3.4923669514777065,26.7,7.64524472112032,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 1 (MPa)",0.7939449076726897,158.4,199.51006482845497,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 1 (MPa)",0.517355771592644,26.7,51.60858632697939,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",4.722383203590676,26.7,5.653924903785569,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, link takes all, lip drive 0.5 (MPa)",12.348986813819607,158.4,12.826963247117279,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",5.08259464712748,26.7,5.253222390081803,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",0.9005447370619358,26.7,29.64872138069436,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 0 (MPa)",7.195791478069215,158.4,22.012866893483427,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 0 (MPa)",2.8431503935694957,26.7,9.39099108523728,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",3.6320957077175264,26.7,7.351127874540166,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 1 (MPa)",0.8265455676103722,158.4,191.640976864652,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 1 (MPa)",0.5368694288570146,26.7,49.7327628746599,bear,merged,False,,9d3714e13455
+work,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.234317543851428,26.7,6.3056206161889214,bear,merged,False,,9d3714e13455
+work,X journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.214852982757033,26.7,6.334740525762043,bear,merged,False,,9d3714e13455
+work,K journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",0.9171921133578294,26.7,29.11058611510692,bear,merged,False,,9d3714e13455
+work,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.3840737909146545,26.7,6.09022595726646,bear,merged,False,,9d3714e13455
+work,Driven lip sleeve,"pin on sleeve ID, host takes all, lip drive 0.5 (MPa)",2.5054530343664907,158.4,63.22209908837976,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+work,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",0.999569014462744,26.7,26.711512275468962,bear,merged,False,,9d3714e13455
+work,Lower bell,"O2 bore bearing, 36 mm, axle beam, split eq (MPa)",1.25858958250007,26.7,21.21422294546802,bear,merged,False,,9d3714e13455
+work,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",1.6691455044982104,26.7,15.996208795485886,bear,merged,False,,9d3714e13455
+work,Drive frame,"O2 bore bearing, 24 mm, axle beam, split eq (MPa)",1.4448431155972417,26.7,18.479514981087245,bear,merged,False,,9d3714e13455
+work,Drive plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",1.5977950038379956,26.7,16.71052915791141,bear,merged,False,,9d3714e13455
+work,Lower bell,"O2 bore bearing, 36 mm, axle beam, split 30/70 (MPa)",1.266311582767954,26.7,21.08485807390159,bear,merged,False,,9d3714e13455
+work,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",1.4962961447521619,26.7,17.844061213178115,bear,merged,False,,9d3714e13455
+work,Drive frame,"O2 bore bearing, 24 mm, axle beam, split 30/70 (MPa)",1.4559929589808063,26.7,18.33800076800507,bear,merged,False,,9d3714e13455
+work,Drive plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",1.562057950954554,26.7,17.09283575790768,bear,merged,False,,9d3714e13455
+work,Lower bell,"O2 bore bearing, 36 mm, axle beam, split link (MPa)",1.2832094345892748,26.7,20.807203625763584,bear,merged,False,,9d3714e13455
+work,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",1.2420566748798332,26.7,21.49660360915751,bear,merged,False,,9d3714e13455
+work,Drive frame,"O2 bore bearing, 24 mm, axle beam, split link (MPa)",1.4772497404385847,26.7,18.074127393024934,bear,merged,False,,9d3714e13455
+work,Drive plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",1.5944642577043053,26.7,16.745436513228842,bear,merged,False,,9d3714e13455
+work,X pin,"bending and shear, journal pressures, split eq (MPa)",15.472533933869064,546.0840000000001,35.293766511290904,steel G8,merged,False,,9d3714e13455
+work,K pin,"bending and shear, journal pressures, split eq (MPa)",15.292536376781321,546.0840000000001,35.70918430700091,steel G8,merged,False,,9d3714e13455
+work,Driven lip pin,"bending and shear, journal pressures, split eq (MPa)",13.341588808258292,546.0840000000001,40.930957163211346,steel G8,merged,False,,9d3714e13455
+work,O2 pin,"beam on frame and plate, both bell reactions, split eq (MPa)",76.05333065244338,546.0840000000001,7.180277251703189,steel G8,merged,False,,9d3714e13455
+work,X pin,"bending and shear, journal pressures, split 30/70 (MPa)",29.249005365303436,546.0840000000001,18.670173333408147,steel G8,merged,False,,9d3714e13455
+work,K pin,"bending and shear, journal pressures, split 30/70 (MPa)",30.367581293796096,546.0840000000001,17.982466061976478,steel G8,merged,False,,9d3714e13455
+work,Driven lip pin,"bending and shear, journal pressures, split 30/70 (MPa)",13.274456238767238,546.0840000000001,41.13795625053139,steel G8,merged,False,,9d3714e13455
+work,O2 pin,"beam on frame and plate, both bell reactions, split 30/70 (MPa)",76.64023362925735,546.0840000000001,7.125291431673467,steel G8,merged,False,,9d3714e13455
+work,X pin,"bending and shear, journal pressures, split link (MPa)",54.41741189080462,546.0840000000001,10.035096874797835,steel G8,merged,False,,9d3714e13455
+work,K pin,"bending and shear, journal pressures, split link (MPa)",55.02830163516355,546.0840000000001,9.923693513576435,steel G8,merged,False,,9d3714e13455
+work,Driven lip pin,"bending and shear, journal pressures, split link (MPa)",13.189814246103829,546.0840000000001,41.40194773109175,steel G8,merged,False,,9d3714e13455
+work,O2 pin,"beam on frame and plate, both bell reactions, split link (MPa)",77.75914336510566,546.0840000000001,7.022762550713165,steel G8,merged,False,,9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split eq (MPa)",0.938659792505764,15.0,15.980230664783576,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq (MPa)",0.6221065425130905,4.7,7.5549760030069155,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq (MPa)",0.23882437761022932,1.4905714285714289,6.241286771001659,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split eq @tol (MPa)",1.02801130029097,15.0,14.591279294064543,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq @tol (MPa)",0.6655011521068138,4.7,7.06234690221189,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",0.25376498665905767,1.4905714285714289,5.873826205086618,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split eq (MPa)",0.9895404710921701,15.0,15.158551305581552,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq (MPa)",0.6488059892869273,4.7,7.2440761608343855,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq (MPa)",0.2550601302599344,1.4905714285714289,5.844000107160505,rolling,merged,True,"worst cut 87 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split eq @tol (MPa)",1.0834377146309335,15.0,13.844819870526345,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq @tol (MPa)",0.6954157590614797,4.7,6.758546867478289,shear,merged,False,"worst cut 75 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",0.2713236629341656,1.4905714285714289,5.493702290659048,rolling,merged,True,"worst cut 15 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 (MPa)",1.032141265755584,15.0,14.53289437954908,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 (MPa)",0.4445149537640053,4.7,10.573322584992829,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.15918627500785187,1.4905714285714289,9.363693123027764,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 @tol (MPa)",1.131017944284261,15.0,13.262389050327942,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",0.47454128140632834,4.7,9.90430165753188,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.16912107724987527,1.4905714285714289,8.813634898795728,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 (MPa)",1.071285597201935,15.0,14.001868445891681,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 (MPa)",0.4833707721185753,4.7,9.723384761971182,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.17777285632464,1.4905714285714289,8.384696400722849,rolling,merged,True,"worst cut 15 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 @tol (MPa)",1.1734216196909655,15.0,12.783129054627805,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",0.5159423000659986,4.7,9.10954577556208,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.18874032103654156,1.4905714285714289,7.897472147898079,rolling,merged,True,"worst cut 75 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split link (MPa)",1.189308952790591,15.0,12.612366168440964,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link (MPa)",0.44600606634761664,4.7,10.537973257827451,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.18006342407563608,1.4905714285714289,8.278035565653305,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+work,Rib arm,"lip-X axial, weak and in-plane bending, split link @tol (MPa)",1.3043831442636677,15.0,11.499688619839986,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link @tol (MPa)",0.474704687334803,4.7,9.900892334532926,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+work,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.19064055341082878,1.4905714285714289,7.818753155627177,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split link (MPa)",1.2345202831484192,15.0,12.150468651471025,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link (MPa)",0.23521794636604748,4.7,19.981468559740904,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.0640440237768701,1.4905714285714289,23.274168933616536,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+work,Bell arm,"O2-K axial, weak and in-plane bending, split link @tol (MPa)",1.353816304926306,15.0,11.079789736183237,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link @tol (MPa)",0.24673211157277705,4.7,19.049000026953,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.06717931282085882,1.4905714285714289,22.187952897735126,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+work,X-K link,"axial plus end couples, weak axis, Euler, split eq (MPa)",1.034613844624675,15.0,14.498162843975399,bend,merged,False,,9d3714e13455
+work,X-K link,"side thrust on a 1/2 in SAE washer, split eq (MPa)",0.12654943636549237,5.0,39.51025104180871,face,merged,False,,9d3714e13455
+work,X-K link,"axial plus end couples, weak axis, Euler, split 30/70 (MPa)",1.352446931459215,15.0,11.091008194913671,bend,merged,False,,9d3714e13455
+work,X-K link,"side thrust on a 1/2 in SAE washer, split 30/70 (MPa)",0.17716921091168936,5.0,28.221607887006215,face,merged,False,,9d3714e13455
+work,X-K link,"axial plus end couples, weak axis, Euler, split link (MPa)",1.8291965617110246,15.0,8.200321558645971,bend,merged,False,,9d3714e13455
+work,X-K link,"side thrust on a 1/2 in SAE washer, split link (MPa)",0.25309887273098475,5.0,19.755125520904354,face,merged,False,,9d3714e13455
+work,Tie (lower),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",1.622608867772946,15.0,9.244372009742381,bend,merged,False,,9d3714e13455
+work,Tie (lower),"shear along its width plus twist, panel (MPa)",0.32033466710721703,4.7,14.672155350662985,shear,merged,False,,9d3714e13455
+work,Tie (lower),"shear across its thickness plus twist, rolling (MPa)",0.1233890809387831,1.4905714285714289,12.080253918990973,rolling,merged,True,,9d3714e13455
+work,Tie (lower),"inner tenon end walls: shear and sway couple, elastic (MPa)",1.2877810863929964,26.7,20.733337585183225,bear,merged,False,,9d3714e13455
+work,Tie (lower),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.13147182376085811,26.7,203.08533978022706,bear,merged,False,,9d3714e13455
+work,Tie (lower),"outer tenon end walls: shear and sway couple, elastic (MPa)",3.2661114509967297,26.7,8.174858819300816,bear,merged,False,,9d3714e13455
+work,Tie (lower),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",0.3310813588106214,26.7,80.64483030973787,bear,merged,False,,9d3714e13455
+work,Tie (upper),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",1.810138283004473,15.0,8.286659721434626,bend,merged,False,,9d3714e13455
+work,Tie (upper),"shear along its width plus twist, panel (MPa)",0.2994013620521013,4.7,15.697991377815155,shear,merged,False,,9d3714e13455
+work,Tie (upper),"shear across its thickness plus twist, rolling (MPa)",0.1233890809387831,1.4905714285714289,12.080253918990973,rolling,merged,True,,9d3714e13455
+work,Tie (upper),"inner tenon end walls: shear and sway couple, elastic (MPa)",1.1924970116320657,26.7,22.389993215545303,bear,merged,False,,9d3714e13455
+work,Tie (upper),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.13147182376085811,26.7,203.08533978022706,bear,merged,False,,9d3714e13455
+work,Tie (upper),"outer tenon end walls: shear and sway couple, elastic (MPa)",3.024448942545094,26.7,8.828054467843577,bear,merged,False,,9d3714e13455
+work,Tie (upper),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",0.3310813588106214,26.7,80.64483030973787,bear,merged,False,,9d3714e13455
+work,Drive plate,"in-plane cut sweep on the thrust, O2 and tie forces (MPa)",1.735647559980622,15.0,8.642307543224657,bend,merged,False,"ties off the plate outline: lower, upper",9d3714e13455
+work,Drive plate,"O2 bolt head washer on the plate face, out-of-plane balance (MPa)",0.23541948470475066,5.0,21.238683816977627,face,merged,False,,9d3714e13455
+work,Drive frame,"horizontal cuts foot to lip, axial, out-of-plane and in-plane bending (MPa)",1.7275066477444057,15.0,8.683034603418402,bend,merged,False,worst at y 247 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+work,Drive frame,"horizontal cuts foot to lip, twist on the faces plus in-plane shear (MPa)",0.6091901916872317,4.7,7.715160329457599,shear,merged,False,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+work,Drive frame,"horizontal cuts foot to lip, twist on the edges plus side shear (MPa)",0.2769537458183869,1.4905714285714289,5.382022995092021,rolling,merged,True,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+work,Drive frame,net drive couple at the runner tabs: edge bearing and tab couple (MPa),5.381475426881257,26.7,4.961464632288312,bear,merged,False,,9d3714e13455
+work,Drive frame,end walls beside the lower tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),1.7169704193248065,15.0,8.736318244724742,bend,merged,False,,9d3714e13455
+work,Drive frame,end walls beside the upper tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),1.5899352847726658,15.0,9.434346255259534,bend,merged,False,,9d3714e13455
+work,Fork block,"88 x 72 section: twist and shear along the plies, panel (MPa)",0.45363128037631806,4.7,10.360837542113565,shear,merged,False,,9d3714e13455
+work,Fork block,"twist and shear across the plies, rolling (MPa)",0.298331243784868,1.4905714285714289,4.9963638057511215,rolling,merged,True,,9d3714e13455
+work,Fork block,sway bending over the 64 mm gap (MPa),0.07209508388501056,15.0,208.05856920736147,bend,merged,False,,9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",1.9122378700347056,26.7,13.962698060945428,bear,merged,False,,9d3714e13455
+work,Fork block,"inner tenons on the mortise side walls, elastic (MPa)",0.2778226180418472,26.7,96.10448633803564,bear,merged,False,,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",5.580277689084673,26.7,4.78470812522944,bear,merged,False,,9d3714e13455
+work,Fork block,"outer tenons on the mortise side walls, elastic (MPa)",1.0495521126025338,26.7,25.439422854185906,bear,merged,False,,9d3714e13455
+work,Bond: Mount stack,face-bond shear on the veneer (MPa),0.02133440775824207,1.4905714285714289,69.86701695506781,rolling,merged,True,,9d3714e13455
+work,Bond: Nut cheek,face-bond shear on the veneer (MPa),0.01634310946974553,1.4905714285714289,91.2048855409544,rolling,merged,True,,9d3714e13455
+work,Trunnion seats,"swivel-in lever seat 19.0 mm, elastic edge bearing, stiffness split (MPa)",4.001060315084145,26.7,6.673231068109624,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split (MPa)",3.136050562133999,26.7,8.513893341640308,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-in lever seat 18.1 mm, elastic edge bearing, stiffness split @tol (MPa)",4.281865061106725,26.7,6.235600519624714,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split @tol (MPa)",3.372323615590015,26.7,7.917389623157094,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-in both seats plastic, the couple redistributed (MPa)",2.3005518514012806,26.7,11.605910983374212,bear,merged,False,,9d3714e13455
+work,Trunnion pins,"swivel-in bending and shear, stiffness split (MPa)",6.027831355190059,250.0,41.47428573706629,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+work,Trunnion seats,swivel-in block channel floors in tension across the channel (2 x 5 mm) (MPa),1.6294170945333735,15.0,9.20574606116775,bend,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-out lever seat 7.0 mm, elastic edge bearing, stiffness split (MPa)",4.563763935163093,26.7,5.85043406699471,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split (MPa)",5.723499063557493,26.7,4.664978486674963,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-out lever seat 6.7 mm, elastic edge bearing, stiffness split @tol (MPa)",4.623393102388663,26.7,5.774979416352358,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split @tol (MPa)",5.761681348030674,26.7,4.634063980148084,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"swivel-out both seats plastic, the couple redistributed (MPa)",3.426449526805679,26.7,7.792322575050793,bear,merged,False,,9d3714e13455
+work,Trunnion pins,"swivel-out bending and shear, stiffness split (MPa)",6.803245405982333,250.0,36.747167723828724,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+work,Trunnion seats,swivel-out block channel floors in tension across the channel (2 x 5 mm) (MPa),1.378377369756682,15.0,10.882360904291309,bend,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-in lever seat 54.3 mm, elastic edge bearing, stiffness split (MPa)",1.562187083208093,26.7,17.09142284365143,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split (MPa)",1.3043134666823442,26.7,20.470539239247604,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-in lever seat 51.8 mm, elastic edge bearing, stiffness split @tol (MPa)",1.6949185857353055,26.7,15.752969036218783,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split @tol (MPa)",1.3686663887305,26.7,19.508040980509104,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-in both seats plastic, the couple redistributed (MPa)",0.9516019272865227,26.7,28.057950740111057,bear,merged,False,,9d3714e13455
+work,Trunnion pins,"thrust-in bending and shear, stiffness split (MPa)",17.73801341987783,250.0,14.094024741228427,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+work,Trunnion seats,thrust-in block channel floors in tension across the channel (2 x 5 mm) (MPa),1.1007957559681685,15.0,13.626506024096402,bend,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-out lever seat 24.0 mm, elastic edge bearing, stiffness split (MPa)",4.676248647568149,26.7,5.709704939211296,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split (MPa)",3.708271755529279,26.7,7.2001195597891465,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-out lever seat 22.9 mm, elastic edge bearing, stiffness split @tol (MPa)",5.011391570022414,26.7,5.327861458624871,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split @tol (MPa)",3.975908337214327,26.7,6.715446568546154,bear,merged,False,,9d3714e13455
+work,Trunnion seats,"thrust-out both seats plastic, the couple redistributed (MPa)",2.7142956943700733,26.7,9.836805936575184,bear,merged,False,,9d3714e13455
+work,Trunnion pins,"thrust-out bending and shear, stiffness split (MPa)",10.19178304026754,250.0,24.52956455335193,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+work,Trunnion seats,thrust-out block channel floors in tension across the channel (2 x 5 mm) (MPa),2.0908157585859803,15.0,7.174233281149797,bend,merged,False,,9d3714e13455
+work,Block clamp (swivel),clamp preload against the plates' prying (N),16.8647083507203,400.0,23.718168834085755,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+work,Block clamp (thrust),clamp preload against the plates' prying (N),31.74829369650425,400.0,12.59910229582018,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+work,Block clamp,washer (14.3 mm) on the plate face at the declared 400 N preload (MPa),3.275424901241656,5.0,1.5265195053333653,face,merged,False,,9d3714e13455
+work,Plain lip journal,"with the tray's couple pair, equal split, elastic (MPa)",1.59791300550861,26.7,16.70929512930617,bear,merged,False,,9d3714e13455
+work,Plain lip journal,"with the tray's couple pair, one side takes all, plastic (MPa)",1.754741755603863,26.7,15.215914202036911,bear,merged,False,,9d3714e13455
+work,Plain lip pin,bending and shear with the tray's couple pair (MPa),33.49976790390379,546.0840000000001,16.3011278635266,steel G8,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",4.713704432215852,26.7,5.664334788901618,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",5.130193597492765,26.7,5.2044819542578,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",4.713704432215852,26.7,5.664334788901618,bear,merged,False,,9d3714e13455
+screen,X journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",5.130193597492765,26.7,5.2044819542578,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, elastic edge bearing, split eq (MPa)",4.6954342599979615,26.7,5.686375002088005,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 34.3 mm, elastic edge bearing, split eq @tol (MPa)",5.110090958004157,26.7,5.224955919459443,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",4.6954342599979615,26.7,5.686375002088005,bear,merged,False,,9d3714e13455
+screen,K journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",5.110090958004157,26.7,5.224955919459443,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",4.163711978506224,26.7,6.412547298619563,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",4.531011169472821,26.7,5.892724383441879,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, split eq (MPa)",4.422510373630165,158.4,35.816761661992274,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, elastic edge bearing, split eq (MPa)",2.874339635173106,26.7,9.289090152490626,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, split eq @tol (MPa)",4.532706594213095,158.4,34.94600780077608,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.3 mm, elastic edge bearing, split eq @tol (MPa)",2.9459599000698056,26.7,9.063259822160965,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",3.2667067925588924,26.7,8.173368990696966,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",3.53806454999501,26.7,7.5464988336738115,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",6.160702071872811,26.7,4.333921635636469,bear,merged,False,,9d3714e13455
+screen,X journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",6.722322644990519,26.7,3.971841491407269,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, elastic edge bearing, split 30/70 (MPa)",3.255744689228159,26.7,8.200888751608401,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",3.5260029663018457,26.7,7.572313538920128,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",6.135123830767766,26.7,4.351990397667114,bear,merged,False,,9d3714e13455
+screen,K journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",6.694178949706469,26.7,3.9885399241038755,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",4.142676198629062,26.7,6.445109084035059,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",4.508120233305076,26.7,5.9226459407062455,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, split 30/70 (MPa)",4.400078772235569,158.4,35.99935551142894,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, elastic edge bearing, split 30/70 (MPa)",2.8597605758783358,26.7,9.336445933694804,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, split 30/70 @tol (MPa)",4.509715918119855,158.4,35.12416366706277,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",2.931017479147911,26.7,9.109464610822476,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",1.0337125716814901,26.7,25.82923022457626,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 0 (MPa)",8.25986739797814,158.4,19.177063307187396,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 0 (MPa)",3.2635805685818267,26.7,8.181198361406581,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",4.174009657669741,26.7,6.39672693400188,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 1 (MPa)",0.9489076486883236,158.4,166.92878408025962,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 1 (MPa)",0.6183336450842205,26.7,43.180571221162175,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",5.644101371038494,26.7,4.730602490062523,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, link takes all, lip drive 0.5 (MPa)",14.75927098711934,158.4,10.732237394261432,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",6.0746191445186275,26.7,4.395337282024089,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",1.07631370983788,26.7,24.806893897153543,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 0 (MPa)",8.600271260535738,158.4,18.418023711281492,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 0 (MPa)",3.398078542675832,26.7,7.85738165397877,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",4.341010773561189,26.7,6.150641265996307,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 1 (MPa)",0.9878713289993848,158.4,160.34476894925518,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 1 (MPa)",0.641655992079709,26.7,41.61108184069326,bear,merged,False,,9d3714e13455
+screen,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",5.060774703012791,26.7,5.27587208814194,bear,merged,False,,9d3714e13455
+screen,X journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",5.037511034813225,26.7,5.300236528611387,bear,merged,False,,9d3714e13455
+screen,K journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",1.096210333073454,26.7,24.356639592276956,bear,merged,False,,9d3714e13455
+screen,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",5.239760482635348,26.7,5.095652766664475,bear,merged,False,,9d3714e13455
+screen,Driven lip sleeve,"pin on sleeve ID, host takes all, lip drive 0.5 (MPa)",2.994469168785009,158.4,52.89752242273712,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+screen,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",1.1946656172855925,26.7,22.349349988547626,bear,merged,False,,9d3714e13455
+screen,Lower bell,"O2 bore bearing, 36 mm, axle beam, split eq (MPa)",1.504242007036229,26.7,17.749803472518597,bear,merged,False,,9d3714e13455
+screen,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",1.994930530677378,26.7,13.383924697835981,bear,merged,False,,9d3714e13455
+screen,Drive frame,"O2 bore bearing, 24 mm, axle beam, split eq (MPa)",1.7268486393644153,26.7,15.461690961998391,bear,merged,False,,9d3714e13455
+screen,Drive plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",1.9096537877196287,26.7,13.98159193655894,bear,merged,False,,9d3714e13455
+screen,Lower bell,"O2 bore bearing, 36 mm, axle beam, split 30/70 (MPa)",1.5134711928985674,26.7,17.641564719091043,bear,merged,False,,9d3714e13455
+screen,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",1.788344307944752,26.7,14.930010894090564,bear,merged,False,,9d3714e13455
+screen,Drive frame,"O2 bore bearing, 24 mm, axle beam, split 30/70 (MPa)",1.740174717239711,26.7,15.343286932907464,bear,merged,False,,9d3714e13455
+screen,Drive plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",1.866941551020382,26.7,14.30146540228163,bear,merged,False,,9d3714e13455
+screen,Lower bell,"O2 bore bearing, 36 mm, axle beam, split link (MPa)",1.5336671796536878,26.7,17.409253033652995,bear,merged,False,,9d3714e13455
+screen,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",1.4844821945551732,26.7,17.98606955201688,bear,merged,False,,9d3714e13455
+screen,Drive frame,"O2 bore bearing, 24 mm, axle beam, split link (MPa)",1.7655804126687664,26.7,15.122505782470459,bear,merged,False,,9d3714e13455
+screen,Drive plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",1.9056729441477964,26.7,14.010798695544294,bear,merged,False,,9d3714e13455
+screen,X pin,"bending and shear, journal pressures, split eq (MPa)",18.492474292045927,546.0840000000001,29.530066738277657,steel G8,merged,False,,9d3714e13455
+screen,K pin,"bending and shear, journal pressures, split eq (MPa)",18.27734468164709,546.0840000000001,29.877644127833392,steel G8,merged,False,,9d3714e13455
+screen,Driven lip pin,"bending and shear, journal pressures, split eq (MPa)",15.945609756376182,546.0840000000001,34.24666778776754,steel G8,merged,False,,9d3714e13455
+screen,O2 pin,"beam on frame and plate, both bell reactions, split eq (MPa)",90.89747470749866,546.0840000000001,6.0076916521306885,steel G8,merged,False,,9d3714e13455
+screen,X pin,"bending and shear, journal pressures, split 30/70 (MPa)",34.95784737636265,546.0840000000001,15.621213575331419,steel G8,merged,False,,9d3714e13455
+screen,K pin,"bending and shear, journal pressures, split 30/70 (MPa)",36.294747763187644,546.0840000000001,15.045813338145633,steel G8,merged,False,,9d3714e13455
+screen,Driven lip pin,"bending and shear, journal pressures, split 30/70 (MPa)",15.865374203442284,546.0840000000001,34.41986258865026,steel G8,merged,False,,9d3714e13455
+screen,O2 pin,"beam on frame and plate, both bell reactions, split 30/70 (MPa)",91.59892983159436,546.0840000000001,5.961685371259048,steel G8,merged,False,,9d3714e13455
+screen,X pin,"bending and shear, journal pressures, split link (MPa)",65.03864168153996,546.0840000000001,8.39630081258287,steel G8,merged,False,,9d3714e13455
+screen,K pin,"bending and shear, journal pressures, split link (MPa)",65.76876532780992,546.0840000000001,8.303090338980285,steel G8,merged,False,,9d3714e13455
+screen,Driven lip pin,"bending and shear, journal pressures, split link (MPa)",15.764211725463865,546.0840000000001,34.64074255726424,steel G8,merged,False,,9d3714e13455
+screen,O2 pin,"beam on frame and plate, both bell reactions, split link (MPa)",92.93622917853591,546.0840000000001,5.875900118036217,steel G8,merged,False,,9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split eq (MPa)",1.1218680893562865,15.0,13.370555898962067,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq (MPa)",0.7435297471963683,4.7,6.321199679935222,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq (MPa)",0.2854382922763222,1.4905714285714289,5.222044374930824,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split eq @tol (MPa)",1.2286592890224606,15.0,12.208429248058037,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq @tol (MPa)",0.7953941480601919,4.7,5.909020089552286,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",0.30329502019974114,1.4905714285714289,4.914592490143038,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split eq (MPa)",1.1826796955704009,15.0,12.683062080274889,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq (MPa)",0.7754404112923274,4.7,6.0610717877949005,shear,merged,False,"worst cut 17 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq (MPa)",0.30484295086488544,1.4905714285714289,4.889637186434697,rolling,merged,True,"worst cut 15 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split eq @tol (MPa)",1.2949038709805858,15.0,11.58387146425087,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq @tol (MPa)",0.8311475096252865,4.7,5.654832560490908,shear,merged,False,"worst cut 45 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",0.32428081160324373,1.4905714285714289,4.59654526335384,rolling,merged,True,"worst cut 15 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 (MPa)",1.2335953441319751,15.0,12.159578966759815,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 (MPa)",0.531275703775775,4.7,8.846630791879079,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.19025636723830008,1.4905714285714289,7.834541625113954,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 @tol (MPa)",1.3517708442529963,15.0,11.096555354609063,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",0.5671625917531057,4.7,8.286865298136552,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.2021302513637064,1.4905714285714289,7.3743114576617455,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 (MPa)",1.2803798944871323,15.0,11.715272994042433,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 (MPa)",0.5777154288453334,4.7,8.135493298826693,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.2124706909325818,1.4905714285714289,7.015421383669317,rolling,merged,True,"worst cut 75 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 @tol (MPa)",1.4024508996788412,15.0,10.695561608206729,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",0.6166442911632176,4.7,7.621898179149723,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.22557879333524006,1.4905714285714289,6.6077639947131095,rolling,merged,True,"worst cut 19 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split link (MPa)",1.4214391339376697,15.0,10.552685403030244,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link (MPa)",0.5330578527913683,4.7,8.817054237899985,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.2152083333530494,1.4905714285714289,6.9261789511010505,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+screen,Rib arm,"lip-X axial, weak and in-plane bending, split link @tol (MPa)",1.5589735892886256,15.0,9.621715276680629,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link @tol (MPa)",0.5673578913688246,4.7,8.284012739578962,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+screen,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.22784991443800257,1.4905714285714289,6.541900321744514,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split link (MPa)",1.4754748444376284,15.0,10.166218730565475,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link (MPa)",0.28112795517484224,4.7,16.718365831234834,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.0765441826345243,1.4905714285714289,19.473346990828343,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+screen,Bell arm,"O2-K axial, weak and in-plane bending, split link @tol (MPa)",1.6180551499842108,15.0,9.270388589750091,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link @tol (MPa)",0.2948894634701142,4.7,15.93817542577721,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.08029141966059274,1.4905714285714289,18.56451704145176,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+screen,X-K link,"axial plus end couples, weak axis, Euler, split eq (MPa)",1.2371312130747207,15.0,12.124825436034023,bend,merged,False,,9d3714e13455
+screen,X-K link,"side thrust on a 1/2 in SAE washer, split eq (MPa)",0.15124944683682945,5.0,33.05797214183591,face,merged,False,,9d3714e13455
+screen,X-K link,"axial plus end couples, weak axis, Euler, split 30/70 (MPa)",1.6172314676935158,15.0,9.275110149441314,bend,merged,False,,9d3714e13455
+screen,X-K link,"side thrust on a 1/2 in SAE washer, split 30/70 (MPa)",0.21174922557156123,5.0,23.61283724416851,face,merged,False,,9d3714e13455
+screen,X-K link,"axial plus end couples, weak axis, Euler, split link (MPa)",2.187381849621708,15.0,6.857513242415421,bend,merged,False,,9d3714e13455
+screen,X-K link,"side thrust on a 1/2 in SAE washer, split link (MPa)",0.3024988936736589,5.0,16.528986070917956,face,merged,False,,9d3714e13455
+screen,Tie (lower),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",1.939310839555135,15.0,7.7347064194417126,bend,merged,False,,9d3714e13455
+screen,Tie (lower),"shear along its width plus twist, panel (MPa)",0.38285781900043275,4.7,12.276097722832944,shear,merged,False,,9d3714e13455
+screen,Tie (lower),"shear across its thickness plus twist, rolling (MPa)",0.14747225095334077,1.4905714285714289,10.107470516897688,rolling,merged,True,,9d3714e13455
+screen,Tie (lower),"inner tenon end walls: shear and sway couple, elastic (MPa)",1.5391311297612675,26.7,17.34744979405452,bear,merged,False,,9d3714e13455
+screen,Tie (lower),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.157132589362375,26.7,169.92019356611738,bear,merged,False,,9d3714e13455
+screen,Tie (lower),"outer tenon end walls: shear and sway couple, elastic (MPa)",3.903593445046693,26.7,6.839851633084353,bear,merged,False,,9d3714e13455
+screen,Tie (lower),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",0.39570205775920053,26.7,67.47500923092987,bear,merged,False,,9d3714e13455
+screen,Tie (upper),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",2.1634423816149844,15.0,6.933394726603569,bend,merged,False,,9d3714e13455
+screen,Tie (upper),"shear along its width plus twist, panel (MPa)",0.35783873633214974,4.7,13.134408108454222,shear,merged,False,,9d3714e13455
+screen,Tie (upper),"shear across its thickness plus twist, rolling (MPa)",0.14747225095334077,1.4905714285714289,10.107470516897688,rolling,merged,True,,9d3714e13455
+screen,Tie (upper),"inner tenon end walls: shear and sway couple, elastic (MPa)",1.425249440408444,26.7,18.733562871877634,bear,merged,False,,9d3714e13455
+screen,Tie (upper),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.157132589362375,26.7,169.92019356611738,bear,merged,False,,9d3714e13455
+screen,Tie (upper),"outer tenon end walls: shear and sway couple, elastic (MPa)",3.6147630734996765,26.7,7.38637621805461,bear,merged,False,,9d3714e13455
+screen,Tie (upper),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",0.39570205775920053,26.7,67.47500923092987,bear,merged,False,,9d3714e13455
+screen,Drive plate,"in-plane cut sweep on the thrust, O2 and tie forces (MPa)",2.074412505422624,15.0,7.230962964593208,bend,merged,False,"ties off the plate outline: lower, upper",9d3714e13455
+screen,Drive plate,"O2 bolt head washer on the plate face, out-of-plane balance (MPa)",0.2813688299121839,5.0,17.77026972589862,face,merged,False,,9d3714e13455
+screen,Drive frame,"horizontal cuts foot to lip, axial, out-of-plane and in-plane bending (MPa)",2.0646826440511443,15.0,7.265039033102094,bend,merged,False,worst at y 247 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+screen,Drive frame,"horizontal cuts foot to lip, twist on the faces plus in-plane shear (MPa)",0.7280923736791969,4.7,6.455224872429246,shear,merged,False,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+screen,Drive frame,"horizontal cuts foot to lip, twist on the edges plus side shear (MPa)",0.3310097781347466,1.4905714285714289,4.503103917264496,rolling,merged,True,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+screen,Drive frame,net drive couple at the runner tabs: edge bearing and tab couple (MPa),6.431835690923141,26.7,4.1512254483863895,bear,merged,False,,9d3714e13455
+screen,Drive frame,end walls beside the lower tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),2.0520899469520577,15.0,7.309621112017679,bend,merged,False,,9d3714e13455
+screen,Drive frame,end walls beside the upper tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),1.900260003005402,15.0,7.893656645025622,bend,merged,False,,9d3714e13455
+screen,Fork block,"88 x 72 section: twist and shear along the plies, panel (MPa)",0.5421713616063946,4.7,8.668845927373244,shear,merged,False,,9d3714e13455
+screen,Fork block,"twist and shear across the plies, rolling (MPa)",0.3565597516079387,1.4905714285714289,4.180425361666765,rolling,merged,True,,9d3714e13455
+screen,Fork block,sway bending over the 64 mm gap (MPa),0.08616665447461516,15.0,174.08126254244934,bend,merged,False,,9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",2.2854698398487057,26.7,11.682499385670079,bear,merged,False,,9d3714e13455
+screen,Fork block,"inner tenons on the mortise side walls, elastic (MPa)",0.33204823746688195,26.7,80.41000369009042,bear,merged,False,,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",6.669440322375901,26.7,4.003334419294792,bear,merged,False,,9d3714e13455
+screen,Fork block,"outer tenons on the mortise side walls, elastic (MPa)",1.2544044526526645,26.7,21.285000976788652,bear,merged,False,,9d3714e13455
+screen,Bond: Mount stack,face-bond shear on the veneer (MPa),0.025498472886959195,1.4905714285714289,58.45728233135714,rolling,merged,True,,9d3714e13455
+screen,Bond: Nut cheek,face-bond shear on the veneer (MPa),0.019532969390346464,1.4905714285714289,76.31053931350014,rolling,merged,True,,9d3714e13455
+screen,Trunnion seats,"swivel-in lever seat 19.0 mm, elastic edge bearing, stiffness split (MPa)",4.781990159715027,26.7,5.583449381583656,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split (MPa)",3.7481471778758157,26.7,7.123519630606306,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-in lever seat 18.1 mm, elastic edge bearing, stiffness split @tol (MPa)",5.117602579057677,26.7,5.217286725089225,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split @tol (MPa)",4.030536176705175,26.7,6.624428817762488,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-in both seats plastic, the couple redistributed (MPa)",2.749575224807314,26.7,9.710590842944146,bear,merged,False,,9d3714e13455
+screen,Trunnion pins,"swivel-in bending and shear, stiffness split (MPa)",7.204347836564504,250.0,34.70126730016635,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+screen,Trunnion seats,swivel-in block channel floors in tension across the channel (2 x 5 mm) (MPa),1.947447900936273,15.0,7.7023883374689825,bend,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-out lever seat 7.0 mm, elastic edge bearing, stiffness split (MPa)",5.454522679134685,26.7,4.895020439118558,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split (MPa)",6.840615748251847,26.7,3.9031574031655434,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-out lever seat 6.7 mm, elastic edge bearing, stiffness split @tol (MPa)",5.525790310324764,26.7,4.831888019730299,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split @tol (MPa)",6.8862504786101555,26.7,3.8772914350029324,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"swivel-out both seats plastic, the couple redistributed (MPa)",4.095226422399076,26.7,6.519786025496128,bear,merged,False,,9d3714e13455
+screen,Trunnion pins,"swivel-out bending and shear, stiffness split (MPa)",8.131107762330688,250.0,30.74611815602606,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+screen,Trunnion seats,swivel-out block channel floors in tension across the channel (2 x 5 mm) (MPa),1.6474100612031668,15.0,9.10520115984051,bend,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-in lever seat 54.3 mm, elastic edge bearing, stiffness split (MPa)",1.8670958874005161,26.7,14.300283226038998,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split (MPa)",1.558890311986609,26.7,17.127568113483377,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-in lever seat 51.8 mm, elastic edge bearing, stiffness split @tol (MPa)",2.0257340205414742,26.7,13.180407560545953,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split @tol (MPa)",1.6358036838803085,26.7,16.322252030063062,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-in both seats plastic, the couple redistributed (MPa)",1.137336279359314,26.7,23.475906365213888,bear,merged,False,,9d3714e13455
+screen,Trunnion pins,"thrust-in bending and shear, stiffness split (MPa)",21.20013170182987,250.0,11.792379571793955,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+screen,Trunnion seats,thrust-in block channel floors in tension across the channel (2 x 5 mm) (MPa),1.3156498673740038,15.0,11.401209677419368,bend,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-out lever seat 24.0 mm, elastic edge bearing, stiffness split (MPa)",5.5889622390212095,26.7,4.777273285832031,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split (MPa)",4.432054917451861,26.7,6.024293583291323,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-out lever seat 22.9 mm, elastic edge bearing, stiffness split @tol (MPa)",5.98951859935209,26.7,4.457787309131696,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split @tol (MPa)",4.751929000622424,26.7,5.618770818440835,bear,merged,False,,9d3714e13455
+screen,Trunnion seats,"thrust-out both seats plastic, the couple redistributed (MPa)",3.24407389013869,26.7,8.230392063868349,bear,merged,False,,9d3714e13455
+screen,Trunnion pins,"thrust-out bending and shear, stiffness split (MPa)",12.181022621620958,250.0,20.523728406534385,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+screen,Trunnion seats,thrust-out block channel floors in tension across the channel (2 x 5 mm) (MPa),2.4989026897798703,15.0,6.0026347009620284,bend,merged,False,,9d3714e13455
+screen,Block clamp (swivel),clamp preload against the plates' prying (N),20.15637431796932,400.0,19.844838843035465,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+screen,Block clamp (thrust),clamp preload against the plates' prying (N),37.9449486107617,400.0,10.541587606381805,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+screen,Block clamp,washer (14.3 mm) on the plate face at the declared 400 N preload (MPa),3.275424901241656,5.0,1.5265195053333653,face,merged,False,,9d3714e13455
+screen,Plain lip journal,"with the tray's couple pair, equal split, elastic (MPa)",1.9097948210416156,26.7,13.980559432786414,bear,merged,False,,9d3714e13455
+screen,Plain lip journal,"with the tray's couple pair, one side takes all, plastic (MPa)",2.0972335199506413,26.7,12.731057245655881,bear,merged,False,,9d3714e13455
+screen,Plain lip pin,bending and shear with the tray's couple pair (MPa),40.038276820087425,546.0840000000001,13.639048514845841,steel G8,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",19.00687271054779,40.0,2.1045019140788037,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",20.68626450601921,40.0,1.9336502242036475,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",19.00687271054779,40.0,2.1045019140788037,bear,merged,False,,9d3714e13455
+jam,X journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",20.68626450601921,40.0,1.9336502242036475,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, elastic edge bearing, split eq (MPa)",18.933202661282106,40.0,2.1126906374798877,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 34.3 mm, elastic edge bearing, split eq @tol (MPa)",20.60520547582321,40.0,1.9412570307504753,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, elastic edge bearing, split eq (MPa)",18.933202661282106,40.0,2.1126906374798877,bear,merged,False,,9d3714e13455
+jam,K journal,"link 34.3 mm, elastic edge bearing, split eq @tol (MPa)",20.60520547582321,40.0,1.9412570307504753,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split eq (MPa)",17.538131753428672,40.0,2.280744640442108,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split eq @tol (MPa)",19.085252370767016,40.0,2.0958591074891006,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, split eq (MPa)",18.627250045719922,158.4,8.503670676627674,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, elastic edge bearing, split eq (MPa)",12.10648219616143,40.0,3.3040151013217276,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, split eq @tol (MPa)",19.091385873111065,158.4,8.296935646934662,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.3 mm, elastic edge bearing, split eq @tol (MPa)",12.408139827702303,40.0,3.2236902997092565,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",13.172204808705212,40.0,3.0366973927982737,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",14.266389314496008,40.0,2.8037928250952886,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",24.841540612390368,40.0,1.6102060908432125,bear,merged,False,,9d3714e13455
+jam,X journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",27.106139697542417,40.0,1.4756804342606782,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, elastic edge bearing, split 30/70 (MPa)",13.128002779145799,40.0,3.0469219631443956,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",14.21775389637841,40.0,2.813383906595044,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, elastic edge bearing, split 30/70 (MPa)",24.7384025434184,40.0,1.6169192788336253,bear,merged,False,,9d3714e13455
+jam,K journal,"link 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",26.992657055268015,40.0,1.4818844961464588,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, elastic edge bearing, split 30/70 (MPa)",17.431863620966933,40.0,2.2946485166329698,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",18.969612119704234,40.0,2.1086356298477473,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, split 30/70 (MPa)",18.51397928469685,158.4,8.55569716073568,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, elastic edge bearing, split 30/70 (MPa)",12.032863683052643,40.0,3.324229464706469,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, split 30/70 @tol (MPa)",18.97529208382269,158.4,8.347697590122646,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.3 mm, elastic edge bearing, split 30/70 @tol (MPa)",12.332686532682645,40.0,3.243413338529012,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 0 (MPa)",4.340167286841938,40.0,9.216234618713381,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 0 (MPa)",34.68005251792845,158.4,4.567467131663436,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 0 (MPa)",13.702537832824433,40.0,2.919167273100315,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip tray 1 (MPa)",17.550440826527232,40.0,2.2791450309066077,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, link takes all, lip tray 1 (MPa)",3.9900947176062567,158.4,39.69830573220767,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip tray 1 (MPa)",2.5999334084156245,40.0,15.385009427751317,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",22.773289097351586,40.0,1.7564436928283578,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, link takes all, lip drive 0.5 (MPa)",59.90208986333501,158.4,2.644315087526751,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, link takes all, lip drive 0.5 (MPa)",24.638298696917683,40.0,1.6234887194140604,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 0 (MPa)",4.489702562607331,40.0,8.909276158545918,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 0 (MPa)",35.87491227196346,158.4,4.415341807645086,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 0 (MPa)",14.174642394261298,40.0,2.821940680224446,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip tray 1 (MPa)",18.100048089281756,40.0,2.2099388798688695,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, host takes all, lip tray 1 (MPa)",4.120540466090903,158.4,38.44155913611784,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip tray 1 (MPa)",2.6751809699257354,40.0,14.95225947316395,bear,merged,False,,9d3714e13455
+jam,X journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",20.40634960892254,40.0,1.9601741990400021,bear,merged,False,,9d3714e13455
+jam,X journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,K journal,"bell 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",20.312544495214613,40.0,1.9692264555739687,bear,merged,False,,9d3714e13455
+jam,K journal,"link 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.420202955941346,40.0,9.049358230538855,bear,merged,False,,9d3714e13455
+jam,Driven lip journal,"rib 36.0 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",20.898876542754746,40.0,1.913978481961379,bear,merged,False,,9d3714e13455
+jam,Driven lip sleeve,"pin on sleeve ID, host takes all, lip drive 0.5 (MPa)",9.910715257277902,158.4,15.982701135892233,0.66 of 240 MPa yield,AS75-22-88 / 6061-T6,True,"Projected compression. Confirm actual fit, fretting and ovalisation.",9d3714e13455
+jam,Driven lip journal,"post 34.8 mm, plastic bearing, host takes all, lip drive 0.5 (MPa)",4.161009095089952,40.0,9.61305276818562,bear,merged,False,,9d3714e13455
+jam,Lower bell,"O2 bore bearing, 36 mm, axle beam, split eq (MPa)",6.065491963855759,40.0,6.594683537355227,bear,merged,False,,9d3714e13455
+jam,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",8.044074720473303,40.0,4.972604232304602,bear,merged,False,,9d3714e13455
+jam,Drive frame,"O2 bore bearing, 24 mm, axle beam, split eq (MPa)",6.963099352275864,40.0,5.744568327454087,bear,merged,False,,9d3714e13455
+jam,Drive plate,"O2 bore bearing, 12 mm, axle beam, split eq (MPa)",7.7002168859662445,40.0,5.1946588768039215,bear,merged,False,,9d3714e13455
+jam,Lower bell,"O2 bore bearing, 36 mm, axle beam, split 30/70 (MPa)",6.102706422978093,40.0,6.554468989265287,bear,merged,False,,9d3714e13455
+jam,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",7.211065757841742,40.0,5.547030264770727,bear,merged,False,,9d3714e13455
+jam,Drive frame,"O2 bore bearing, 24 mm, axle beam, split 30/70 (MPa)",7.016833537256898,40.0,5.700577017769366,bear,merged,False,,9d3714e13455
+jam,Drive plate,"O2 bore bearing, 12 mm, axle beam, split 30/70 (MPa)",7.5279901250821855,40.0,5.313503250585535,bear,merged,False,,9d3714e13455
+jam,Lower bell,"O2 bore bearing, 36 mm, axle beam, split link (MPa)",6.184141853442289,40.0,6.468156932353474,bear,merged,False,,9d3714e13455
+jam,Outer bell plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",5.9858153006257,40.0,6.682464792359828,bear,merged,False,,9d3714e13455
+jam,Drive frame,"O2 bore bearing, 24 mm, axle beam, split link (MPa)",7.119275857535348,40.0,5.618548964872921,bear,merged,False,,9d3714e13455
+jam,Drive plate,"O2 bore bearing, 12 mm, axle beam, split link (MPa)",7.6841650973701485,40.0,5.205510226958777,bear,merged,False,,9d3714e13455
+jam,X pin,"bending and shear, journal pressures, split eq (MPa)",74.56642859695935,546.0840000000001,7.323456551092861,steel G8,merged,False,,9d3714e13455
+jam,K pin,"bending and shear, journal pressures, split eq (MPa)",73.69897049051244,546.0840000000001,7.409655743702683,steel G8,merged,False,,9d3714e13455
+jam,Driven lip pin,"bending and shear, journal pressures, split eq (MPa)",67.16868934103687,546.0840000000001,8.130038048343588,steel G8,merged,False,,9d3714e13455
+jam,O2 pin,"beam on frame and plate, both bell reactions, split eq (MPa)",366.52207543346213,546.0840000000001,1.4899075297284115,steel G8,merged,False,,9d3714e13455
+jam,X pin,"bending and shear, journal pressures, split 30/70 (MPa)",140.95906200146226,546.0840000000001,3.874060966682193,steel G8,merged,False,,9d3714e13455
+jam,K pin,"bending and shear, journal pressures, split 30/70 (MPa)",146.349789367692,546.0840000000001,3.7313617078601196,steel G8,merged,False,,9d3714e13455
+jam,Driven lip pin,"bending and shear, journal pressures, split 30/70 (MPa)",66.76317759223653,546.0840000000001,8.179418950596814,steel G8,merged,False,,9d3714e13455
+jam,O2 pin,"beam on frame and plate, both bell reactions, split 30/70 (MPa)",369.35052351449326,546.0840000000001,1.4784979720722442,steel G8,merged,False,,9d3714e13455
+jam,X pin,"bending and shear, journal pressures, split link (MPa)",262.25258742556395,546.0840000000001,2.082282601520555,steel G8,merged,False,,9d3714e13455
+jam,K pin,"bending and shear, journal pressures, split link (MPa)",265.19663438633035,546.0840000000001,2.0591664040671103,steel G8,merged,False,,9d3714e13455
+jam,Driven lip pin,"bending and shear, journal pressures, split link (MPa)",66.24018259929497,546.0840000000001,8.243999013460032,steel G8,merged,False,,9d3714e13455
+jam,O2 pin,"beam on frame and plate, both bell reactions, split link (MPa)",374.7428595908706,546.0840000000001,1.4572232292729819,steel G8,merged,False,,9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split eq (MPa)",4.523661650630188,30.0,6.631795725885185,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X weak-axis peak plus the tray rib's in-plane sweep peak, split eq (MPa)",14.710872024227694,30.0,2.03930806757018,bend,merged,False,,9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq (MPa)",2.9981038193401948,7.0,2.3348090732696907,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq (MPa)",1.1509608559529123,2.22,1.9288231989106188,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split eq @tol (MPa)",4.95427132670347,30.0,6.0553809070367866,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split eq @tol (MPa)",3.2072344679846445,7.0,2.182565718183568,shear,merged,False,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",1.2229637911279885,2.22,1.8152622474230453,rolling,merged,True,"worst cut 95 mm from the eye, 63.6 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split eq (MPa)",4.76886974020323,30.0,6.290798791816344,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K weak-axis peak plus the lower bell's in-plane sweep peak, split eq (MPa)",12.314110831334094,30.0,2.436229494025907,bend,merged,False,,9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq (MPa)",3.126775851985192,7.0,2.2387277922578606,shear,merged,False,"worst cut 19 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq (MPa)",1.2292054470358285,2.22,1.8060447139682194,rolling,merged,True,"worst cut 23 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split eq @tol (MPa)",5.22138657653462,30.0,5.745600246268433,bend,merged,False,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split eq @tol (MPa)",3.351401248489059,7.0,2.0886785797898324,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split eq @tol (MPa)",1.3075839177550148,2.22,1.6977877823792056,rolling,merged,True,"worst cut 23 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 (MPa)",4.9741747747257055,30.0,6.031151167512869,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X weak-axis peak plus the tray rib's in-plane sweep peak, split 30/70 (MPa)",15.16138514832321,30.0,1.9787110284786797,bend,merged,False,,9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 (MPa)",2.142240741031351,7.0,3.2676066073834216,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.7671627711221778,2.22,2.89377963004209,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split 30/70 @tol (MPa)",5.45068888811692,30.0,5.503891455886096,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",2.2869459344883296,7.0,3.060850671822352,shear,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.8150413361439772,2.22,2.723788232021445,rolling,merged,True,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 (MPa)",5.162822155190048,30.0,5.810775405045049,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K weak-axis peak plus the lower bell's in-plane sweep peak, split 30/70 (MPa)",12.708063246320913,30.0,2.360705909193932,bend,merged,False,,9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 (MPa)",2.32949769695699,7.0,3.0049396525027956,shear,merged,False,"worst cut 125 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 (MPa)",0.8567366569862169,2.22,2.5912279834148793,rolling,merged,True,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split 30/70 @tol (MPa)",5.655043950317906,30.0,5.304998557670539,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split 30/70 @tol (MPa)",2.4864689159807165,7.0,2.8152372848944505,shear,merged,False,"worst cut 125 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split 30/70 @tol (MPa)",0.9095919086098389,2.22,2.4406549563450977,rolling,merged,True,"worst cut 45 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split link (MPa)",5.731609411038991,30.0,5.234131959903001,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X weak-axis peak plus the tray rib's in-plane sweep peak, split link (MPa)",15.918819784636497,30.0,1.8845618209054336,bend,merged,False,,9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link (MPa)",2.1494268257716467,7.0,3.256682161062632,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.8677755377139087,2.22,2.558265246619452,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 36.0 thick",9d3714e13455
+jam,Rib arm,"lip-X axial, weak and in-plane bending, split link @tol (MPa)",6.2861838277767115,30.0,4.772370777233595,bend,merged,False,"worst cut 167 mm from the eye, 72.7 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, panel shear on the faces, plus shear, split link @tol (MPa)",2.2877334329388095,7.0,3.059797045938101,shear,merged,False,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+jam,Rib arm,"lip-X twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.9187496549919458,2.22,2.416327437989037,rolling,merged,True,"worst cut 127 mm from the eye, 63.7 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split link (MPa)",5.949495340474309,30.0,5.0424444903604755,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K weak-axis peak plus the lower bell's in-plane sweep peak, split link (MPa)",13.494736431605174,30.0,2.223088991181694,bend,merged,False,,9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link (MPa)",1.1335804644146865,7.0,6.175124060217802,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link (MPa)",0.30864589771985596,2.22,7.192708590654895,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 36.0 thick",9d3714e13455
+jam,Bell arm,"O2-K axial, weak and in-plane bending, split link @tol (MPa)",6.524415927355689,30.0,4.5981127405160445,bend,merged,False,"worst cut 163 mm from the eye, 68.5 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, panel shear on the faces, plus shear, split link @tol (MPa)",1.1890704172182025,7.0,5.886951604074305,shear,merged,False,"worst cut 121 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,Bell arm,"O2-K twist, rolling shear on the edges, plus side thrust, split link @tol (MPa)",0.3237557244378739,2.22,6.857021613608565,rolling,merged,True,"worst cut 161 mm from the eye, 68.0 mm wide, 34.3 thick",9d3714e13455
+jam,X-K link,"axial plus end couples, weak axis, Euler, split eq (MPa)",5.0324351032949215,30.0,5.96132873732597,bend,merged,False,,9d3714e13455
+jam,X-K link,"side thrust on a 1/2 in SAE washer, split eq (MPa)",0.609876801761409,5.0,8.198377091175308,face,merged,False,,9d3714e13455
+jam,X-K link,"axial plus end couples, weak axis, Euler, split 30/70 (MPa)",6.582698537310095,30.0,4.557401471442589,bend,merged,False,,9d3714e13455
+jam,X-K link,"side thrust on a 1/2 in SAE washer, split 30/70 (MPa)",0.8538275224659725,5.0,5.855983636553792,face,merged,False,,9d3714e13455
+jam,X-K link,"axial plus end couples, weak axis, Euler, split link (MPa)",8.908093688332853,30.0,3.3677238980200364,bend,merged,False,,9d3714e13455
+jam,X-K link,"side thrust on a 1/2 in SAE washer, split link (MPa)",1.219753603522818,5.0,4.099188545587654,face,merged,False,,9d3714e13455
+jam,Tie (lower),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",7.81980177239973,30.0,3.8364143840430933,bend,merged,False,,9d3714e13455
+jam,Tie (lower),"shear along its width plus twist, panel (MPa)",1.5437815282275513,7.0,4.534320350391062,shear,merged,False,,9d3714e13455
+jam,Tie (lower),"shear across its thickness plus twist, rolling (MPa)",0.5946461731989539,2.22,3.7333125143264705,rolling,merged,True,,9d3714e13455
+jam,Tie (lower),"inner tenon end walls: shear and sway couple, elastic (MPa)",6.20617391032769,40.0,6.445194829850969,bear,merged,False,,9d3714e13455
+jam,Tie (lower),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.6335991506547372,40.0,63.1313977593965,bear,merged,False,,9d3714e13455
+jam,Tie (lower),"outer tenon end walls: shear and sway couple, elastic (MPa)",15.740296149381823,40.0,2.541248247198382,bear,merged,False,,9d3714e13455
+jam,Tie (lower),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",1.5955728135451615,40.0,25.06936672549907,bear,merged,False,,9d3714e13455
+jam,Tie (upper),"87 x 12 body, 72 span: axial and both-axis sway bending (MPa)",8.723557990382991,30.0,3.4389637843953746,bend,merged,False,,9d3714e13455
+jam,Tie (upper),"shear along its width plus twist, panel (MPa)",1.442898130371571,7.0,4.851347335377986,shear,merged,False,,9d3714e13455
+jam,Tie (upper),"shear across its thickness plus twist, rolling (MPa)",0.5946461731989539,2.22,3.7333125143264705,rolling,merged,True,,9d3714e13455
+jam,Tie (upper),"inner tenon end walls: shear and sway couple, elastic (MPa)",5.746973550034046,40.0,6.960185156892367,bear,merged,False,,9d3714e13455
+jam,Tie (upper),"inner tenon side walls: shear, sway couple and twist, elastic (MPa)",0.6335991506547372,40.0,63.1313977593965,bear,merged,False,,9d3714e13455
+jam,Tie (upper),"outer tenon end walls: shear and sway couple, elastic (MPa)",14.575657554434175,40.0,2.744301576146133,bear,merged,False,,9d3714e13455
+jam,Tie (upper),"outer tenon side walls: shear, sway couple and twist, elastic (MPa)",1.5955728135451615,40.0,25.06936672549907,bear,merged,False,,9d3714e13455
+jam,Drive plate,"in-plane cut sweep on the thrust, O2 and tie forces (MPa)",8.364566554123485,30.0,3.5865576304382305,bend,merged,False,"ties off the plate outline: lower, upper",9d3714e13455
+jam,Drive plate,"O2 bolt head washer on the plate face, out-of-plane balance (MPa)",1.1345517335168709,5.0,4.407026892022857,face,merged,False,,9d3714e13455
+jam,Drive frame,"horizontal cuts foot to lip, axial, out-of-plane and in-plane bending (MPa)",8.076054280366833,30.0,3.7146852854779637,bend,merged,False,worst at y 247 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+jam,Drive frame,"horizontal cuts foot to lip, twist on the faces plus in-plane shear (MPa)",2.91036618344763,7.0,2.405195621022429,shear,merged,False,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+jam,Drive frame,"horizontal cuts foot to lip, twist on the edges plus side shear (MPa)",1.3201996412328463,2.22,1.6815638564534758,rolling,merged,True,worst at y 123 mm; torsion on each run of plies alone (no portal credit between the legs),9d3714e13455
+jam,Drive frame,net drive couple at the runner tabs: edge bearing and tab couple (MPa),25.42831179376507,40.0,1.5730497692657621,bear,merged,False,,9d3714e13455
+jam,Drive frame,end walls beside the lower tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),8.274556237709907,30.0,3.62557207156077,bend,merged,False,,9d3714e13455
+jam,Drive frame,end walls beside the upper tie's inner tenon (15.8 / 15.8 mm): shear and lever bending at the root (MPa),7.662338721795973,30.0,3.91525369593271,bend,merged,False,,9d3714e13455
+jam,Fork block,"88 x 72 section: twist and shear along the plies, panel (MPa)",2.186174845187075,7.0,3.201939687217011,shear,merged,False,,9d3714e13455
+jam,Fork block,"twist and shear across the plies, rolling (MPa)",1.4377409339029785,2.22,1.5440890272028729,rolling,merged,True,,9d3714e13455
+jam,Fork block,sway bending over the 64 mm gap (MPa),0.34744618739764155,30.0,86.34430622105494,bend,merged,False,,9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",9.215604192938333,40.0,4.340464191230231,bear,merged,False,,9d3714e13455
+jam,Fork block,"inner tenons on the mortise side walls, elastic (MPa)",1.3389041833342032,40.0,29.875177400962396,bear,merged,False,,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls: torque, shear and sway couple, elastic (MPa)",26.89290452570925,40.0,1.4873811775057821,bear,merged,False,,9d3714e13455
+jam,Fork block,"outer tenons on the mortise side walls, elastic (MPa)",5.058082470373657,40.0,7.908135194372398,bear,merged,False,,9d3714e13455
+jam,Bond: Mount stack,face-bond shear on the veneer (MPa),0.1028164229312871,2.22,21.59188130366723,rolling,merged,True,,9d3714e13455
+jam,Bond: Nut cheek,face-bond shear on the veneer (MPa),0.07876197334817123,2.22,28.186190691114096,rolling,merged,True,,9d3714e13455
+jam,Trunnion seats,"swivel-in lever seat 19.0 mm, elastic edge bearing, stiffness split (MPa)",19.28221838594769,40.0,2.0744501073149766,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split (MPa)",15.113496684983128,40.0,2.6466410013338786,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-in lever seat 18.1 mm, elastic edge bearing, stiffness split @tol (MPa)",20.635494270393856,40.0,1.938407652167982,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-in block seat 10.8 mm, elastic edge bearing, stiffness split @tol (MPa)",16.25216200284345,40.0,2.4612110064495836,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-in both seats plastic, the couple redistributed (MPa)",11.08699687422304,40.0,3.6078300060676387,bear,merged,False,,9d3714e13455
+jam,Trunnion pins,"swivel-in bending and shear, stiffness split (MPa)",29.049789663566536,250.0,8.605914290441259,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+jam,Trunnion seats,swivel-in block channel floors in tension across the channel (2 x 5 mm) (MPa),7.852612503775294,30.0,3.8203846153846155,bend,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-out lever seat 7.0 mm, elastic edge bearing, stiffness split (MPa)",21.994043061026957,40.0,1.8186742605264454,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split (MPa)",27.583128017144542,40.0,1.4501618516630035,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-out lever seat 6.7 mm, elastic edge bearing, stiffness split @tol (MPa)",22.281412541632108,40.0,1.7952183204391228,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-out block seat 17.4 mm, elastic edge bearing, stiffness split @tol (MPa)",27.76713902665385,40.0,1.4405517241658836,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"swivel-out both seats plastic, the couple redistributed (MPa)",16.51300976773821,40.0,2.422332485877213,bear,merged,False,,9d3714e13455
+jam,Trunnion pins,"swivel-out bending and shear, stiffness split (MPa)",32.78672484810762,250.0,7.625037302694462,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+jam,Trunnion seats,swivel-out block channel floors in tension across the channel (2 x 5 mm) (MPa),6.642782504851479,30.0,4.516179775280893,bend,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-in lever seat 54.3 mm, elastic edge bearing, stiffness split (MPa)",7.528612449195629,40.0,5.313064030048947,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split (MPa)",6.285848032204068,40.0,6.3635009620133,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-in lever seat 51.8 mm, elastic edge bearing, stiffness split @tol (MPa)",8.16828234089304,40.0,4.896990374554902,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-in block seat 18.9 mm, elastic edge bearing, stiffness split @tol (MPa)",6.5959825962915675,40.0,6.06429738345414,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-in both seats plastic, the couple redistributed (MPa)",4.586033384513362,40.0,8.7221344997349,bear,merged,False,,9d3714e13455
+jam,Trunnion pins,"thrust-in bending and shear, stiffness split (MPa)",85.48440202350753,250.0,2.9245101338049015,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+jam,Trunnion seats,thrust-in block channel floors in tension across the channel (2 x 5 mm) (MPa),5.305039787798402,30.0,5.6550000000000065,bend,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-out lever seat 24.0 mm, elastic edge bearing, stiffness split (MPa)",22.536138060569392,40.0,1.7749270035750468,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split (MPa)",17.871189183273632,40.0,2.238239413717226,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-out lever seat 22.9 mm, elastic edge bearing, stiffness split @tol (MPa)",24.151284674806814,40.0,1.6562265957523008,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-out block seat 13.1 mm, elastic edge bearing, stiffness split @tol (MPa)",19.16100403476784,40.0,2.0875732778626626,bear,merged,False,,9d3714e13455
+jam,Trunnion seats,"thrust-out both seats plastic, the couple redistributed (MPa)",13.080943105397946,40.0,3.057883493392285,bear,merged,False,,9d3714e13455
+jam,Trunnion pins,"thrust-out bending and shear, stiffness split (MPa)",49.11702670008451,250.0,5.089884644820527,steel dowel,merged,True,"hardened and ground 1/2 in dowel pin, stock length",9d3714e13455
+jam,Trunnion seats,thrust-out block channel floors in tension across the channel (2 x 5 mm) (MPa),10.076220523305928,30.0,2.9773068116771664,bend,merged,False,,9d3714e13455
+jam,Block clamp (swivel),clamp preload against the plates' prying (N),81.27570289503758,400.0,4.921520033072794,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+jam,Block clamp (thrust),clamp preload against the plates' prying (N),153.00382504339396,400.0,2.6143137263826874,declared preload,merged,True,preload is an assumption until torqued and measured,9d3714e13455
+jam,Block clamp,washer (14.3 mm) on the plate face at the declared 400 N preload (MPa),3.275424901241656,5.0,1.5265195053333653,face,merged,False,,9d3714e13455
+jam,Plain lip journal,"with the tray's couple pair, equal split, elastic (MPa)",6.122369635764671,40.0,6.533418003110177,bear,merged,False,,9d3714e13455
+jam,Plain lip journal,"with the tray's couple pair, one side takes all, plastic (MPa)",6.723255650390035,40.0,5.949498588184652,bear,merged,False,,9d3714e13455
+jam,Plain lip pin,bending and shear with the tray's couple pair (MPa),128.35364698389364,546.0840000000001,4.25452655870795,steel G8,merged,False,,9d3714e13455
+work,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound (MPa on the face rating)",0.6821481856860844,5.0,7.329785675485083,face,merged:sockets,False,"pads 542 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+work,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @tol (MPa on the face rating)",0.6993315148318839,5.0,7.149684940484882,face,merged:sockets,False,"pads 517 mm2; governing link p1 pose 143; at capacity: bolt 1 (head), pad lower -x, pad upper -x, 6 of 173 frame patches",9d3714e13455
+work,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @selected stock (MPa on the face rating)",0.6833801032312885,5.0,7.316572397056987,face,merged:sockets,False,"pads 540 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+work,Column bolt 1,tension on the tensile stress area at the governing state (MPa),7.315159577723505,250.272,34.212787477957555,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+work,Column bolt 1,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",0.6821482539059031,5.0,7.3297849424528625,face,merged:sockets,False,,9d3714e13455
+work,Column bolt 1,fender washer on the frame face (457 mm2) (MPa),0.32824018879860245,5.0,15.23274775797743,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+work,Column bolt 2,tension on the tensile stress area at the governing state (MPa),4.224409574345791,250.272,59.24425546231703,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+work,Column bolt 2,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",0.39393175012870374,5.0,12.692553972525497,face,merged:sockets,False,,9d3714e13455
+work,Column bolt 2,fender washer on the frame face (457 mm2) (MPa),0.18955444259459447,5.0,26.377646081836463,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+work,Tie (lower),shoulder pad -x (135 mm2) in compression at the governing state (MPa),0.6394026553765054,5.0,7.819798616656985,face,merged:sockets,False,,9d3714e13455
+work,Tie (lower),shoulder pad +x (135 mm2) in compression at the governing state (MPa),0.0,5.0,99.0,face,merged:sockets,False,,9d3714e13455
+work,Tie (upper),shoulder pad -x (135 mm2) in compression at the governing state (MPa),0.6821482539059031,5.0,7.3297849424528625,face,merged:sockets,False,,9d3714e13455
+work,Tie (upper),shoulder pad +x (135 mm2) in compression at the governing state (MPa),0.682148253905903,5.0,7.329784942452863,face,merged:sockets,False,,9d3714e13455
+work,O2 bolt,"column tension at the governing state, tensile stress area (MPa)",0.3786083781663269,546.0840000000001,1442.3452609389938,steel G8,merged:sockets,False,1/2-13 Grade 8 (tensile stress area 0.1419 in2),9d3714e13455
+work,O2 bolt,head washer on the drive plate face (413 mm2) at the column's governing state (MPa),0.0839414264687487,5.0,59.5653446735444,face,merged:sockets,False,"1/2 SAE, smallest OD and largest hole in the lot",9d3714e13455
+work,O2 bolt,washer under the nut on the post's inner ply around its 16 mm clearance hole (363 mm2) at the column's governing state (MPa),0.09550727731781,5.0,52.35203159819959,face,merged:sockets,False,the nut end's first piece as the scene stacks it,9d3714e13455
+work,Column,"frame-face patches under the mount stack (173 of 10 mm, 13987 mm2 backed) at the governing state, the most loaded (MPa)",0.6821482539059031,5.0,7.3297849424528625,face,merged:sockets,False,,9d3714e13455
+work,Column,declared seating preload (2 x 400 N) alone on the tie shoulder pads (542 mm2) (MPa),1.4765232657310403,5.0,3.3863333657153407,declared preload,merged:sockets,True,preload is an assumption until the nut's seating torque is set and measured; a wrench-tight 1/4-20 exceeds it many times,9d3714e13455
+work,Bond: Mount stack,face-bond shear with the ties' inner tenon shares and the thrust pin's torque (MPa),0.0366152983297678,1.4905714285714289,40.708979485758064,rolling,merged:sockets,True,bond in shear over a face (allowed); peel goes to the column LP,9d3714e13455
+work,Nut cheek,"inner swivel pin on the fork tenons' mortise end walls in the cheek, with its eccentricity (MPa)",4.313797191862107,26.7,6.189442575179246,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+work,Nut cheek,the same on the mortise side walls (MPa),0.3439933947028141,26.7,77.61776944312233,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+work,Nut cheek,"fork tenons between the cheek and the lower bell, shear along the plies, panel (MPa)",0.5828516879400452,4.7,8.0638009587157,shear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+work,Nut cheek,"fork tenons between the cheek and the lower bell, shear across the plies, rolling (MPa)",0.1084489181091595,1.4905714285714289,13.744456418376538,rolling,merged:sockets,True,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+work,Nut cheek,"in-plane cut sweep, pin to tenons (MPa)",4.3259165587366555,15.0,3.4674732617544093,bend,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",1.9367996390104867,26.7,13.785628343900902,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",2.7901388445423363,26.7,9.56941625045888,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",3.2262272909930036,26.7,8.275920321714835,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",2.5934484659711825,26.7,10.295172759487052,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"inner tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",2.9991923867465724,26.7,8.902396564484249,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",5.651550767274836,26.7,4.7243670099551585,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",2.8976596365240272,26.7,9.214332719914879,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",3.3472303234715377,26.7,7.976744179440999,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",3.097542509864057,26.7,8.619736424915697,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+work,Fork block,"outer tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",3.578267747725058,26.7,7.461711051939855,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound (MPa on the face rating)",0.8152903616874724,5.0,6.13278438573847,face,merged:sockets,False,"pads 542 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+screen,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @tol (MPa on the face rating)",0.8358275454376249,5.0,5.982095262704085,face,merged:sockets,False,"pads 517 mm2; governing link p1 pose 143; at capacity: bolt 1 (head), pad lower -x, pad upper -x, 6 of 173 frame patches",9d3714e13455
+screen,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @selected stock (MPa on the face rating)",0.8167627257896839,5.0,6.121728920924702,face,merged:sockets,False,"pads 540 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+screen,Column bolt 1,tension on the tensile stress area at the governing state (MPa),8.742937712160359,250.272,28.625618555179937,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+screen,Column bolt 1,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",0.8152904432215086,5.0,6.132783772422481,face,merged:sockets,False,,9d3714e13455
+screen,Column bolt 1,fender washer on the frame face (457 mm2) (MPa),0.39230634612991183,5.0,12.74514177332287,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+screen,Column bolt 2,tension on the tensile stress area at the governing state (MPa),5.048932888847444,250.272,49.56928632440812,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+screen,Column bolt 2,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",0.47081963388790493,5.0,10.619778021386477,face,merged:sockets,False,,9d3714e13455
+screen,Column bolt 2,fender washer on the frame face (457 mm2) (MPa),0.22655181572710195,5.0,22.07000629835102,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+screen,Tie (lower),shoulder pad -x (135 mm2) in compression at the governing state (MPa),0.7642017278702213,5.0,6.542775052255721,face,merged:sockets,False,,9d3714e13455
+screen,Tie (lower),shoulder pad +x (135 mm2) in compression at the governing state (MPa),0.0,5.0,99.0,face,merged:sockets,False,,9d3714e13455
+screen,Tie (upper),shoulder pad -x (135 mm2) in compression at the governing state (MPa),0.8152904432215086,5.0,6.132783772422481,face,merged:sockets,False,,9d3714e13455
+screen,Tie (upper),shoulder pad +x (135 mm2) in compression at the governing state (MPa),0.8152904432215086,5.0,6.132783772422481,face,merged:sockets,False,,9d3714e13455
+screen,O2 bolt,"column tension at the governing state, tensile stress area (MPa)",0.4525054351090043,546.0840000000001,1206.8009743760394,steel G8,merged:sockets,False,1/2-13 Grade 8 (tensile stress area 0.1419 in2),9d3714e13455
+screen,O2 bolt,head washer on the drive plate face (413 mm2) at the column's governing state (MPa),0.1003251747673287,5.0,49.837939595877685,face,merged:sockets,False,"1/2 SAE, smallest OD and largest hole in the lot",9d3714e13455
+screen,O2 bolt,washer under the nut on the post's inner ply around its 16 mm clearance hole (363 mm2) at the column's governing state (MPa),0.11414845674594658,5.0,43.80260708323199,face,merged:sockets,False,the nut end's first piece as the scene stacks it,9d3714e13455
+screen,Column,"frame-face patches under the mount stack (173 of 10 mm, 13987 mm2 backed) at the governing state, the most loaded (MPa)",0.8152904432215086,5.0,6.132783772422481,face,merged:sockets,False,,9d3714e13455
+screen,Column,declared seating preload (2 x 400 N) alone on the tie shoulder pads (542 mm2) (MPa),1.4765232657310403,5.0,3.3863333657153407,declared preload,merged:sockets,True,preload is an assumption until the nut's seating torque is set and measured; a wrench-tight 1/4-20 exceeds it many times,9d3714e13455
+screen,Bond: Mount stack,face-bond shear with the ties' inner tenon shares and the thrust pin's torque (MPa),0.04376189872666224,1.4905714285714289,34.060940497156444,rolling,merged:sockets,True,bond in shear over a face (allowed); peel goes to the column LP,9d3714e13455
+screen,Nut cheek,"inner swivel pin on the fork tenons' mortise end walls in the cheek, with its eccentricity (MPa)",5.155767246177346,26.7,5.178666670764909,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+screen,Nut cheek,the same on the mortise side walls (MPa),0.41113427415083176,26.7,64.94228693325782,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+screen,Nut cheek,"fork tenons between the cheek and the lower bell, shear along the plies, panel (MPa)",0.6966131017307537,4.7,6.746930237635103,shear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+screen,Nut cheek,"fork tenons between the cheek and the lower bell, shear across the plies, rolling (MPa)",0.12961605634251352,1.4905714285714289,11.499898011343273,rolling,merged:sockets,True,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+screen,Nut cheek,"in-plane cut sweep, pin to tenons (MPa)",5.170252079839474,15.0,2.901212507314676,bend,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",2.3148255926486785,26.7,11.534346295804179,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",3.3347201611879504,26.7,8.006668838589585,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",3.855924665861524,26.7,6.924409140144458,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",3.0996396123414653,26.7,8.613904627393389,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"inner tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",3.584576924882654,26.7,7.448577770687418,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",6.754624531489926,26.7,3.9528473974423197,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",3.4632269390745036,26.7,7.7095727394449005,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",4.000545157691279,26.7,6.674090392072617,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",3.7021230961266838,26.7,7.212077855524215,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+screen,Fork block,"outer tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",4.27667663342562,26.7,6.243165497086762,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound (MPa on the face rating)",3.2874611358364714,5.0,1.5209305276631917,face,merged:sockets,False,"pads 542 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+jam,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @tol (MPa on the face rating)",3.370272360635585,5.0,1.4835596251506131,face,merged:sockets,False,"pads 517 mm2; governing link p1 pose 143; at capacity: bolt 1 (head), pad lower -x, pad upper -x, 6 of 173 frame patches",9d3714e13455
+jam,Column,"out-of-plane balance of the outer stack and the mount stack on the tie shoulders, column bolts, O2 bolt (tension only) and frame-face patches: plastic lower bound @selected stock (MPa on the face rating)",3.2933980878615743,5.0,1.5181887723893512,face,merged:sockets,False,"pads 540 mm2; governing link p1 pose 152; at capacity: bolt 1 (head), pad upper -x, pad upper +x, 6 of 173 frame patches",9d3714e13455
+jam,Column bolt 1,tension on the tensile stress area at the governing state (MPa),35.253781097257026,250.272,7.099153401717604,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+jam,Column bolt 1,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",3.2874614645875853,5.0,1.5209303755678407,face,merged:sockets,False,,9d3714e13455
+jam,Column bolt 1,fender washer on the frame face (457 mm2) (MPa),1.5818804279358443,5.0,3.160795159798755,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+jam,Column bolt 2,tension on the tensile stress area at the governing state (MPa),20.358600358110486,250.272,12.293183008540973,steel G2,merged:sockets,False,1/4-20 x 7 in zinc carriage bolt (ASME B18.5 head 0.563 in min; unmarked zinc: Grade 2 / A307 taken; tensile stress area 0.0318 in2),9d3714e13455
+jam,Column bolt 2,"head bearing on the shoe face, less the neck pocket (220 mm2) (MPa)",1.8984662656634832,5.0,2.6337049493226474,face,merged:sockets,False,,9d3714e13455
+jam,Column bolt 2,fender washer on the frame face (457 mm2) (MPa),0.9135153859898573,5.0,5.473361562030128,face,merged:sockets,False,"1/4 x 1 in fender washer (1 in OD, 5/16 in hole taken: the larger hole)",9d3714e13455
+jam,Tie (lower),shoulder pad -x (135 mm2) in compression at the governing state (MPa),3.0814585800988836,5.0,1.6226082129715178,face,merged:sockets,False,,9d3714e13455
+jam,Tie (lower),shoulder pad +x (135 mm2) in compression at the governing state (MPa),0.0,5.0,99.0,face,merged:sockets,False,,9d3714e13455
+jam,Tie (upper),shoulder pad -x (135 mm2) in compression at the governing state (MPa),3.287461464587585,5.0,1.520930375567841,face,merged:sockets,False,,9d3714e13455
+jam,Tie (upper),shoulder pad +x (135 mm2) in compression at the governing state (MPa),3.287461464587585,5.0,1.520930375567841,face,merged:sockets,False,,9d3714e13455
+jam,O2 bolt,"column tension at the governing state, tensile stress area (MPa)",1.8246186899457462,546.0840000000001,299.28664164688433,steel G8,merged:sockets,False,1/2-13 Grade 8 (tensile stress area 0.1419 in2),9d3714e13455
+jam,O2 bolt,head washer on the drive plate face (413 mm2) at the column's governing state (MPa),0.40453699502735263,5.0,12.359809019844839,face,merged:sockets,False,"1/2 SAE, smallest OD and largest hole in the lot",9d3714e13455
+jam,O2 bolt,washer under the nut on the post's inner ply around its 16 mm clearance hole (363 mm2) at the column's governing state (MPa),0.4602760352634121,5.0,10.863046556700573,face,merged:sockets,False,the nut end's first piece as the scene stacks it,9d3714e13455
+jam,Column,"frame-face patches under the mount stack (173 of 10 mm, 13987 mm2 backed) at the governing state, the most loaded (MPa)",3.287461464587585,5.0,1.520930375567841,face,merged:sockets,False,,9d3714e13455
+jam,Column,declared seating preload (2 x 400 N) alone on the tie shoulder pads (542 mm2) (MPa),1.4765232657310403,5.0,3.3863333657153407,declared preload,merged:sockets,True,preload is an assumption until the nut's seating torque is set and measured; a wrench-tight 1/4-20 exceeds it many times,9d3714e13455
+jam,Bond: Mount stack,face-bond shear with the ties' inner tenon shares and the thrust pin's torque (MPa),0.17645926905912204,2.22,12.580806958098625,rolling,merged:sockets,True,bond in shear over a face (allowed); peel goes to the column LP,9d3714e13455
+jam,Nut cheek,"inner swivel pin on the fork tenons' mortise end walls in the cheek, with its eccentricity (MPa)",20.789384057166778,40.0,1.9240589278647098,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+jam,Nut cheek,the same on the mortise side walls (MPa),1.6577994925436788,40.0,24.128370276326468,bear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, whole at a face",9d3714e13455
+jam,Nut cheek,"fork tenons between the cheek and the lower bell, shear along the plies, panel (MPa)",2.8089237973014276,7.0,2.492057636709475,shear,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+jam,Nut cheek,"fork tenons between the cheek and the lower bell, shear across the plies, rolling (MPa)",0.5226453884778772,2.22,4.247621903764237,rolling,merged:sockets,True,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+jam,Nut cheek,"in-plane cut sweep, pin to tenons (MPa)",20.847790644514014,30.0,1.439001403628079,bend,merged:sockets,False,"no bond credit; engages after the 0.3 mm tenon fit; envelope over the splits and the cheek shares, governing eq, elastic",9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",9.333974163905971,40.0,4.285420046980425,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",13.446452262854624,40.0,2.9747623550115643,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",15.548083330086758,40.0,2.572664369671654,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",12.498546823957525,40.0,3.20037205631994,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"inner tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",14.453939213236506,40.0,2.7674116661130785,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls, sway shared equal @selected stock, elastic (MPa)",27.236389239878704,40.0,1.4686234525328783,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all, elastic (MPa)",13.964624754332654,40.0,2.864380583344327,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls, sway shared inner takes all @tol, elastic (MPa)",16.131230474561615,40.0,2.4796620482906495,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls, sway shared stiffness, elastic (MPa)",14.927915710188248,40.0,2.679543532838958,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Fork block,"outer tenons on the mortise end walls, sway shared stiffness @tol, elastic (MPa)",17.24466384445809,40.0,2.319558117269696,bear,merged:sockets,False,independent of the checks' equal split V L / 2,9d3714e13455
+jam,Machine,"tipping toward the plain side, empty, 50 N sideways at the lip (N mm)",27500.0,48935.72,1.7794807272727273,stability,merged,False,"weight 124 N, CoG z 129.6, edge -266 mm; geometry's estimate",9d3714e13455
+jam,Machine,"tipping toward the drive side, empty, 50 N sideways at the lip (N mm)",27500.0,45199.979999999996,1.6436356363636362,stability,merged,False,"weight 124 N, CoG z 129.6, edge 495 mm; geometry's estimate",9d3714e13455
+work,Hold pawl,1/2-13 root bending 30.0 mm below the ear (MPa),10.327641103872281,250.0,24.206883012836702,,,,,9d3714e13455
+work,Hold pawl,"plain shank edge bearing in the 12 mm ear, with overhang",3.8880922021711304,26.7,6.867121099929314,,,,,9d3714e13455
+work,Shield ear,pawl couple and 67 mm arm at the root,3.4566732586334767,15.0,4.339432418882986,,,,,9d3714e13455
+work,Drive wheel,pawl threads on the notch wall (4.9 mm),0.7109466047935361,26.7,37.555562991617165,,,,,9d3714e13455
+work,Drive wheel,notch land shear at the root,0.4822626434195933,4.7,9.745726865082434,,,,,9d3714e13455
+work,Drive wheel,"keyed nut on 3 flats, 3 mm strips, 4 mm arm",3.1111889330581697,26.7,8.581928187098239,,,,,9d3714e13455
+work,Drive wheel,spinner shear-out to the notch root (5.2 mm),0.3841812073772642,4.7,12.23381026908123,,,,,9d3714e13455
+work,Spinner,"1/4 carriage bolt, plain shank at the wheel face (MPa)",17.54758923127472,250.0,14.246971290758845,,,,,9d3714e13455
+work,Fuse washer,"bridges at the 496 N screen, rolling shear",1.5656565656565655,2.22,1.417935483870968,,,,,9d3714e13455
+jam,Hold pawl,1/2-13 root bending 30.0 mm below the ear (MPa),63.56532762482269,250.0,3.932961715788802,,,,,9d3714e13455
+jam,Hold pawl,"plain shank edge bearing in the 12 mm ear, with overhang",23.930716819144674,40.0,1.6714919282317457,,,,,9d3714e13455
+jam,Shield ear,pawl couple and 67 mm arm at the root,21.275387667626845,30.0,1.410080063812362,,,,,9d3714e13455
+jam,Drive wheel,pawl threads on the notch wall (4.9 mm),4.375786629583031,40.0,9.141213543086218,,,,,9d3714e13455
+jam,Drive wheel,notch land shear at the root,2.968265707711854,7.0,2.3582794430475995,,,,,9d3714e13455
+jam,Drive wheel,"keyed nut on 3 flats, 3 mm strips, 4 mm arm",19.96605770190676,40.0,2.0034,,,,,9d3714e13455
+jam,Drive wheel,spinner shear-out to the notch root (5.2 mm),2.4654832347140023,7.0,2.8392000000000017,,,,,9d3714e13455
+jam,Spinner,"1/4 carriage bolt, plain shank at the wheel face (MPa)",112.61166925552254,250.0,2.220018597120119,,,,,9d3714e13455
+jam,Fuse washer,plug face under the 1/2 SAE washer at the high band,2.9509815291968873,5.0,1.6943515066191401,,,,,9d3714e13455
+jam,Fuse washer,ring on the fender washer (r 21.6-25.4) at the high band,2.2584674567306817,5.0,2.2138906562939424,,,,,9d3714e13455
+jam,Shoulder ring,"slot edge shear-out, one leg",0.46409704287203063,7.0,15.083052364826571,,,,,9d3714e13455
+jam,Shoulder ring,"webbing bearing, one leg",0.2737429238142762,40.0,146.12249859338257,,,,,9d3714e13455
+jam,Shoulder ring,"lug root bending, two rim ligaments",3.519278909998503,30.0,8.524473554729642,,,,,9d3714e13455
+work,Shoulder ring,"slot edge shear-out, one leg",0.46409704287203063,4.7,10.127192302097841,,,,,9d3714e13455
+work,Shoulder ring,"webbing bearing, one leg",0.2737429238142762,26.7,97.53676781108285,,,,,9d3714e13455
+work,Shoulder ring,"lug root bending, two rim ligaments",3.519278909998503,15.0,4.262236777364821,,,,,9d3714e13455
+work,Base bridge,"plain washer, net face below wing nut",1.1297496894608192,5,4.425759127569474,,,,,9d3714e13455
+jam,Base bridge,plain root bending beside open channel,10.230654761904763,30.0,2.932363636363636,,,,,9d3714e13455
+work,Base bridge,plain root bending beside open channel,10.230654761904763,15.0,1.466181818181818,,,,,9d3714e13455
+work,Base bridge,"drive washer, net face below wing nut",1.0499020330804665,5,4.762349097781764,,,,,9d3714e13455
+jam,Base bridge,drive root bending beside open channel,5.327014580059371,30.0,5.631672215108831,,,,,9d3714e13455
+work,Base bridge,drive root bending beside open channel,5.327014580059371,15.0,2.8158361075544156,,,,,9d3714e13455
+work,Base bridge,80 N receiver between runner screws,3.658854374693948,15.0,4.099643895025121,,,,,9d3714e13455

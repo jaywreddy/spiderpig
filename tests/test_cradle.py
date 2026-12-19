@@ -1611,7 +1611,9 @@ def test_a_frame_plate_s_steps_are_tapered_and_its_cut_corners_rounded():
 def test_the_guide_names_the_as_cut_parts_and_the_routed_birch():
     """Design review round 3, laser-cut parts minors 3 and 6: the arrival step names the
     parts under SendCutSend's deburring minimum (:func:`assembly.as_cut_words`, a 24 mm link
-    once whatever its sides; a 30 mm one is deburred), and the parts table calls the birch
+    once whatever its sides; a 30 mm one is deburred; simplification round 3: a part on a
+    sheet ordered as cut, ``bom.CRADLE_AS_CUT_SHEETS``, whatever its size), and the parts
+    table calls the birch
     routed and names the crank block's plates (their files keep their labels)."""
     from build123d import Box, Cylinder, Location
 
@@ -1629,7 +1631,7 @@ def test_the_guide_names_the_as_cut_parts_and_the_routed_birch():
                         plate(300, 200, 9.0, "birch_9mm", "base_plate"),
                         plate(128, 44, 3.175, "al6061_3p2mm", "L.conn_plate3")],
                      meta={"sheet": "al5052_3p2mm"})
-    assert as_cut_words(mech) == "b4"
+    assert as_cut_words(mech) == "b4 and conn_plate3"
     assert AS_CUT in CRADLE_ARRIVAL
     # and the pins whose links, at their sheets' thickest, outgrow the play (simplification
     # round 2: b3 in 6061 0.187 in took J and J2 there): 7075 0.190 in + 5052 0.187 in is
@@ -3119,6 +3121,8 @@ def test_the_parts_that_carry_the_bottle_print_solid_in_petg():
     assert part_filament(SimpleNamespace(name="rear_saddle_vee"), {},
                          "pla_filament") == "pla_filament"         # (a walker: no "petg")
     assert "PETG at 100 % infill" in CRADLE_PRINT_NOTE
+    assert "riser's pieces at 15 % gyroid with 3 walls, each upside down" in CRADLE_PRINT_NOTE
+    assert "not the TPU keepers" in CRADLE_PRINT_NOTE
     assert "runs dry" in CRADLE_GREASE_NOTE             # (the printed lead screw)
     assert "knob's teeth" in CRADLE_GREASE_NOTE
 
@@ -4915,3 +4919,300 @@ def test_the_boards_bay_points_the_locators_ears_and_the_cleats_ends_are_rounded
             assert solid_at(c, x + e * 0.5, b.min.Z + 0.5, yc) is not outer
             assert solid_at(c, x + e * cr.CLEAT_END_R, b.min.Z + 0.5, yc)
             assert solid_at(c, x + e * 0.5, (b.min.Z + b.max.Z) / 2, yc)
+
+
+@pytest.fixture(scope="module")
+def whatif_base():
+    """Cradle B as drawn, for ``cradle_whatif.rate`` (its fabrication the test cache's)."""
+    from spiderpig import cradle_whatif
+
+    cfg = BuildConfig(linkage="decanter_rcm")
+    return cradle_whatif.drawn(cfg, mech=cache.cached_product(cfg, 1.0))
+
+
+def test_cradle_study_prices_match_the_file_quantities_and_size_limits():
+    import csv
+    from decimal import Decimal
+
+    from spiderpig import cradle_study as study
+
+    with study.QUOTES.open(newline="") as file:
+        prices = list(csv.DictReader(file))
+    rows = {(r["vendor"], r["material"], r["inch"], r["kits"]): study.costs(r)
+            for r in prices}
+    assert len(rows) == len(prices)
+    assert rows["SendCutSend", study.AS_DRAWN, "mixed", "1"][2] == Decimal("473.01")
+    assert rows["SendCutSend", study.AS_DRAWN, "mixed", "5"][2] == Decimal("341.77")
+    assert rows["OSH Cut", study.AS_DRAWN, "mixed", "1"][2] == Decimal("571.02")
+    assert rows["OSH Cut", study.AS_DRAWN, "mixed", "5"][2] == Decimal("471.67")
+    assert [study.standby(r) for r in prices if r["vendor"] == "OSH Cut"] == [
+        Decimal("394.31"), Decimal("371.28")]
+    assert [study.matching_finish(r) for r in prices if r["b5_as_cut"]] == [
+        Decimal("470.07"), Decimal("339.03")]
+    # One rod, a pair of every other profile, each at the price for its own quantity.
+    assert rows["Ponoko", "5052-H32 Aluminum", "0.126", "1"] == (
+        Decimal("207.18"), Decimal("277.59"), Decimal("484.77"))
+    assert rows["Ponoko", "5052-H32 Aluminum", "0.126", "5"][2] == Decimal("262.59")
+    assert rows["Ponoko", "Clear Acrylic", "0.354", "1"][2] is None
+    assert rows["FSH Labs", "Clear Acrylic", "0.500", "1"][2] == Decimal("946.21")
+
+
+def test_whatif_spigot_combines_moment_and_shear_at_each_end():
+    from spiderpig import cradle_whatif as w
+
+    cfg = BuildConfig(linkage="decanter_rcm", frame_sheet="birch_12mm")
+    row = {"shear_n": 240., "moment_nm": 4.8}
+    trial = w._spigot(cfg, {"end": dict.fromkeys(("walk", "jam"), row)})
+    # Transfer the face moment through 6 mm to the bore centre, adding 1.44 N·m.
+    # 240 / 12 + 6000 * 6.24 / 12² = 280 N/mm. A 20 MPa sustained bore, 40 MPa jam.
+    assert trial["walk"]["diameter_mm"] == 14.0
+    assert trial["jam"]["diameter_mm"] == 9.1
+    assert w._spigot(BuildConfig(linkage="decanter_rcm"), {}) == {}
+
+
+def test_whatif_post_bore_keeps_feet_and_tie_holes():
+    from spiderpig import cradle_report as rep
+
+    cfg = BuildConfig(linkage="decanter_rcm")
+    for plate in ("outer", "inner"):
+        drawn = rep.plate_holes(cfg, plate)
+        bored = rep.plate_holes(cfg, plate, 16)
+        assert bored.keys() == drawn.keys()
+        assert {j for j in drawn if drawn[j] != bored[j]} == {"O1", "O2", "D2", "E1", "E2"}
+        assert bored["O2"] == bored["D2"] == 16
+        for invalid in (2, math.nan, math.inf):
+            with pytest.raises(ValueError, match="post bore"):
+                rep.plate_holes(cfg, plate, invalid)
+
+
+@pytest.mark.slow
+def test_whatif_birch_insert_and_full_to_empty_balance(whatif_base, monkeypatch):
+    from copy import copy
+
+    from spiderpig import cradle_study as study
+    from spiderpig import cradle_whatif as w
+    from spiderpig.hardware import catalog
+
+    monkeypatch.setattr(catalog, "CATALOG", copy(catalog.CATALOG))
+    frame = study.trial_sheet("Birch Plywood", 18)
+    doc = w.rate(whatif_base, frame=frame, post_bore=16)
+    assert doc["post_bore_mm"] == 16
+    # Including the shear offset to mid-thickness rules out this 16 mm sleeve.
+    assert doc["spigot"]["jam"]["diameter_mm"] == pytest.approx(17.95, abs=0.1)
+    assert study.minima(doc, ("frame",))[1] == pytest.approx(1.35, abs=0.02)
+    with pytest.raises(ValueError, match="narrowest"):
+        w.rate(whatif_base, frame=frame, post_bore=200)
+    loads = study.balance(whatif_base)
+    assert loads["methuselah"]["lever_200mm_n"] == pytest.approx(57.4, abs=0.2)
+    assert loads["methuselah"]["full_setting_no_bottle_nm"] > 42
+    assert loads["magnum"]["lever_200mm_n"] < 10
+
+
+@pytest.mark.slow
+def test_a_gearbox_on_the_pivot_does_the_cranks_work(whatif_base):
+    """``statics(drive=)``: the torque on the driven arm's pivot times the arm's turn per
+    crank angle is the crank's torque (virtual work, the crank and rod weightless in both),
+    and the crank's and the rod's joints carry nothing."""
+    from spiderpig import cradle_report as rep
+    from spiderpig import cradle_whatif as w
+
+    config, mech = whatif_base["config"], whatif_base["mech"]
+    lk = config.lk
+    ts = np.linspace(0.0, 2.0 * math.pi, 720, endpoint=False)
+    rigid, joints = rep.planar_model(config, mech, 1.0, cr.DESIGN)
+    free = rep.at_pivot(config, rigid)
+    body, at = w.driven(config, whatif_base["rider"])
+    assert (body, at) == ("b2", "O2")
+    crank, _ = rep.statics(config, free, joints, ts)
+    pivot, forces = rep.statics(config, free, joints, ts, drive=body)
+    pts = rep._world_joints(config, ts)
+    other = next(j for j in lk.links[body][0] if j != at)
+    d = np.asarray(pts[other]) - np.asarray(pts[at])
+    theta = np.unwrap(np.arctan2(d[:, 1], d[:, 0]))
+    turn = (np.roll(theta, -1) - np.roll(theta, 1))
+    turn = (turn + math.pi) % (2.0 * math.pi) - math.pi
+    turn /= 2.0 * (ts[1] - ts[0])
+    assert np.abs(crank - pivot * turn).max() < 0.02 * np.abs(crank).max()
+    gone = {"conn", whatif_base["rider"]}
+    idle = [k for k, j in enumerate(joints) if gone & set(j[1:])]
+    assert idle
+    assert np.abs(forces[:, idle]).max() < 1e-6
+    # the bottle turns the arm one way the whole swing: the worm's backlash is never crossed
+    assert pivot.min() > 0.0 or pivot.max() < 0.0
+
+
+@pytest.mark.slow
+def test_whatif_rates_the_drawn_cradle_in_other_sheets_and_drives(whatif_base):
+    """``cradle_whatif.rate``: a thicker or a wider stand in the same alloy is stronger, the
+    links' rows untouched; a clear acrylic stand is weaker where the bottle rests on it; a
+    gearbox on the pivot has no crank, rod or crankpin to rate, the same clutch margin, and
+    less on every joint at a jam."""
+    from spiderpig import cradle_whatif as w
+
+    def sf(doc, name, tag):
+        return next(r for r in doc["rows"] if r["joint"] == name)[tag]
+
+    drawn = w.rate(whatif_base)
+    assert drawn["frame"] == "al5052_4p8mm"
+    thick = w.rate(whatif_base, frame="al5052_6p35mm")
+    wide = w.rate(whatif_base, widen={"frame": 1.5})
+    acrylic = w.rate(whatif_base, frame="acrylic_12p7mm")
+    for name in ("frame:outer", "frame:inner"):
+        for tag in ("walk_sf", "jam_sf"):
+            assert sf(thick, name, tag) > sf(drawn, name, tag)
+            assert sf(wide, name, tag) > sf(drawn, name, tag)
+        assert sf(acrylic, name, "walk_sf") < sf(drawn, name, "walk_sf")
+    links = [r["joint"] for r in drawn["rows"] if r["joint"].startswith("link:")]
+    assert len(links) >= 5
+    for name in links:
+        assert sf(wide, name, "jam_sf") == sf(drawn, name, "jam_sf")
+    assert wide["stiffness"]["sway_mm"] < drawn["stiffness"]["sway_mm"]
+    pivot = w.rate(whatif_base, pivot=True)
+    names = {r["joint"] for r in pivot["rows"]}
+    assert not names & {"crank", "link:b1", "pin:M", "pin:P"}
+    assert pivot["jam_over_peak"] == pytest.approx(drawn["jam_nm"] / drawn["crank_peak_nm"],
+                                                   abs=0.01)
+    assert pivot["jam_nm"] == pytest.approx(pivot["pivot_peak_nm"] * pivot["jam_over_peak"],
+                                            rel=0.01)
+    assert pivot["reverses_at_deg"] == []
+    # what the pivot drive asks of the drawn gearbox and of the hand: more than today's
+    assert drawn["hand"]["cap_sf"] >= drawn["hand"]["cap_floor"] > pivot["hand"]["cap_sf"]
+    assert drawn["hand"]["grip_n"] <= drawn["hand"]["light_load_n"] < pivot["hand"]["grip_n"]
+    assert pivot["hand"]["turns"] == pytest.approx(80.0 / 360.0 * 30, abs=0.1)
+    assert pivot["hand"]["turns"] < drawn["hand"]["turns"]
+    for name in ("link:b3", "link:b4", "link:b6", "pin:K", "pillar:O1"):
+        assert sf(pivot, name, "jam_n") < sf(drawn, name, "jam_n")
+        assert sf(pivot, name, "jam_sf") > sf(drawn, name, "jam_sf")
+    # a soft sheet's own bearing allowable under the posts' screwed ends
+    assert acrylic["joints"]["jam"]["bearing_sf"] < drawn["joints"]["jam"]["bearing_sf"] / 3.0
+    # a soft face under the posts' screws: over its allowable on the preload alone, and the
+    # washer that would hold it is larger than the drawn one (a metal stand has no such row)
+    from spiderpig import cradle_report
+    face = acrylic["post_face"]
+    assert drawn["post_face"] is None
+    assert face["preload_sf"] < 1.0
+    assert face["washer_mm"] > cradle_report.POST_WASHER[0]
+    assert acrylic["joints"]["walk"]["bearing_sf"] < 1.0
+
+
+@pytest.mark.slow
+def test_whatif_a_force_limited_rod_bounds_the_jam(whatif_base):
+    """``rate(rod_limit=)``: the rod never carries more than its limit, at the toggles too
+    (the jam rated all the way round), so every part its force reaches holds more of the jam
+    than as drawn with the toggles skipped; the walking rows are the same; a softer limit
+    strokes further; a limit the clutch's cap never reaches, or one on a pivot drive, is
+    refused."""
+    from spiderpig import cradle_report
+    from spiderpig import cradle_whatif as w
+
+    def row(doc, name):
+        return next(r for r in doc["rows"] if r["joint"] == name)
+
+    drawn = w.rate(whatif_base)
+    lim = w.rate(whatif_base, rod_limit=1000.0, blocks=True)
+    front = lim["blocks"]["front saddle"]
+    assert front["worst"][0] < front["floor"]
+    assert front["block_n"] == pytest.approx(2518, abs=3)
+    assert not lim["blocks"]["rear saddle"]["under"]
+    doc = lim["rod_limit"]
+    assert doc["walk_n"] < doc["least_n"] < 1000.0 < doc["cap_n"]
+    assert doc["walk_x"] > 1.3
+    assert doc["rod_n"] <= 1001
+    assert row(lim, "pin:P")["jam_n"] == pytest.approx(1000.0, abs=2.0)
+    assert row(drawn, "pin:P")["jam_n"] == pytest.approx(doc["cap_n"], abs=2.0)
+    assert doc["acts_deg"] > 4 * cradle_report.TOGGLE_DEG       # past the skipped windows
+    assert 20.0 < doc["stroke_mm"] < 60.0
+    for name in ("link:b3", "link:b6", "frame:inner", "frame:outer", "pin:K"):
+        assert row(lim, name)["jam_sf"] > row(drawn, name)["jam_sf"]
+        assert row(lim, name)["walk_sf"] == row(drawn, name)["walk_sf"]
+    least = min(r["jam_sf"] for r in lim["rows"] if r["jam_sf"] is not None)
+    assert least > min(r["jam_sf"] for r in drawn["rows"] if r["jam_sf"] is not None)
+    softer = w.rate(whatif_base, rod_limit=800.0)
+    assert softer["rod_limit"]["stroke_mm"] > doc["stroke_mm"]
+    assert row(softer, "link:b6")["jam_sf"] > row(lim, "link:b6")["jam_sf"]
+    with pytest.raises(ValueError, match="never lets the clutch slip"):
+        w.rate(whatif_base, rod_limit=doc["least_n"] - 50.0)
+    with pytest.raises(ValueError, match="pivot drive has no rod"):
+        w.rate(whatif_base, pivot=True, rod_limit=1000.0)
+    with pytest.raises(ValueError, match="positive finite"):
+        w.rate(whatif_base, rod_limit=math.nan)
+    with pytest.raises(ValueError, match="eyes"):
+        w.rate(whatif_base, widen={"eyes": 0.0})
+
+
+@pytest.mark.slow
+def test_whatif_larger_eyes_lift_a_soft_links_net_section(whatif_base):
+    """``widen={"eyes": f}``: an acrylic rod and driven arm fail walking on the net section
+    beside their bores as drawn (24 mm round a 13 mm bore) and hold with 35 mm eyes; a link
+    its strip governs, and the frame, rate the same."""
+    from spiderpig import cradle_whatif as w
+
+    def sf(doc, name):
+        return next(r for r in doc["rows"] if r["joint"] == name)["walk_sf"]
+
+    f = 35.0 / (2.0 * whatif_base["config"].params.link_radius)
+    plain = w.rate(whatif_base, sheet="acrylic_12p7mm")
+    eyes = w.rate(whatif_base, sheet="acrylic_12p7mm", widen={"eyes": f})
+    for name in ("link:b1", "link:b2"):
+        assert sf(plain, name) < 1.0 < 1.2 < sf(eyes, name)
+    for name in ("link:b3", "frame:inner", "frame:outer"):
+        assert sf(eyes, name) == sf(plain, name)
+
+
+@pytest.mark.slow
+def test_whatif_a_point_block_is_past_either_drive(whatif_base):
+    """The clutch's cap against a cradle blocked at the front saddle (a known limit, the
+    record's "a blocked cradle"): under the jam floor with the crank drive and with a gearbox
+    on the pivot, the pivot's the lighter of the two (no toggle multiplies its push)."""
+    from spiderpig import cradle_report, cradle_whatif
+
+    crank = cradle_whatif.rate(whatif_base, blocks=True)
+    pivot = cradle_whatif.rate(whatif_base, pivot=True, blocks=True)
+    for doc in (crank, pivot):
+        assert set(doc["blocks"]) == set(cradle_report.BLOCKS)
+        front = doc["blocks"]["front saddle"]
+        assert front["worst"][0] < front["floor"], front
+        assert front["under"], front
+    a, b = crank["blocks"]["front saddle"], pivot["blocks"]["front saddle"]
+    assert b["worst"][0] > a["worst"][0], (a, b)
+    assert b["block_n"] < a["block_n"], (a, b)
+    # the crank's cases are the record's known limits, the same statics and rows
+    known = cradle_report.blocked(whatif_base["config"], whatif_base["mech"])
+    for name, case in known["cases"].items():
+        got = crank["blocks"][name]
+        assert got["block_n"] == pytest.approx(case["block_n"], abs=0.6), (name, got, case)
+        assert got["worst"][0] == pytest.approx(case["worst"][0], abs=0.01), (name, got, case)
+        assert got["worst"][1] == case["worst"][1], (name, got, case)
+
+
+@pytest.mark.slow
+def test_whatif_a_soft_stands_post_ends_are_rated_on_both_faces(whatif_base):
+    """A post's screwed end in a soft stand: the bare head's face rated as well as the
+    post's (the head's annulus is the smaller, so the weaker), the joint rated again at the
+    preload the faces keep once they have crept (it opens and slips sooner), and the
+    spreader that would hold the drawn preload thicker than any washer."""
+    from spiderpig import cradle_report, cradle_whatif
+
+    doc = cradle_whatif.rate(whatif_base, frame="birch_12mm", pivot=True)
+    face, walk = doc["post_face"], doc["joints"]["walk"]
+    assert face["head_sf"] < face["preload_sf"] < 1.0, face
+    assert face["holds_n"] < face["preload_n"][0], face
+    assert face["holds_nm"] < face["tighten_nm"], face
+    assert face["washer_t_mm"] > 5.0, face
+    assert walk["head_sf"] < 1.0, walk
+    assert walk["open_x_relaxed"] > walk["open_x"], walk
+    assert walk["slip_x_relaxed"] > walk["slip_x"], walk
+    drawn = cradle_whatif.rate(whatif_base, pivot=True)
+    assert "open_x_relaxed" not in drawn["joints"]["walk"], drawn["joints"]
+    assert drawn["hand"]["needs_rated_nm"] > drawn["hand"]["rated_nm"], drawn["hand"]
+    # the preload the faces keep: the bare head's annulus at the face's allowable
+    assert face["holds_n"] == pytest.approx(face["face_mpa"] * cradle_report.head_area(),
+                                            abs=1.0), face
+    # both jam senses: the buckling reported is the lower of the two
+    config, mech = whatif_base["config"], whatif_base["mech"]
+    ts = np.linspace(0.0, 2.0 * math.pi, cradle_whatif.TS, endpoint=False)
+    drive = cradle_whatif.driven(config, whatif_base["rider"])
+    each = [cradle_report.structure(config, mech, ts=ts, crank_nm=sense, drive=drive)
+            ["buckling"]["jam"]["factor"] for sense in (drawn["jam_nm"], -drawn["jam_nm"])]
+    assert each[0] != each[1], each
+    assert drawn["buckling"]["jam"]["factor"] == pytest.approx(min(each)), (drawn["buckling"], each)

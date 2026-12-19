@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acrylic wine pourer · 6 L</title><style>
+html{--foreground:#183448;--font-sans:system-ui,sans-serif;--muted-foreground:#4a6377;--chart-1:#436c9e;--chart-2:#007567;--secondary:#e3edf2;--border:#d6e1e3;--radius:12px;--ring:#4177aa;max-width:940px;margin:auto;padding:15px}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 var(--font-sans);color:var(--foreground)}[hidden]{display:none!important}
+nav{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border);margin:0 0 11px}
+button{flex:1;white-space:nowrap;font:inherit;font-size:13px;color:var(--muted-foreground);background:transparent;cursor:pointer;border:0;padding:8px 3px;border-bottom:2px solid transparent}button:hover{background:var(--secondary)}button[aria-pressed=true]{border-color:var(--chart-2);font-weight:640;color:var(--foreground)}
+button:focus-visible{outline:2px solid var(--ring);outline-offset:-2px}
+figure{margin:0}img{width:100%;height:auto;display:block;border-radius:var(--radius)}
+figcaption,.small{font-size:12px;color:var(--muted-foreground);line-height:1.5}figcaption{margin-top:7px}
+h2,h3,p{margin:0}h2{font-size:18px;font-weight:650;margin:6px 0 8px;letter-spacing:-.02em}
+h3{font-size:14px;margin:15px 0 7px;font-weight:620}p{margin:7px 0}
+.line{display:grid;grid-template-columns:145px minmax(0,1fr) 130px;align-items:center;gap:10px;font-size:13px;margin:14px 0}
+.line b{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.bar{position:relative;height:16px;background:var(--secondary);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;position:absolute;border-radius:3px;background:var(--ink);top:0;left:0}
+.bar i:first-child{opacity:.32}.bar i:last-child{opacity:.95}
+#costs{padding-top:4px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+.pair section{border-top:3px solid var(--ink);padding-top:8px}
+.sum{font-weight:650;font-size:22px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.key{display:flex;gap:14px;margin:15px 0;font-size:12px;color:var(--muted-foreground)}.key i{display:inline-block;background:var(--ink);width:10px;height:10px;border-radius:2px;margin-right:4px}
+.end{border-top:1px solid var(--border);margin-top:12px;padding-top:9px}
+@media(max-width:520px){nav{gap:0}button{padding:7px 2px;font-size:12px}.line{grid-template-columns:92px minmax(0,1fr) 101px;font-size:12px;gap:6px;margin:11px 0}.pair{gap:7px}.sum{font-size:16px}.pair b{font-size:12px}.bar{height:12px}body{font-size:13px}}
+</style></head>
+<body>
+<nav aria-label="6 L pourer views"><button aria-pressed="true">Pouring</button><button>Opposite</button><button>Drive</button><button>At rest</button><button>Cost</button></nav>
+<main>
+<figure><img src="pourer.webp" alt="Full assembly of a hand-cranked 6 L wine pourer. A dark green bottle pours into a glass decanter between clear acrylic frames on a birch base."><figcaption>6 L concept · 15 mm clear acrylic sides, aluminum links, removable base shoes and a hand-cranked worm drive.</figcaption></figure>
+<figure hidden><img src="opposite.webp" alt="Opposite three-quarter view of the bottle supported on two saddles with the fixed mouth over the decanter."><figcaption>Opposite side · The two parallel plates on each side leave a 71.45 mm gap for the linkage.</figcaption></figure>
+<figure hidden><img src="drive.webp" alt="Gearbox and rotating grip viewed from the rear side of the pouring machine."><figcaption>Drive side · The hand crank drives a 30 to 1 gearbox. The mechanism tilts the bottle while its mouth stays above the glass.</figcaption></figure>
+<figure hidden><img src="rest.webp" alt="The pourer at rest with the bottle held neck up in the mechanism."><figcaption>At rest · The bottle sits about 50° neck up. The illustrated pour raises its base about 13.5° above horizontal.</figcaption></figure>
+<section id="costs" hidden>
+<h2>One acrylic pourer · USD</h2>
+<div class="pair"><section style="--ink:var(--chart-2)"><b>Makerspace machining</b><div class="sum" id="diy"></div></section><section style="--ink:var(--chart-1)"><b>Shop machining</b><div class="sum" id="shop"></div></section></div>
+<p>Both routes assume you print and assemble the machine. The shop route includes paid machining of the custom parts.</p>
+<div id="bars"></div><div class="key"><span><i style="--ink:var(--chart-2)"></i>Makerspace</span><span><i style="--ink:var(--chart-1)"></i>Shop</span><span>Pale ends show the high estimate.</span></div>
+<p class="small end">December 13, 2026 · Estimates include inbound shipping, import allowances and filament. The custom parts are unquoted. Excludes sales tax, owner labor, the bottle and decanter, test pieces, guard and packing.</p>
+</section></main>
+<script>
+const costs={"sums": {"Existing machine": [674.59, 674.59, 674.59, 674.59], "Acrylic panels": [468, 788, 767, 1017], "Pivot machining": [371, 896, 551, 1166], "Other metalwork": [78, 183, 525, 1190], "Hardware and prints": [215, 365, 240, 415], "Freight and import": [161.41, 349.41, 176.41, 399.41]}, "totals": [1968.0, 3256.0, 2934.0, 4862.0]};
+let buttons=Array.from(document.querySelectorAll('nav button')),pages=Array.from(document.querySelector('main').children);
+buttons.forEach((b,i)=>b.onclick=()=>buttons.forEach((o,n)=>{o.setAttribute('aria-pressed',n===i);pages[n].hidden=n!==i}));
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+function range(a,b){return a===b?money(a):money(a)+'–'+money(b)}
+const lab=['Retained parts','Acrylic panels','Lower pivots','Other metalwork','Hardware & prints','Freight & import'];
+document.getElementById('diy').textContent=range(...costs.totals.slice(0,2));
+document.getElementById('shop').textContent=range(...costs.totals.slice(2));
+document.getElementById('bars').innerHTML=Object.values(costs.sums).map((v,i)=>{
+ const row=n=>'<div class="bar" style="--ink:var(--chart-'+(n===0?2:1)+')"><i style="width:'+v[n+1]/12+'%"></i><i style="width:'+v[n]/12+'%"></i></div>';
+ return '<div class="line"><span>'+lab[i]+'</span><div style="display:grid;gap:4px">'+row(0)+row(2)+'</div><b>'+range(v[0],v[1])+'<br>'+range(v[2],v[3])+'</b></div>';
+}).join('');
+</script></body></html>
