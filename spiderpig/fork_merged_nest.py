@@ -39,7 +39,7 @@ import random
 from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import shapely
@@ -216,7 +216,8 @@ class _Panel:
                 sp_fft.next_fast_len(self.nx + -(-(mw - 1) // 32) * 32, real=True))
         if size not in self.spectra:
             self.spectra[size] = sp_fft.rfft2(self.occ, size)
-        full = sp_fft.irfft2(self.spectra[size] * sp_fft.rfft2(mask, size), size)
+        full = cast(np.ndarray,
+                    sp_fft.irfft2(self.spectra[size] * sp_fft.rfft2(mask, size), size))
         return np.argwhere(full[mh - 1:self.ny, mw - 1:self.nx] < 0.5)
 
     def ok(self, poly, near=None):
@@ -452,7 +453,7 @@ def cache_key(v):
 
 def _warm_order(items, folder):
     """The last order found ((key, copy) list), mapped onto today's pieces."""
-    seq = []
+    seq, mode = [], "x"
     d = _cache_dir()
     if folder is not None and (Path(folder) / "nest.csv").exists():
         with (Path(folder) / "nest.csv").open() as fh:
@@ -556,6 +557,7 @@ def nest(v, folder=None, workers=None):
             best = best or (trim, gap, mode, order, raw)
             break
         best, warm, fitted = (trim, gap, mode, order, raw), (order, mode), True
+    assert best is not None                        # LADDER is not empty
     if fitted:
         trim, gap = best[:2]
         (score, mode, order, raw), evals = _search(items, polys, trim, gap, warm,
@@ -564,7 +566,7 @@ def nest(v, folder=None, workers=None):
         best = (trim, gap, mode, order, raw)
     trim, gap, mode, order, raw = best
     n = _build(items, polys, trim, gap, mode, order, raw, total)
-    if d is not None and not n.unplaced:
+    if d is not None and hit is not None and not n.unplaced:
         d.mkdir(parents=True, exist_ok=True)
         rec = {"trim": trim, "gap": gap, "mode": mode, "order": n.order,
                "places": [(p.piece.key, p.piece.copy, p.panel, p.angle, p.dx, p.dy)
@@ -615,7 +617,7 @@ def nest_faults(n, items):
     return out
 
 
-def faults(v, folder=OUT):
+def faults(v, folder: Path | None = OUT):
     """What keeps the cut list off two panels for a 1/4 in bit; [] when it nests. The
     committed nest.csv in `folder` stands when it is of these profiles and holds."""
     out = [f"{p.key}: not one valid outline" for p in profiles_of(v)
@@ -941,7 +943,8 @@ def render(v, n, st, path, dpi=230, dark=False):
         kw.setdefault("color", t["ink"])
         return ax.text(x, y, s, fontsize=size * unit_pt, family="DejaVu Sans", **kw)
 
-    renderer = fig.canvas.get_renderer()
+    # pyplot's Agg canvas has it; the stubs type fig.canvas as FigureCanvasBase
+    renderer = fig.canvas.get_renderer()  # pyright: ignore[reportAttributeAccessIssue]
 
     def right(artist):
         """The artist's right edge in drawing units, measured without a full draw."""

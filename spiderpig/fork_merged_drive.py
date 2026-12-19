@@ -40,6 +40,7 @@ from typing import Any
 import numpy as np
 from shapely import Point, Polygon, box
 from shapely.affinity import rotate, translate
+from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
 from spiderpig import cradle_forms as f
@@ -208,7 +209,7 @@ def wheel():
     # The pawl enters end-first. A semicircular floor clashes with its flat end.
     bottom = WHEEL_R - NOTCH["depth"] + 3.2
     notch = box(-w / 2 + 3.2, bottom, w / 2 - 3.2, WHEEL_R + 10).buffer(3.2, quad_segs=32)
-    cuts = [rotate(notch, 360 * k / n, origin=(0, 0)) for k in range(n)]
+    cuts: list[BaseGeometry] = [rotate(notch, 360 * k / n, origin=(0, 0)) for k in range(n)]
     sq = rotate(th.dog_rect(0, 0, HOLE_14, HOLE_14, r=ot.R_BONE), 180 / n, origin=(0, 0))
     cuts.append(translate(sq, *spinner_xy()))
     return ot.finish(f.orient_polygons(disc.difference(unary_union(cuts))))

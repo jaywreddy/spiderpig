@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from itertools import pairwise
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import shapely
@@ -351,6 +352,7 @@ def park_holes(poly, lip=LIP_XY, frame=True):
     keep = [r for r in poly.interiors
             if not (Polygon(r).area < 60 and Point(lip).distance(Polygon(r)) < 30)]
     body = unary_union([Polygon(poly.exterior), f.disc(lip, PARK_PIN["nose"])])
+    assert isinstance(body, Polygon)
     out = Polygon(Polygon(body).exterior, keep)
     if frame:
         for a in (0, ft.PARK):
@@ -679,6 +681,8 @@ def post_tower(v):
                   Polygon([(x0, bottom), (foot, bottom), (foot, bottom + 30),
                            (x1, bottom + 190), (x0, bottom + 190)]), fillet=12)
     body = body.intersection(box(-1e4, bottom, 1e4, 1e4))
+    assert isinstance(tower, Polygon)
+    assert isinstance(body, Polygon)
     keep = [r for r in tower.interiors if Polygon(r).area < 3000]
     return f.orient_polygons(park_holes(Polygon(Polygon(body).exterior, keep)))
 
@@ -689,8 +693,9 @@ def lean_frame(member, v):
     poly = extend_down(poly_of("Bow frame"), v.frame_drop)
     lo, hi = LEAN_DIMS["frame_x"]
     poly = _one(poly.intersection(box(lo, -1e4, hi, 1e4)).buffer(3).buffer(-3))
-    poly = Polygon(poly.exterior, list(extend_down(poly_of("Bow frame"),
-                                                   v.frame_drop).interiors))
+    drawn_ = extend_down(poly_of("Bow frame"), v.frame_drop)
+    assert isinstance(drawn_, Polygon)
+    poly = Polygon(poly.exterior, list(drawn_.interiors))
     if member == "frame":
         poly = f.holes(poly, tuple(mech()["A"]))
     return park_holes(poly)
@@ -860,6 +865,7 @@ def variant(name):
         v.dims = dict(LEAN_DIMS)
         bell = poly_of("Lower bell")
         cheek = f.join(poly_of("Nut cheek"), box(5, -110, 45, -78), fillet=4)
+        assert isinstance(cheek, Polygon)
         # The inner trunnion stub's head sits captive in a hex pocket in the bell plate,
         # under the glued cheek (T12 left the head undrawn).
         n_loc = tuple(mech()["N_loc"])
@@ -1220,6 +1226,7 @@ def checks(v):
                 if comp > 0:
                     out.append(Check("Lower bell", f"arm {m} buckling out of plane (N)",
                                      case, comp, pcr))
+        u_on = unit(np.array(n_loc))        # the O2-N arm's direction
         # The screw plane's offset: one plate (18 mm) must carry F x e out of plane.
         if not boxed:
             e = SCREW_Z - v.z["bell"][0]
@@ -1238,7 +1245,6 @@ def checks(v):
             sh_out = 1 - v.share("bell")
             ob = v.shapes.get("bell_outer", outer_bell())
             to = v.th("outer_bell")
-            u_on = unit(np.array(n_loc))
             axial = np.abs(fN @ u_on) * sh_out
             add("Outer bell plate", "O2-N arm axial (54 mm)", case, _peak(axial) / (54 * to),
                 "bend")
@@ -1339,7 +1345,7 @@ def checks(v):
             for y in v.splits:
                 segs = _sections(frame, "y", y)
                 a_, c_, i_, r_ = _inertia(segs)
-                fy_ = sum(ld.force for ld in loads if ld.at[1] > y)[..., 1]
+                fy_ = cast(np.ndarray, sum(ld.force for ld in loads if ld.at[1] > y))[..., 1]
                 mom_ = sum(cross(np.array(ld.at) - (c_, y), ld.force)
                            for ld in loads if ld.at[1] > y)
                 t_s = tf - v.t

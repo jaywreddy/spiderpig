@@ -30,6 +30,7 @@ import math
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
+from typing import cast
 
 import numpy as np
 import shapely
@@ -155,6 +156,7 @@ def cut_length(poly):
 def boss(poly, at, r, fillet=8.0):
     """Grow material round a pin (a nose or lobe), keeping the part one piece."""
     grown = f.join(Polygon(poly.exterior), f.disc(at, r), fillet=fillet)
+    assert isinstance(grown, Polygon)
     return Polygon(Polygon(grown).exterior, [h.exterior for h in map(Polygon, poly.interiors)])
 
 
@@ -252,14 +254,16 @@ def frame_skin(outer):
                                    if Polygon(r).distance(Point(0, 528)) > 15])
     poly = boss(poly, f.LIP, d["lip_nose"])
     x0, x1 = d["column_x"]
-    poly = Polygon(f.join(Polygon(poly.exterior), box(x0, 0, x1, f.LIP[1]), fillet=10).exterior,
-                   list(poly.interiors))
+    grown = f.join(Polygon(poly.exterior), box(x0, 0, x1, f.LIP[1]), fillet=10)
+    assert isinstance(grown, Polygon)
+    poly = Polygon(grown.exterior, list(poly.interiors))
     poly = _one(poly.intersection(box(d["frame_x0"], -1, 1e4, 1e4)))
     if outer:
         x0, x1 = d["web_x"][0] - 10, d["web_x"][1] + 10
         post = box(x0, g["A"][1], x1, d["xweb_y"] + 10)
-        poly = Polygon(f.join(Polygon(poly.exterior), post, fillet=10).exterior,
-                       list(poly.interiors))
+        grown = f.join(Polygon(poly.exterior), post, fillet=10)
+        assert isinstance(grown, Polygon)
+        poly = Polygon(grown.exterior, list(poly.interiors))
         poly = poly.difference(web_slots("frame"))
     cut = [f.disc((x, d["foot_y"]), SCREW) for x in d["foot_bolts"]]
     cut += [f.disc(p, SCREW) for p in d["spacers"]["frame"]]
@@ -279,6 +283,7 @@ def tower_skin():
     closed, the park holes (r27, LEVEL and PARK) kept; spacing gives the sway stiffness."""
     d = DIMS
     poly = ft.post_tower(_Drop())
+    assert isinstance(poly, Polygon)
     poly = Polygon(poly.exterior, [r for r in poly.interiors if Polygon(r).area < 1000])
     cut = [f.disc((x, d["foot_y"]), SCREW) for x in d["foot_bolts"][:2]]
     cut += [f.disc(p, SCREW) for p in d["spacers"]["tower"]]
@@ -418,6 +423,7 @@ def bell_ply(pocket):
 
 def cheek_ply():
     cheek = f.join(ft.poly_of("Nut cheek"), box(5, -110, 45, -78), fillet=4)
+    assert isinstance(cheek, Polygon)
     return f.orient_polygons(f.holes(Polygon(cheek.exterior), (25, -159), ft.FORK_TIE,
                                      r=BORE))
 
@@ -447,7 +453,10 @@ def mount_ply():
     d = DIMS
     m = ft.mount_layer(True)
     top = box(d["web_x"][0] - 10, mech()["A"][1], d["web_x"][1] + 10, d["web_y"][1] + 2)
-    m = Polygon(f.join(Polygon(m.exterior), top, fillet=8).exterior, list(m.interiors))
+    assert isinstance(m, Polygon)
+    grown = f.join(Polygon(m.exterior), top, fillet=8)
+    assert isinstance(grown, Polygon)
+    m = Polygon(grown.exterior, list(m.interiors))
     return f.orient_polygons(_one(m.difference(web_slots("mount"))))
 
 
@@ -651,7 +660,8 @@ def layered_stress(layers, loads, support=None, step=9.0, dang=15.0, buckle=None
     for c in cuts:
         s = np.concatenate([np.arange(a + 0.25, b, 0.5) for a, b in c.segs])
         xy = c.origin + s[:, None] * c.e
-        w = sum(t * shapely.contains_xy(p, xy[:, 0], xy[:, 1]) for p, t in layers)
+        w = cast(np.ndarray,
+                 sum(t * shapely.contains_xy(p, xy[:, 0], xy[:, 1]) for p, t in layers))
         if w.sum() <= 0:
             continue
         a = 0.5 * w.sum()
@@ -738,7 +748,8 @@ def checks():
             pts = [((582.0, -15.0), pv)]
         loads = [ft.Load((0.0, 0.0), -(fx + pv)), ft.Load(k_loc, fx)] + \
             [ft.Load(a, b) for a, b in pts]
-        sig, (comp, scr) = layered_stress(rib, loads, buckle=100.0)
+        sig, (comp, scr) = cast("tuple[np.ndarray, tuple[float, float]]",
+                                layered_stress(rib, loads, buckle=100.0))
         add("Tray rib", "in-plane cut sweep (3 plies, 4 at the nose)", case, pk(sig), "bend")
         out.append(ft.Check("Tray rib", "free compression edge buckling of the laminate, "
                             "outstand = the cut's reach (MPa)", case, comp, scr))
@@ -1217,8 +1228,8 @@ def fits(poly):
 
 def write_dxf(bed, path):
     """One closed LWPOLYLINE per ring on layer CUT, mm, no names or metadata."""
-    import ezdxf
-    doc = ezdxf.new("R2010", units=4)
+    from ezdxf.filemanagement import new
+    doc = new("R2010", units=4)
     doc.layers.add("CUT", color=7)
     msp = doc.modelspace()
     for p in bed.placed:
