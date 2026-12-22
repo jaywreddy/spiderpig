@@ -1,0 +1,46 @@
+key,name,qty,material,kg,price,vendor,part_number,source,estimated
+bolt_A,"elevator bolt 3/8-16 x 2 (arm axle, link pin)",2,zinc plated steel,0.04,0.7,Bolt Depot,14864,https://boltdepot.com/Product-Details?product=14864,False
+bolt_K,elevator bolt 3/8-16 x 2 (link pin),2,zinc plated steel,0.04,0.7,Bolt Depot,14864,https://boltdepot.com/Product-Details?product=14864,False
+bolt_H,"elevator bolt 3/8-16 x 1-1/4 (prop hinge, prop tail, pawl's weight)",5,zinc plated steel,0.028,0.53,Bolt Depot,14861,https://boltdepot.com/Product-Details?product=14861,False
+bolt_elbow,elevator bolt 3/8-16 x 2 (crank elbow),1,zinc plated steel,0.04,0.7,Bolt Depot,14864,https://boltdepot.com/Product-Details?product=14864,False
+bolt_P,hex bolt 3/8-16 x 1-3/4 (lip pivot),2,zinc plated steel,0.034,0.28,Bolt Depot,,estimate,True
+bolt_post,hex bolt 3/8-16 x 2-3/4 (pawl post),1,zinc plated steel,0.043,0.4,Bolt Depot,,estimate,True
+bolt_left,hex bolt 3/8-16 x 2-1/2 (left shaft end),1,zinc plated steel,0.043,0.4,Bolt Depot,224,estimate,True
+nylock,"thin nylock 3/8-16 (A, K, H, tail, P, post, elbow, pawl)",13,zinc plated steel,0.006,0.08,Bolt Depot,18199,https://boltdepot.com/Product-Details?product=18199,False
+rod,"threaded rod 3/8-16 x 1 ft, uncut",1,zinc plated steel,0.135,1.6,Bolt Depot,23637,https://boltdepot.com/Threaded_rod_Zinc_plated_steel_3_8-16,False
+coupling,coupling nut 3/8-16 x 1-3/4,1,zinc plated steel,0.045,1.08,Bolt Depot,12116,estimate,True
+nut_in,hex nut 3/8-16 (inside the right plate),1,zinc plated steel,0.011,0.1,Bolt Depot,2650,estimate,True
+jam,"jam nut 3/8-16 (ratchet journal, two on the finger, one locking the coupling)",4,zinc plated steel,0.007,0.06,Bolt Depot,2662,estimate,True
+sqnut,square nut 3/8-16 (crank hub),1,zinc plated steel,0.011,0.19,Bolt Depot,7312,https://boltdepot.com/Product-Details?product=7312,False
+sqnut2,square nut 3/8-16 (finger),1,zinc plated steel,0.011,0.19,Bolt Depot,7312,https://boltdepot.com/Product-Details?product=7312,False
+fender2,fender washer 3/8 x 2 (hub and left bolt),2,zinc plated steel,0.024,0.35,Bolt Depot,7631,https://boltdepot.com/Product-Details?product=7631,False
+uss34,"USS washer 3/4, 2 in OD, 13/16 bore (outer brake face; its bore clears the journal nut), epoxied under the hub",1,zinc plated steel,0.05,0.45,Bolt Depot,,estimate,True
+brake_face,heavy fender 3/8 x 2 x 1/8 (inner brake face),1,zinc plated steel,0.048,1.0,The Nutty Company,,https://www.nutty.com/washers/heavy-fender-washers/,False
+sae58,SAE washer 5/8 (ratchet journal round the jam nut),1,zinc plated steel,0.01,0.15,Bolt Depot,,estimate,True
+dowel,"dowel pin 3/16 x 1-1/8, hardened",14,hardened steel,0.004,0.25,Amazon,,estimate,True
+sp34,"steel spacer 1/2 OD, 3/8 ID, 3/4 long (shaft, lip, post)",6,zinc plated steel,0.008,0.88,Home Depot,Hillman 59364,https://www.homedepot.com/b/Hardware-Fasteners-Spacers/N-5yc1vZc2fd,False
+sp1,"steel spacer 1/2 OD, 3/8 ID, 1 long (A, K)",4,zinc plated steel,0.011,1.23,Home Depot,,https://www.homedepot.com/b/Hardware-Fasteners-Spacers/N-5yc1vZc2fd,False
+shim,"steel extension shim, 10 x 12 x 0.5 mm, inside each pinion spacer",2,zinc plated steel,0.00014,0.25,WKOOA,W29211,https://www.wkooa.com/fr/product/10x12x0-5-shim-washers-stainless-steel-round-metric-din988-w29211,False
+sp54,"steel spacer 1/2 OD, 3/8 ID, 1-1/4 long (pinion hubs)",2,zinc plated steel,0.014,1.5,Home Depot,,estimate,True
+sp12,"steel spacer 1/2 OD, 3/8 ID, 1/2 long (elbow, the dog's anvil)",1,zinc plated steel,0.005,0.8,Home Depot,,estimate,True
+ny58,"nylon spacer 3/4 OD, 1/2 ID, 5/8 long (K, post)",3,nylon,0.003,0.6,Home Depot,,estimate,True
+ny12,"nylon spacer 3/4 OD, 1/2 ID, 1/2 long (post)",1,nylon,0.002,0.55,Home Depot,,estimate,True
+ny38,"nylon spacer 3/4 OD, 1/2 ID, 3/8 long (A)",2,nylon,0.002,0.5,Home Depot,,estimate,True
+nyw,"nylon washers 1/2 ID, 1/16 and 1/32, to choose from (P, K, A, shaft, post)",36,nylon,0.0004,0.12,Amazon,,estimate,True
+fender1,"fender washer 3/8 x 1-1/4 (K, post, elbow)",8,zinc plated steel,0.009,0.19,Bolt Depot,2970,estimate,True
+washer,"washer 3/8 USS (A, K, H, tail, P, post)",19,zinc plated steel,0.007,0.09,Bolt Depot,2996,estimate,True
+belleville,Belleville washer 3/8 (elbow),2,spring steel,0.003,0.9,Albany County Fasteners,,https://www.albanycountyfasteners.com/belleville-conical-washers-18-8-stainless-steel-p/111202.htm,False
+jam_elbow,jam nut 3/8-16 (lock against the elbow nylock),1,zinc plated steel,0.007,0.06,Bolt Depot,2662,estimate,True
+pin_C,"clevis pin 5/16 x 1-1/8, head underside to hole centre 22.8-23.5 mm (C)",2,plain steel,0.0122,1.25,G.L. Huyett,CLP-0312-1125,https://kscdirect.com/itemDetail/7068455/clevis-pin-5-16-x-1-1-8-low-carbon-steel/,False
+shim_C,"5/16 shim washer, 1 mm (C)",2,zinc plated steel,0.001,0.15,Bolt Depot,,estimate,True
+pin_lock,"ring detent pin 1/4 x 3/4 grip, on a cord (prop lock, left, pushed in from outside)",1,zinc plated steel,0.012,3.5,Amazon,,estimate,True
+clip,hitch clip (C pins),2,spring steel,0.002,0.12,Bolt Depot,27196,https://boltdepot.com/Product-Details?product=27196,False
+knob,"wooden ball knob 1-1/4 with 1/4-20 insert, black, 20 g at most",1,"birch, painted",0.018,2.5,Amazon,,estimate,True
+knob_bolt,hex bolt 1/4-20 x 1 and two washers (knob; its shank turns in the crank),1,zinc plated steel,0.009,0.2,Bolt Depot,,estimate,True
+light,"rechargeable light bar, 200 x 14 x 8 mm or near",1,aluminium,0.075,12.97,Walmart,,estimate,True
+strap,"hook-and-loop strap 1 in, bottle strap 3 ft and two light ties, of a 12 ft roll",1,nylon,0.03,4.33,Michaels,,https://michaels.com/velcro-brand-one-wrap-roll-12ft/10298898.html,False
+pads,"rubber rest pads 5 mm on the belly panel, under the ribs",2,rubber,0.003,0.5,Amazon,,estimate,True
+feet,"stick-on rubber feet: toes, rear feet, chins",6,rubber,0.002,0.5,Amazon,,estimate,True
+cork,"cork sheet 2 mm, V's and heel board",1,cork,0.02,3.0,Amazon,,estimate,True
+loops,elastic loops (park the lift-out V),2,elastic,0.001,0.25,Amazon,,estimate,True
+glue,"wood glue, epoxy, red threadlocker, walnut stain, paste wax: shares",1,consumables,0.05,10.0,Amazon,,estimate,True

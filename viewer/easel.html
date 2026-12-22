@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Turn the crank, fold the easel and explore its assembly in 3D.">
+  <title>Sickle Easel</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <link rel="icon" href="data:,">
+</head>
+<body class="forms easel">
+  <header>
+    <h1>Sickle Easel</h1>
+    <div class="seg" role="group" aria-label="Mode">
+      <button data-mode="pour" aria-pressed="true">Pour</button>
+      <button data-mode="fold">Fold</button>
+      <button data-mode="build">Assemble</button>
+    </div>
+  </header>
+  <main>
+    <section aria-live="polite">
+      <h2 id="title">Methuselah</h2>
+      <p id="note">Drag to turn. Pinch to zoom. Tap a part.</p>
+    </section>
+    <div id="model">
+      <p id="status" role="status">Loading the easel…</p>
+      <noscript>This 3D model needs JavaScript and WebGL.</noscript>
+    </div>
+    <div class="seg" role="group" aria-label="View">
+      <button data-view="home">Reset view</button>
+      <button data-view="side">Side</button>
+      <button data-view="left">Left</button>
+      <button data-view="drive">Drive</button>
+    </div>
+  </main>
+  <footer class="dock">
+    <div class="scrub">
+      <button id="prev" aria-label="Decrease">−</button>
+      <label class="range"><span id="action">Tilt</span><input id="slider" type="range"></label>
+      <button id="next" aria-label="Increase">+</button>
+      <output for="slider" id="value"></output>
+    </div>
+    <div class="seg" id="sizes" role="group" aria-label="Bottle"></div>
+  </footer>
+  <script type="module" src="/src/easel/main.ts"></script>
+</body>
+</html>

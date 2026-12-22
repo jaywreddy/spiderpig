@@ -300,3 +300,34 @@ run         = "uv run python -m tests.pyright_baseline"
 [tasks."engine-version"]
 description = "Print the engine version (the stores' and the test cache's key)"
 run         = "uv run python -m spiderpig.tools.engine_version"
+
+[tasks.easel]
+description = "Check the Sickle Easel loads, stacks, motion and cut list"
+run = "uv run python -m spiderpig.easel.checks"
+
+[tasks.easel-cut]
+description = "Make the Easel order files and assembly coupon"
+run = "uv run python -m spiderpig.easel.cut"
+
+[tasks.easel-cad]
+description = "Export Easel solids for CAD"
+run = "uv run python -m spiderpig.easel.cad"
+
+[tasks.easel-data]
+description = "Write the Easel viewer scene"
+run = "uv run python -m spiderpig.easel.scene"
+
+[tasks.easel-page]
+description = "Bundle the offline Easel viewer"
+depends = ["viewer-install", "easel-data"]
+dir = "{{config_root}}/viewer"
+run = "node easel-export.mjs"
+
+[tasks.easel-plates]
+description = "Render the Easel assembly plates"
+depends = ["easel-page"]
+run = "uv run python -m spiderpig.easel.render"
+
+[tasks.test-easel]
+description = "Exercise the Easel design, engineering checks, exports and viewer"
+run = "uv run pytest tests/test_easel*.py"

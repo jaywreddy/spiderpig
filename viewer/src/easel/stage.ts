@@ -1,0 +1,159 @@
+import * as T from 'three';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { Studio } from '../fork/studio';
+import { VIEW_DIRS } from '../fork/stage';
+import { Model } from './model';
+import { initial, preset } from './state';
+import type { Data, State, V3 } from './state';
+
+const views: Record<string, V3> = {
+  home: [-0.55, 0.29, 1],
+  side: VIEW_DIRS.front,
+  left: [0.57, 0.29, -1],
+  drive: [0.87, 0.48, 1],
+  pinion: [1.53, 0.8, 1],
+  join: [0.75, 1.25, 1],
+  rest: [0.82, 0.44, 1],
+  level: [0.48, 0.23, 1],
+  folded: [0.39, 0.62, 1],
+  exploded: [1.35, 0.74, 1],
+};
+const driveParts = ['sickle', 'link', 'flange', 'crank', 'pawl', 'knob', 'finger', 'ratchet'];
+
+export class Stage {
+  readonly studio = new Studio('light');
+  readonly model: Model;
+  readonly canvas = this.studio.renderer.domElement;
+
+  constructor(data: Data) {
+    this.model = new Model(data);
+    this.studio.renderer.shadowMap.type = T.PCFShadowMap;
+    this.studio.scene.add(this.model.root);
+    // Fork's own ground is positioned by its timeline. Ours stays at the table.
+    const floor = new T.Mesh(new T.PlaneGeometry(10000, 10000),
+      new T.ShadowMaterial({ color: 0x271706, opacity: 0.11 }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -0.4;
+    floor.receiveShadow = true;
+    this.studio.scene.add(floor);
+  }
+
+  async plate(name: string, samples: number) {
+    const state: State = { ...initial };
+    let view = name;
+    if (name.startsWith('step-') || name === 'exploded') {
+      state.mode = 'build';
+      state.step = name === 'exploded' ? 1 : Number(name.slice(5));
+      view = preset(state);
+    } else if (name === 'folded') state.mode = 'fold';
+    else if (name === 'rest') state.tilt = this.model.data.rest;
+    else if (name === 'level') state.tilt = 0;
+    else if (name === 'drive') state.tilt = -12;
+    else if (name === 'left') state.tilt = -10;
+    else if (name !== 'hero') throw new Error('Unknown plate ' + name);
+    this.model.show(state);
+    if (name === 'step-01') {
+      for (const p of this.model.pieces) p.mesh.visible = !!this.model.data.parts[p.key];
+    }
+    const pts = this.model.points(p => view !== 'drive' ||
+      (driveParts.includes(p.key) && p.side > 0));
+    const w = 1600;
+    const h = view === 'folded' || view === 'exploded' ? 960 : 1360;
+    const shot = this.studio.fit(pts, views[view] ?? views.home!, 24, w, h);
+    return this.studio.shoot(shot, w, h, samples);
+  }
+
+  interactive(container: HTMLElement, state: State, select: (info?: string) => void) {
+    const { camera, renderer, scene } = this.studio;
+    const canvas = this.canvas;
+    canvas.id = 'stage';
+    canvas.setAttribute('aria-label', 'Easel in 3D. Drag to turn, pinch to zoom, tap a part.');
+    container.prepend(canvas);
+    const controls = new OrbitControls(camera, canvas);
+    controls.minDistance = 20;
+    controls.maxDistance = 9000;
+    controls.zoomToCursor = true;
+    renderer.setPixelRatio(Math.min(2, Math.max(1.5, devicePixelRatio)));
+    // One fixed key for interaction. The studio moves both lights for the stills.
+    const lights = scene.children.filter(o => o instanceof T.DirectionalLight);
+    lights.forEach((light, i) => {
+      light.position.set(i ? 600 : -450, 1250, i ? -700 : 950);
+      light.target.position.set(170, 350, 0);
+      light.castShadow = !i;
+      light.shadow.mapSize.set(1024, 1024);
+      Object.assign(light.shadow.camera, {
+        left: -1000, right: 1000, bottom: -1000, top: 1000, far: 3800,
+      });
+      light.shadow.camera.updateProjectionMatrix();
+    });
+    let pending = false;
+    const draw = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        renderer.render(scene, camera);
+        pending = false;
+      });
+    };
+    controls.addEventListener('change', draw);
+    let view = 'home';
+    const fit = (preset?: string) => {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (!w || !h) return;
+      if (preset) view = preset;
+      const dir = preset ? views[preset]! : camera.position.clone().sub(controls.target)
+        .normalize().toArray() as V3;
+      const points: number[] = [];
+      const { data } = this.model;
+      const poses = state.mode === 'pour' && view !== 'drive'
+        ? [data.rest, 0, data.rest + data.poses.length - 1].map(tilt => ({ ...state, tilt }))
+        : [state];
+      for (const pose of poses) {
+        this.model.show(pose);
+        const pts = this.model.points(p => view !== 'drive' ||
+          (driveParts.includes(p.key) && p.side > 0));
+        for (const n of pts.length ? pts : this.model.points()) points.push(n);
+      }
+      this.model.show(state);
+      const shot = this.studio.fit(points, dir, 26, w, h);
+      camera.aspect = w / h;
+      camera.fov = shot.fov;
+      camera.updateProjectionMatrix();
+      camera.position.copy(shot.pos);
+      controls.target.copy(shot.target);
+      controls.update();
+      draw();
+    };
+    const resize = () => {
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      fit(view);
+    };
+    new ResizeObserver(resize).observe(container);
+    resize();
+
+    let start: T.Vector2 | undefined;
+    canvas.addEventListener('pointerdown', e => {
+      start = e.isPrimary ? new T.Vector2(e.clientX, e.clientY) : undefined;
+    });
+    canvas.addEventListener('pointerup', e => {
+      if (!start || start.distanceTo(new T.Vector2(e.clientX, e.clientY)) > 6) return;
+      const rect = canvas.getBoundingClientRect();
+      const ray = new T.Raycaster();
+      ray.setFromCamera(new T.Vector2(
+        2 * (e.clientX - rect.left) / rect.width - 1,
+        1 - 2 * (e.clientY - rect.top) / rect.height,
+      ), camera);
+      select(this.model.pick(ray));
+      this.model.show(state);
+      draw();
+    });
+    return (preset?: string) => {
+      this.model.clear();
+      select();
+      this.model.show(state);
+      if (preset || state.mode === 'fold') fit(preset);
+      else draw();
+    };
+  }
+}

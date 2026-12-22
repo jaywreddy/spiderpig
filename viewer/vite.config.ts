@@ -29,7 +29,7 @@ export default defineConfig({
     // compared (forms.html, on public/pourer-forms.json) and the Fork's field assembly and
     // packing (fork.html, on public/fork.json)
     rollupOptions: {
-      input: { main: 'index.html', decant: 'decant.html', forms: 'forms.html', fork: 'fork.html' },
+      input: { main: 'index.html', decant: 'decant.html', forms: 'forms.html', fork: 'fork.html', easel: 'easel.html' },
     },
   },
   server: {
