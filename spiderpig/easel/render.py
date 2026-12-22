@@ -62,7 +62,7 @@ def main() -> None:
     parser.add_argument("--html", type=Path, default=HTML)
     parser.add_argument("--out", type=Path, default=OUT)
     parser.add_argument("--samples", type=int, default=12)
-    parser.add_argument("--plates", nargs="+", choices=PLATES, default=PLATES)
+    parser.add_argument("--plates", nargs="+", choices=(*PLATES, "horn"), default=PLATES)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     with sync_playwright() as pw:

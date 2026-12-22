@@ -23,27 +23,16 @@ from .drive import (
     CR,
     CR0,
     CRANK,
-    D_RATCHET,
-    DOG_FREE,
-    ELB,
-    FING_TOUCH,
     FLANGE_R,
     GAUGE,
     HEAD_OD,
     KNOB,
     KT,
     LC,
-    N_RATCHET,
-    PAWL_A,
-    PAWL_R,
-    PAWL_TIP,
-    PE,
     PIN_A0,
     PIND,
     POST,
     POST_S,
-    PQ,
-    R_RATCHET,
     RARM,
     RED,
     RP,
@@ -52,19 +41,15 @@ from .drive import (
     RW,
     SHIM,
     STROKE,
-    TOOTH_D,
     Z1,
     A,
     B,
     arm_angle,
     blade,
     crank_poly,
-    finger_poly,
     flange_poly,
-    hub_poly,
     link_poly,
-    pawl_poly,
-    ratchet_poly,
+    reaction_poly,
     sickle_poly,
     solve,
     wheel_poly,
@@ -106,6 +91,7 @@ from .hardware import (
 from .prop import ARCH_END, HEAD, LEGW, arch_plan, header_side, prop_rib, prop_sn
 from .stand import (
     ANG_OPEN,
+    APRON,
     BELLY,
     BRIDGE,
     BRIDGE_C,
@@ -163,10 +149,8 @@ from .tray import (
 Pose = dict[str, tuple[float, float, float]]
 
 
-def pose(tilt: float, crank_turn: float | None = None) -> Pose:
-    """{frame: (x, y, angle rad)} at a tray tilt. The crank follows the shaft with its brake
-    closed; `crank_turn` (turns, + raising) sets it apart, up to DOG_FREE back.
-    """
+def pose(tilt: float) -> Pose:
+    """The crank follows the rod from its parked position along the slab."""
     a = arm_angle(tilt)
     K, C = solve(tilt)
     return {
@@ -176,7 +160,7 @@ def pose(tilt: float, crank_turn: float | None = None) -> Pose:
         "arm": (*A, a),
         "link": (*C, math.atan2(*(K - C)[::-1])),
         "pinion": (*B, -a * RED),
-        "crank": (*B, CR0 - (a * RED if crank_turn is None else 2 * math.pi * crank_turn)),
+        "crank": (*B, CR0 - a * RED),
     }
 
 
@@ -251,7 +235,22 @@ def _cross(
 
 _bx, _by = (_b[0], _b[1], 0), (-_b[1], _b[0], 0)
 _part("plate", "side plate, outer ply", beam_poly(), "stand", at=_flat("plate"))
+_part(
+    "boss",
+    "axle backing pad",
+    disc((0, 0), 19).difference(disc((0, 0), 4.8)),
+    "stand",
+    at=_flat("boss", o=A_S),
+)
 _part("plate2", "side plate, inner ply", beam_inner(), "stand", at=_flat("plate2"))
+for i, key in enumerate(("apron", "apron2")):
+    _part(
+        key,
+        "post crossboard ply",
+        box(-30, -ZOUT, 30, ZOUT),
+        "stand",
+        at=[((0,), "stand", (242, APRON.bounds[1] + i * T, 0), X_, Z_, Y_)],
+    )
 _part(
     "panel", "belly panel", panel_plan(), "stand", at=[((0,), "stand", (0, PAN[0], 0), X_, Z_, Y_)]
 )
@@ -310,33 +309,13 @@ _part(
     + _flat("flange_out", frame="pinion", ang=PIN_A0),
 )
 _part(
-    "ratchet", "ratchet", ratchet_poly(), "loose", at=_flat("ratchet", (1,), "pinion", ang=PAWL_A)
-)
-_part(
-    "pawl",
-    "pawl",
-    pawl_poly(),
+    "reaction",
+    "sprag reaction arm",
+    reaction_poly(),
     "loose",
-    at=[
-        (
-            (1,),
-            "stand",
-            (*POST_S, Z["pawl"][0]),
-            (math.cos(-SLAB), math.sin(-SLAB), 0),
-            (-math.sin(-SLAB), math.cos(-SLAB), 0),
-            Z_,
-        )
-    ],
+    at=_flat("reaction", (1,), "stand", B_S, math.atan2(*(POST - B)[::-1]) - SLAB),
 )
-_part("hub", "crank hub", hub_poly(), "crank", at=_flat("hub", (1,), "crank"))
-_part("crank", "crank arm", crank_poly(), "loose", at=_flat("crank", (1,), "crank", (ELB, 0)))
-_part(
-    "finger",
-    "dog finger",
-    finger_poly(),
-    "loose",
-    at=_flat("finger", (1,), "pinion", ang=CR0 + FING_TOUCH + DOG_FREE),
-)
+_part("crank", "crank arm", crank_poly(), "loose", at=_flat("crank", (1,), "crank"))
 PARTS.append(
     {
         "key": "gauge",
@@ -401,7 +380,13 @@ def solids(q: Pose, skip: tuple[str, ...] = ()) -> list[tuple]:
                     elif "af" in s:
                         g = box(-s["af"] / 2, -s["af"] / 2, s["af"] / 2, s["af"] / 2)
                     else:
-                        g = Point(0, 0).buffer(s["od"] / 2, 24)
+                        g = Point(0, 0).buffer(max(s["od"], s.get("od2", 0)) / 2, 24)
+                    if "hex_id" in s:
+                        g = g.difference(
+                            Polygon(
+                                [pol(s["hex_id"] / math.sqrt(3), k * math.pi / 3) for k in range(6)]
+                            )
+                        )
                     if s.get("id"):
                         g = g.difference(Point(0, 0).buffer(s["id"] / 2, 24))
                     z = sorted((s["z0"] * (sd or 1), s["z1"] * (sd or 1)))
@@ -446,6 +431,7 @@ __all__ = [
     "A0",
     "ANG_OPEN",
     "APEX",
+    "APRON",
     "ARCH_END",
     "AXIS",
     "A_S",
@@ -466,9 +452,6 @@ __all__ = [
     "C_HOLE_MM",
     "D38",
     "DECANT",
-    "DOG_FREE",
-    "D_RATCHET",
-    "ELB",
     "F6",
     "FL",
     "FLANGE_R",
@@ -489,23 +472,18 @@ __all__ = [
     "NECKV",
     "NECK_R",
     "NP",
-    "N_RATCHET",
     "OPEN",
     "PAN",
     "PANEL_U",
     "PARKED",
     "PART",
     "PARTS",
-    "PAWL_R",
-    "PAWL_TIP",
-    "PE",
     "PIND",
     "PIN_A0",
     "PLACED",
     "PLG",
     "POST",
     "POST_S",
-    "PQ",
     "RARM",
     "RED",
     "RP",
@@ -513,7 +491,6 @@ __all__ = [
     "RTIP",
     "RV_U",
     "RW",
-    "R_RATCHET",
     "S12",
     "SHIM",
     "SHIPPING",
@@ -526,7 +503,6 @@ __all__ = [
     "TILTS",
     "TOE",
     "TOE_S",
-    "TOOTH_D",
     "Z1",
     "ZE",
     "ZIN",
@@ -554,7 +530,6 @@ __all__ = [
     "heel",
     "heel_u",
     "link_poly",
-    "pawl_poly",
     "place",
     "pol",
     "pose",

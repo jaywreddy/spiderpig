@@ -1,4 +1,4 @@
-"""Gravitational loads and the load-clamped brake.
+"""Gravitational loads and the spring-loaded friction pack.
 
 Torques are in N mm. Rows in a stroke array follow TILTS. For each bottle,
 index 20 starts full but may spill as the tray rises. Both the empty tray and
@@ -9,25 +9,29 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass
+from functools import cache
 from typing import Any
 
 import numpy as np
 from shapely import Point
 
-from .frames import G, bottle_load
+from spiderpig import fork_mounts as fm
+
+from .frames import CRANK_FACE, RACE_FACE, G, bottle_load
+from .hardware import SPRING_FLAT, SPRING_FREE, SPRING_LIMIT
 from .records import Results, resolve
 
 PLY_KG_MM3 = 680e-9
 PUSH = 120.0  # N at the centre of the heel board
 SHARE, SHARE_W, SHARE_P, SHARE_J, SHARE_S = 0.52, 0.51, 0.61, 0.57, 0.65
 # Harder side's fractions for rest, weight under push, push, crank jam, rim stop.
-EFFICIENCY = 0.88
-SLIP_NMM = 7000.0
-WEAK, STRONG = 0.75, 1.25
-SHAFT_RADIUS_MM = 4.25
+EFFICIENCY = 0.80
+TB, TC, STICTION, BAND = 5600.0, 7000.0, 1.15, 0.10
+BEST_EFFICIENCY = 0.88
+LINK_PEAK, POST_PEAK = 9000.0, 10000.0  # N mm at the rod
+DIFFERENTIAL = 0.07
 PITCH_MM = 25.4 / 16
-FACE_RADIUS_MM = 25.4
+
 Case = tuple[str, int]
 
 
@@ -40,65 +44,50 @@ def mag(f: np.ndarray) -> np.ndarray:
     return np.hypot(f[..., 0], f[..., 1])
 
 
-@dataclass(frozen=True)
-class Brake:
-    """Uniform pressure on an annular brake and a 60 degree thread.
-
-    Opposite signs of the lead angle apply on tightening and unscrewing.
-    A face with less grip than the loosening lever cannot regulate descent.
-    """
-
-    bore_mm: float
-    face: float = 0.25
-    thread: float = 0.15
-
-    @property
-    def radius(self) -> float:
-        ri, ro = self.bore_mm / 2, FACE_RADIUS_MM
-        return 2 / 3 * (ro**3 - ri**3) / (ro**2 - ri**2)
-
-    def lever(self, tighten: bool) -> float:
-        lead = math.atan(PITCH_MM / (math.tau * SHAFT_RADIUS_MM))
-        friction = math.atan(self.thread / math.cos(math.pi / 6))
-        return SHAFT_RADIUS_MM * math.tan(friction + (lead if tighten else -lead))
-
-    @property
-    def hold_factor(self) -> float:
-        return self.face * self.radius / self.lever(True)
-
-    def lowering(self, shaft_nmm: float) -> float:
-        arm = self.face * self.radius
-        drag = self.lever(False)
-        return shaft_nmm * (arm + drag) / (arm - drag) if arm > drag else math.inf
-
-    def release(self, minimum_nmm: float, crank_weight_nmm: float) -> float:
-        """Net torque still needed if the knob's weight aids release."""
-        return self.lowering(minimum_nmm) - crank_weight_nmm
+def face_radius(face: tuple[float, float]) -> float:
+    """Mean friction radius under uniform pressure, given ID and OD."""
+    a, b = face
+    return (b**3 - a**3) / (3 * (b**2 - a**2))
 
 
-def brake_checks(
-    bore_mm: float,
-    maximum: float,
-    minimum: float,
-    crank_weight: float,
-    slip: float = SLIP_NMM,
-    face: float = 0.25,
-    thread: float = 0.15,
-) -> Results:
+def clamp(mu: float, tb: float = TB) -> float:
+    return tb / (2 * mu * face_radius(RACE_FACE))
+
+
+def settings(maximum: float, pushed: float, tb: float = TB, tc: float = TC) -> Results:
     rows = Results()
-    brake = Brake(bore_mm, face, thread)
-    dry = Brake(bore_mm, face, 0.20)
-    glazed = Brake(bore_mm, 0.10, 0.20)
-    weak = slip * WEAK
-    rows.rule("hold", glazed.hold_factor, ">", 1.4, "x", "glazed faces and dry thread")
-    rows.rule("hold_built", brake.hold_factor, ">", 1.4, "x", "as built")
-    rows.rule("direction", minimum, ">", 0, "N mm", "minimum gravity torque")
-    rows.rule("light", brake.release(minimum, crank_weight), ">", 0, "N mm", "empty tray")
-    rows.rule("slip", weak * EFFICIENCY / maximum, ">", 1.08, "x", "weak slip raising")
-    for key, model, target in (("lower", brake, 1.15), ("lower_dry", dry, 1.10)):
-        need = model.lowering(maximum)
+    kinetic = (1 - BAND) / STICTION
+    rows.rule("hold", tb * kinetic, ">=", 1.15 * maximum, "N mm", "weak kinetic brake")
+    rows.rule(
+        "raise_clutch",
+        tc * kinetic,
+        ">=",
+        1.1 * maximum / EFFICIENCY,
+        "N mm",
+        "weak kinetic clutch",
+    )
+    rows.rule("lower", tc / tb * (1 - DIFFERENTIAL), ">=", 1.1, "x", "empty, no gravity assistance")
+    ratio = face_radius(CRANK_FACE) / face_radius(RACE_FACE)
+    rows.rule(
+        "ratio",
+        abs(ratio / (tc / tb) - 1),
+        "<=",
+        DIFFERENTIAL,
+        "fraction",
+        "washer radii vs setting",
+    )
+    rows.rule("held_push", (tb + tc) * (1 - BAND), ">=", pushed, "N mm", "120 N at heel, knob held")
+    for mu in (0.11, 0.30):
+        force = clamp(mu, tb)
+        rows.rule("spring_setting", force, "<", SPRING_LIMIT, "N", f"friction {mu:g}")
+        # Linear secant through free and flat heights of eight opposed springs.
         rows.rule(
-            key, weak / need, ">=", target, "x", f"weak slip lowering at {need / 1000:.3f} N m"
+            "spring_travel",
+            (SPRING_FREE - SPRING_FLAT) * (1 - force / SPRING_LIMIT),
+            ">",
+            0,
+            "mm",
+            f"remaining to flat at {mu:g}",
         )
     return rows
 
@@ -107,7 +96,7 @@ def wood_mass(d: Any, key: str) -> float:
     return d.PART[key]["outline"].area * d.T * PLY_KG_MM3
 
 
-def frame_masses(d: Any) -> dict[str, tuple[float, np.ndarray]]:
+def mass_points(d: Any) -> dict[str, list[tuple]]:
     """Centre each ply at mid-thickness. Split a purchase across its placements."""
     masses = defaultdict(list)
     for r in d.PLACED:
@@ -118,23 +107,55 @@ def frame_masses(d: Any) -> dict[str, tuple[float, np.ndarray]]:
             + c.y * np.array(r["y"])
             + d.T / 2 * np.array(r["t"])
         )
-        masses[r["frame"]].append((wood_mass(d, r["part"]), o[0], o[1]))
+        masses[r["frame"]].append((wood_mass(d, r["part"]), *o))
     for h in d.HARDWARE:
         if not h["qty"]:
             continue
-        rows = [h]
-        if h["key"] in {"nylock", "washer", "fender1", "ny58", "sp1", "sp34"}:
-            rows += [q for q in d.HARDWARE if q["key"].startswith(h["key"] + "_")]
-        places = [
-            (q["frame"] or "stand", p) for q in rows for p in q["position"] for _ in q["sides"]
+        rows = [
+            q
+            for q in d.HARDWARE
+            if q["key"] == h["key"] or (not q["qty"] and q["key"].rsplit("_", 1)[0] == h["key"])
         ]
-        for frame, p in places:
-            masses[frame].append((h["qty"] * h["kg"] / len(places), *p))
+        if h["key"] == "bolt_H":
+            rows += [q for q in d.HARDWARE if q["key"] == "bolt_tail"]
+        places = []
+        for q in rows:
+            z = (
+                (min(s["z0"] for s in q["solids"]) + max(s["z1"] for s in q["solids"])) / 2
+                if q["solids"]
+                else 0
+            )
+            for side in q["sides"]:
+                places.extend((q["frame"] or "stand", *p, z * (side or 1)) for p in q["position"])
+        for frame, x, y, z in places:
+            masses[frame].append((h["qty"] * h["kg"] / len(places), x, y, z))
+    return masses
+
+
+def frame_masses(d: Any) -> dict[str, tuple[float, np.ndarray]]:
+    masses = mass_points(d)
     out = {}
     for frame, items in masses.items():
-        m, x, y = np.array(items).T
+        m, x, y, _ = np.array(items).T
         out[frame] = float(m.sum()), np.array([m @ x, m @ y]) / m.sum()
     return out
+
+
+@cache
+def corked(key: str, tilt: int) -> tuple[float, float, float]:
+    """Retain the full nominal mass, even beyond the open bottle's spill angle."""
+    glass = fm._glass(key)
+    u, v, vol = fm._interior(key)
+    angle = math.radians(tilt)
+    order = np.argsort(u * math.sin(angle) + v * math.cos(angle))
+    wine = fm.WINE_L[key] * fm.RHO_WINE * 1e6
+    mass = glass["kg"] + wine
+    # The approximate magnum cavity is slightly undersized. Use the full
+    # cavity centroid and still apply the catalogue fill weight.
+    fills = vol[order]
+    n = int(np.searchsorted(fills.cumsum(), fm.WINE_L[key] * 1e6)) + 1
+    a, b = np.average([u[order[:n]], v[order[:n]]], axis=1, weights=fills[:n])
+    return mass * G, (glass["kg"] * glass["com_u"] + wine * a) / mass, wine * b / mass
 
 
 class Stroke:
@@ -144,6 +165,7 @@ class Stroke:
         d = self.d = resolve(design)
         self.frames = frame_masses(d)
         self.mass = sum(m for m, _ in self.frames.values())
+        self.z_moment = G * sum(m * z for group in mass_points(d).values() for m, _, _, z in group)
         self.tray_mass, self.tray_uv = self.frames["tray"]
         self.k, self.c = np.array([d.solve(t) for t in d.TILTS]).transpose(1, 0, 2)
         self.angles = np.array([d.arm_angle(t) for t in d.TILTS])
@@ -156,11 +178,17 @@ class Stroke:
         for key in d.BOTTLES:
             for i in range(21):
                 self.cases[key, i] = np.array([bottle_load(key, int(t), i) for t in d.TILTS])
+            self.cases[key, 21] = np.array([corked(key, int(t)) for t in d.TILTS])
         self.empty = self.tray_mass * G * self.x(*self.tray_uv)
         moments = np.array(
             [a[:, 0] * self.x(a[:, 1], a[:, 2]) + self.empty for a in self.cases.values()]
         )
         self.maximum, self.minimum = moments.max(0), moments.min(0)
+        # The two loops come off with the bottle. Credit neither of them
+        # against self-release on the lightest tray. Keep both at full load.
+        straps = next(h for h in d.HARDWARE if h["key"] == "strap")
+        removable = straps["kg"] * G * sum(self.x(*p) for p in straps["position"])
+        self.minimum = np.minimum(self.minimum, self.empty - removable)
         keys = list(self.cases)
         self.worst = [keys[j] for j in moments.argmax(0)]
         m, (x, y) = self.frames["arm"]
@@ -182,18 +210,6 @@ class Stroke:
             )
             / self.mass
         )
-
-    def crank_weight(self) -> float:
-        d = self.d
-        moment = sum(
-            wood_mass(d, k) * (offset + d.PART[k]["outline"].centroid.x)
-            for k, offset in (("hub", 0), ("crank", d.ELB))
-        )
-        moment += sum(
-            h["qty"] * h["kg"] * h["position"][0][0] for h in d.HARDWARE if h["frame"] == "crank"
-        )
-        # Pair of outer fenders counted with the bulk purchase at K.
-        return (moment + 0.018 * d.ELB) * G
 
     def linkage(self) -> Results:
         d = self.d

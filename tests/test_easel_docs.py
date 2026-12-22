@@ -59,17 +59,18 @@ def stroke() -> loads.Stroke:
 def test_design_record(stroke: loads.Stroke) -> None:
     (table,) = tables(README)
     peak = stroke.high.max()
-    brake = loads.Brake(d.D_RATCHET)
-    rows = loads.brake_checks(d.D_RATCHET, peak, stroke.low.min(), stroke.crank_weight())
+    rows = loads.settings(
+        peak, max(stroke.high + loads.PUSH * stroke.x(577, -86) * stroke.ratio / d.RED)
+    )
     ratios = {row.name: row.value for row in rows}
     bottle, stream, _ = checks.access()
     folded = checks.folded()[0]
     dims = [float(v) for v in folded.case.removesuffix(" mm").split(" x ")]
     sheets = cut.nest(d)
     wood = cut.price(sheets)["usd"]
-    bought = sum(h["price"] * h["qty"] for h in d.HARDWARE)
+    bought = cut.basket(d)
     total = wood + bought
-    hand = loads.SLIP_NMM / d.CRANK
+    hand = loads.TC / d.CRANK
     numbers(
         table,
         {
@@ -83,15 +84,14 @@ def test_design_record(stroke: loads.Stroke) -> None:
             "Peak moment at tray and shaft, N m": [stroke.maximum.max() / 1000, peak / 1000],
             "Peak hand force up and down, N": [
                 peak / (loads.EFFICIENCY * d.CRANK),
-                brake.lowering(peak) / d.CRANK,
+                (loads.TB - stroke.low.min()) / d.CRANK,
             ],
-            "Slip at knob, nominal and strongest, N": [hand, hand * loads.STRONG],
-            "Hold factor, new and glazed with dry thread": [ratios["hold_built"], ratios["hold"]],
-            "Weak slip divided by effort up, down and down dry": [
-                ratios["slip"],
-                ratios["lower"],
-                ratios["lower_dry"],
+            "Slip at knob, nominal and strongest, N": [hand, hand * (1 + loads.BAND)],
+            "Weak kinetic brake and clutch, N m": [
+                ratios["hold"] / 1000,
+                ratios["raise_clutch"] / 1000,
             ],
+            "Minimum lowering ratio": [ratios["lower"]],
             "Nearest bottle and stream clearances, mm": [bottle.value, stream.value],
             "Folded box, mm": dims,
             "Folded volume, L": [folded.value],
@@ -132,9 +132,15 @@ def test_shopping_and_float() -> None:
         ROOM,
         {
             "P": [length("sp34_P")],
-            "A": [length("sp1") - length("ny38")],
-            "K": [length("sp1_K") - length("ny58_post")],
-            "Post": [length("sp34_post") - length("ny58_post") - length("ny12")],
+            "A": [length("sp34_A") - length("ny18")],
+            "K": [length("sp1") - length("ny58_post")],
+            "Post": [
+                length("sp34_post")
+                - length("ny58_post")
+                - length("ny12")
+                - length("ny_post")
+                - length("fine_post")
+            ],
         },
     )
 
@@ -167,8 +173,8 @@ def test_fit_sample() -> None:
             ),
             "Clevis bore in wheel": both(min(bores("wheel"))),
             "Clevis bore in link": both(min(bores("link"))),
-            "Elevator bolt square": both(min(bores("hub"))),
-            "Hub nut square": both(max(bores("hub"))),
+            "Elevator bolt square": both(min(bores("rib2"), key=lambda w: abs(w - 9.7))),
+            "Crank bore": both(max(bores("crank"))),
         },
     )
     assert f"{d.HEAD_OD:.1f} mm" in BUILD
@@ -216,17 +222,11 @@ def test_drive_settings() -> None:
     numbers(
         HANDLE,
         {
-            "Shaft to elbow, mm": [d.ELB],
-            "Elbow to knob, mm": [d.CRANK - d.ELB],
             "Shaft to knob, mm": [d.CRANK],
-            "Finger ahead of elbow anticlockwise, degrees": [
-                math.degrees(d.DOG_FREE + d.FING_TOUCH)
-            ],
-            "Free return to first contact, degrees": [math.degrees(d.DOG_FREE)],
-            "Free arc at elbow, mm": [d.ELB * d.DOG_FREE],
+            "Coupling cut length, mm": [length("spline")],
+            "Nominal spring stack, mm": [length("belleville") * 8],
         },
     )
-    assert f"{length('belleville'):.1f} mm ({length('belleville') / INCH:.3f} in)" in BUILD
     assert f"{d.OPENING:.1f}°" in BUILD
     assert f"{d.P[1]:g} mm ({d.P[1] / INCH:.2f} in)" in BUILD
 
@@ -247,10 +247,8 @@ def test_clamp_and_proof(stroke: loads.Stroke) -> None:
 
 
 def test_slip_scale() -> None:
-    target = loads.SLIP_NMM / d.CRANK
-    # Round acceptance limits inward before converting the scale readings.
-    low = math.ceil(target * loads.WEAK * 10) / 10
-    high = math.floor(target * loads.STRONG * 10) / 10
+    target = loads.TC / d.CRANK
+    low, high = 35.0, 43.0
 
     def readings(force: float) -> list[float]:
         return [force, force / d.G, force / LBF]
@@ -263,10 +261,8 @@ def test_slip_scale() -> None:
             "Must slip by": readings(high),
         },
     )
-    elbow = target * (d.CRANK - d.ELB) / 1000
-    assert f"{elbow:.2f} N m at the elbow" in BUILD
-    assert f"{loads.SLIP_NMM / 1000:.2f} N m at the shaft" in BUILD
-    assert f"below {low:.1f} N" in BUILD
+    assert f"{loads.TC / 1000:.2f} N m at the shaft" in BUILD
+    assert "27–33 N" in BUILD
 
 
 def test_seat_settings(stroke: loads.Stroke) -> None:

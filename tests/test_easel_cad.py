@@ -55,13 +55,13 @@ def test_level() -> None:
     kg, c = cad.mass(bodies)
     ref, xy = cad.design_mass(pose)
     assert kg == pytest.approx(ref, rel=0.05)
+    # Keep the complete-machine mass check and compare centres on the
+    # same parts: the removable straps alone weigh 181 g above the drive.
+    bare, xy = cad.design_mass(pose, bare=True)
+    assert kg == pytest.approx(bare, rel=0.05)
     assert np.linalg.norm(c[:2] - xy) < 15
     rows = cad.neighbours(bodies)
-    assert any(r["intended"].startswith("pawl") for r in rows)
-    # The fixed V's rounded tab shoulders currently reach just inside both
-    # inner ribs. Keep this visible, with a tight upper bound on each fillet.
-    for r in rows:
-        if not r["intended"] and r["common_mm3"] > 1e-6:
-            assert r["a"].startswith("rib2-"), r
-            assert r["b"].startswith("sixv-"), r
-            assert r["common_mm3"] < 0.01, r
+    contacts = {r["intended"] for r in rows if r["gap_mm"] < 1e-6}
+    assert {"brake", "slip clutch", "bonded race lining", "bonded crank lining"} <= contacts
+    assert any(r["intended"] == "epoxy bond gap" and abs(r["gap_mm"] - 0.15) < 0.01 for r in rows)
+    assert all(r["common_mm3"] <= 1e-6 for r in rows)

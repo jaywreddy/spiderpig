@@ -14,11 +14,14 @@ export interface Placement {
 interface Item { name: string; qty: number }
 interface Part extends Item { rings: Profile[]; size: V3; stain: string }
 export interface Solid {
-  shape: 'box' | 'hex' | 'cylinder' | 'tube';
+  shape: 'box' | 'hex' | 'cylinder' | 'tube' | 'cone';
   z0: number;
   z1: number;
   od?: number;
+  od2?: number;
   id?: number;
+  hex_id?: number;
+  rise?: number;
   af?: number;
   w?: number;
   h?: number;
@@ -39,7 +42,8 @@ export interface Bottle {
   axis: number;
   profile: Profile;
   seat: { heel: V3; flip: boolean; lift: V3 | null };
-  strap: { rings: Profile[]; u: number; width: number };
+  straps: [V3, V3][][];
+  buckles: (Pick<Placement, 'origin' | 'x' | 'y' | 't'> & { size: V3 })[];
 }
 export interface Data {
   parts: Record<string, Part>;
@@ -56,19 +60,19 @@ export interface Data {
 
 export const steps = [
   ['Dry fit', 'Check the test cuts, measure the ply and try the joints.'],
-  ['Glue the pairs', 'Stain the sickles and links. Match the plies and glue the hub washers.'],
+  ['Glue the pairs', 'Stain the sickles and links. Match and glue the plies.'],
   ['Fit the bolts', 'Seat the axle and hinge bolts. Slip the tail bolts into the arcs.'],
   ['Join the sides', 'Glue the panel and bridge with the shaft and lip holes aligned.'],
   ['Stand the prop', 'Pin the legs open and glue the arch to the tabs.'],
-  ['Hang the tray', 'Glue both fixed Vs between the ribs. Fit the lip pivots.'],
-  ['Make the pinions', 'Fit the shim and glue in the pins. Keep the outer flange flush.'],
-  ['Right drive', 'Join the link, sickle and pinion. Slide them on with the shaft.'],
+  ['Hang the tray', 'Glue both fixed Vs between the ribs. Fit the lip pivots and both rest pads.'],
+  ['Make the pinions', 'Gauge the long sleeves and glue in the pins. Keep the outer flange flush.'],
+  ['Right drive', 'Join the link, sickle and pinion. Bond disc A to the outer flange and tighten the journal jam.'],
   ['Left drive', 'Lock the coupling. Match both wheels at the upper stops.'],
   ['Secure the pivots', 'Fit washers and locknuts. Check that the wood swings freely.'],
-  ['Fit the pawl', 'Add its weight. Lift and release it to check the return.'],
-  ['Fit the brake', 'Add the ratchet, hub and finger. Check that the hub locks the ratchet.'],
-  ['Set the crank', 'Fit the arm and knob. Set the joint with a scale, lock it and retest.'],
-  ['Finish the seats', 'Add feet, pads, cork, loops, light and strap.'],
+  ['Fit the reaction arm', 'Bond the outer race into the arm. Check that it freewheels clockwise from the knob side.'],
+  ['Fit the friction pack', 'Dry fit the bushes and discs. Trim the coupling 1 mm below disc C and lock it against the jam.'],
+  ['Set the crank', 'Fit four opposed spring pairs. Check for 39 N slip and 30 N empty lowering at the knob.'],
+  ['Finish the seats', 'Turn the closed band once around the neck and slip both ends over the front horns. Add the rear band from 3 L up.'],
   ['Test with water', 'Check travel, holding and release with both bottle sizes.'],
 ];
 
@@ -103,29 +107,29 @@ export function sample(s: State, d: Pick<Data, 'rest' | 'poses' | 'fold'>) {
     return { pose: d.fold[index]!, index, loaded: false };
   }
   const tilt = s.mode === 'pour' ? s.tilt : s.step === 15 ? -10
-    : [11, 12, 13].includes(s.step) ? -12 : 0;
+    : [8, 12].includes(s.step) ? d.rest : [11, 13].includes(s.step) ? -12 : 0;
   const index = tilt - d.rest;
   return { pose: d.poses[index]!, index, loaded: s.mode === 'pour' || s.step >= 14 };
 }
 
 // Show each operation in context. A wheel is glued in step 2 and fitted in 8 or 9.
-const driveSide = 'link wheel sickle pin_C shim_C clip flange sp54 shim dowel sp34 ' +
-  'sp1 sp1_K ny58 ny38 nyw_K nyw_A nyw_B fender1 ';
+const driveSide = 'link wheel sickle pin_C shim_C clip flange sp54 dowel sp34 ' +
+  'sp34_A sp1 ny58 ny18 nyw_K nyw_A nyw_B fender1 ';
 const additions = [
-  'plate plate2 rib rib2 wheel sickle hub fender2 uss34 link',
+  'plate plate2 boss apron apron2 rib rib2 wheel sickle link',
   'bolt_A bolt_K bolt_H bolt_tail',
-  'panel bridge',
+  'panel bridge apron apron2 boss',
   'prop arch pin_lock washer_H nylock_H washer_tail nylock_tail',
-  'neckv sixv rib rib2 bolt_P sp34_P nyw',
-  'flange sp54 shim dowel',
-  driveSide + 'rod nut_in coupling jam jam_left brake_face',
+  'neckv sixv rib rib2 bolt_P sp34_P nyw pads',
+  'flange sp54 dowel',
+  driveSide + 'rod nut_in coupling jam jam_left disc_A',
   driveSide + 'bolt_left coupling fender2_left jam_left',
   'washer washer_K washer_P nylock nylock_K nylock_P',
-  'pawl bolt_post bolt_weight washer_post nylock_post sp34_post ' +
-    'ny58_post ny12 nyw_post fender1_post',
-  'sae58 ratchet hub bolt_elbow sqnut finger sqnut2 jam uss34 fender2',
-  'crank knob knob_bolt belleville sp12 nylock_elbow jam_elbow fender1_elbow',
-  'pads light heel liftv strap',
+  'reaction sprag carbon bolt_post washer_post nylock_post sp34_post ' +
+    'ny58_post ny12 ny_post nyw_post fine_post fender1_post',
+  'spline bush disc_BC crank carbon_crank',
+  'knob knob_bolt belleville nylock_pack washer_pack jam',
+  'light heel liftv strap',
   'bottle',
 ].map(row => new Set(row.split(' ')));
 
@@ -155,7 +159,7 @@ export function present(step: number, key: string, side: number): boolean {
   if (highlight(3, key, side)) return key !== 'bolt_K' || step === 3 || step >= 6;
   if (['plate', 'plate2'].includes(key)) return true;
   if (step === 3) return key === 'rib' || key === 'rib2';
-  // The wheel and hub were laminated earlier but only join the frame with the drive.
+  // The wheels were laminated earlier but only join the frame with the drive.
   for (let i = 4; i <= step; i++) {
     if (i !== 7 && highlight(i, key, side)) return true;
   }

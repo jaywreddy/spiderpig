@@ -7,6 +7,7 @@ import { initial, preset } from './state';
 import type { Data, State, V3 } from './state';
 
 const views: Record<string, V3> = {
+  horn: [0.58, 0.5, 1],
   home: [-0.55, 0.29, 1],
   side: VIEW_DIRS.front,
   left: [0.57, 0.29, -1],
@@ -19,7 +20,7 @@ const views: Record<string, V3> = {
   folded: [0.39, 0.62, 1],
   exploded: [1.35, 0.74, 1],
 };
-const driveParts = ['sickle', 'link', 'flange', 'crank', 'pawl', 'knob', 'finger', 'ratchet'];
+const driveParts = ['sickle', 'link', 'flange', 'crank', 'reaction', 'knob', 'sprag', 'disc_BC'];
 
 export class Stage {
   readonly studio = new Studio('light');
@@ -48,6 +49,7 @@ export class Stage {
       view = preset(state);
     } else if (name === 'folded') state.mode = 'fold';
     else if (name === 'rest') state.tilt = this.model.data.rest;
+    else if (name === 'horn') state.tilt = 0;
     else if (name === 'level') state.tilt = 0;
     else if (name === 'drive') state.tilt = -12;
     else if (name === 'left') state.tilt = -10;
@@ -67,7 +69,8 @@ export class Stage {
         }
       }
     }
-    const pts = this.model.points(p => view !== 'drive' ||
+    const pts = view === 'horn' ? [66, 495, 0, 201, 589, 116, 201, 495, 0, 66, 589, 116]
+      : this.model.points(p => view !== 'drive' ||
       (driveParts.includes(p.key) && p.side > 0));
     const w = 1600;
     const h = view === 'folded' || view === 'exploded' ? 960 : 1360;

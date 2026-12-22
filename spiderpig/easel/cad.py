@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from itertools import combinations
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import build123d as bd
@@ -26,6 +27,7 @@ from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
 from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 
+from .fit import Sweep
 from .loads import PLY_KG_MM3, frame_masses
 from .records import resolve
 
@@ -38,7 +40,9 @@ DENSITY = {
     "steel": 7850,
     "nylon": 1150,
     "aluminium": 2700,
+    "plastic": 1100,
     "rubber": 1100,
+    "carbon": 1600,
 }
 COLORS = {
     "birch": "burlywood",
@@ -47,6 +51,7 @@ COLORS = {
     "nylon": "ivory",
     "aluminium": "silver",
     "rubber": "dimgray",
+    "carbon": "black",
     "painted": "black",
 }
 
@@ -111,7 +116,18 @@ def _board(outline: sh.Polygon, thickness: float) -> bd.Solid:
     return solid
 
 
-def _hardware(s: dict) -> bd.Solid:
+def _hardware(s: dict, mirror: bool = False) -> bd.Solid:
+    if "rise" in s:
+        # Positive rise puts the small rim outboard. Alternate to make opposed pairs.
+        a, b = s["od"] / 2, s["id"] / 2
+        h = s["z1"] - s["z0"]
+        z = max(s["rise"], 0)
+        w = max(-s["rise"], 0)
+        section = bd.Wire.make_polygon([(a, 0, w), (b, 0, z), (b, 0, h - w), (a, 0, h - z)])
+        return bd.Solid.revolve(bd.Face(section), 360, bd.Axis.Z)
+    if s["shape"] == "cone":
+        a, b = s["od"] / 2, s["od2"] / 2
+        return bd.Solid.make_cone(b if mirror else a, a if mirror else b, s["z1"] - s["z0"])
     if "od" in s:
         outer = bd.Wire.make_circle(s["od"] / 2)
     elif s["shape"] == "hex":
@@ -125,6 +141,13 @@ def _hardware(s: dict) -> bd.Solid:
     else:
         raise ValueError(s["shape"])
     holes = [bd.Wire.make_circle(s["id"] / 2)] if s.get("id") else []
+    if "hex_id" in s:
+        r = s["hex_id"] / math.sqrt(3)
+        holes = [
+            bd.Wire.make_polygon(
+                [(r * math.cos(i * math.pi / 3), r * math.sin(i * math.pi / 3)) for i in range(6)]
+            )
+        ]
     return bd.Solid.extrude(bd.Face(outer, holes), (0, 0, s["z1"] - s["z0"]))
 
 
@@ -166,7 +189,9 @@ def components(design: Any = None, *, keys: set[str] | None = None) -> list[Body
         if z @ t < 0:
             origin += t * p["sheet_mm"]
         plane = bd.Plane(origin=tuple(origin), x_dir=tuple(x), z_dir=tuple(z))
-        solid = _board(p["outline"], p["sheet_mm"]).moved(plane.location)
+        solid = _board(p["outline"], p["sheet_mm"])
+        assert isinstance(solid, bd.Solid)
+        solid = solid.moved(plane.location)
         add(
             k,
             row["frame"],
@@ -185,8 +210,8 @@ def components(design: Any = None, *, keys: set[str] | None = None) -> list[Body
         if tuple(h["axis"]) != (0, 0, 1):
             raise ValueError(f"unsupported fastener axis for {k}")
         for s in h["solids"]:
-            local = _hardware(s)
             for side in h["sides"]:
+                local = _hardware(s, side < 0)
                 z = -s["z1"] if side < 0 else s["z0"]
                 for x, y in h["position"]:
                     loc = bd.Location((x, y, z), (0, 0, math.degrees(h["turn"])))
@@ -265,23 +290,25 @@ THREADS = {
     "bolt_H": "nylock_H",
     "bolt_tail": "nylock_tail",
     "bolt_post": "nylock_post",
-    "bolt_elbow": "nylock_elbow",
     "bolt_left": "coupling",
 }
 CONTACTS = {
-    frozenset(("pawl", "ratchet")): "pawl tip on tooth (pawl held down in design pose)",
+    frozenset(("carbon", "sprag")): "bonded race lining",
+    frozenset(("carbon_crank", "crank")): "bonded crank lining",
+    frozenset(("sprag", "reaction")): "epoxy bond gap",
+    frozenset(("pads", "rib")): "rest support",
+    frozenset(("pads", "rib2")): "rest support",
+    frozenset(("disc_A", "carbon")): "brake",
+    frozenset(("disc_BC", "carbon")): "brake",
+    frozenset(("disc_BC", "carbon_crank")): "slip clutch",
     frozenset(("pin_C", "clip")): "hitch clip",
     frozenset(("pin_C", "wheel")): "clevis fit",
     frozenset(("pin_C", "sickle")): "clevis fit",
     frozenset(("dowel", "flange")): "press fit",
-    frozenset(("sqnut", "hub")): "captive square nut",
-    frozenset(("sqnut2", "finger")): "captive square nut",
-    frozenset(("bolt_elbow", "jam_elbow")): "thread",
-    frozenset(("bolt_weight",)): "thread",
     **{frozenset(pair): "thread" for pair in THREADS.items()},
     **{
         frozenset(("rod", k)): "thread"
-        for k in ("coupling", "nut_in", "jam", "jam_left", "sqnut", "sqnut2")
+        for k in ("coupling", "nut_in", "jam", "jam_left", "spline", "nylock_pack")
     },
 }
 
@@ -328,9 +355,11 @@ def neighbours(
     return rows
 
 
-def design_mass(pose: dict, design: Any = None) -> tuple[float, np.ndarray]:
-    """The load model uses weights per purchase and supplies only x and y."""
+def design_mass(pose: dict, design: Any = None, *, bare: bool = False) -> tuple[float, np.ndarray]:
+    """Compare like assemblies. The STEP has no loops, bottle or consumables."""
     d = resolve(design)
+    if bare:
+        d = SimpleNamespace(**{**vars(d), "HARDWARE": [h for h in d.HARDWARE if h["solids"]]})
     frames = frame_masses(d)
     kg = sum(m for m, _ in frames.values())
     points = [
@@ -381,6 +410,31 @@ def main(design: Any = None) -> None:
                     f"  {r['intended'] or 'REVIEW'}",
                     flush=True,
                 )
+
+    # Supplement the five full OCCT reports with the intermediate poses,
+    # using the same axially clipped extrusions as the design checks.
+    sweep = Sweep(d)
+    with (OUT / "contacts-sweep.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(("motion", "position", "max_overlap_mm2", "pair"))
+        for motion, samples in (("stroke", d.TILTS), ("fold", np.linspace(0, 1, 91))):
+            for x in samples:
+                folding = motion == "fold"
+                hits = sweep.interference(
+                    d.fold_pose(x) if folding else d.pose(x),
+                    unlocked=folding and 0 < x < 1,
+                    all_cranks=True,
+                )
+                writer.writerow(
+                    (
+                        motion,
+                        x,
+                        max(hits.values(), default=0),
+                        max(hits, key=hits.__getitem__) if hits else "",
+                    )
+                )
+                if hits:
+                    raise ValueError((motion, x, hits))
 
 
 if __name__ == "__main__":

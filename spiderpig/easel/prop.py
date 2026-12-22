@@ -11,7 +11,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry.base import BaseGeometry
 
 from .frames import T, Z, cap, disc, fillet, holes
-from .stand import HW, NP, PLG, TAIL, TOE_N, TOE_R, TOE_S
+from .stand import HW, LOCK_BORE, NP, PLG, TAIL, TOE_N, TOE_R, TOE_S
 
 HEAD = (36.0, 104.0)
 ARCH_END = TOE_S - 4
@@ -42,7 +42,7 @@ def prop_rib(drill: bool = True, comb: bool = True) -> BaseGeometry:
     )
     if comb:
         g = unary_union([g] + [box(a, NP - 3, b, NP + T) for a, b in COMB])
-    return holes(g, [((0, 0), 9.7), ((-TAIL, 0), 9.6), ((-PLG, 0), 6.6)]) if drill else g
+    return holes(g, [((0, 0), 9.7), ((-TAIL, 0), 9.6), ((-PLG, 0), LOCK_BORE)]) if drill else g
 
 
 def arch_plan() -> BaseGeometry:

@@ -30,6 +30,14 @@ function extrude(rings: Profile[], depth: number) {
 
 function hardware(s: Solid, knob: boolean) {
   const length = s.z1 - s.z0;
+  if (s.rise !== undefined) {
+    const a = s.od! / 2, b = s.id! / 2;
+    const z = Math.max(s.rise, 0), w = Math.max(-s.rise, 0);
+    return new T.LatheGeometry(path([[a, w], [a, length - z], [b, length - w], [b, z], [a, w]]), 48)
+      .rotateX(Math.PI / 2);
+  }
+  if (s.shape === 'cone') return new T.CylinderGeometry(s.od2! / 2, s.od! / 2, length, 48)
+    .rotateX(Math.PI / 2).translate(0, 0, length / 2);
   if (knob) return new T.SphereGeometry(s.od! / 2, 40, 24).translate(0, 0, length / 2);
   const shape = new T.Shape();
   if (s.shape === 'box') {
@@ -41,6 +49,11 @@ function hardware(s: Solid, knob: boolean) {
     shape.setFromPoints(Array.from({ length: 6 }, (_, i) =>
       new T.Vector2(r * Math.cos(i * Math.PI / 3), r * Math.sin(i * Math.PI / 3))));
   } else shape.absarc(0, 0, s.od! / 2, 0, 2 * Math.PI, false);
+  if (s.hex_id) {
+    const radius = s.hex_id / Math.sqrt(3);
+    shape.holes.push(new T.Path(Array.from({ length: 6 }, (_, i) =>
+      new T.Vector2(radius * Math.cos(i * Math.PI / 3), radius * Math.sin(i * Math.PI / 3)))));
+  }
   if (s.id) {
     const hole = new T.Path();
     hole.absarc(0, 0, s.id / 2, 0, 2 * Math.PI, true);
@@ -49,7 +62,20 @@ function hardware(s: Solid, knob: boolean) {
   return new T.ExtrudeGeometry(shape, { depth: length, bevelEnabled: false });
 }
 
-function basis(p: Placement) {
+function ribbon(edges: [V3, V3][]) {
+  const geometry = new T.BufferGeometry();
+  geometry.setAttribute('position', new T.Float32BufferAttribute(edges.flat(2), 3));
+  const indices: number[] = [];
+  for (let i = 0; i + 1 < edges.length; ++i) {
+    const n = 2 * i;
+    indices.push(n, n + 1, n + 2, n + 2, n + 1, n + 3);
+  }
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function basis(p: Pick<Placement, 'origin' | 'x' | 'y' | 't'>) {
   return new T.Matrix4().makeBasis(v(p.x), v(p.y), v(p.t)).setPosition(v(p.origin));
 }
 
@@ -129,7 +155,7 @@ export class Model {
     const purchases = new Map(data.hardware.map(h => [h.key, h]));
     for (const h of data.hardware) {
       const item = purchases.get(h.item)!;
-      const finish = h.key === 'light' ? light : h.key === 'knob' || h.material === 'rubber'
+      const finish = h.key === 'light' ? light : h.key === 'knob' || h.material === 'rubber' || h.material === 'carbon'
         ? black : h.material === 'nylon' ? nylon : steel;
       for (const solid of h.solids) {
         const geo = hardware(solid, h.key === 'knob');
@@ -147,6 +173,8 @@ export class Model {
     green.side = T.DoubleSide;
     const paper = mat(0xf1e5cc, 0.92);
     const strap = data.hardware.find(h => h.key === 'strap')!;
+    const tape = black.clone();
+    tape.side = T.DoubleSide;
     for (const b of data.bottles) {
       const [neck, label, heel] = vessel(b);
       const m = new T.Matrix4().makeRotationZ(-Math.PI / 2).setPosition(0, b.axis, 0);
@@ -154,8 +182,30 @@ export class Model {
       this.add('bottle', 0, 'tray', info, neck, green, m, b.key);
       this.add('bottle', 0, 'tray', info, heel, green, m, b.key);
       this.add('bottle', 0, 'tray', info, label, paper, m, b.key);
-      this.add('strap', 0, 'tray', strap.name + '  /  × ' + strap.qty,
-        extrude(b.strap.rings, b.strap.width), black, crossBoard([b.strap.u, 0, 0]), b.key);
+      for (const cam of b.buckles) {
+        // The same oriented clearance envelope as the mechanical check.
+        // Keep the web visible between the cheeks of the stamped frame.
+        const [length, width, height] = cam.size;
+        const local = basis(cam);
+        const part = (shape: T.BufferGeometry, finish: Finish) =>
+          this.add('strap', 0, 'tray', strap.name, shape, finish, local, b.key);
+        for (const sign of [-1, 1]) {
+          part(new T.BoxGeometry(length, 3, height - 3)
+            .translate(0, sign * (width - 3) / 2, -1.5), steel);
+          part(new T.CylinderGeometry(3, 3, width - 1, 24)
+            .translate(sign * (length / 2 - 4), 0, 3 - height / 2), steel);
+        }
+        part(new T.CylinderGeometry(5, 5, width, 24).translate(-6, 0, -1), steel);
+        part(new T.BoxGeometry(length / 2, width - 8, 5).rotateY(-0.17)
+          .translate(5, 0, 3), black);
+        for (let x = 4; x < 17; x += 3) {
+          part(new T.BoxGeometry(1, width - 12, 1.5)
+            .translate(x, 0, 5.5 + (x - 5) * 0.17), steel);
+        }
+      }
+      for (const edges of b.straps) {
+        this.add('strap', 0, 'tray', strap.name, ribbon(edges), tape, new T.Matrix4(), b.key);
+      }
     }
     const glass = new T.MeshPhysicalMaterial({
       color: 0xb6cccd, roughness: 0.09, clearcoat: 1, opacity: 0.23,
@@ -203,7 +253,7 @@ export class Model {
       const { mesh, key, side } = p;
       mesh.visible = p.bottle ? p.bottle === s.bottle && loaded : !!p.frame || loaded;
       if (assembling && !present(s.step, key, side)) mesh.visible = false;
-      if (assembling && s.step < 12 && key === 'jam' && p.local.elements[14]! >
+      if (assembling && s.step < 13 && key === 'jam' && p.local.elements[14]! >
           this.data.hardware.find(h => h.key === 'jam')!.solids[0]!.z0) mesh.visible = false;
       if (key === 'pin_lock' && s.mode === 'fold' && s.fold > 0 && s.fold < 100)
         mesh.visible = false;
@@ -233,7 +283,7 @@ export class Model {
         mesh.matrix.setPosition(new T.Vector3().setFromMatrixPosition(mesh.matrix).add(offset));
       }
       const added = assembling && (s.step === 7 ? key === 'dowel'
-        : s.step === 2 ? ['link', 'sickle', 'plate2', 'rib2', 'fender2', 'uss34'].includes(key)
+        : s.step === 2 ? ['link', 'sickle', 'plate2', 'boss', 'apron2', 'rib2'].includes(key)
         : highlight(s.step, key, side));
       const selected = this.picked === p || (key === 'bottle' && this.picked?.key === key);
       mesh.material = selected ? this.selected : added ? this.accent : p.finish;

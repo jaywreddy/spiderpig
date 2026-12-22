@@ -4,10 +4,12 @@ import json
 from collections import Counter
 from pathlib import Path
 
+import numpy as np
 import pytest
 from shapely import Polygon
 
 from spiderpig.easel import design
+from spiderpig.easel import straps as web
 from spiderpig.easel.scene import write
 
 pytestmark = pytest.mark.construction
@@ -70,3 +72,28 @@ def test_bottle_seats(data: dict) -> None:
             assert seat["lift"] == pytest.approx(
                 [design.RV_U[key] - design.T / 2, design.APEX[key], 0]
             )
+
+
+def test_strap_paths(data: dict) -> None:
+    for bottle in data["bottles"]:
+        straps = bottle["straps"]
+        assert len(straps) == (2 if bottle["key"] in (*design.SIX, "jeroboam") else 1)
+        for strap, slot, cam, route in zip(
+            straps, design.STRAP, bottle["buckles"], web.routes(bottle["key"]), strict=False
+        ):
+            expected = web.band(design, bottle["key"], route)
+            assert strap[0] == strap[-1]
+            np.testing.assert_allclose(strap, expected.edges, atol=0.00006)
+            np.testing.assert_allclose(
+                np.linalg.norm(np.diff(strap, axis=1), axis=2), 25.4, atol=0.0002
+            )
+            assert cam["origin"] == pytest.approx(expected.buckle["origin"])
+            assert cam["size"] == pytest.approx(web.CAM)
+            assert web.clearance(design, bottle["key"], web.cam_points(cam)).min() > 0
+            for side in (-1, 1):
+                assert any(
+                    slot[0] < p[0] < slot[2] and p[1] < slot[1] and p[2] * side > design.Z["rib"][1]
+                    for edge in strap
+                    for p in edge
+                )
+        assert min(p[0] for edge in straps[0] for p in edge) < design.BOTTLES[bottle["key"]].neck

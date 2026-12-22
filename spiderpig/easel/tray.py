@@ -11,7 +11,7 @@ from shapely import LineString, Polygon, box, unary_union
 from shapely.geometry.base import BaseGeometry
 
 from .drive import KT
-from .frames import BOTTLES, T, Z, big, cap, disc, fillet, holes, round_, slab, square
+from .frames import BOTTLES, SLEEVE_BORE, T, Z, big, cap, disc, fillet, holes, round_, slab, square
 from .stand import PAN
 
 # glued on the V's flanks and the heel board
@@ -42,10 +42,33 @@ APEX = {
 SINK = (BOTTLES["methuselah"].r - BOTTLES["imperial"].r) / math.cos(F6)
 # the lift-out V's point stands this far over the foot of its ears
 EAR = 7.0
-# bottle strap slots in both ribs; the front one shows through the side plate at rest
-STRAP = [(158, -50.5, 185, -45.5), (440, -86, 467, -81)]
+# Heel-facing cleats. Each tuple gives the closed end of the throat,
+# underside of the horn, start of the retaining lip and top bearing face.
+# The neck horn ends before the first lift-out seat.
+STRAP = [(157.5, -31.0, 188.4, -9.0), (437.0, -60.0, 468.5, -49.0)]
+THROAT = 5.0
+
+
+def horn(x: float, bottom: float, end: float, top: float) -> BaseGeometry:
+    """A short rounded return, with the stem flared into the rib."""
+    nose = cap((end + 0.3, top + 1.2), 1.9, (end, bottom + 2.5), 2.3)
+    stem = Polygon(
+        [
+            (x - 20, bottom - 14),
+            (x - 20, bottom - 4),
+            (x - 6, top),
+            (end, top),
+            (end, bottom),
+            (x, bottom),
+            (x, bottom - 14),
+        ]
+    )
+    return round_(fillet(stem.union(nose), 1.2), 1.5)
+
+
 # the notched inner ply starts here
-RIB_IN0 = 150.0
+RIB_IN0 = 134.0
+SIX_SLOT = box(396.8, -89, 403.2, -71)
 
 
 @lru_cache(None)
@@ -61,16 +84,26 @@ def rib_poly(drill: bool = True) -> BaseGeometry:
     g = unary_union(
         [cap(a, ra, b, rb) for (a, ra), (b, rb) in itertools.pairwise(low)]
         + [cap(KT, 15, (284, -80), 16), cap(KT, 14, (392, -82), 13), disc(KT, 16)]
+        # Broaden only the rear leg down to the 6 L tab.
+        + [round_(Polygon([KT, (398, -37), (405, -77), (386, -80)]), 6)]
     )
     # tabs: 6 L V, neck V
-    g = fillet(g, 9).difference(
-        unary_union([box(396.8, -89, 403.2, -71), box(57.8, -39, 64.2, -27)])
-    )
-    return (
-        holes(g, [((0, 0), 12.9), (KT, 9.6)]).difference(unary_union([box(*q) for q in STRAP]))
-        if drill
-        else g
-    )
+    g = fillet(g, 9).difference(unary_union([SIX_SLOT, box(57.8, -39, 64.2, -27)]))
+    for x, bottom, end, top in STRAP:
+        g = g.union(horn(x, bottom, end, top))
+        throat = box(x, bottom - THROAT, end + 10, bottom)
+        # Flare up and out beyond the lip. Keep the relief in the undrilled
+        # section too, so the global beam calculation sees the open edge.
+        mouth = Polygon(
+            [
+                (end + 2.5, bottom),
+                (end + 10, bottom - THROAT),
+                (end + 16, bottom + 12),
+                (end + 2.5, bottom + 12),
+            ]
+        )
+        g = g.difference(round_(throat.union(mouth), 2.4))
+    return holes(g, [((0, 0), SLEEVE_BORE), (KT, 9.6)]) if drill else g
 
 
 def rib_top(u: float) -> float:
@@ -81,7 +114,7 @@ def heel_u(k: str) -> float:
     return BOTTLES[k].length + 3
 
 
-# heel board's seat, and its bottom and top from it
+# Heel notch floors sit 8 mm below the lower lip of each seat.
 HEEL_SEAT = {k: min(rib_top(heel_u(k) - 1), rib_top(heel_u(k) + 3.1)) - 8 for k in BOTTLES}
 HB = (-22, 54)
 
@@ -119,6 +152,7 @@ def neckv_plan() -> BaseGeometry:
             (RO, -39),
             (RI, -39),
             (RI, -44),
+            (65, -67),
         ]
     )
 
@@ -156,7 +190,7 @@ def sixv_plan() -> BaseGeometry:
                     (0.02, -25),
                 ]
             ),
-            1,
+            0.4,
         ),
         0.5,
     )
@@ -166,7 +200,7 @@ def heel_plan() -> BaseGeometry:
     return unary_union([box(-RI, HB[0], RI, HB[1]), box(-106.7, 0, 106.7, 14)])
 
 
-NECKV = box(57.9, -44, 64.1, -8)
+NECKV = box(57.9, -67, 64.1, -8)
 
 
 def rearv(k: str) -> BaseGeometry:
@@ -190,7 +224,7 @@ def heel(k: str) -> BaseGeometry:
 
 
 # 200 mm light bar tied to the back of the neck V
-LED = box(64.6, -44, 78.6, -36)
+LED = box(64.6, -46, 78.6, -38)
 LED_Z = 100.0
 
 # a usual 1.5-3 L decanter: half width, height

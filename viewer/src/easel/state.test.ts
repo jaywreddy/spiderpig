@@ -47,7 +47,7 @@ describe('the single Easel slider', () => {
       expect(highlight(9, 'sickle', side)).toBe(side < 0);
     }
     expect(highlight(7, 'dowel', 1)).toBe(true);
-    expect(highlight(12, 'ratchet', 1)).toBe(true);
+    expect(highlight(12, 'disc_BC', 1)).toBe(true);
   });
 });
 
@@ -56,8 +56,9 @@ it('keeps later parts out of the way during assembly', () => {
   expect(present(4, 'prop', 1)).toBe(false);
   expect(present(8, 'sickle', -1)).toBe(false);
   expect(present(9, 'sickle', -1)).toBe(true);
-  expect(present(11, 'pawl', 1)).toBe(true);
+  expect(present(11, 'reaction', 1)).toBe(true);
   expect(present(11, 'crank', 1)).toBe(false);
-  expect(present(12, 'hub', 1)).toBe(true);
-  expect(present(13, 'crank', 1)).toBe(true);
+  expect(present(12, 'spline', 1)).toBe(true);
+  expect(present(12, 'crank', 1)).toBe(true);
+  expect(present(13, 'belleville', 1)).toBe(true);
 });

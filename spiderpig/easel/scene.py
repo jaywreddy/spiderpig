@@ -9,8 +9,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from shapely import MultiPoint, Point, Polygon, box
+from shapely import MultiPoint, Polygon
 from shapely.geometry.base import BaseGeometry
+
+from .straps import band, routes
 
 DATA = Path(__file__).resolve().parents[2] / "viewer/public/easel.json"
 FOLD_INTERVALS = 90
@@ -40,23 +42,14 @@ def _seat(d: Any, key: str) -> Row:
         "flip": flip,
         "lift": None if key in d.SIX else [d.RV_U[key] - d.T / 2, d.APEX[key], 0],
     }
-    # A display skin for the flexible strap. Take its ends from the two rib slots.
-    x0, y0, x1, y1 = d.STRAP[-1 if key in d.SIX else 0]
-    start = (x0 + x1) / 2
-    bottom = (y0 + y1) / 2
-    radius = max(bottle.radius_at(u) for u in (x0, start, x1))
-    circle = Point(0, d.AXIS[key]).buffer(radius, 48)
-    half = sum(d.Z["rib"]) / 2
-    hull = circle.union(box(-half, bottom - 1, half, bottom)).convex_hull
-    band = (
-        hull.buffer(1.8).difference(hull).intersection(box(-2 * half, bottom, 2 * half, 2 * radius))
-    )
+    bands = [band(d, key, r) for r in routes(key)]
     return {
         "key": key,
         "profile": bottle.profile(),
         "axis": d.AXIS[key],
         "seat": seat,
-        "strap": {"rings": _rings(band), "u": x0 + 1, "width": x1 - x0 - 2},
+        "straps": [path.edges.round(4).tolist() for path in bands],
+        "buckles": [path.buckle for path in bands],
     }
 
 

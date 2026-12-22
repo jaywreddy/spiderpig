@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass
+from functools import cache
 from typing import Any
 
 import numpy as np
@@ -10,7 +12,55 @@ from shapely import LineString
 
 from spiderpig.fork_thin import E
 
+from .cut import Grain
+
 GW = 620.0  # in-plane shear modulus, MPa
+
+
+@cache
+def torsion(width: float, t: float, s: float = 0.6) -> tuple[float, float, float]:
+    """Rectangular torsion constant and face and edge shear per N mm.
+
+    Stretch the in-sheet coordinate by s = sqrt(Grolling/Gpanel), solve
+    the isotropic stress function in odd harmonics, then undo the stretch.
+    The torque integral picks up 1/s, the transverse derivative picks up s.
+    Use 0.60 vs sqrt(169/620) = 0.52 for a conservative rolling shear
+    estimate (Handbook of Finnish Plywood, 6.5 mm birch shear table).
+    """
+    b = s * width
+    k = np.arange(1, 200, 2.0)
+    x = k * math.pi * b / (2 * t)
+    th = np.tanh(x)
+    j = width * t**3 / 3 * (1 - 192 * t / (math.pi**5 * b) * np.sum(th / k**5))
+    # Stable sech for wide strips. Sum the slow, alternating edge tail
+    # analytically with Catalan's constant, leaving only tanh(x) - 1.
+    exp = np.exp(-x)
+    face = t * (1 - 8 / math.pi**2 * np.sum(2 * exp / (1 + exp**2) / k**2))
+    correction = (th - 1) / k**2
+    edge = 8 * t / math.pi**2 * (0.915965594177219 + correction[::2].sum() - correction[1::2].sum())
+    return float(j), float(face / j), float(s * edge / j)
+
+
+def rolling_ratio(angle: float) -> float:
+    return 1.0 if angle <= 20 else 1.78 / 3.20
+
+
+@dataclass
+class Stress:
+    """Maxima over members and poses. Keep the grain of the governing edge."""
+
+    across: float = 0
+    along: float = 0
+    face: float = 0
+    edge: float = 0
+    grain: float = 0
+
+    def twist(self, width: float, t: float, moment: float, grain: float) -> None:
+        _, face, edge = torsion(width, t)
+        self.face = max(self.face, abs(moment) * face)
+        demand = abs(moment) * edge
+        if demand / rolling_ratio(grain) > self.edge / rolling_ratio(self.grain):
+            self.edge, self.grain = demand, grain
 
 
 class Frame:
@@ -37,8 +87,11 @@ class Frame:
         part: str,
         mod: float = 1.0,
         sec: tuple | None = None,
+        grain: float = 90,
     ) -> None:
-        self.el.append((self.id[a], self.id[b], np.array(normal, float), w, t, part, mod, sec))
+        self.el.append(
+            (self.id[a], self.id[b], np.array(normal, float), w, t, part, mod, sec, grain)
+        )
 
     def link(self, a: str, b: str | None, p: Any, k: list) -> None:
         self.lk.append(
@@ -49,7 +102,7 @@ class Frame:
         size = 6 * len(self.x)
         K = np.zeros((size, size))
         self.ke = []
-        for a, b, normal, w, t, part, mod, sec in self.el:
+        for a, b, normal, w, t, part, mod, sec, grain in self.el:
             d = self.x[b] - self.x[a]
             L = np.sqrt(d @ d)
             e = d / L
@@ -60,7 +113,7 @@ class Frame:
                 w * t,
                 t * w**3 / 12,
                 w * t**3 / 12,
-                w * t**3 / 3 * (1 - 0.63 * t / w),
+                torsion(w, t)[0],
             )
             k = np.zeros((12, 12))
             for i, v in ((0, E * mod * Ar / L), (3, GW * mod * J / L)):
@@ -82,7 +135,7 @@ class Frame:
             Q = np.kron(np.eye(4), R)
             ix = np.r_[6 * a : 6 * a + 6, 6 * b : 6 * b + 6]
             K[np.ix_(ix, ix)] += Q.T @ k @ Q
-            self.ke.append((ix, k @ Q, (Ar, In, Ic, J), w, t, part, sec is None))
+            self.ke.append((ix, k @ Q, (Ar, In, Ic, J), w, t, part, sec is None, grain))
         for a, b, p, kk in self.lk:
 
             def Bm(i: int, p: np.ndarray = p) -> np.ndarray:
@@ -102,22 +155,20 @@ class Frame:
     def solve(self, F: Any) -> np.ndarray:
         return np.linalg.solve(self.K, F)
 
-    def stress(self, u: np.ndarray) -> dict[str, list[float]]:
-        out = {}
-        for ix, kq, (Ar, In, Ic, J), w, t, part, rect in self.ke:
-            q = kq @ u[ix]
-            o = out.setdefault(part, [0, 0, 0])
+    def stress(self, u: np.ndarray, out: dict[str, Stress]) -> None:
+        for ix, kq, (Ar, In, Ic, _), w, t, part, rect, grain in self.ke:
+            o = out.setdefault(part, Stress())
             if rect:
-                o[0] = max(o[0], max(abs(q[4]), abs(q[10])) * t / 2 / Ic)
-                o[1] = max(o[1], max(abs(q[5]), abs(q[11])) * w / 2 / In + abs(q[0]) / Ar)
-                o[2] = max(o[2], abs(q[3]) * t / J)
-        return out
+                q = kq @ u[ix]
+                o.across = max(o.across, max(abs(q[4]), abs(q[10])) * t / 2 / Ic)
+                o.along = max(o.along, max(abs(q[5]), abs(q[11])) * w / 2 / In + abs(q[0]) / Ar)
+                o.twist(w, t, q[3], grain)
 
 
 UF, UR = (286.0, 505.0)
 
 
-def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
+def stand(design: Any, grain: Grain, glued: bool = True, KR: float = 1e9) -> Frame:
     """Model the stand, panel and comb-jointed arch, allowing loose tabs and hinge."""
     middle = {k: (a + b) / 2 for k, (a, b) in design.Z.items()}
     plate_z = (design.ZIN + design.ZOUT) / 2
@@ -155,13 +206,15 @@ def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
     }
     mem = [
         ("P", "A", 35),
-        ("P", "G", 38),
+        ("P", "G", 35),  # 35.98 mm minimum at P with the nose window open
         ("G", "B", 46),
         ("A", "B", 41),
         ("A", "T1", 30),
+        # The open diagonal is a 24 mm rail. Only the lower path
+        # from B past the post to the first panel tab remains solid.
         ("B", "T1", 24),
-        ("B", "PO", 34),
-        ("PO", "C0", 28),
+        ("B", "PO", 54),
+        ("PO", "C0", 35),
         ("C0", "L0", 26),
         ("L0", "C1", 26),
         ("C1", "L1", 26),
@@ -185,13 +238,17 @@ def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
         for k, (u, v) in sl.items():
             F.node(k + sd, [*design.S(u, v), sg * zb])
         for a, b, w in mem:
+            doubled = max(sl[a][0], sl[b][0]) <= design.INNER_U + 16
+            direction = math.degrees(math.atan2(*(np.subtract(sl[b], sl[a]))[::-1]))
+            keys = ("plate", "plate2") if doubled else ("plate",)
             F.bar(
                 a + sd,
                 b + sd,
                 ez,
                 w,
-                2 * design.T if max(sl[a][0], sl[b][0]) <= design.INNER_U + 16 else design.T,
+                2 * design.T if doubled else design.T,
                 "side plate",
+                grain=grain.angle(direction, *keys),
             )
         for k, u, nd, w in (
             ("F", UF, "C0", 40),
@@ -200,11 +257,29 @@ def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
             ("E", UR, "C3", 40),
         ):
             F.node("w" + k + sd, [*design.S(u, -109), sg * 99.0])
-            F.bar(nd + sd, "w" + k + sd, vn, w, design.T, "belly panel", 1.0, weak(w))
+            F.bar(
+                nd + sd,
+                "w" + k + sd,
+                vn,
+                w,
+                design.T,
+                "belly panel",
+                1.0,
+                weak(w),
+                grain.angle(90, "panel"),
+            )
         for a, b in (("F", "M"), ("M", "N"), ("N", "E")):
-            F.bar("w" + a + sd, "w" + b + sd, vn, 38, design.T, "belly panel")
-    F.bar("wFR", "wFL", vn, 40, design.T, "belly panel")
-    F.bar("wER", "wEL", vn, 50, design.T, "belly panel")
+            F.bar(
+                "w" + a + sd,
+                "w" + b + sd,
+                vn,
+                38,
+                design.T,
+                "belly panel",
+                grain=grain.angle(0, "panel"),
+            )
+    F.bar("wFR", "wFL", vn, 40, design.T, "belly panel", grain=grain.angle(90, "panel"))
+    F.bar("wER", "wEL", vn, 50, design.T, "belly panel", grain=grain.angle(90, "panel"))
     F.bar(
         "GR",
         "GL",
@@ -214,7 +289,25 @@ def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
         "bridge",
         1.0,
         weak(40),
+        grain.angle(90, "bridge"),
     )
+
+    # Full-depth glued tabs tie the two post pads together. Use the same
+    # loose-joint sensitivity run as for the panel and upper bridge.
+    if glued:
+        u, v = design.APRON.centroid.coords[0]
+        for sd, sg in (("R", 1), ("L", -1)):
+            F.node("U" + sd, [*design.S(u, v), sg * zb])
+            F.link("PO" + sd, "U" + sd, F.x[F.id["U" + sd]], [1e7] * 3 + [1e9] * 3)
+        F.bar(
+            "UR",
+            "UL",
+            vn,
+            design.APRON.bounds[2] - design.APRON.bounds[0],
+            2 * design.T,
+            "apron",
+            grain=grain.angle(90, "apron", "apron2"),
+        )
 
     def leg(s_):
         ln = LineString([(s_, -60), (s_, design.NP)]).intersection(design.prop_rib(True, False))
@@ -284,6 +377,7 @@ def stand(design: Any, glued: bool = True, KR: float = 1e9) -> Frame:
         design.HEAD[1] - design.HEAD[0],
         design.T,
         "prop header",
+        grain=grain.angle(90, "arch"),
     )
     F.link("PR", "PL", [*design.P, 0], [0, 0, 100000.0, 0, 0, 0])
     for sd in "RL":
@@ -302,4 +396,6 @@ def push(F: Frame, name: str, f: Any, at: Any) -> np.ndarray:
 
 def lateral(F: Frame) -> tuple[float, dict]:
     u = F.solve(sum(push(F, "P" + q, [0, 0, 25.0], F.x[F.id["P" + q]]) for q in "RL"))
-    return (float(u[6 * F.id["PR"] + 2]), F.stress(u))
+    out = {}
+    F.stress(u, out)
+    return float(u[6 * F.id["PR"] + 2]), out

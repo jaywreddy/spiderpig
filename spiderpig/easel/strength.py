@@ -13,28 +13,35 @@ from types import SimpleNamespace
 from typing import Any
 
 import numpy as np
-from shapely import LineString, Point, box, unary_union
+from shapely import LineString, Point, Polygon, box, line_merge, unary_union
 from shapely.affinity import rotate
+from shapely.geometry.base import BaseGeometry
 
 from spiderpig.fork_thin import E, bore, cut_stress
 
-from .frames import G, statics
+from . import cut, straps, tray
+from . import stand as slab
+from .frames import CRANK_FACE, DISC, RACE_FACE, G, statics
+from .hardware import DISC_YIELD, ELEVATOR_YIELD, POST_YIELD, ROD_YIELD, ROOT
 from .loads import (
+    BAND,
+    LINK_PEAK,
+    POST_PEAK,
     PUSH,
     SHARE,
     SHARE_J,
     SHARE_P,
     SHARE_S,
     SHARE_W,
-    SLIP_NMM,
-    STRONG,
-    Brake,
+    TC,
     Stroke,
+    clamp,
     cross,
+    face_radius,
     mag,
 )
 from .records import Results
-from .stiffness import lateral, push, stand
+from .stiffness import Stress, lateral, push, rolling_ratio, stand, torsion
 
 
 def dish(force: float, b: float, a: float, t: float) -> float:
@@ -97,8 +104,37 @@ def mesh(design: Any, rows: Results) -> tuple[float, np.ndarray, float, np.ndarr
     rows.rule("stops", overtravel[0], ">", 0.004, "rad", "pour end")
     rows.rule("travel", overtravel[0], "<", 0.04, "rad", "pour end")
     rows.rule("rest_stop", overtravel[1], ">", 0.004, "rad", "rest end")
+    pad_order(design, rows, overtravel[1])
     rows.rule("land", land, ">", 3.0, "mm", "uncut rim beyond contact")
     return stop_angle, contact, float(lever), normal
+
+
+def pad_order(d: Any, rows: Results, rim: float) -> None:
+    """Positive angles below rest. Check even the latest permitted pad contact."""
+    from scipy.optimize import brentq
+
+    pad = next(h for h in d.HARDWARE if h["key"] == "pads")
+    u, v = pad["position"][0]
+    shape = pad["solids"][0]
+    pad_top = v + shape["h"] / 2
+
+    def touch(top, left, right):
+        def gap(angle):
+            g = rotate(d.PART["rib"]["outline"], -angle, origin=(0, 0))
+            return g.intersection(box(left, -200, right, 100)).bounds[1] - top
+
+        root = brentq(gap, -1.0, 2.0)
+        assert not isinstance(root, tuple)
+        return root
+
+    h = shape["w"] / 2
+    nominal = touch(pad_top, u - h, u + h)
+    panel = touch(d.PAN[1], *d.PANEL_U)
+    stop = brentq(lambda a: d.arm_angle(-50 - a) + rim, 0, 3)
+    assert not isinstance(stop, tuple)
+    rows.rule("pad_rest", abs(nominal), "<=", 0.15, "deg", "pad top to rib at rest")
+    rows.rule("pad_panel", panel, ">", nominal + 0.15, "deg", "rib to panel after latest pads")
+    rows.rule("pad_rim", stop, ">", panel, "deg", "rim after rib to panel")
 
 
 def two(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -118,6 +154,7 @@ def add_cut(
     step: float = 9.0,
     thick: Any = None,
     what: str = "in-plane bending",
+    case: str = "jam",
 ) -> float:
     f_ = sum(load.force for load in loads)
     m_ = sum(
@@ -128,6 +165,7 @@ def add_cut(
         raise ValueError(f"Unbalanced section loads on {part}")
     assert all(poly.contains(Point(tuple(load.at))) for load in loads), (
         part,
+        case,
         [load.at for load in loads if not poly.contains(Point(tuple(load.at)))],
     )
     # A tangent clipping the very edge of a chin can cover one 0.5 mm
@@ -137,23 +175,53 @@ def add_cut(
         sig, cut = cut_stress(poly, loads, t, step=step, dang=15.0, thick=thick)
     if cut is None or not np.isfinite(sig).all():
         raise ValueError(f"Invalid section on {part}")
-    rows.stress(part, what, sig[0].max(), "bend")
+    rows.stress(part, what, sig[0].max(), "bend", case)
     if sig[1].max() > 0.05:
         rows.stress(part, what, sig[1].max(), "bend", "sustained")
     return sig[0].max()
 
 
+def twist(rows: Results, part: str, stress: Stress, case: str = "jam") -> None:
+    """Check both surfaces. Rolling shear is weaker across the face grain."""
+    rows.stress(part, "twist", stress.face, "shear", case)
+    capacity = (1.85 if case == "jam" else 1.25) * rolling_ratio(stress.grain)
+    rows.factor(part, "rolling shear", stress.edge, capacity, f"{case}, grain {stress.grain:.2f}°")
+
+
+def strip(width: float, t: float, moment: float, grain: float) -> Stress:
+    stress = Stress()
+    stress.twist(width, t, moment, grain)
+    return stress
+
+
+def rib_twist(
+    rib: BaseGeometry, start: float, end: float, t: float, moment: float, grain: float
+) -> Stress:
+    """From K to the glued tab. Across a window the remaining strips
+    twist together, so they share torque in proportion to their own J.
+    """
+    stress = Stress()
+    _, low, _, high = rib.bounds
+    for u in np.linspace(start, end, math.ceil((end - start) / 0.1) + 1):
+        section = line_merge(LineString([(u, low), (u, high)]).intersection(rib))
+        strips = [g.length for g in getattr(section, "geoms", [section]) if g.length]
+        assert strips, ("tray rib", "twist at", u)
+        constants = [torsion(w, t)[0] for w in strips]
+        total = sum(constants)
+        for w, j in zip(strips, constants, strict=True):
+            stress.twist(w, t, moment * j / total, grain)
+    return stress
+
+
 class _Strength:
     """One load envelope and its associated free bodies, shared by the section checks."""
 
-    def __init__(self, stroke: Stroke, slip: float) -> None:
+    def __init__(self, stroke: Stroke, grain: cut.Grain) -> None:
         self.stroke = stroke
         self.design = design = stroke.d
         self.rows = rows = Results()
+        self.grain = grain
         self.stop_angle, self.contact, lever, self.normal = mesh(design, rows)
-        self.strong = slip * STRONG
-        brake = Brake(design.D_RATCHET)
-        self.inner_radius, face_radius = brake.bore_mm / 2, brake.radius
         self.middle = {k: (a + b) / 2 for k, (a, b) in design.Z.items()}
         self.plate_z = (design.ZIN + design.ZOUT) / 2
         self.rib_z = (design.Z["rib2"][0] + design.Z["rib"][1]) / 2
@@ -162,23 +230,12 @@ class _Strength:
         self.push_torque = max(
             (stroke.maximum + PUSH * stroke.x(577, -86)) * stroke.ratio / design.RED
         )
-        # At a jam the pawl can see the stored torque plus a second crank pull.
-        release_torque = 2 * self.strong
-        self.stop_torque = self.strong * SHARE_S
+        self.stop_torque = LINK_PEAK * SHARE_S
         self.stop_force = self.stop_torque / lever
-        self.release_force = release_torque / design.PAWL_R
-        clamp_load = max(self.push_torque, self.strong) / (brake.face * face_radius)
-        rows.stress(
-            "ratchet",
-            "brake pressure on its faces",
-            clamp_load / (math.pi * (25.4**2 - self.inner_radius**2)),
-            "bear",
-        )
-        face = next(h["solids"][0] for h in design.HARDWARE if h["key"] == "brake_face")
-        # Nominal model rounds 1/8 inch up to the nearest tenth.
-        stress = dish(clamp_load, design.S12 / 2, face_radius, min(3.175, face["z1"] - face["z0"]))
-        rows.factor("steel", "inner brake face without flange support", stress, 390.0)
-
+        x, y = design.POST - design.B
+        self.post_lever = math.hypot(x, y)
+        self.post_direction = np.array([-y, x]) / self.post_lever
+        self.post_force = POST_PEAK / self.post_lever * self.post_direction
         self.reactions()
         self.stand_sections()
         self.tray_sections()
@@ -199,7 +256,7 @@ class _Strength:
         self.ax, self.nx = (np.stack([cs2, sn2], 1), np.stack([-sn2, cs2], 1))
 
         def wp(u, v):
-            return np.stack([u * cs2 - v * sn2, design.P[1] + u * sn2 + v * cs2], 1)
+            return np.stack([design.P[0] + u * cs2 - v * sn2, design.P[1] + u * sn2 + v * cs2], 1)
 
         tray_pin, link_pin, tray_arm, wheel_arm, direction, self.angles = [
             np.concatenate([q, q])
@@ -228,7 +285,7 @@ class _Strength:
             M0 = Wb * pb[:, 0] + Wt * pt[:, 0]
             Mb = (
                 np.maximum(
-                    self.strong * SHARE_J * design.RED * np.abs(tray_arm / wheel_arm),
+                    LINK_PEAK * SHARE_J * design.RED * np.abs(tray_arm / wheel_arm),
                     M0 + PUSH * SHARE_P * pp[:, 0],
                 )
                 if jam
@@ -303,7 +360,7 @@ class _Strength:
         )
 
     def stand_sections(self) -> None:
-        """Apply the pawl load to the right plate only, then resolve a jam at the rim."""
+        """Apply the reaction arm load to the right plate only, then resolve a jam at the rim."""
         design, rows = self.design, self.rows
         stroke = self.stroke
         hinge = design.HW
@@ -323,8 +380,8 @@ class _Strength:
                 "W": stand_centre,
             }
             if rodT is not None:
-                pawl = np.broadcast_to(rodT / design.PAWL_R, (self.count,))
-                f["POST"] = pawl[:, None] * design.PE
+                force = np.broadcast_to(rodT / self.post_lever, (self.count,))
+                f["POST"] = force[:, None] * self.post_direction
                 f["B"] = -s.Fz - f["POST"]
             else:
                 f["B"] = -s.Fz
@@ -347,22 +404,12 @@ class _Strength:
         plate_section = unary_union([beamW, design.disc(tail, 7)])
         doubled = plate_section.intersection(design.slab(box(-100, -200, design.INNER_U, 200)))
 
-        TROD = (
-            np.concatenate(
-                [
-                    (stroke.maximum + PUSH * stroke.x(577, -86)) * stroke.ratio,
-                    (stroke.empty + PUSH * stroke.x(577, -86)) * stroke.ratio,
-                ]
-            )
-            / design.RED
-        )
-        self.forces_jam, pts, self.prop_jam = beam_loads(self.jam, np.maximum(TROD, self.strong))
+        self.forces_jam, pts, self.prop_jam = beam_loads(self.jam, np.array(POST_PEAK))
         self.forces_rest, _, self.prop_rest = beam_loads(self.rest, self.rest.T / SHARE)
         self.tail_force, self.hinge_force = (
             mag(self.prop_jam["S"]).max(),
             mag(self.prop_jam["H"]).max(),
         )
-        self.pawl_rest = self.rest.T.max() / (SHARE * design.PAWL_R)
         self.plate_stress = 0.0
         left_jam, _, _ = beam_loads(self.jam, None)
         left_rest, _, _ = beam_loads(self.rest, None)
@@ -381,11 +428,10 @@ class _Strength:
             )
         # Resolve the residual rim stop moment as a couple into the belly panel.
         self.rim_force = self.stop_force * self.normal
-        self.pawl_force = self.release_force * design.PE
         qa, qb = (design.S(284, -99), design.S(509, -99))
         mleft = -(
             cross(design.A - design.B, -self.rim_force)
-            + cross(design.POST - design.B, self.pawl_force)
+            + cross(design.POST - design.B, self.post_force)
         )
         d_ = qb - qa
         fc = mleft * np.array([-d_[1], d_[0]]) / (d_ @ d_)
@@ -395,8 +441,8 @@ class _Strength:
             plate_section,
             [
                 SimpleNamespace(at=design.A, force=one(-self.rim_force)),
-                SimpleNamespace(at=design.B, force=one(self.rim_force - self.pawl_force)),
-                SimpleNamespace(at=design.POST, force=one(self.pawl_force)),
+                SimpleNamespace(at=design.B, force=one(self.rim_force - self.post_force)),
+                SimpleNamespace(at=design.POST, force=one(self.post_force)),
                 SimpleNamespace(at=qa, force=one(-fc)),
                 SimpleNamespace(at=qb, force=one(fc)),
             ],
@@ -488,23 +534,27 @@ class _Strength:
             def mk(f, g, j=j, a=a):
                 return np.stack([rot(f[j], a)[None], rot(g[j], a)[None]])
 
-            sg, _ = cut_stress(
-                core,
-                [
-                    SimpleNamespace(
-                        at=(0, 0),
-                        force=mk(
-                            -self.jam.Fd - self.jam.Fz * k_, -self.rest.Fd - self.rest.Fz * k_
+            # As in add_cut, reject an invalid governing section.
+            with np.errstate(invalid="ignore"):
+                sg, cut = cut_stress(
+                    core,
+                    [
+                        SimpleNamespace(
+                            at=(0, 0),
+                            force=mk(
+                                -self.jam.Fd - self.jam.Fz * k_, -self.rest.Fd - self.rest.Fz * k_
+                            ),
                         ),
-                    ),
-                    SimpleNamespace(at=tuple(design.CR), force=mk(self.jam.Fd, self.rest.Fd)),
-                    SimpleNamespace(at=tuple(q), force=mk(self.jam.Fz * k_, self.rest.Fz * k_)),
-                ],
-                design.T,
-                step=9.0,
-                dang=15.0,
-                thick=front,
-            )
+                        SimpleNamespace(at=tuple(design.CR), force=mk(self.jam.Fd, self.rest.Fd)),
+                        SimpleNamespace(at=tuple(q), force=mk(self.jam.Fz * k_, self.rest.Fz * k_)),
+                    ],
+                    design.T,
+                    step=9.0,
+                    dang=15.0,
+                    thick=front,
+                )
+            assert cut is not None, ("wheel and sickle", tuple(q))
+            assert np.isfinite(sg).all(), ("wheel and sickle", tuple(q))
             bw = [max(bw[0], sg[0].max()), max(bw[1], sg[1].max())]
         rows.stress("wheel and sickle", "in-plane bending", bw[0], "bend")
         rows.stress("wheel and sickle", "in-plane bending", bw[1], "bend", "sustained")
@@ -580,8 +630,8 @@ class _Strength:
         pin_diameter = next(h["solids"][1]["od"] for h in design.HARDWARE if h["key"] == "pin_C")
         # Bearing, shear-out, eccentric pin pressure and Euler buckling.
         FAS = np.tile([max(self.axle_force, self.stop_force), 0], (self.count, 1))
-        FPO = np.tile(self.pawl_force, (self.count, 1))
-        FBS = np.tile(self.rim_force - self.pawl_force, (self.count, 1))
+        FPO = np.tile(self.post_force, (self.count, 1))
+        FBS = np.tile(self.rim_force - self.post_force, (self.count, 1))
         FBw = np.where((mag(self.forces_jam["B"]) > mag(FBS))[:, None], self.forces_jam["B"], FBS)
         bores("tray rib at P, one ply", rib, (0, 0), self.jam.Fp, self.rest.Fp, design.T, 12.7)
         bores("tray rib at K", rib, design.KT, self.jam.Fk, self.rest.Fk, 2 * design.T, design.D38)
@@ -610,7 +660,7 @@ class _Strength:
             design.D38,
         )
         bores(
-            "side plate at the pawl post",
+            "side plate at the reaction post",
             beam,
             design.POST_S,
             FPO,
@@ -658,50 +708,90 @@ class _Strength:
                 4 * F * arm_ / (math.pi * r_**3),
                 "bear",
             )
-            return F * arm_ / (math.pi * design.D38**3 / 32)
 
-        steel = {
-            "axle_A": clamp(
+        # Washer pressure uses the moment to the ply centre. Bolt bending
+        # starts at the outer support face, on the thread root even if plain.
+        root_modulus = math.pi * ROOT**3 / 32
+        for key, part, load, z, base, mid, r in (
+            (
+                "axle A",
                 "side plate at A",
                 max(self.axle_force, self.stop_force),
-                self.wheel_z - self.plate_z,
-                11.1,
+                self.wheel_z,
+                design.ZOUT + design.T,
+                self.plate_z,
+                10.2,
             ),
-            "pin_K": clamp(
-                "tray rib at K", self.link_force, self.middle["link"] - self.rib_z, 15.9
-            ),
-            "pawl_post": clamp(
-                "side plate at the pawl post",
-                self.release_force,
-                self.middle["pawl"] - self.plate_z,
+            (
+                "pin K",
+                "tray rib at K",
+                self.link_force,
+                self.middle["link"],
+                design.Z["rib"][1],
+                self.rib_z,
                 15.9,
             ),
-            "hinge_H": clamp(
-                "side plate at H, one ply",
+            (
+                "hinge H",
+                "side plate at H",
                 self.hinge_force,
-                self.middle["prop"] - self.middle["plate"],
-                11.1,
+                self.middle["prop"],
+                design.ZOUT,
+                self.middle["plate"],
+                10.2,
             ),
-            "prop_tail": self.tail_force
-            * (self.middle["prop"] - self.middle["plate"])
-            / (math.pi * design.D38**3 / 32),
-        }
-        steel.update(
-            dowel=max(self.tooth_jam / math.cos(math.radians(22)), self.stop_force)
-            * (
-                (design.Z["flange_out"][0] - design.Z["flange_in"][1] + design.T) / 4
-                - 2 * design.T / 8
+            (
+                "prop tail",
+                "prop rib tail",
+                self.tail_force,
+                self.middle["prop"],
+                design.ZOUT,
+                self.middle["plate"],
+                10.2,
+            ),
+        ):
+            clamp(part, load, z - mid, r)
+            rows.factor(
+                "steel",
+                key + " low-carbon, assumed yield",
+                load * (z - base) / root_modulus,
+                ELEVATOR_YIELD,
             )
-            / (math.pi * design.PIND**3 / 32),
-            pin_C=self.link_force * off / (math.pi * pin_diameter**3 / 32),
-            elbow_bolt_at_the_dog=self.strong
-            / design.ELB
-            * (self.middle["finger"] - design.Z["crank"][1] + 3)
-            / (math.pi * design.D38**3 / 32),
-            rod_shear=max(self.push_torque, self.strong) * 0.72 / (math.pi * 7.5**3 / 16),
+        z = self.middle["reaction"]
+        for force, case in (
+            (POST_PEAK / self.post_lever, "jam"),
+            (self.stroke.high.max() / self.post_lever, "sustained"),
+        ):
+            rows.stress(
+                "side plate at the reaction post",
+                "washer pressure",
+                4 * force * (z - self.plate_z) / (math.pi * 15.9**3),
+                "bear",
+                case,
+            )
+            rows.factor(
+                "steel",
+                "reaction post root",
+                force * (z - design.ZOUT) / root_modulus,
+                POST_YIELD,
+                case,
+            )
+        dowel = max(self.tooth_jam / math.cos(math.radians(22)), self.stop_force)
+        span = design.Z["flange_out"][0] - design.Z["flange_in"][1]
+        rows.factor(
+            "steel", "hardened dowel", dowel * span / 4 / (math.pi * design.PIND**3 / 32), 390
         )
-        for k, v in steel.items():
-            rows.factor("steel", k.replace("_", " "), v, 390.0)
+        rows.factor("steel", "pin C", self.link_force * off / (math.pi * pin_diameter**3 / 32), 248)
+        # 3/8-16 tensile stress area 0.0775 in². Bound torsion by the entire
+        # 20 N m at the root even though nut bearing takes a share.
+        for case, torque, sigma in (
+            ("linkage", max(self.push_torque, LINK_PEAK), 0.0),
+            ("tightening", 20000, 20000 / (0.15 * design.D38) / (0.0775 * 25.4**2)),
+        ):
+            tau = torque / (2 * root_modulus)
+            rows.factor(
+                "steel", "B7 rod, von Mises", math.hypot(sigma, math.sqrt(3) * tau), ROD_YIELD, case
+            )
         Pcr = math.pi**2 * E * (20 * design.T**3 / 12) / design.LC**2
         rows.factor("link", "buckling, thin way, N", self.link_force, Pcr)
         rows.stress(
@@ -711,12 +801,21 @@ class _Strength:
             + self.link_force * 1.5 / (20 * design.T**2 / 6),
             "bend",
         )
-        wmin = 21.6
-        rows.stress(
-            "sickle and wheel's arm",
-            "twist from the link's offset",
-            self.link_force * off / (0.24 * wmin * (2 * design.T) ** 2),
-            "shear",
+        # Gross strip between A and C. The pin bores are checked separately.
+        axis = design.CR / design.RARM
+        normal = np.array([-axis[1], axis[0]])
+        wmin = min(
+            LineString([axis * u + normal * v for v in (-100, 100)])
+            .intersection(design.blade())
+            .length
+            for u in np.linspace(0, design.RARM, 90)
+        )
+        # Chord-normal cuts overstate the thickness at the curved tip.
+        # Bound the strip by the concentric round that actually fits at C.
+        wmin = min(wmin, 2 * Point(design.CR).distance(design.blade().exterior))
+        grain = self.grain.angle(math.degrees(math.atan2(*axis[::-1])), "wheel", "sickle")
+        twist(
+            rows, "sickle and wheel's arm", strip(wmin, 2 * design.T, self.link_force * off, grain)
         )
         rows.stress(
             "sickle and wheel's arm",
@@ -726,112 +825,86 @@ class _Strength:
         )
 
     def drive(self) -> None:
-        """Check the crank, dog and pawl against the strongest elbow setting."""
+        """The two brake and two clutch faces share the same spring force."""
         design, rows = self.design, self.rows
-
-        def sq_I(w, d):
-            return (w**3 - d**3) * design.T / 12 / (w / 2)
-
-        FC = self.strong / design.CRANK
-        rows.stress(
+        t = design.T
+        metal = {h["key"]: h["solids"] for h in design.HARDWARE}
+        crank = design.PART["crank"]["outline"]
+        x = design.CRANK
+        width = LineString([(x, -100), (x, 100)]).intersection(Polygon(crank.exterior)).length
+        force = LINK_PEAK / x
+        twist(
+            rows,
             "crank arm",
-            "in-plane bending beside the elbow",
-            FC * (design.CRANK - design.ELB) / sq_I(52, 9.7),
-            "bend",
+            strip(
+                width, t, force * (self.knob_z - self.middle["crank"]), self.grain.angle(0, "crank")
+            ),
         )
+        rows.stress("crank arm", "in-plane bending", 6 * LINK_PEAK / (t * width**2), "bend")
         rows.stress(
-            "crank hub", "in-plane bending at the square nut", self.strong / sq_I(60, 16), "bend"
+            "crank hub", "net section at bush", 6 * LINK_PEAK * 56 / (t * (56**3 - 25.1**3)), "bend"
         )
-        rows.stress(
-            "crank hub",
-            "square nut's flats",
-            self.strong / (4 * 0.5 * 7.75 * design.T * 2 / 3 * 7.75),
-            "bear",
+        rows.stress("crank hub", "bush bearing", force / (24.9 * t), "bear")
+        # Along-grain E = 9 GPa. The crank is clamped to the outer edge of its lining.
+        a = self.post_lever - CRANK_FACE[1] / 2
+        length = x - CRANK_FACE[1] / 2
+        delta = 40 * a * a * (3 * length - a) / (6 * 9000 * width * t**3 / 12)
+        rows.rule(
+            "post_head",
+            design.Z["crank"][0] - metal["bolt_post"][0]["z1"],
+            ">",
+            delta,
+            "mm",
+            "40 N axial knob push",
         )
-        rows.stress(
-            "crank arm",
-            "twist from the knob's offset",
-            FC * (self.knob_z - self.middle["crank"]) / (0.29 * 24 * design.T**2),
-            "shear",
+        # Three leading flats, 2 mm contact on each at a 5 mm lever.
+        for name, torque, depth in (
+            ("B", LINK_PEAK, DISC),
+            ("C", TC * (1 + BAND) / 2, metal["spline"][0]["z1"] - metal["disc_BC"][1]["z0"]),
+        ):
+            rows.factor("disc " + name, "hex bearing", torque / (3 * 2 * 5 * depth), DISC_YIELD)
+        # Dry jam alone, 0.20 nut factor, 0.48 mm thread and 0.89 mm face levers.
+        rows.factor(
+            "spline", "coupling lock", LINK_PEAK, 20000 / (0.20 * design.D38) * (0.48 + 0.89)
         )
-        FD = self.strong / design.ELB
-        rows.stress("dog finger", "bending at the square nut", self.strong / sq_I(34, 16), "bend")
-        rows.stress(
-            "dog finger",
-            "bending near its tip",
-            FD * (design.ELB - 17) / (18**2 * design.T / 6),
-            "bend",
-        )
-        rows.stress(
-            "dog finger",
-            "square nut's flats",
-            self.strong / (4 * 0.5 * 7.75 * design.T * 2 / 3 * 7.75),
-            "bear",
-        )
-        rows.stress(
-            "dog finger", "on the elbow's spacer", FD / (0.6 * design.S12 * design.T), "bear"
-        )
-        tp = 2 * math.pi * (design.R_RATCHET - design.TOOTH_D + 1) / design.N_RATCHET * 0.85
-        pw = design.pawl_poly()
-
-        def strut():
-            L = np.hypot(*design.POST - design.PAWL_TIP)
-            m = 0
-            for a in np.arange(1.5, L - 6.5, 1.0):
-                c = LineString(
-                    [
-                        tuple(design.PAWL_TIP + a * design.PE + b * design.PQ - design.POST)
-                        for b in (-40, 40)
-                    ]
-                ).intersection(pw)
-                q = sorted(
-                    (np.array(p) + design.POST - design.PAWL_TIP) @ design.PQ
-                    for g in getattr(c, "geoms", [c])
-                    for p in g.coords
+        pressure = clamp(0.11)
+        for name, face in (("race", RACE_FACE), ("crank", CRANK_FACE)):
+            area = math.pi * (face[1] ** 2 - face[0] ** 2) / 4
+            # Required coupon proof pressure. Carbontex has no published allowable.
+            rows.factor(
+                name + " carbon", "bench proof pressure, MPa", pressure / area, 15.0, "sustained"
+            )
+            if name == "crank":
+                rows.stress("crank hub", "washer pressure", pressure / area, "bear", "sustained")
+                rows.stress(
+                    "crank hub",
+                    "washer bond",
+                    TC * (1 + BAND) / (2 * area * face_radius(face)),
+                    "shear",
                 )
-                w, e = (q[-1] - q[0], (q[0] + q[-1]) / 2)
-                m = max(m, 1 / (w * design.T) * (1 + 6 * abs(e) / w))
-            return m
-
-        kp = strut()
-        for force, case in ((self.release_force, "jam"), (self.pawl_rest, "sustained")):
-            rows.stress("ratchet tooth", "shear", force / (tp * design.T), "shear", case)
+        r1, r2 = face_radius(RACE_FACE), face_radius(CRANK_FACE)
+        for name, b, a in (
+            ("A", design.RP + design.PIND / 2, r1),
+            ("B", r1, r2),
+            ("C", metal["washer_pack"][0]["od"] / 2, r2),
+        ):
+            rows.factor(
+                "disc " + name, "304 dish", dish(pressure, b, a, DISC), DISC_YIELD, "sustained"
+            )
+        for torque, case in ((POST_PEAK, "jam"), (self.stroke.high.max(), "sustained")):
+            load = torque / self.post_lever
             rows.stress(
-                "ratchet tooth",
-                "face bearing",
-                force / (0.8 * design.TOOTH_D * design.T),
-                "bear",
-                case,
+                "reaction arm", "outer race bond", torque / (26 * math.pi * 52 * t), "shear", case
             )
             rows.stress(
-                "ratchet tooth",
-                "bending",
-                force * design.TOOTH_D / 2 * 6 / (design.T * tp**2),
+                "reaction arm",
+                "root bending",
+                6 * load * (self.post_lever - 34.85) / (t * 18**2),
                 "bend",
                 case,
             )
-            rows.stress("pawl", "strut, worst section", force * kp, "bend", case)
-            rows.stress("pawl", "nose bearing", force / (4.4 * design.T), "bear", case)
-        rows.stress(
-            "ratchet",
-            "bore on its one 5/8 washer, 1.9 thick at the least",
-            self.release_force / (33.3 * 1.9),
-            "bear",
-        )
-        rows.stress(
-            "ratchet",
-            "bore on its one 5/8 washer, 1.9 thick at the least",
-            self.pawl_rest / (33.3 * 1.9),
-            "bear",
-            "sustained",
-        )
-        rows.stress(
-            "ratchet",
-            "ring under a tooth",
-            self.release_force
-            / ((design.R_RATCHET - design.TOOTH_D - self.inner_radius) * design.T),
-            "shear",
-        )
+            rows.stress("reaction arm", "eye shear-out", load / (2 * t * 6), "shear", case)
+            rows.stress("reaction arm", "slot bearing", load / (t * design.S12), "bear", case)
         FP_ = (
             max(self.tooth_jam / math.cos(math.radians(22)), self.stop_force)
             * (self.wheel_z - self.middle["flange_in"])
@@ -861,16 +934,12 @@ class _Strength:
     def lateral(self) -> None:
         """Superpose in-plane and eccentric stresses and check lip deflection."""
         design, rows = self.design, self.rows
-        FG = stand(design)
+        FG = stand(design, self.grain)
         LAT, sL = lateral(FG)
-        LATQ, _ = lateral(stand(design, False, 0))
+        LATQ, _ = lateral(stand(design, self.grain, False, 0))
         for part, o in sL.items():
-            rows.stress(part, "50 N sideways", o[0] + o[1], "bend")
-        oop = {}
-
-        def gather(v):
-            for k, o in FG.stress(FG.solve(v)).items():
-                oop[k] = [max(x, y) for x, y in zip(oop.get(k, [0] * 3), o, strict=False)]
+            rows.stress(part, "50 N sideways", o.across + o.along, "bend")
+        jam: dict[str, Stress] = {}
 
         for shr in ((1, 0.75), (0.75, 1)):
             for j in range(0, self.count, 8):
@@ -886,10 +955,10 @@ class _Strength:
                         fp = self.forces_jam["POST"][j]
                         v = (
                             v
-                            + push(FG, "POR", [*fp, 0], [*design.POST, self.middle["pawl"]])
+                            + push(FG, "POR", [*fp, 0], [*design.POST, self.middle["reaction"]])
                             + push(FG, "BR", [*-fp, 0], [*design.B, self.plate_z])
                         )
-                gather(v)
+                FG.stress(FG.solve(v), jam)
         v = np.zeros(6 * len(FG.x))
         for sd, sg in (("R", 1), ("L", -1)):
             v = (
@@ -897,41 +966,48 @@ class _Strength:
                 + push(FG, "A" + sd, [*-self.rim_force, 0], [*design.A, sg * self.wheel_z])
                 + push(FG, "B" + sd, [*self.rim_force, 0], [*design.B, sg * (self.plate_z + 2)])
             )
-        oop_jm, oop = (oop["side plate"], {**oop, "side plate": [0] * 3})
-        gather(
+        jam_across = jam["side plate"].across
+        freeing: dict[str, Stress] = {}
+        release = (
             v
-            + push(FG, "POR", [*self.pawl_force, 0], [*design.POST, self.middle["pawl"]])
-            + push(FG, "BR", [*-self.pawl_force, 0], [*design.B, self.plate_z])
+            + push(FG, "POR", [*self.post_force, 0], [*design.POST, self.middle["reaction"]])
+            + push(FG, "BR", [*-self.post_force, 0], [*design.B, self.plate_z])
         )
+        displacement = FG.solve(release)
+        FG.stress(displacement, freeing)
+        FG.stress(displacement, jam)
         rows.stress(
             "side plate R",
             "in-plane plus across the sheet, freeing a jammed crank",
-            self.release_stress + oop["side plate"][0],
+            self.release_stress + freeing["side plate"].across,
             "bend",
         )
         rows.stress(
             "side plate R",
             "in-plane plus across the sheet, hard crank or push",
-            self.plate_stress + oop_jm[0],
+            self.plate_stress + jam_across,
             "bend",
         )
-        rows.stress("side plate R", "twist", max(oop_jm[2], oop["side plate"][2]), "shear")
-        for k in ("bridge", "belly panel", "prop header"):
-            rows.stress(k, "bending", oop[k][0] + oop[k][1], "bend")
-            rows.stress(k, "twist", oop[k][2], "shear")
+        twist(rows, "side plate R", jam["side plate"])
+        for k in ("bridge", "belly panel", "prop header", "apron"):
+            rows.stress(k, "bending", jam[k].across + jam[k].along, "bend")
+            twist(rows, k, jam[k])
         offset_moment, fV = (self.link_force * (self.middle["link"] - self.rib_z), 0.82)
         rows.stress(
             "tray rib",
             "K's offset across the sheet, plus in-plane",
-            offset_moment / (50 * (2 * design.T) ** 2 / 6) + self.rib_stress,
+            offset_moment / (90 * (2 * design.T) ** 2 / 6) + self.rib_stress,
             "bend",
         )
-        rows.stress(
-            "tray rib",
-            "twist between K and the 6 L V",
-            offset_moment * fV / (0.27 * 36 * (2 * design.T) ** 2),
-            "shear",
+        web = rib_twist(
+            design.PART["rib2"]["outline"],
+            design.KT[0],
+            tray.SIX_SLOT.bounds[0],
+            2 * design.T,
+            offset_moment * fV,
+            self.grain.angle(0, "rib", "rib2"),
         )
+        twist(rows, "tray rib", web)
         rows.stress(
             "6 L V",
             "K's couple under its point",
@@ -945,10 +1021,11 @@ class _Strength:
         rows.rule("glued", LAT, "<", 5, "mm", "50 N, glued")
 
 
-def strength(stroke: Stroke, slip: float = SLIP_NMM) -> Results:
-    """Evaluate every section against the specified crank slip torque, in N mm."""
-    rows = _Strength(stroke, slip).rows
+def strength(stroke: Stroke, grain: cut.Grain | None = None) -> Results:
+    """Evaluate every section against the peak linkage torque, in N mm."""
+    rows = _Strength(stroke, grain or cut.Grain(cut.nest(stroke.d))).rows
     seats(stroke, rows)
+    landing(stroke, rows)
     return rows
 
 
@@ -970,30 +1047,22 @@ def seats(stroke: Stroke, rows: Results) -> None:
         "sustained",
     )
 
-    def strap(k, sf=1.5, mu=0.4):
-        f = design.F6 if k in design.SIX else design.FL
-        return max(
-            (
-                sf * stroke.cases[k, 20][50 + t, 0] * math.sin(math.radians(t))
-                - mu * stroke.cases[k, 20][50 + t, 0] * math.cos(math.radians(t)) / math.cos(f)
-            )
-            / (2 * (mu / math.cos(f) + 0.25))
-            for t in range(1, 31)
+    for key in design.BOTTLES:
+        rows.extend(
+            straps.restraints(design, key, stroke.cases[key, 21][-1, 0], straps.routes(key))
         )
-
-    tension = {k: max(0, strap(k)) for k in design.BOTTLES}
     JW = stroke.cases["jeroboam", 20][:, 0].max()
     rows.stress(
         "lift-out V",
         "bending at its point, full 3 L and strap",
-        (JW * 0.8 + 2 * tension["jeroboam"]) / 2 * (107 - 24) / (design.T * 20**2 / 6),
+        (JW * 0.8 + 2 * straps.BODY_TENSION) / 2 * (107 - 24) / (design.T * 20**2 / 6),
         "bend",
         "sustained",
     )
     rows.stress(
         "6 L V",
         "bending at its point, full 6 L and strap",
-        (W6 * 0.8 + 2 * tension["methuselah"]) / 2 * (107 - 37) / (design.T * 25**2 / 6),
+        (W6 * 0.8 + 2 * straps.BODY_TENSION) / 2 * (107 - 37) / (design.T * 25**2 / 6),
         "bend",
         "sustained",
     )
@@ -1004,10 +1073,57 @@ def seats(stroke: Stroke, rows: Results) -> None:
         "bend",
         "sustained",
     )
+
+
+# Rounded up from the 6 L sweep. The slow test guards this force envelope.
+PAD_PAIR = 522.0
+
+
+def landing(stroke: Stroke, rows: Results, pair: float = PAD_PAIR) -> None:
+    """Momentary landing. No credit for rotational fixity in glued slots."""
+    d = stroke.d
+    t = d.T
+    pad = next(h for h in d.HARDWARE if h["key"] == "pads")
+    u = pad["position"][0][0]
+    force = pair * SHARE
+    width = pad["solids"][0]["w"]
+    rows.stress("tray rib", "pad landing pressure", force / (width * 2 * t), "bear")
+    # Nearest clear span between panel tabs. The strip runs outside the window.
+    a, b = slab.PTABS[1][1], slab.PTABS[2][0]
+    strip_width = d.Z["plate"][0] - 80
+    moment = force * (u - a) * (b - u) / (b - a)
     rows.stress(
-        "neck V",
-        "bending at its point, 6 L",
-        W6 * 0.35 * 110 / 4 / (design.T * 15.3**2 / 6),
-        "bend",
-        "sustained",
+        "belly panel", "pad landing between tabs", moment / (strip_width * t**2 / 6), "bend"
     )
+    for left, right in slab.PTABS[1:3]:
+        reaction = force * ((b - u) if right == a else (u - a)) / (b - a)
+        rows.stress(
+            "belly panel", "landing tab shear", 1.5 * reaction / ((right - left) * t), "shear"
+        )
+        rows.stress("side plate", "landing tab bearing", reaction / ((right - left) * t), "bear")
+    # Resolve the landing impulse about P. Bound the bottle moment by the
+    # whole pad moment, including the tray share, with the rear seat at 400.
+    # The COM lies just beyond it. Include own gyration as in letgo.curves.
+    weight, x, y = stroke.cases["methuselah", 21][0]
+    gyration = 76 * (weight / G) ** 0.32
+    normal = pair * u * x / (x * x + y * y + gyration**2)
+    rear = (pair * u - normal * 61) / (400 - 61)
+    front = abs(normal - rear)
+    rows.stress(
+        "tray rib",
+        "landing between rear V and pad",
+        force * (u - 400) / (2 * t * 36**2 / 6),
+        "bend",
+    )
+    for name, load, depth, contact, ear in (
+        ("6 L V", rear + 2 * straps.BODY_TENSION, 25, 37, 17.8),
+        ("neck V", front + 2 * straps.BODY_TENSION, 38, 10, 12),
+    ):
+        rows.stress(
+            name,
+            "landing bending at point",
+            load / 2 * (107 - contact) / (t * depth**2 / 6),
+            "bend",
+        )
+        rows.stress(name, "landing tab shear", 1.5 * load / 2 / (t * ear), "shear")
+        rows.stress("tray rib", name + " landing tab bearing", load / 2 / (2 * t * t), "bear")

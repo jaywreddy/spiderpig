@@ -17,8 +17,7 @@ from shapely.affinity import translate
 
 from .records import Check, Results, resolve
 
-# Allow tessellation of nominal mating cylinders. Ratchet and pawl are
-# represented in engagement. In use the pawl lifts as each tooth passes.
+# Allow tessellation of nominal mating cylinders.
 AREA_TOL_MM2 = 0.3
 DEPTH_TOL_MM = 0.05
 
@@ -55,15 +54,50 @@ class Sweep:
         result = self.projections[cache_key] = sh.union_all(pieces)
         return result
 
-    def interference(self, q: dict, *, unlocked: bool = False) -> dict[tuple[str, str], float]:
+    def crank_envelope(self) -> list[tuple]:
+        """Annuli swept through a whole turn. Exclude the crank's own fasteners."""
+        d = self.d
+        centre = sh.Point(*d.B)
+
+        def ring(inner, outer):
+            return centre.buffer(outer + 0.01, 128).difference(centre.buffer(inner, 128))
+
+        g = d.PART["crank"]["outline"]
+        radius = max(math.hypot(*xy) for xy in g.exterior.coords)
+        bore = sh.Point(0, 0).distance(g)
+        parts = [("crank", 1, "wood", ring(bore, radius), *d.Z["crank"])]
+        for h in d.HARDWARE:
+            if h["key"] in ("knob", "knob_bolt"):
+                for solid in h["solids"]:
+                    r = solid["od"] / 2 if "od" in solid else solid["af"] / math.sqrt(3)
+                    parts.append(
+                        (
+                            h["key"],
+                            1,
+                            "metal",
+                            ring(d.CRANK - r, d.CRANK + r),
+                            solid["z0"],
+                            solid["z1"],
+                        )
+                    )
+        return parts
+
+    def interference(
+        self, q: dict, *, unlocked: bool = False, all_cranks: bool = False
+    ) -> dict[tuple[str, str], float]:
         """Return unintended common areas for one pose. Remove the lock only during folding."""
         parts = [r for r in self.d.solids(q, ("pin_lock",) if unlocked else ()) if r[2] != "board"]
+        moving = {"crank", "knob", "knob_bolt"}
+        if all_cranks:
+            parts = [r for r in parts if r[0] not in moving] + self.crank_envelope()
         footprints = np.array([r[3] for r in parts], dtype=object)
         lo, hi = np.asarray([r[4:] for r in parts]).T
         hits = {}
 
         def record(k: str, m: str, area: float) -> None:
-            if area > AREA_TOL_MM2 and {k, m} != {"ratchet", "pawl"}:
+            if all_cranks and k in moving and m in moving:
+                return
+            if area > AREA_TOL_MM2:
                 hits[k, m] = max(hits.get((k, m), 0.0), float(area))
 
         tree = sh.STRtree(footprints)
@@ -143,17 +177,6 @@ def folded(design: Any = None) -> Results:
     case = f"{length:.1f} x {width:.1f} x {depth:.1f} mm"
     rows.rule("folded", volume, "<=", 70, "L", case)
     rows.rule("folded_aim", volume, "<=", 45, "L", case)
-    centre, radius = d.CHIN
-    arch = (d.H[0] + d.ARCH_END, d.H[1] - d.NP - d.T)
-    angle = math.atan2(arch[1] - centre[1], arch[0] - centre[0]) + math.asin(
-        radius / math.dist(centre, arch)
-    )
-    normal = np.array([-math.sin(angle), math.cos(angle)])
-    pawl = next(r[3] for r in d.solids(q) if r[0] == "pawl")
-    gap = min(
-        (d.Sinv(v) - np.asarray(centre)) @ normal + radius for v in pawl.convex_hull.exterior.coords
-    )
-    rows.rule("pawl_gap", gap, ">=", 2, "mm", "chins to arch, seated pawl, before rubber feet")
     return rows
 
 
@@ -167,7 +190,7 @@ def access(design: Any = None) -> Results:
         profiles[k] = translate(shape, 0, d.AXIS[k] - (d.SINK if k == "imperial" else 0))
     bridge, rod = d.slab(d.BRIDGE), d.disc(d.B, 8.4)
     header = d.header_side(d.ANG_OPEN)
-    obstacles = {"rod": rod, "bridge": bridge, "panel": d.slab(d.BELLY)}
+    obstacles = {"rod": rod, "bridge": bridge, "panel": d.slab(d.BELLY), "apron": d.slab(d.APRON)}
     rows = Results()
     distances = []
     stream = []
@@ -200,4 +223,132 @@ def access(design: Any = None) -> Results:
     limit = last_clear(lambda x: sh.Polygon(d.receiver(240, 300, x)))
     typical = last_clear(d.decanter)
     rows.rule("bay", limit, ">=", 0, "mm", f"240 x 300 mm box, usual decanter to x {typical}")
+    return rows
+
+
+class Payload:
+    """Conservative projections of the seated glass, both webs and each cam.
+
+    Keep segments short in z near the horns. A single envelope from the
+    collar to the bight would fill in the opening through the cleat.
+    """
+
+    def __init__(self, d: Any, key: str):
+        from . import straps
+
+        self.key = key
+        self.parked = key in d.SIX
+        bottle = d.BOTTLES[key]
+        self.d = d
+        axis = d.AXIS[key]
+        profile = bottle.profile()
+        glass = sh.Polygon(
+            [(x, axis + y) for x, y in profile] + [(x, axis - y) for x, y in reversed(profile)]
+        )
+        self.parts: list[tuple[str, Any, float, float]] = [("glass", glass, -bottle.r, bottle.r)]
+        self.hits = {}
+        for route in straps.routes(key):
+            band = straps.band(d, key, route)
+            edges = band.edges
+            r = straps.WEB / 2
+            panels = np.concatenate([edges[:-1], edges[1:]], axis=1)
+            strips = np.asarray(sh.convex_hull(sh.multipoints(panels[:, :, :2])))
+            lo = panels[:, :, 2].min(axis=1) - r
+            hi = panels[:, :, 2].max(axis=1) + r
+            # Bound each web between adjacent cross sections, including
+            # thickness at a fold. Union only after clipping to each rib.
+            for name in ("rib", "rib2"):
+                u, v = d.Z[name]
+                for sign in (-1, 1):
+                    x, y = sorted((u * sign, v * sign))
+                    near = strips[(lo < y) & (hi > x)]
+                    if len(near):
+                        gap = min(sh.distance(near, d.PART[name]["outline"]))
+                        if gap < r:
+                            self.hits["strap", name] = r - gap
+            # Group segments by the spaces between the two ribs. The
+            # tall axle head can pass the collar in side view at rest.
+            for mask in (hi < -95, lo > 95, (lo <= 95) & (hi >= -95)):
+                if mask.any():
+                    web = sh.union_all(sh.buffer(strips[mask], r))
+                    self.parts.append(("strap", web, lo[mask].min(), hi[mask].max()))
+            cam = straps.cam_points(band.buckle)
+            self.parts.append(
+                ("cam", sh.MultiPoint(cam[:, :2]).convex_hull, cam[:, 2].min(), cam[:, 2].max())
+            )
+        # Exact circular section against each fitted transverse seat.
+        seats = [("neckv", 61.0, 0.0), ("sixv", 400.0, d.APEX["methuselah"])]
+        if key not in d.SIX:
+            seats.append(("liftv", d.RV_U[key], d.APEX[key]))
+        for name, u, v in seats:
+            if u - d.T / 2 > bottle.length:
+                continue
+            shape = d.PART[name]["outline"]
+            radius = max(
+                bottle.radius_at(u - d.T / 2),
+                bottle.radius_at(u + d.T / 2),
+                *(y for x, y in profile if abs(x - u) < d.T / 2),
+            )
+            gap = shape.distance(sh.Point(0, axis - v)) - radius
+            if gap < 0:
+                self.hits["glass", name] = -gap
+            side = sh.box(u - d.T / 2, v + shape.bounds[1], u + d.T / 2, v + shape.bounds[3])
+            for part, g, *_ in self.parts[1:]:
+                if g.intersects(side):
+                    self.hits[part, name] = g.intersection(side).area
+        for part, g, *_ in self.parts:
+            for name, obstacle in (("heel", d.heel(key)), ("light", d.LED)):
+                if g.intersects(obstacle):
+                    self.hits[part, name] = g.intersection(obstacle).area
+        # The glass and the web outside the bights must also miss the
+        # rest of the tray hardware. Check the cam against the ribs here.
+        for part, g, a, b in self.parts:
+            if part == "strap":
+                continue
+            for name in ("rib", "rib2"):
+                if max(-a, b) > d.Z[name][0]:
+                    area = g.intersection(d.PART[name]["outline"]).area
+                    if area > 0:
+                        self.hits[part, name] = area
+
+    def interference(self, q: dict, sweep: Sweep, solids: list) -> dict:
+        hits = self.hits.copy()
+        for part, g, a, b in self.parts:
+            p = self.d.place(g, *q["tray"])
+            sh.prepare(p)
+            for name, _, kind, shape, lo, hi in solids:
+                if name in ("neckv", "sixv", "heel", "rib", "rib2", "light") or (
+                    name == "liftv" and not self.parked
+                ):
+                    continue
+                if kind == "board":
+                    shape = self.d.place(sweep.projection(name, a, b), *q[shape["frame"]])
+                elif b <= lo or a >= hi:
+                    continue
+                if p.intersects(shape):
+                    hits[part, name] = p.intersection(shape).area
+        return hits
+
+
+def loaded_sweep(design: Any = None) -> Results:
+    """Fold empty. At every operating degree test each loaded configuration."""
+    d = resolve(design)
+    sweep = Sweep(d)
+    from .straps import long_neck
+
+    loads = [Payload(d, k) for k in d.BOTTLES]
+    trial = Payload(long_neck(d), "methuselah")
+    trial.key += " +20 mm"
+    loads.append(trial)
+    worst = {load.key: (0, "") for load in loads}
+    for angle in d.TILTS:
+        q = d.pose(angle)
+        solids = d.solids(q)
+        for load in loads:
+            hits = load.interference(q, sweep, solids)
+            if hits:
+                worst[load.key] = max(worst[load.key], (len(hits), f"{angle:+d} {list(hits)}"))
+    rows = Results()
+    for key, (count, case) in worst.items():
+        rows.rule("loaded_fit", count, "=", 0, "clashes", f"{key} {case}".strip())
     return rows

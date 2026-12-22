@@ -6,12 +6,27 @@ import math
 from functools import lru_cache
 
 import numpy as np
-from shapely import LineString, Polygon, box, unary_union
+from shapely import Polygon, box, unary_union
 from shapely.affinity import affine_transform
 from shapely.geometry.base import BaseGeometry
 
 from .drive import A_S, B_S, POST_S
-from .frames import SLAB, ZIN, ZOUT, S, Sinv, Z, big, cap, disc, fillet, holes, pol, square
+from .frames import (
+    SLAB,
+    SLEEVE_BORE,
+    ZIN,
+    ZOUT,
+    S,
+    Sinv,
+    Z,
+    big,
+    cap,
+    disc,
+    fillet,
+    holes,
+    pol,
+    square,
+)
 
 # prop hinge; its tail bolt and lock pin, from the hinge
 H = (402.0, -88.0)
@@ -63,12 +78,16 @@ INNER_U = 314.0
 # belly panel tabs along u, both ends of each, even about the hinge
 OPEN = (306.0, 470.0)
 PTABS = [(268, 308), (317, 343), (438, 464), (496, 536)]
+APRON = box(212, -133.4, 272, -121)
 CARRY = (506.0, 538.0, 60.0)  # hand slot in the panel: u from, to, half length
 
 
 def tab_slots() -> BaseGeometry:
     q = affine_transform(unary_union([box(-17, -3.2, -3, 3.2), box(3, -3.2, 17, 3.2)]), BRIDGE_M)
-    return unary_union([q] + [box(a - 0.1, PAN[0] - 0.1, b + 0.1, PAN[1] + 0.1) for a, b in PTABS])
+    return unary_union(
+        [q, APRON.buffer(0.1, join_style="mitre")]
+        + [box(a - 0.1, PAN[0] - 0.1, b + 0.1, PAN[1] + 0.1) for a, b in PTABS]
+    )
 
 
 # prop hinge in the world, the prop's front edge, its toe
@@ -88,8 +107,24 @@ TAIL_OPEN = ANG_OPEN - SLAB + math.pi
 TAIL_FOLD = math.pi
 if math.pi < TAIL_OPEN:
     TAIL_OPEN -= 2 * math.pi
-# folded, the machine lies on these two lobes, not on the ratchet
-CHIN = ((B_S[0], -134.8), 20.0)
+# folded, the machine lies on these two lobes
+CHIN = ((B_S[0], -144.0), 20.0)
+
+
+LOCK_BORE = 6.9
+NECK_MIN = 9.35
+ARC_WIDTH = 10.9
+NECK_MAX = 10.29  # gauge the actual neck, reject larger squares
+
+
+def tail_slot() -> Polygon:
+    """Circular walls with flat ends parallel to the neck faces at both locks."""
+    half = NECK_MAX / 2 + 0.10
+    edges = []
+    for r in (TAIL - ARC_WIDTH / 2, TAIL + ARC_WIDTH / 2):
+        a = math.asin(half / r)
+        edges.append([H + pol(r, t) for t in np.linspace(TAIL_OPEN - a, TAIL_FOLD + a, 121)])
+    return Polygon(edges[0] + edges[1][::-1])
 
 
 @lru_cache(None)
@@ -98,9 +133,10 @@ def beam_poly(drill: bool = True) -> BaseGeometry:
     g = unary_union(
         [cap(N[a], ra, N[b], rb) for a, b, ra, rb in MEMB]
         + [disc(A_S, 23), cap(B_S, 27, *CHIN), disc(H, 22), disc((0, 0), 15), disc(POST_S, 16)]
-        + [Polygon([(0, 0), A_S, tuple(0.62 * np.array(B_S))])]
+        # Full-depth web from the shaft through the reaction post to the first glued tab.
+        + [cap(B_S, 32, POST_S, 24), box(200, -143, 276, -83), box(268, BOT, 310, -83)]
     )
-    g = fillet(g, 7).intersection(box(-100, -160, 900, 200)).difference(box(276, -160, 900, BOT))
+    g = fillet(g, 7).intersection(box(-100, -165, 900, 200)).difference(box(276, -160, 900, BOT))
     # solid quadrant for the prop's tail slot
     sect = Polygon(
         [H]
@@ -112,20 +148,13 @@ def beam_poly(drill: bool = True) -> BaseGeometry:
     g = fillet(
         unary_union([g, disc(H, QUAD).intersection(sect).intersection(box(0, BOT, 900, -16))]), 6
     )
-    path = LineString(
-        [
-            (H[0] + TAIL * math.cos(a), H[1] + TAIL * math.sin(a))
-            for a in np.linspace(TAIL_OPEN, TAIL_FOLD, 60)
-        ]
-    )
-    # the slot's two ends are the prop's hard stops
-    g = big(g.difference(path.buffer(4.95))).difference(tab_slots())
+    g = big(g.difference(tail_slot())).difference(tab_slots())
     if not drill:
         return g
     g = holes(
         g,
-        [((0, 0), 9.6), (A_S, 9.6), (B_S, 12.9), (POST_S, 9.6)]
-        + [(np.array(H) + pol(PLG, a), 6.6) for a in (TAIL_OPEN, TAIL_FOLD)],
+        [((0, 0), 9.6), (A_S, 9.6), (B_S, SLEEVE_BORE), (POST_S, 9.6)]
+        + [(np.array(H) + pol(PLG, a), LOCK_BORE) for a in (TAIL_OPEN, TAIL_FOLD)],
     )
     return g.difference(square(H, 9.7))
 

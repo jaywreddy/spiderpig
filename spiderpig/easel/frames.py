@@ -24,7 +24,7 @@ BOTTLES = {b.key: b for b in bc.BOTTLES}
 
 def world(u: float, v: float, tilt: float) -> np.ndarray:
     t = math.radians(tilt)
-    return np.array([u * math.cos(t) - v * math.sin(t), 550 + u * math.sin(t) + v * math.cos(t)])
+    return P + np.array([u * math.cos(t) - v * math.sin(t), u * math.sin(t) + v * math.cos(t)])
 
 
 @cache
@@ -123,6 +123,7 @@ def receiver(d: float = 240.0, h: Any = 300.0, x: float = 0.0, base: float = 0.0
     )
 
 
+SLEEVE_BORE = 12.9  # dress .507 tube to 12.70 before assembly
 T = 6.2  # every piece is one 6.2 mm birch sheet
 SLAB = math.radians(-50)
 
@@ -195,18 +196,28 @@ Z = {
     "rib": (107.2, 113.4),
     "plate2": (118.4, 124.6),
     "plate": (124.6, 130.8),
-    "prop": (132.4, 138.6),
+    "boss": (130.8, 137.0),
+    "prop": (132.45, 138.65),
     "arch": (131.5, 157.0),
     "flange_in": (132.9, 139.1),
     "link": (135.0, 141.2),
     "wheel": (143.5, 149.7),
     "sickle": (149.7, 155.9),
     "flange_out": (157.7, 163.9),
-    "ratchet": (167.1, 173.3),
-    "pawl": (167.1, 173.3),
-    "hub": (178.66, 184.86),
-    "crank": (184.86, 191.06),
-    "finger": (196.3, 202.5),
 }
+DISC, CARBON, RACE = 0.125 * 25.4, 0.76, 15.0
+RACE_FACE = (27.2, 31.0)
+CRANK_FACE = (30.4, 42.0)
+DISC_A = Z["flange_out"][1] + 0.025  # epoxy bed
+CSK = DISC_A + DISC + CARBON
+DISC_B = CSK + RACE + CARBON
+CRANK_Z = DISC_B + DISC + CARBON
+DISC_C = CRANK_Z + T + CARBON
+Z["reaction"] = (CSK + (RACE - T) / 2, CSK + (RACE + T) / 2)
+Z["crank"] = (CRANK_Z, CRANK_Z + T)
 # side plate, inside and outside face
 ZIN, ZOUT = Z["plate2"][0], Z["plate"][1]
+
+for key, (lo, hi) in Z.items():
+    if key != "arch":  # transverse board, not a ply slot
+        assert math.isclose(hi - lo, T), key
