@@ -62,7 +62,7 @@ function lathe(profile: Profile) {
   return new T.LatheGeometry(path(profile), 96);
 }
 
-function vessel(b: Bottle) {
+export function vessel(b: Pick<Bottle, 'profile'>) {
   const length = b.profile.at(-1)![0];
   const profile: Profile = b.profile.map(([u, r]) => [r, u]);
   const lip = profile[0]![0];
@@ -71,18 +71,22 @@ function vessel(b: Bottle) {
   profile.push([end[0], length - 3], [end[0] - 1, length - 1],
     [end[0] - 3, length], [0, length]);
   profile.unshift([lip - 3, 14], [lip - 3, 0]);
-  const label: Profile = [];
-  for (let i = 1; i < profile.length; i++) {
+  // Cut two rings through the actual profile. Each strip belongs to just one
+  // material, even where a paper-thin offset would round to zero depth.
+  const split = (at: number) => {
+    const i = profile.findIndex(([, u]) => u >= at);
     const [r, u] = profile[i - 1]!;
-    const [r1, u1] = profile[i]!;
-    const start = Math.max(u, length * 0.48);
-    const stop = Math.min(u1, length * 0.73);
-    if (start >= stop) continue;
-    const at = (x: number) => r + (x - u) / (u1 - u) * (r1 - r) + 0.45;
-    if (!label.length) label.push([at(start), start]);
-    label.push([at(stop), stop]);
-  }
-  return { body: lathe(profile), label: lathe(label) };
+    const [next, end] = profile[i]!;
+    if (end > at) profile.splice(i, 0, [r + (next - r) * (at - u) / (end - u), at]);
+    return i;
+  };
+  const first = split(length * 0.48);
+  const last = split(length * 0.73);
+  return [
+    lathe(profile.slice(0, first + 1)),
+    lathe(profile.slice(first, last + 1)),
+    lathe(profile.slice(last)),
+  ] as const;
 }
 
 export class Model {
@@ -144,10 +148,11 @@ export class Model {
     const paper = mat(0xf1e5cc, 0.92);
     const strap = data.hardware.find(h => h.key === 'strap')!;
     for (const b of data.bottles) {
-      const { body, label } = vessel(b);
+      const [neck, label, heel] = vessel(b);
       const m = new T.Matrix4().makeRotationZ(-Math.PI / 2).setPosition(0, b.axis, 0);
       const info = b.key + '  /  ' + mm([b.profile.at(-1)![0]]) + ' long  /  × 1';
-      this.add('bottle', 0, 'tray', info, body, green, m, b.key);
+      this.add('bottle', 0, 'tray', info, neck, green, m, b.key);
+      this.add('bottle', 0, 'tray', info, heel, green, m, b.key);
       this.add('bottle', 0, 'tray', info, label, paper, m, b.key);
       this.add('strap', 0, 'tray', strap.name + '  /  × ' + strap.qty,
         extrude(b.strap.rings, b.strap.width), black, crossBoard([b.strap.u, 0, 0]), b.key);
@@ -230,7 +235,8 @@ export class Model {
       const added = assembling && (s.step === 7 ? key === 'dowel'
         : s.step === 2 ? ['link', 'sickle', 'plate2', 'rib2', 'fender2', 'uss34'].includes(key)
         : highlight(s.step, key, side));
-      mesh.material = this.picked === p ? this.selected : added ? this.accent : p.finish;
+      const selected = this.picked === p || (key === 'bottle' && this.picked?.key === key);
+      mesh.material = selected ? this.selected : added ? this.accent : p.finish;
       mesh.matrixWorldNeedsUpdate = true;
     }
     this.root.updateMatrixWorld(true);

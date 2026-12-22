@@ -23,6 +23,8 @@ mise run test-<module>  # one module's fast tier, seconds: linkage, planner, con
                         # hardware, strength, api, sim, server. Iterate with these
 mise run test-viewer    # the viewer's tsc + vitest
 mise run test-cradle    # the decanting cradles' fast tests (~15 s); the slow ones in chunks
+mise run easel          # Sickle Easel checks. Also easel-cut, easel-cad and test-easel
+mise run easel-plates   # pictures, via easel-data (scene) and easel-page (offline viewer)
 mise run test-quick # the quick tier: -m 'not slow and not e2e', xdist -n 4
 mise run test-fixtures  # rewrite the recorded fixtures (after an engine edit: they warn stale)
 mise run test       # pytest, serial (runs viewer-build first; -m e2e for browser tests)
@@ -219,6 +221,7 @@ sit under the pipeline, as the part registries do (`actuators`, `roles`, `fabmet
 | `spiderpig/stack_pool.py`, `stack_symmetry.py` | the planner's opt-in workers and mirrored-leg symmetry |
 | `spiderpig/construction/` | one group per functional part (`base.py` the contract): `axle.py`, `crank/` (`BoltCrank`: `bolt.py`, `hex.py`, `web.py`, `capacity.py`, `plates.py`), `route.py` (the crank's router), `pivots/` (`standoff.py`, `chicago.py`, `ball.py`, `pair.py`), `transmissions/` (an arm's drives: `belt.py`), `rotary/` (an arm's turntable: the `mt4_compact` preset, `turret.py` its plan, `base_pair.py` its parts), `tools.py` (an arm's tool), `plates.py`, `chassis.py`, `deck.py`, `robot.py` (`LAYOUTS`: a walker's two sides, an arm's turret), `assembly.py` (`ROBOT_ORDER`, the hooks' records), `underside.py`, `wobble.py`, `contract.py`, `envelope.py`, `joints.py` (`ErrorTerms`) |
 | `spiderpig/servos/` | `ServoSpec`, the drive group (`mount.py`), models and CAD cache |
+| `spiderpig/easel/`, `viewer/src/easel/` | Sickle Easel folding pourer, checks, order files and viewer. See [design and build](docs/agentlib/pourer/easel/README.md) |
 | `spiderpig/linkages/decanters.py`, `construction/cradle.py`, `construction/handcrank.py`, `cradle_report.py`, `cradle_structure.py`, `hardware/cradle_catalog.py` | the decanting cradles (a product: `docs/agentlib/DECANTER.md`): the linkages, the cradle box, stand and base plate, the hand-cranked worm drive, the report (swing, loads, stand, strength), the structure from the statics' force vectors (links chord by chord, posts on the box, frame members), the bought parts |
 | `spiderpig/actuators/` | stepper motors for an arm's inputs (`StepperSpec`: holding stiffness, microsteps); `controllers.py` (the role `controller`: a robot's electronics, matched to its motors); `sensors.py` (`SENSORS`: every joint's homing sensor, the turntable's included) |
 | `spiderpig/hardware/` | catalog, sources, the one screw table (`fasteners.py`), mass and material constants (`mass.py`), BOM (`bom.py`, `shims.py`), `order.py` (`ORDER.md`), vendor CAD (`cad.py`) |

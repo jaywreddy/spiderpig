@@ -5473,3 +5473,12 @@ guided release slots address screw access. A slimmer blade and a wider flare
 improve the drip screen. All five profiles need positive shoulder retention.
 The checked supplier subset is $1,440.19. The $300 cap remains in effect.
 Keep this a study pending physical tests, drive detailing and a cost redesign.
+
+### 2026-12-22 — Sickle Easel
+
+Give each side a toothed sickle and a link that pushes the tray. One shaft
+keeps the two sides together. This keeps the lift visible, avoids the long
+screw stroke and folds with the drive intact. Put the slip joint in the
+handle so it can give way while the load still clamps the brake. The
+[design record](pourer/easel/README.md) covers the cost, piece count, fold
+and receiver misses. Prove holding and release with water before use.

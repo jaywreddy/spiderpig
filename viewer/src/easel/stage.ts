@@ -12,6 +12,7 @@ const views: Record<string, V3> = {
   left: [0.57, 0.29, -1],
   drive: [0.87, 0.48, 1],
   pinion: [1.53, 0.8, 1],
+  inside: [-0.38, 0.25, -1],
   join: [0.75, 1.25, 1],
   rest: [0.82, 0.44, 1],
   level: [0.48, 0.23, 1],
@@ -52,8 +53,19 @@ export class Stage {
     else if (name === 'left') state.tilt = -10;
     else if (name !== 'hero') throw new Error('Unknown plate ' + name);
     this.model.show(state);
-    if (name === 'step-01') {
-      for (const p of this.model.pieces) p.mesh.visible = !!this.model.data.parts[p.key];
+    const detail = name.startsWith('step-') && state.step <= 3;
+    if (detail) {
+      // Show the crank side once at working scale. The exploded plate shows both.
+      view = state.step === 3 ? 'inside' : 'join';
+      for (const p of this.model.pieces) {
+        if (p.side < 0 || (state.step === 1 && !this.model.data.parts[p.key])) {
+          p.mesh.visible = false;
+        } else if (state.step === 2 && ['plate2', 'rib2', 'wheel'].includes(p.key)) {
+          // Reveal both glue faces along the axle before they meet.
+          p.mesh.matrix.elements[14]! -= 85;
+          p.mesh.updateMatrixWorld(true);
+        }
+      }
     }
     const pts = this.model.points(p => view !== 'drive' ||
       (driveParts.includes(p.key) && p.side > 0));
@@ -66,6 +78,8 @@ export class Stage {
   interactive(container: HTMLElement, state: State, select: (info?: string) => void) {
     const { camera, renderer, scene } = this.studio;
     const canvas = this.canvas;
+    // Millimetre scene. Preserve depth precision between the ply and fasteners.
+    camera.near = 10;
     canvas.id = 'stage';
     canvas.setAttribute('aria-label', 'Easel in 3D. Drag to turn, pinch to zoom, tap a part.');
     container.prepend(canvas);

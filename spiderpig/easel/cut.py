@@ -347,7 +347,8 @@ def main(design: Any = None) -> None:
         cart = price(sheets, n)
         cost = cart["usd"] + n * hardware
         print(
-            f"{n} ×  Ponoko ${cart['usd']:.2f}  total ${cost:.2f}  delivered ${cost + shipping:.2f}"
+            f"{n} ×  Ponoko ${cart['usd']:.2f}  total ${cost:.2f}"
+            f"  delivered ${cost + shipping:.2f}"
             f"  (${cost / n:.2f} / ${(cost + shipping) / n:.2f} each)"
         )
 

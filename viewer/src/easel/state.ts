@@ -109,22 +109,22 @@ export function sample(s: State, d: Pick<Data, 'rest' | 'poses' | 'fold'>) {
 }
 
 // Show each operation in context. A wheel is glued in step 2 and fitted in 8 or 9.
+const driveSide = 'link wheel sickle pin_C shim_C clip flange sp54 shim dowel sp34 ' +
+  'sp1 sp1_K ny58 ny38 nyw_K nyw_A nyw_B fender1 ';
 const additions = [
   'plate plate2 rib rib2 wheel sickle hub fender2 uss34 link',
   'bolt_A bolt_K bolt_H bolt_tail',
   'panel bridge',
   'prop arch pin_lock washer_H nylock_H washer_tail nylock_tail',
-  'neckv sixv rib rib2 bolt_P sp34_P',
+  'neckv sixv rib rib2 bolt_P sp34_P nyw',
   'flange sp54 shim dowel',
-  'link wheel sickle pin_C shim_C clip flange sp54 shim dowel sp34 ' +
-    'rod nut_in coupling jam jam_left brake_face',
-  'link wheel sickle pin_C shim_C clip flange sp54 shim dowel sp34 ' +
-    'bolt_left coupling fender2_left jam_left',
-  'washer washer_K washer_P nylock nylock_K nylock_P sp1 sp1_K ny58 ny38 nyw nyw_K nyw_A nyw_B',
+  driveSide + 'rod nut_in coupling jam jam_left brake_face',
+  driveSide + 'bolt_left coupling fender2_left jam_left',
+  'washer washer_K washer_P nylock nylock_K nylock_P',
   'pawl bolt_post bolt_weight washer_post nylock_post sp34_post ' +
     'ny58_post ny12 nyw_post fender1_post',
-  'sae58 ratchet hub sqnut finger sqnut2 jam uss34 fender2',
-  'crank knob knob_bolt bolt_elbow belleville sp12 nylock_elbow jam_elbow fender1_elbow',
+  'sae58 ratchet hub bolt_elbow sqnut finger sqnut2 jam uss34 fender2',
+  'crank knob knob_bolt belleville sp12 nylock_elbow jam_elbow fender1_elbow',
   'pads light heel liftv strap',
   'bottle',
 ].map(row => new Set(row.split(' ')));
