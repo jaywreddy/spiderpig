@@ -12,6 +12,7 @@ import numpy as np
 from shapely import MultiPoint, Polygon
 from shapely.geometry.base import BaseGeometry
 
+from .cut import coupon
 from .straps import band, routes
 
 DATA = Path(__file__).resolve().parents[2] / "viewer/public/easel.json"
@@ -128,6 +129,7 @@ def scene(design: Any = None) -> Row:
     return {
         "standRoll": _table_angle(design, {"stand"}),
         "roll": [flat * i / FOLD_INTERVALS for i in range(FOLD_INTERVALS + 1)],
+        "coupon": {p.key: _rings(p.outline) for p in coupon(design).pieces},
         "parts": parts,
         "placed": design.PLACED,
         "hardware": _hardware(design.HARDWARE),

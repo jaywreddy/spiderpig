@@ -8,6 +8,13 @@ import type { Data, State, V3 } from './state';
 
 const views: Record<string, V3> = {
   horn: [0.58, 0.5, 1],
+  coupon: [0.15, 0.20, 1],
+  bearing: [1.3, 0.55, 1],
+  pack: [-2.3, 0.42, 1],
+  seats: [-0.61, 1.15, 1],
+  stops: [1.35, 1.00, 0.85],
+  pivots: [0.13, 0.52, 1],
+  layers: [-0.92, 0.70, 1],
   home: [-0.55, 0.29, 1],
   side: VIEW_DIRS.front,
   left: [0.57, 0.29, -1],
@@ -46,7 +53,7 @@ export class Stage {
     if (name.startsWith('step-') || name === 'exploded') {
       state.mode = 'build';
       state.step = name === 'exploded' ? 1 : Number(name.slice(5));
-      view = preset(state);
+      view = name === 'exploded' ? 'exploded' : preset(state);
     } else if (name === 'folded') state.mode = 'fold';
     else if (name === 'rest') state.tilt = this.model.data.rest;
     else if (name === 'horn') state.tilt = 0;
@@ -54,13 +61,13 @@ export class Stage {
     else if (name === 'drive') state.tilt = -12;
     else if (name === 'left') state.tilt = -10;
     else if (name !== 'hero') throw new Error('Unknown plate ' + name);
-    this.model.show(state);
-    const detail = name.startsWith('step-') && state.step <= 3;
+    this.model.show(state, name === 'exploded');
+    const detail = name === 'step-02' || name === 'step-03';
     if (detail) {
       // Show the crank side once at working scale. The exploded plate shows both.
-      view = state.step === 3 ? 'inside' : 'join';
+      view = state.step === 3 ? 'inside' : 'layers';
       for (const p of this.model.pieces) {
-        if (p.side < 0 || (state.step === 1 && !this.model.data.parts[p.key])) {
+        if (p.side < 0) {
           p.mesh.visible = false;
         } else if (state.step === 2 && ['plate2', 'rib2', 'wheel'].includes(p.key)) {
           // Reveal both glue faces along the axle before they meet.
@@ -69,9 +76,18 @@ export class Stage {
         }
       }
     }
+    if (name === 'step-10') view = 'pivots';
+    if (name === 'step-14') view = 'seats';
     const pts = view === 'horn' ? [66, 495, 0, 201, 589, 116, 201, 495, 0, 66, 589, 116]
-      : this.model.points(p => view !== 'drive' ||
-      (driveParts.includes(p.key) && p.side > 0));
+      : this.model.points(p => {
+        if (name === 'step-08' || name === 'step-09' || name === 'step-10') {
+          return p.side === (name === 'step-09' ? -1 : 1) &&
+            ['sickle', 'link', 'flange', 'bolt_P', 'nylock_K', 'rod', 'bolt_K', 'bolt_A'].includes(p.key);
+        }
+        if (name === 'step-13') return ['crank', 'knob', 'reaction', 'sprag'].includes(p.key);
+        if (view === 'seats') return p.frame === 'tray';
+        return view !== 'drive' || (driveParts.includes(p.key) && p.side > 0);
+      });
     const w = 1600;
     const h = view === 'folded' || view === 'exploded' ? 960 : 1360;
     const shot = this.studio.fit(pts, views[view] ?? views.home!, 24, w, h);
@@ -114,16 +130,21 @@ export class Stage {
     };
     controls.addEventListener('change', draw);
     let view = 'home';
+    let follow = true;
+    controls.addEventListener('start', () => { follow = false; });
     const fit = (preset?: string) => {
       const w = canvas.clientWidth;
       const h = canvas.clientHeight;
       if (!w || !h) return;
-      if (preset) view = preset;
+      if (preset) {
+        view = preset;
+        follow = view === 'home';
+      }
       const dir = preset ? views[preset]! : camera.position.clone().sub(controls.target)
         .normalize().toArray() as V3;
       const points: number[] = [];
       const { data } = this.model;
-      const poses = state.mode === 'pour' && view !== 'drive'
+      const poses = state.mode === 'pour' && !follow && view !== 'drive'
         ? [data.rest, 0, data.rest + data.poses.length - 1].map(tilt => ({ ...state, tilt }))
         : [state];
       for (const pose of poses) {
@@ -169,7 +190,7 @@ export class Stage {
       this.model.clear();
       select();
       this.model.show(state);
-      if (preset || state.mode === 'fold') fit(preset);
+      if (preset || state.mode === 'fold' || (state.mode === 'pour' && follow)) fit(preset);
       else draw();
     };
   }

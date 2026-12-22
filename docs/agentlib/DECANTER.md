@@ -1,8 +1,10 @@
 # Decanting cradles
 
-For the folding, thin-ply [Sickle Easel](pourer/easel/README.md), see its
-[prototype build and water test](pourer/easel/BUILD.md). Run `mise run easel`
-for checks and `mise run easel-page` for the offline viewer.
+The [Sickle Easel](pourer/easel/README.md) is an unbuilt folding pourer
+with two visible links and a spring-loaded drag on a one-way bearing.
+Read the [bench, scale and water tests](pourer/easel/BUILD.md) before
+ordering. With 6 L the limit is one crank turn a second throughout.
+Run `mise run easel` for checks and `mise run easel-page` for the offline viewer.
 
 This design record covers the hand-cranked decanting cradles in this repo. The user asked
 for them on 2026-10-09: a linkage cradle that tips a 1.5 L magnum or a 3 L bottle to any

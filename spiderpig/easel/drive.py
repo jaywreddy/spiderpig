@@ -37,7 +37,7 @@ B = S(*B_S)  # drive shaft, 144.0 from A
 assert abs(np.hypot(*(B - A)) - (RP + RW)) < 0.02
 BETA = math.atan2(*(B - A)[::-1])
 FLANGE_R = 22.4
-GAUGE, SHIM = 18.6, 0.0  # the hub sleeve now includes the 0.5 mm extension
+GAUGE = 18.6  # clear gap between the inner faces of the two pinion flanges
 HEAD_OD = 38.1
 CRANK, KNOB = 180.0, 31.75
 POST_S = (254.0, -106.5)

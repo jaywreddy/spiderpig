@@ -1,7 +1,7 @@
 // A single mesh tree for the touch viewer and the studio. Only frame matrices move.
 import * as T from 'three';
 import { birchFace, plyEdge, plyGeometry } from '../fork/wood';
-import { highlight, present, sample } from './state';
+import { highlight, packOffset, present, sample } from './state';
 import type { Bottle, Data, Placement, Profile, Solid, State, V3 } from './state';
 
 type Finish = T.MeshStandardMaterial | T.MeshStandardMaterial[];
@@ -14,6 +14,7 @@ interface Piece {
   finish: Finish;
   local: T.Matrix4;
   bottle?: string;
+  solidIndex: number;
 }
 
 const v = (xyz: V3) => new T.Vector3(...xyz);
@@ -132,6 +133,11 @@ export class Model {
     const birch = plywood(0xfff8ea, 0xb48354);
     const walnut = plywood(0x814b35, 0x673823);
     const boards = new Map<string, T.BufferGeometry>();
+    for (const [key, rings] of Object.entries(data.coupon)) {
+      const geo = extrude(rings, data.parts.plate!.size[2]);
+      this.add(key, 0, 'coupon', key === 'fit' ? 'Fit coupon' : 'Test tongue',
+        geo, key === 'fit' ? birch : this.accent, new T.Matrix4());
+    }
     for (const p of data.placed) {
       const part = data.parts[p.part]!;
       if (!boards.has(p.part)) {
@@ -157,14 +163,14 @@ export class Model {
       const item = purchases.get(h.item)!;
       const finish = h.key === 'light' ? light : h.key === 'knob' || h.material === 'rubber' || h.material === 'carbon'
         ? black : h.material === 'nylon' ? nylon : steel;
-      for (const solid of h.solids) {
+      for (const [index, solid] of h.solids.entries()) {
         const geo = hardware(solid, h.key === 'knob');
         for (const side of h.sides) for (const [x, y] of h.position) {
           const axis = v(h.axis).multiplyScalar(side || 1);
           const local = new T.Matrix4().makeRotationZ(h.turn);
           local.scale(v([1, 1, axis.z]));
           local.setPosition(v([x, y, 0]).addScaledVector(axis, solid.z0));
-          this.add(h.key, side, h.frame, item.name + '  /  × ' + item.qty, geo, finish, local);
+          this.add(h.key, side, h.frame, item.name + '  /  × ' + item.qty, geo, finish, local, undefined, index);
         }
       }
     }
@@ -221,13 +227,13 @@ export class Model {
   }
 
   private add(key: string, side: number, frame: string, description: string,
-              geometry: T.BufferGeometry, finish: Finish, local: T.Matrix4, bottle?: string) {
+              geometry: T.BufferGeometry, finish: Finish, local: T.Matrix4, bottle?: string, solidIndex = 0) {
     const mesh = new T.Mesh(geometry, finish);
     mesh.castShadow = mesh.receiveShadow = key !== 'decanter';
     mesh.matrixAutoUpdate = false;
     mesh.name = key;
     this.root.add(mesh);
-    this.pieces.push({ key, side, frame, description, mesh, finish, local, bottle });
+    this.pieces.push({ key, side, frame, description, mesh, finish, local, bottle, solidIndex });
   }
 
   pick(ray: T.Raycaster) {
@@ -239,22 +245,27 @@ export class Model {
 
   clear() { this.picked = undefined; }
 
-  show(s: State) {
+  show(s: State, exploded = false) {
     const { pose, index, loaded } = sample(s, this.data);
     const seat = this.data.bottles.find(b => b.key === s.bottle)!.seat;
     const frames = new Map(Object.entries(pose).map(([key, [x, y, a]]) =>
       [key, new T.Matrix4().makeRotationZ(a).setPosition(x, y, 0)]));
     const assembling = s.mode === 'build';
+    const coupon = assembling && s.step === 1 && !exploded;
     const spread = assembling && s.step <= 3;
     this.root.rotation.z = s.mode === 'fold' ? this.data.roll[index]! : 0;
     if (assembling && s.step === 4) this.root.rotation.z = this.data.standRoll;
     this.root.position.y = 0;
     for (const p of this.pieces) {
       const { mesh, key, side } = p;
+      if (coupon || p.frame === 'coupon') {
+        mesh.visible = coupon && p.frame === 'coupon';
+        if (mesh.visible) mesh.material = this.picked === p ? this.selected : p.finish;
+        continue;
+      }
       mesh.visible = p.bottle ? p.bottle === s.bottle && loaded : !!p.frame || loaded;
       if (assembling && !present(s.step, key, side)) mesh.visible = false;
-      if (assembling && s.step < 13 && key === 'jam' && p.local.elements[14]! >
-          this.data.hardware.find(h => h.key === 'jam')!.solids[0]!.z0) mesh.visible = false;
+      if (assembling && s.step < 12 && key === 'jam' && p.solidIndex > 0) mesh.visible = false;
       if (key === 'pin_lock' && s.mode === 'fold' && s.fold > 0 && s.fold < 100)
         mesh.visible = false;
       if (!mesh.visible) continue;
@@ -275,15 +286,31 @@ export class Model {
           mesh.matrix.elements[14]! += dz;
         }
       }
+      if (assembling && s.step === 6 && (frame === 'tray' || ['bolt_P', 'sp34_P', 'nyw'].includes(key))) {
+        mesh.matrix.elements[14]! -= 295;
+        mesh.matrix.elements[13]! += 45;
+      }
+      if (assembling && s.step === 11 && (key === 'sprag' || key === 'carbon')) {
+        mesh.matrix.elements[14]! += 72;
+      }
+      if (assembling && s.step === 12) {
+        mesh.matrix.elements[14]! += packOffset(key, p.solidIndex)!;
+      }
       if (spread) {
         // Separate subassemblies along their axles. Keep the small hardware with its ply.
         const drive = ['arm', 'link', 'pinion', 'crank'].includes(frame);
         const dz = frame === 'crank' ? 530 : drive ? 360 : frame === 'tray' ? 0 : 130;
         const offset = v([key === 'doubler' ? -60 : 0, frame === 'tray' ? 170 : 0, side * dz]);
+        if (s.step === 2 && ['sixv', 'doubler'].includes(key)) {
+          offset.add(v([125, 20, 260]));
+        }
         mesh.matrix.setPosition(new T.Vector3().setFromMatrixPosition(mesh.matrix).add(offset));
       }
       const added = assembling && (s.step === 7 ? key === 'dowel'
         : s.step === 2 ? ['link', 'sickle', 'plate2', 'boss', 'apron2', 'rib2', 'doubler'].includes(key)
+        : s.step === 11 ? ['reaction', 'carbon', 'bolt_post'].includes(key)
+        : s.step === 12 && key === 'belleville' ? p.solidIndex % 2 === 0
+        : s.step === 12 ? ['spline', 'bush', 'nylock_pack', 'jam'].includes(key)
         : highlight(s.step, key, side));
       const selected = this.picked === p || (key === 'bottle' && this.picked?.key === key);
       mesh.material = selected ? this.selected : added ? this.accent : p.finish;

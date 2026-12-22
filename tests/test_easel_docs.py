@@ -8,9 +8,10 @@ from collections.abc import Sequence
 
 import pytest
 
-from spiderpig.easel import checks, cut, loads
+from spiderpig.easel import checks, cut, hardware, loads, shaft, stand, straps
 from spiderpig.easel import design as d
 from spiderpig.easel.render import OUT, PLATES
+from spiderpig.easel.strength import PAD_PAIR, TOP_LINK
 
 pytestmark = pytest.mark.construction
 README = (OUT / "README.md").read_text()
@@ -33,7 +34,22 @@ def tables(text: str) -> list[Table]:
     return result
 
 
-ORDER, FIT, WASHERS, ROOM, PINION, DRIVE, HANDLE, SCALE, LOCATIONS, SEATS = tables(BUILD)
+(
+    ORDER,
+    FIT,
+    WASHERS,
+    ROOM,
+    PAD,
+    PINION,
+    DRIVE,
+    PACK,
+    HANDLE,
+    POST,
+    SCALE,
+    LOCATIONS,
+    SEATS,
+    LOOPS,
+) = tables(BUILD)
 
 
 def numbers(table: Table, expected: dict[str, Sequence[float]]) -> None:
@@ -63,14 +79,17 @@ def test_design_record(stroke: loads.Stroke) -> None:
         peak, max(stroke.high + loads.PUSH * stroke.x(577, -86) * stroke.ratio / d.RED)
     )
     ratios = {row.name: row.value for row in rows}
-    bottle, stream, _ = checks.access()
+    bottle, stream, bay = checks.access()
+    assert f"at {bay.value:g} mm" in README
+    assert f"{d.TILTS[stroke.high.argmax()]}°" in README
     folded = checks.folded()[0]
     dims = [float(v) for v in folded.case.removesuffix(" mm").split(" x ")]
     sheets = cut.nest(d)
     wood = cut.price(sheets)["usd"]
     bought = cut.basket(d)
     total = wood + bought
-    hand = loads.TC / d.CRANK
+    assert f"from {len(d.SHIPPING)} shops" in README
+    used = sum(h["qty"] * h["price"] for h in d.HARDWARE if not h["supply"])
     numbers(
         table,
         {
@@ -82,41 +101,44 @@ def test_design_record(stroke: loads.Stroke) -> None:
             "Crank turns over the stroke": [d.STROKE * d.RED / math.tau],
             "Smallest transmission angle, degrees": [stroke.linkage()[0].value],
             "Peak moment at tray and shaft, N m": [stroke.maximum.max() / 1000, peak / 1000],
-            "Peak hand force up and down, N": [
-                peak / (loads.EFFICIENCY * d.CRANK),
-                (loads.TB - stroke.low.min()) / d.CRANK,
+            "Peak raising force, N": [
+                peak / (eta * d.CRANK) for eta in (loads.BEST_EFFICIENCY, loads.EFFICIENCY)
             ],
-            "Slip at knob, nominal and strongest, N": [hand, hand * (1 + loads.BAND)],
+            "Brake and crank breakaway, N m": [loads.TB / 1000, loads.TC / 1000],
             "Weak kinetic brake and clutch, N m": [
                 ratios["hold"] / 1000,
                 ratios["raise_clutch"] / 1000,
             ],
+            "Crank to brake ratio with disc flex": loads.ratio_bounds(),
             "Minimum lowering ratio": [ratios["lower"]],
             "Nearest bottle and stream clearances, mm": [bottle.value, stream.value],
+            "Peak load on both rest pads together, N": [PAD_PAIR],
+            "Peak shaft torque at the upper stop, N m": [TOP_LINK],
             "Folded box, mm": dims,
             "Folded volume, L": [folded.value],
             "Mass without bottle, kg": [stroke.mass],
             "Birch thickness, mm": [d.T],
             "Sheets and installed wood pieces": [len(sheets), len(d.PLACED)],
-            "Cut and bought parts, USD": [wood, bought],
-            "One machine before and after estimated shipping, USD": [
+            "Wood cut, USD": [wood],
+            "Bought parts used, USD": [used],
+            "Whole packs without and with supplies, USD": [cut.basket(d, False), bought],
+            "Shipping allowance, USD": [sum(d.SHIPPING.values())],
+            "One machine before and after shipping, USD": [
                 total,
                 total + sum(d.SHIPPING.values()),
             ],
-            "Each of a pair before shipping, USD": [cut.price(sheets, 2)["usd"] / 2 + bought],
         },
     )
 
 
 def test_shopping_and_float() -> None:
-    # Catalogue punctuation can differ from the order sheet.
-    def words(s: str) -> list[str]:
-        return re.findall(r"[\w./-]+", s)
-
-    assert [(qty, words(item), source) for qty, item, source in ORDER[1:]] == [
-        (str(h["qty"]), words(h["name"]), h["vendor"]) for h in d.HARDWARE if h["qty"]
+    assert [row[1:] for row in ORDER[1:]] == [
+        [str(h["qty"]), str(h["packs"]), f"{h['vendor']} {h['part_number']}"]
+        for h in d.HARDWARE
+        if h["qty"]
     ]
-    assert list(map(float, WASHERS[0][1:])) == list(checks.PLY_MM)
+    for table in (WASHERS, POST):
+        assert tuple(map(float, table[0][1:])) == checks.PLY_MM
     numbers(
         WASHERS,
         {
@@ -126,21 +148,14 @@ def test_shopping_and_float() -> None:
             "Post": checks.WASHERS["post"],
         },
     )
-    # The K drawing rounds its nylon spacer to tenths. Use the same bought
-    # spacer at the post for its exact length, as checks.stacks does.
+    spacers = [row.value for row in checks.stacks() if row.name == "post_spacer"]
+    numbers(POST, {"Trimmed spacer, mm": spacers})
     numbers(
         ROOM,
         {
             "P": [length("sp34_P")],
             "A": [length("sp34_A") - length("ny18")],
-            "K": [length("sp1") - length("ny58_post")],
-            "Post": [
-                length("sp34_post")
-                - length("ny58_post")
-                - length("ny12")
-                - length("ny_post")
-                - length("fine_post")
-            ],
+            "K": [length("sp1") - length("ny58")],
         },
     )
 
@@ -155,6 +170,10 @@ def test_fit_sample() -> None:
 
     coupon = cut.coupon(d).pieces[0].outline
     slots = sorted(r.bounds[3] - r.bounds[1] for r in coupon.interiors if len(r.coords) == 5)
+    assert slots[4] == pytest.approx(min(bores("rib2"), key=lambda w: abs(w - 9.7)))
+    assert slots[-2] == pytest.approx(stand.ARC_WIDTH)
+    assert f"{stand.NECK_MIN:.2f}–{stand.NECK_MAX:.2f} mm" in BUILD
+    assert f"{checks.PLY_MM[0]:.1f} to {checks.PLY_MM[-1]:.1f} mm" in BUILD
     assert f"{slots[1] - slots[0]:.2f} mm" in BUILD
     numbers(
         FIT,
@@ -173,7 +192,8 @@ def test_fit_sample() -> None:
             ),
             "Clevis bore in wheel": both(min(bores("wheel"))),
             "Clevis bore in link": both(min(bores("link"))),
-            "Elevator bolt square": both(min(bores("rib2"), key=lambda w: abs(w - 9.7))),
+            "Elevator bolt square": both(slots[4]),
+            "Prop arc width": both(slots[-2]),
             "Crank bore": both(max(bores("crank"))),
         },
     )
@@ -188,25 +208,20 @@ def test_fit_sample() -> None:
 def test_drive_settings() -> None:
     rows = {row.name: row for row in checks.stacks()}
     # Recover the allowed recess from the thick-stock inset check.
-    recess = length("sp54") + d.SHIM - d.GAUGE - 2 * max(checks.PLY_MM) - rows["inset"].value
+    recess = length("sp54") - d.GAUGE - 2 * max(checks.PLY_MM) - rows["inset"].value
     numbers(
         PINION,
         {
             "Steel sleeve length": both(length("sp54")),
-            "Shim on inside end": both(d.SHIM),
             "Between inner faces": both(d.GAUGE),
             "Maximum outer recess": both(recess),
-            "Minimum inner inset with shim": both(rows["inset"].limit),
+            "Minimum inner inset": both(rows["inset"].limit),
         },
     )
-    space = length("sp54") + d.SHIM - d.GAUGE
+    space = length("sp54") - d.GAUGE
     for ply in (min(checks.PLY_MM), max(checks.PLY_MM)):
         assert f"{space - 2 * ply:.2f} mm" in BUILD
-    assert f"falls to {space - 2 * max(checks.PLY_MM) - d.SHIM:.2f} mm" in BUILD
-    assert f"{rows['float_P'].limit:.2f} mm" in BUILD
-    assert f"{rows['float_max_P'].limit:.2f} mm" in BUILD
-    end = HARDWARE["rod"]["solids"][0]["z1"]
-    jam = HARDWARE["jam"]["solids"][0]["z1"]
+    assert f"{rows['float_P'].limit:.2f} to {rows['float_max_P'].limit:.2f} mm" in BUILD
     numbers(
         DRIVE,
         {
@@ -216,39 +231,100 @@ def test_drive_settings() -> None:
             "C clip wire diameter": both(length("clip")),
             "Wire centre outward of hole centre": both(d.CLIP_SHIFT_MM),
             "Maximum clip radius from pin axis": both(d.CLIP_RADIUS_MM),
-            "Right rod end to outer face of journal jam nut": both(end - jam),
+            "Shaft packing each side": both(length("nyw_B")),
+            "Total shaft end play": both(shaft.PLAY),
         },
     )
+    rod = HARDWARE["rod"]["solids"][0]
+    jam = HARDWARE["jam"]["solids"][-1]
     numbers(
         HANDLE,
         {
-            "Shaft to knob, mm": [d.CRANK],
-            "Coupling cut length, mm": [length("spline")],
-            "Nominal spring stack, mm": [length("belleville") * 8],
+            "Shaft to knob": [d.CRANK],
+            "Right coupling as drawn": [length("spline")],
+            "Recess below C": [rows["shaft_recess"].value],
+            "Springs free": [hardware.SPRING_FREE],
+            "Springs as drawn": [hardware.SPRING_SET],
+            "Springs flat": [hardware.SPRING_FLAT],
+            "Rod cut range in model": [r.value for r in checks.stacks() if r.name == "rod_cut"],
+            "Add to measured span": [shaft.EXTRA],
+            "Rod past final jam nut": [rod["z1"] - jam["z1"]],
         },
     )
+    assert f"at least {rows['rod_engagement'].limit:.2f} mm" in BUILD
     assert f"{d.OPENING:.1f}°" in BUILD
     assert f"{d.P[1]:g} mm ({d.P[1] / INCH:.2f} in)" in BUILD
 
 
-def test_clamp_and_proof(stroke: loads.Stroke) -> None:
-    # Preload and nut factor are workshop assumptions in the record, outside the solver.
-    assumption = re.search(r"([\d.]+) kN preload and a nut factor of ([\d.]+)\.", README)
-    assert assumption
-    preload, factor = map(float, assumption.groups())
-    torque = preload * factor * d.D38
-    assert f"{torque:.0f} N m ({torque / (LBF * INCH * 12 / 1000):.0f} lb ft)" in " ".join(
-        BUILD.split()
+def test_pack_and_pads() -> None:
+    def ring(key: str) -> list[float]:
+        pieces = HARDWARE[key]["solids"]
+        for solid in pieces:
+            assert solid["od"] == pieces[0]["od"]
+            assert solid["z1"] - solid["z0"] == pytest.approx(length(key))
+        first = pieces[0]
+        return [first.get("hex_id", first.get("id")), first["od"], length(key)]
+
+    numbers(
+        PACK,
+        {
+            "Disc A, round": ring("disc_A"),
+            "Discs B and C, hex": ring("disc_BC"),
+            "Both bushes, hex": ring("bush"),
+            "Bearing": ring("sprag"),
+            "Carbontex on race": ring("carbon"),
+            "Carbontex on crank": ring("carbon_crank"),
+        },
     )
+    pad = HARDWARE["pads"]["solids"][0]
+    numbers(
+        PAD,
+        {
+            "Length × width × thickness": [pad["w"], length("pads"), pad["h"]],
+            "Centre from P": [HARDWARE["pads"]["position"][0][0]],
+            "Centre either side": [(pad["z0"] + pad["z1"]) / 2],
+        },
+    )
+    assert f"{hardware.W * 2:.2f} mm" in BUILD
+    assert f"{length('fine_post'):.2f} mm" in BUILD
+    assert HARDWARE["belleville"]["part_number"] in BUILD.split("## 12.")[1]
+
+
+def test_setting_and_proof(stroke: loads.Stroke) -> None:
+    inner, outer = loads.RACE_FACE
+    area = math.pi * (outer**2 - inner**2) / 4
+    for document in (BUILD, README):
+        assert f"{loads.clamp(0.11) / area:.2f} MPa" in document
+    assert f"{loads.face_radius(loads.RACE_FACE):.2f} mm" in BUILD
+    assert f"{loads.STICTION:g} times" in BUILD
+    springs = [r.value for r in loads.settings(stroke.high.max(), 0) if r.name == "spring_setting"]
+    assert f"{min(springs):,.0f}–{max(springs):,.0f} N" in BUILD
+    low, high = loads.ratio_bounds()
+    assert f"{low:.3f}–{high:.3f}" in BUILD
+    settings = {r.name: r for r in loads.settings(stroke.high.max(), 0)}
+    assert f"{settings['hold'].limit / 1000:.2f} N m" in BUILD
+    assert f"{loads.DIFFERENTIAL:.0%} of the nominal {loads.TC / loads.TB:.2f}" in BUILD
+    lower = settings["lower"]
+    assert f"{lower.limit:.2f} / {1 - loads.DIFFERENTIAL:.2f}" in BUILD
+    assert f"{loads.TC / 1000:.2f} N m crank slip and {loads.TB / 1000:.2f} N m brake" in BUILD
     proof = BUILD.split("## 15.")[1].split("## Loading")[0]
     assert proof.count(f"{d.TILTS[stroke.high.argmax()]}°") == 2
     assert f"{max(d.TILTS):+d}°" in proof
     assert f"tray down at {min(d.TILTS)}°" in BUILD
 
 
-def test_slip_scale() -> None:
-    target = loads.TC / d.CRANK
-    low, high = 35.0, 43.0
+@pytest.mark.slow
+def test_slip_scale(stroke: loads.Stroke) -> None:
+    # The raw scale bands are ledger limits. The ratio also needs the tray's own pull.
+    rows = checks.evaluate()
+    speed = next(row for row in rows if row.name == "speed_limit")
+    assert "6 L at 1 rev/s" in speed.case
+    assert "one crank turn a second throughout" in " ".join(README.split())
+    assert "one crank turn a second anywhere" in " ".join(BUILD.split())
+    bounds = {(r.name, r.relation): r.limit for r in rows if r.name.endswith("_scale")}
+    empty = stroke.high + (stroke.empty - stroke.maximum) * stroke.ratio / d.RED
+    correction = empty[d.TILTS == 0].item() / d.CRANK
+    assert f"{correction:.2f} N" in BUILD
 
     def readings(force: float) -> list[float]:
         return [force, force / d.G, force / LBF]
@@ -256,32 +332,28 @@ def test_slip_scale() -> None:
     numbers(
         SCALE,
         {
-            "Must hold": readings(low),
-            "Aim for first slip": readings(target),
-            "Must slip by": readings(high),
+            "Slip minimum": readings(bounds["crank_scale", ">="]),
+            "Slip target": readings(loads.TC / d.CRANK),
+            "Slip maximum": readings(bounds["crank_scale", "<="]),
+            "Lowering minimum": readings(bounds["lower_scale", ">="]),
+            "Lowering target at level": readings(loads.TB / d.CRANK - correction),
+            "Lowering maximum": readings(bounds["lower_scale", "<="]),
         },
     )
-    assert f"{loads.TC / 1000:.2f} N m at the shaft" in BUILD
-    assert "27–33 N" in BUILD
 
 
-def test_seat_settings(stroke: loads.Stroke) -> None:
+def test_seat_settings() -> None:
     numbers(
         LOCATIONS,
         {
             "Fixed neck V centre": both(d.NECKV.centroid.x),
             "Light centre": both(d.LED.centroid.x),
-            "Rest pad centres along plate": both(HARDWARE["pads"]["position"][0][0]),
-            "Front strap slot start": both(d.STRAP[0][0]),
-            "Rear strap slot start": both(d.STRAP[-1][0]),
+            "Front horn slot, closed end": both(d.STRAP[0][0]),
+            "Rear horn slot, closed end": both(d.STRAP[-1][0]),
         },
     )
-    # strength.seats checks bending, so recover the tension from its force balance.
-    seats = {}
+    seats, loops = {}, {}
     for key, bottle in d.BOTTLES.items():
-        friction = 0.4 / math.cos(d.F6 if key in d.SIX else d.FL)
-        weight = stroke.cases[key, 20][:, 0]
-        tension = weight * (1.5 * stroke.sin - friction * stroke.cos) / (2 * (friction + 0.25))
         seats[key.title()] = [
             bottle.length,
             2 * bottle.r,
@@ -289,9 +361,15 @@ def test_seat_settings(stroke: loads.Stroke) -> None:
             d.APEX[key],
             d.heel_u(key),
             d.HEEL_SEAT[key],
-            max(tension),
         ]
+        paths = [straps.band(d, key, route) for route in straps.routes(key)]
+        loops[key.title()] = [paths[0].aft, *(path.length for path in paths)]
     numbers(SEATS, seats)
+    numbers(LOOPS, loops)
+    for document in (BUILD, README):
+        assert f"{straps.MAX_COLLAR:g} mm" in document
+    assert f"{straps.LONG_NECK_N:g} N on a doubled end" in BUILD
+    assert f"{straps.LONG_NECK_N / 2:g} N per" in BUILD
     assert f"{d.SINK:.1f} mm" in BUILD
     heel = d.PART["heel"]["outline"]
     ear = [y for x, y in heel.exterior.coords if x == heel.bounds[2]]

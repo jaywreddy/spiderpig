@@ -5476,9 +5476,14 @@ Keep this a study pending physical tests, drive detailing and a cost redesign.
 
 ### 2026-12-22 — Sickle Easel
 
-Give each side a toothed sickle and a link that pushes the tray. One shaft
-keeps the two sides together. This keeps the lift visible, avoids the long
-screw stroke and folds with the drive intact. Put the slip joint in the
-handle so it can give way while the load still clamps the brake. The
-[design record](pourer/easel/README.md) covers the cost, piece count, fold
-and receiver misses. Prove holding and release with water before use.
+Keep both toothed sickles and their links visible. A common shaft keeps
+them in step and the drive stays together when folded. Replace the
+self-tightening ratchet brake and folding elbow. The loaded thread could
+jam hard enough to defeat the handle. One spring stack now sets drag on
+a one-way bearing and slip at the crank. The bearing takes the reverse
+load through a fixed arm. Stopping cannot increase the clamp.
+
+The [design record](pourer/easel/README.md) lists the price, piece count,
+folded volume and receiver misses. This remains an unbuilt prototype.
+[Prove the lining and bearing on the bench](pourer/easel/BUILD.md#11-test-the-brake-on-the-bench)
+before the scale checks and guarded water trials.

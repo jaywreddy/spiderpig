@@ -1,57 +1,57 @@
 # Sickle Easel
 
-The bottle turns about its mouth. Watch the two dark pieces on the near side.
-The curved arm swings up and the straight link pushes the tray up under the
-bottle. A second pair does the same work on the far side.
+**Prototype. Nobody has built or load tested it.** This folding wine pourer
+turns a bottle about its mouth. The dark curved arm and straight link on
+each side do the lifting in full view. The figures here are predictions.
+The first machine needs a bench test of its brake and a guarded water trial.
 
-**Prototype proposal. Nothing has been built or load tested.** The figures below
-come from a model. The first build needs a brake trial and a water test before
-anyone trusts it with wine.
+[Build and test it](BUILD.md) • [Wood](parts.csv) • [Hardware and sources](hardware.csv) • [Sheet layout](nest.csv)
 
-[Build and test it](BUILD.md) · [Wood](parts.csv) · [Hardware and sources](hardware.csv) · [Sheet layout](nest.csv)
-
-![Sickle Easel raising a tall six-litre bottle over a decanter](hero.webp)
+![Tall six-litre bottle over a decanter](hero.webp)
 
 ## Follow a turn
 
-Face the crank. Turn clockwise. The shaft turns two little cages, one at each
-end. Each cage has seven steel pins between two wooden discs. The pins walk
-along the teeth of a sickle, turning it anticlockwise. Its tip carries the
-lower end of the link. The upper end pushes high on the tray rib. There is
-room under the mouth for a falling drop.
+Face the knob and turn clockwise. A spring clamps the crank between two
+steel discs. They grip a hexagonal coupling locked to the shaft. The shaft
+turns two small cages together. Each cage has seven steel pins between
+wooden flanges. The pins walk along the toothed rim of a sickle, swinging
+it anticlockwise. The sickle tip carries the bottom of the straight link.
+The other end pushes up on the tray, well behind the bottle mouth.
 
-![At rest, with the tray on its rubber pads](rest.webp)
+![Tray resting on the two rubber pads](rest.webp)
 
-![At level, with the link pushing the tray clear of the side plate](level.webp)
+![At level the link holds the tray clear of the side plate](level.webp)
 
-A cord straight to the tray would do the lifting itself. We wanted to see
-the linkage do it. The earlier screw took 106 turns and could put 2 kN into a
-jam. A cord around a rocker would keep the linkage but add winding, anchoring
-and tension to set. Here the rim and arm share a cut. The two pinions share a
-shaft. Set them together once and the tray can fold with the drive still in mesh.
+Cutting the teeth and arm together leaves the path from the crank to the
+bottle easy to follow. The gears stay in mesh when the front prop folds.
+The heel moves through a long arc while the mouth stays above the receiver.
 
-![Left side showing the second pinion, toothed sector and link](left.webp)
+![Matching pinion, wheel and link on the left](left.webp)
 
 ## What holds it
 
-The crank hub is a nut. Gravity always tries to turn the shaft back. That
-screws the hub tighter against a wooden ratchet, squeezing it between two
-steel faces. A weighted catch (the pawl) clicks past each tooth going up and
-blocks it going back. More weight gives more clamp. Expect one small settling
-movement to the next tooth, up to about 2.3°.
+Disc A turns with the right pinion. Disc B turns with the coupling.
+Between them sit two narrow Carbontex rings bonded to the inner race of
+a one-way bearing. The outer race is glued into a short arm whose far end
+bears on a fixed post.
 
-Turn back to lower. The nut backs off just enough to ease the brake. A short
-finger fixed to the shaft then meets the sleeve on the crank elbow. From
-there the handle drives the shaft back with it. This keeps the hub from
-unscrewing all the way to the end nut and jamming there.
+Going up, the inner race turns freely with the discs. Let go anywhere and
+gravity tries to turn the shaft back. The bearing locks in that direction.
+Friction on the narrow rings holds the shaft against the fixed arm.
 
-![Right drive, crank elbow, stop finger and pawl under the ratchet](drive.webp)
+Turn anticlockwise to lower. Your pull and the bottle's weight together
+overcome that friction. The discs slide past the locked race. Let go and
+the pull disappears. The drag cannot wind itself tighter. The spring
+stack sets its squeeze, and both nuts stay fixed relative to the shaft.
 
-At a stop the two wooden halves of the handle can slip against each other
-at the elbow. The brake remains clamped. **A push on the tray bypasses the
-slip joint.** The model checks a centred 120 N downward push at the heel of
-a full six-litre bottle, separately from freeing a jam. It says nothing about
-someone leaning on a corner or pushing while another person frees the handle.
+![Crank and bearing arm sharing the right end of the drive](drive.webp)
+
+A wider pair of rings on the crank runs between B and C, farther from
+the shaft. The same spring force gives more turning resistance there.
+That lets the crank drive through the brake on the way down. Against
+a stop the crank slips while the brake stays set. A push on the tray
+bypasses this protection. Keep a hand on the bridge and never lean on
+the bottle.
 
 ## Numbers from the model
 
@@ -64,107 +64,104 @@ someone leaning on a corner or pushing while another person frees the handle.
 | Shaft turns per full turn of the arm | 8 |
 | Crank turns over the stroke | 2.65 |
 | Smallest transmission angle, degrees | 42.3 |
-| Peak moment at tray and shaft, N m | 44.3 and 3.63 |
-| Peak hand force up and down, N | 22.9 and 24.1 |
-| Slip at knob, nominal and strongest, N | 38.9 and 48.6 |
-| Hold factor, new and glazed with dry thread | 5.40 and 1.72 |
-| Weak slip divided by effort up, down and down dry | 1.273, 1.211, 1.106 |
+| Peak moment at tray and shaft, N m | 45.1 and 3.70 |
+| Peak raising force, N | 23.3–25.7 |
+| Brake and crank breakaway, N m | 5.60 and 7.00 |
+| Weak kinetic brake and clutch, N m | 4.37 and 5.48 |
+| Crank to brake ratio with disc flex | 1.213–1.254 |
+| Minimum lowering ratio | 1.128 |
 | Nearest bottle and stream clearances, mm | 3.65 and 4.59 |
-| Folded box, mm | 782.6 × 401.1 × 199.8 |
-| Folded volume, L | 62.7 |
-| Mass without bottle, kg | 3.78 |
+| Peak load on both rest pads together, N | 676 |
+| Peak shaft torque at the upper stop, N m | 8.03 |
+| Folded box, mm | 782.6 × 399.1 × 209.0 |
+| Folded volume, L | 65.3 |
+| Mass without bottle, kg | 4.174 |
 | Birch thickness, mm | 6.2 |
-| Sheets and installed wood pieces | 4 and 32 |
-| Cut and bought parts, USD | 263.48 and 89.05 |
-| One machine before and after estimated shipping, USD | 352.53 and 385.53 |
-| Each of a pair before shipping, USD | 330.64 |
+| Sheets and installed wood pieces | 4 and 34 |
+| Wood cut, USD | 301.27 |
+| Bought parts used, USD | 222.83 |
+| Whole packs without and with supplies, USD | 251.04 and 294.67 |
+| Shipping allowance, USD | 92.99 |
+| One machine before and after shipping, USD | 595.94 and 688.93 |
 
-The tightest strength check is twist in the right plate, a factor of 1.42
-against a floor of 1.40. Bending that plate while freeing a jam gives 1.47.
-The offset link pin on the tray rib gives 1.50. A sideways 50 N at the lip
-moves it 2.6 mm with glued tabs and 3.6 mm with hinged tabs and a loose prop.
-That calculation assumes the feet stay put.
+The peak raising range uses 88% to 80% drive efficiency. The highest
+shaft load occurs at -10°. The weak values allow for low spring setting
+and the drop from starting friction to sliding friction. After allowing
+for disc flex and another 7% difference between the two pairs, the
+lowering ratio just clears the required 1.10. Check both pulls with a
+scale. Changing spring compression alone cannot fix the ratio.
 
-The thinnest operating margin is lowering with a dry thread. The ratio above
-barely clears the 1.10 requirement. The assumed face and thread friction
-coefficients are 0.25 and 0.15 when new. With glazed faces and a dry thread
-(0.10 and 0.20), the brake can still hold while lowering needs about 40 N,
-enough to fold the crank. [How to unload](BUILD.md#if-the-crank-slips).
-
-The short six-litre bottle comes closest to the shaft at rest. The stream
-clearance is for a vertical drop. A fast stream can miss the receiver. The
-clevis clip has only 0.18 mm to spare at minimum grip with the specified shim.
-The elbow bolt head has 0.55 mm beside the hub washers.
+The short Imperial comes closest to the shaft at rest. Stream clearance
+assumes a vertical drop. Try the intended receiver with water first.
 
 ## Limits
 
-- The cut and hardware exceed $300 even in pairs. These are Ponoko model
-  prices and per-piece allowances. The coupon, whole packs and tax are extra.
-  Allow about $26 more for packs. Two wrenches are needed to lock the nuts.
-- The wooden parts exceed the goal of 30. Doubling the loaded plies and
-  trapping the pins between flanges costs pieces. The separate gauge stays
-  on the bench.
-- Folded, it clears the 70 L limit and misses the 45 L aim. The side plate
-  runs unbroken from mouth to rear foot. Both drives stay outside the plates.
-- Take zero directly below the mouth and positive distances toward the heel.
-  The usual rounded decanter (238 mm wide, 240 high) clears to +20 mm.
-  A full 240 × 300 mm rectangular envelope only clears to -45 mm. Of the
-  requested -75 to 0 mm range, use the forward end for a box.
-- **Hold the bridge.** Ordinary raising has 3.35 N m left before a foot
-  lifts even at a quarter more effort. Cranking into a stop unassisted can
-  lift a foot before the elbow slips. The study estimates a sideways push
-  at lip height of just 9 N empty or 21 N loaded can lift a foot. No ballast
-  or tip resistance requirement was assumed.
+- **Cost.** The wood cut alone exceeds the $300 target. The estimate
+  uses whole packs, shop supplies and shipping from 10 shops. The coupon
+  and tax are extra. Recheck actual quotes before ordering.
+- **Parts and storage.** The doubled wood and pinion flanges take the
+  count above 30 even with the gauge left on the bench. The folded box
+  misses the 45 L aim and fits the 70 L limit.
+- **Receiver.** Take zero directly under the lip, positive toward the heel.
+  The rounded decanter clears to +20 mm. A full 240 × 300 mm box needs
+  its centre at -89 mm or farther forward. It misses the requested bay.
+  Check the pour can still reach it.
+- **Stability.** The model keeps all feet down at 1.25 times ordinary
+  raising effort. Cranking into a stop without a hand on the bridge can
+  lift a foot before the crank slips.
+- **Build.** Allow room for two wrenches. Use 6.0 mm ply at minimum.
+  The flat-headed pivot bolts have no published yield rating. The model
+  assumes 248 MPa. Check the actual stock, necks and thread reach.
+- **Bottles.** Refuse long necks if the rear edge of the retaining loop
+  would be more than 148 mm from the lip. The **6 L speed limit is one
+  crank turn a second throughout**, including both landings. The rubber
+  pads and doubled rear V carry the load when the tray comes down.
 
-![Folded with the prop along the plates and the tray down](folded.webp)
+![Prop folded along the plates, with the crank wound into line](folded.webp)
 
 ## What the first build must answer
 
-1. **Will the brake lower smoothly and then catch?** Try the right drive on
-   scrap first. Mark the shaft, cycle it under controlled load and check for
-   chatter, creep, sticking and reliable pawl return. Then do the timed
-   holds and stop release in [step 15](BUILD.md#15-prove-it-with-water).
-   A jam may take more torque to undo than the elbow transmits.
-2. **Will the setting last?** Record the scale readings before and after
-   repeated slips, a damp spell and drying. Check that the pinions still
-   line up. The assumed slip spread is ±25%. The shaft clamp estimate
-   assumes 10.5 kN preload and a nut factor of 0.2. Check witness marks for movement.
-3. **Will the bought parts fit?** Check actual bolt shoulders, washer grade
-   and flatness, clip sweep, lock pin and light. Rehearse both wrenches inside
-   the bay. Cut the coupon. Cycle the complete mesh and fold dry, then again
-   after humidity exposure. Inspect for bruised teeth and swollen bores.
-4. **Will it stay planted and retain the bottle?** First try the shoulder
-   strap on a supported mock-up. The illustrated band crosses the cylindrical
-   body on both six-litre bottles. It may slip. Resolve the route and check
-   retention on each shape before loading. With a helper and a restrained
-   water load, watch all four feet through the stroke. Test the actual pour into
-   the intended receiver. A 15 mm drop can break the heel board in the model.
-   Lower the heel gently onto it.
-5. **Will it survive use and travel?** Mark glue lines and inspect after a
-   supervised sustained load, repeated cycles and a packed trip. Check the
-   heel, teeth, clips and pins again. Creep, fatigue and shocks remain
-   unverified. The mesh and scissoring ribs are exposed. Check hand clearance
-   before any loaded trial and evaluate guards before wider use.
+1. **Will the brake hold without chatter?** The race land is unpublished.
+   The race rings see 10.06 MPa mean pressure and as much as 27 MPa
+   at an edge before bedding. No published Carbontex rating in the
+   design establishes that it can take those loads.
+   The 15 MPa coupon proof is a requirement for the trial. Check the
+   actual bearing for correct direction, drag, grease migration and
+   loss of hold. [Test the pack first](BUILD.md#11-test-the-brake-on-the-bench).
+2. **Do both pulls stay in range?** Measure before and after run-in,
+   humidity changes and a spill. Inspect the disc hexes and witness
+   lines. Check that the bushes cannot bind. [Unload under support if
+   anything changes](BUILD.md#if-it-creeps-slips-early-chatters-or-loses-hold).
+3. **Does the glass stay seated?** The front loop catches the shoulder.
+   Larger bottles also get a rear loop against rolling. Check the actual
+   empty bottle, strap stretch, cam clearance and both seats before
+   [the water trial](BUILD.md#15-prove-it-with-water).
+4. **What survives repeated landings?** The impact study estimates rubber
+   stiffness, play and damping. Check for a hard catch after release,
+   damaged teeth, loose pins, crushed pads or opening glue lines. The
+   exposed linkage needs a hand-clearance check. Fatigue and travel
+   damage remain untested.
 
-![Both sets of moving parts spread along their axles](exploded.webp)
+![Both sets of moving parts separated along their axes](exploded.webp)
 
 ## Reproduce it
 
-From the repo root, run the following with the viewer dependencies available.
-The model is in `spiderpig/easel/`. The checks CSV records the four accepted
-misses as failures with reasons.
+From the repository root with the viewer dependencies available, run the
+tasks below. The model lives in `spiderpig/easel/`. The checks ledger
+keeps the four misses visible with reasons.
 
 ```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 mise run easel          # build/easel/checks.csv
-mise run easel-cut      # order SVGs and CSVs here, DXFs and labelled previews in build/easel/cut
+mise run easel-cut      # order SVGs and CSVs here, DXFs and previews in build/easel/cut
 mise run easel-cad      # standing and folded STEP and contact reports in build/easel
 mise run easel-data     # viewer/public/easel.json
 mise run easel-page     # build/easel/easel.html, self-contained
-mise run easel-plates   # rebuild the page and photograph all 22 views here
+mise run easel-plates   # rebuild the page and photograph the 22 views
 mise run test-easel
 ```
 
-Open the saved page offline. Drag to turn, pinch or scroll to zoom, tap a
-part for its name. Use Pour to change bottle or angle, Fold to swing the prop
-and Assemble to follow the pictures. The frames show positions. They do not
-simulate friction, slipping, compliance or the flow of wine.
+Open the saved page offline. Drag to turn, pinch or scroll to zoom and tap
+a part for its name. Pour changes bottle and angle. Fold swings the prop.
+Assemble follows the guide. The viewer shows positions. It cannot predict
+flow, flex, slip or whether a real brake will hold.

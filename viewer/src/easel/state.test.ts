@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { highlight, initial, present, range, sample, seek, steps } from './state';
+import { highlight, initial, packOffset, present, range, sample, seek, steps } from './state';
 import type { Pose, State } from './state';
 
 const frame = (angle: number): Pose => ({ crank: [1, 2, angle] });
@@ -40,6 +40,19 @@ describe('the single Easel slider', () => {
     expect(sample(final, data).pose).toBe(data.poses[40]);
   });
 
+  it('uses the pad, pour stop and level settings where the guide measures them', () => {
+    for (const [step, tilt] of [[6, -50], [8, -50], [9, 30], [12, -50], [13, 0]] as const) {
+      const result = sample({ ...initial, mode: 'build', step }, data);
+      expect(result.pose).toBe(data.poses[tilt - data.rest]);
+      expect(result.loaded).toBe(false);
+    }
+    expect(steps[10]![1]).toContain('FREE clockwise from the knob');
+    expect(steps[12]![1]).toContain('35–43 N');
+    expect(steps[12]![1]).toContain('27–33 N');
+    expect(steps[13]![1]).toContain('3 L and both 6 L');
+    expect(steps[14]![1]).toContain('50 releases at -10°');
+  });
+
   it('distinguishes a pair glued together from the right and left installations', () => {
     for (const side of [-1, 1]) {
       expect(highlight(2, 'sickle', side)).toBe(true);
@@ -60,11 +73,39 @@ describe('the single Easel slider', () => {
 it('keeps later parts out of the way during assembly', () => {
   expect(present(4, 'panel', 0)).toBe(true);
   expect(present(4, 'prop', 1)).toBe(false);
+  expect(present(6, 'plate', 1)).toBe(false);
+  expect(present(6, 'panel', 0)).toBe(true);
+  expect(highlight(6, 'pads', 1)).toBe(true);
   expect(present(8, 'sickle', -1)).toBe(false);
   expect(present(9, 'sickle', -1)).toBe(true);
   expect(present(11, 'reaction', 1)).toBe(true);
   expect(present(11, 'crank', 1)).toBe(false);
   expect(present(12, 'spline', 1)).toBe(true);
   expect(present(12, 'crank', 1)).toBe(true);
-  expect(present(13, 'belleville', 1)).toBe(true);
+  expect(present(3, 'boss', 1)).toBe(true);
+  for (const key of ['knob', 'belleville', 'nylock_pack', 'washer_pack', 'bush', 'disc_BC']) {
+    expect(present(11, key, 1)).toBe(false);
+    expect(highlight(12, key, 1)).toBe(true);
+    expect(present(13, key, 1)).toBe(true);
+  }
+  expect(highlight(13, 'knob', 1)).toBe(true);
+  expect(present(13, 'strap', 0)).toBe(false);
+  expect(highlight(14, 'strap', 0)).toBe(true);
+});
+
+it('keeps the linings with their carriers in the exploded pack', () => {
+  expect(present(11, 'plate', 1)).toBe(false);
+  expect(present(12, 'rod', 1)).toBe(false);
+  expect(present(13, 'rod', 1)).toBe(true);
+  for (const [face, carrier] of [['carbon', 'sprag'], ['carbon_crank', 'crank']] as const) {
+    for (const index of [0, 1]) expect(packOffset(face, index)).toBe(packOffset(carrier, 0));
+  }
+  const offsets = [
+    packOffset('disc_A', 0), packOffset('jam', 0), packOffset('spline', 0),
+    packOffset('sprag', 0), packOffset('bush', 0), packOffset('disc_BC', 0),
+    packOffset('bush', 1), packOffset('crank', 0), packOffset('disc_BC', 1),
+    packOffset('washer_pack', 0), packOffset('belleville', 7), packOffset('washer_pack', 1),
+    packOffset('nylock_pack', 0), packOffset('jam', 1),
+  ];
+  for (let i = 1; i < offsets.length; i++) expect(offsets[i]).toBeGreaterThan(offsets[i - 1]!);
 });

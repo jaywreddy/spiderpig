@@ -1,281 +1,288 @@
 # Build and test the Sickle Easel
 
-**This is a first prototype. Nobody has built or load tested it.** Start
-with a fit sample and a trial of the right drive on scrap. Have a helper for
-the drive, loading and tests. Resolve the strap route in step 14 before
-trying a loaded stroke. Stop if a part binds, a foot lifts or the brake
-creeps. Keep hands out of the teeth and away from the closing tray.
+**Prototype. Nobody has built or load tested it.** Read the [design record](README.md)
+before ordering. Plan for a helper and a bench test of the brake. Keep the
+tray supported until it can hold itself. Keep clear of the gears, the
+closing ribs and the gap between the crank, reaction arm and post.
 
-[How it works and what might fail](README.md) · [All the pieces together](exploded.webp)
+Look from the bottle mouth toward its base (heel). The crank is on your
+right. Judge clockwise **from the knob side**. Inside means toward the
+bottle. Red marks the work in each picture. See the [whole assembly](exploded.webp).
 
-Stand at the bottle mouth and look toward its bottom (the heel). The crank
-is on your right. Inside means toward the bottle. Read each stack from inside
-to outside unless the step says otherwise. All turns below are as seen from
-the crank side. Red shows the parts to look for. Some views show the finished
-position so you can see the joints. Support the tray until the brake works.
+## Get ready
 
-## Get the parts
+Order the [coupon](sheet-coupon.svg) first. Use the same 6.2 mm birch and
+laser settings as the job. Ask who compensates for the width burned away
+(kerf). Order actual size in millimetres. Follow the grey grain arrow.
+Cut only the blue outlines.
 
-First order just the [fit coupon](sheet-coupon.svg) in the same 6.2 mm
-(about ¼ in) birch plywood as the job. Use Ponoko or a laser shop with a
-795 × 395 mm bed or larger. Send millimetres, actual size, through cuts only.
-Ask whether they correct for the width burned away (kerf). See step 1 before
-ordering [sheet one](sheet-1.svg), [two](sheet-2.svg), [three](sheet-3.svg)
-and [four](sheet-4.svg). The [cut list](parts.csv) includes a loose gauge.
-Keep it. The [layout](nest.csv) identifies the sides. Use the labelled
-previews from [the cut task](README.md#reproduce-it) to mark each laser face
-and side in pencil before separating the parts. Keep the marked face outward
-on both sides, including the inner layers.
+After step 1, order sheets [one](sheet-1.svg), [two](sheet-2.svg),
+[three](sheet-3.svg) and [four](sheet-4.svg). Keep the [gauge](parts.csv).
+Mark each outward face and side in pencil before separating the parts.
+Use the [layout](nest.csv) and the [labelled previews and metal cuts](README.md#reproduce-it).
 
-The [shopping file](hardware.csv) gives part numbers, links, allowances and
-which prices are estimates. Check availability, grade, dimensions and pack
-sizes. These are proposed sources. Quantities below are for one machine.
-Sizes are in inches unless marked. OD means outside diameter and ID means
-inside diameter. A fender is a wide flat washer. A nylock is a nut with a
-nylon locking ring. A jam nut is thin and all metal.
+- Set out a flat board, clamps, square, straightedge, pencil and paint pen.
+- Get calipers, feeler gauges, a tilt gauge, a timer and a luggage scale.
+- Have a vise, hacksaw, files, abrasive paper, hollow punches, scissors,
+  an end-grain block, masking tape, clean gloves and isopropyl alcohol.
+- Try two thin 9/16 in wrenches and a torque wrench in the frame before gluing.
+- Arrange a calibrated press or a shop to test the springs and lining.
+  The luggage scale alone cannot measure the spring force.
+- Get empty bottles, water and a basin big enough to catch a full pour.
 
-| Buy | Item | Source |
-|---:|---|---|
-| 2 | elevator bolt 3/8-16 x 2 (arm axle, link pin) | Bolt Depot |
-| 2 | elevator bolt 3/8-16 x 2 (link pin) | Bolt Depot |
-| 5 | elevator bolt 3/8-16 x 1-1/4 (prop hinge, prop tail, pawl's weight) | Bolt Depot |
-| 1 | elevator bolt 3/8-16 x 2 (crank elbow) | Bolt Depot |
-| 2 | hex bolt 3/8-16 x 1-3/4 (lip pivot) | Bolt Depot |
-| 1 | hex bolt 3/8-16 x 2-3/4 (pawl post) | Bolt Depot |
-| 1 | hex bolt 3/8-16 x 2-1/2 (left shaft end) | Bolt Depot |
-| 13 | thin nylock 3/8-16 (A, K, H, tail, P, post, elbow, pawl) | Bolt Depot |
-| 1 | threaded rod 3/8-16 x 1 ft, uncut | Bolt Depot |
-| 1 | coupling nut 3/8-16 x 1-3/4 | Bolt Depot |
-| 1 | hex nut 3/8-16 (inside the right plate) | Bolt Depot |
-| 4 | jam nut 3/8-16 (ratchet journal, two on the finger, one locking the coupling) | Bolt Depot |
-| 1 | square nut 3/8-16 (crank hub) | Bolt Depot |
-| 1 | square nut 3/8-16 (finger) | Bolt Depot |
-| 2 | fender washer 3/8 x 2 (hub and left bolt) | Bolt Depot |
-| 1 | USS washer 3/4, 2 in OD, 13/16 bore (outer brake face, its bore clears the journal nut), epoxied under the hub | Bolt Depot |
-| 1 | heavy fender 3/8 x 2 x 1/8 (inner brake face) | The Nutty Company |
-| 1 | SAE washer 5/8 (ratchet journal round the jam nut) | Bolt Depot |
-| 14 | dowel pin 3/16 x 1-1/8, hardened | Amazon |
-| 6 | steel spacer 1/2 OD, 3/8 ID, 3/4 long (shaft, lip, post) | Home Depot |
-| 4 | steel spacer 1/2 OD, 3/8 ID, 1 long (A, K) | Home Depot |
-| 2 | steel extension shim, 10 x 12 x 0.5 mm, inside each pinion spacer | WKOOA |
-| 2 | steel spacer 1/2 OD, 3/8 ID, 1-1/4 long (pinion hubs) | Home Depot |
-| 1 | steel spacer 1/2 OD, 3/8 ID, 1/2 long (elbow, the dog's anvil) | Home Depot |
-| 3 | nylon spacer 3/4 OD, 1/2 ID, 5/8 long (K, post) | Home Depot |
-| 1 | nylon spacer 3/4 OD, 1/2 ID, 1/2 long (post) | Home Depot |
-| 2 | nylon spacer 3/4 OD, 1/2 ID, 3/8 long (A) | Home Depot |
-| 36 | nylon washers 1/2 ID, 1/16 and 1/32, to choose from (P, K, A, shaft, post) | Amazon |
-| 8 | fender washer 3/8 x 1-1/4 (K, post, elbow) | Bolt Depot |
-| 19 | washer 3/8 USS (A, K, H, tail, P, post) | Bolt Depot |
-| 2 | Belleville washer 3/8 (elbow) | Albany County Fasteners |
-| 1 | jam nut 3/8-16 (lock against the elbow nylock) | Bolt Depot |
-| 2 | clevis pin 5/16 x 1-1/8, head underside to hole centre 22.8-23.5 mm (C) | G.L. Huyett |
-| 2 | 5/16 shim washer, 1 mm (C) | Bolt Depot |
-| 1 | ring detent pin 1/4 x 3/4 grip, on a cord (prop lock, left, pushed in from outside) | Amazon |
-| 2 | hitch clip (C pins) | Bolt Depot |
-| 1 | wooden ball knob 1-1/4 with 1/4-20 insert, black, 20 g at most | Amazon |
-| 1 | hex bolt 1/4-20 x 1 and two washers (knob, its shank turns in the crank) | Bolt Depot |
-| 1 | rechargeable light bar, 200 x 14 x 8 mm or near | Walmart |
-| 1 | hook-and-loop strap 1 in, bottle strap 3 ft and two light ties, of a 12 ft roll | Michaels |
-| 2 | rubber rest pads 5 mm on the belly panel, under the ribs | Amazon |
-| 6 | stick-on rubber feet (toes, rear feet, chins) | Amazon |
-| 1 | cork sheet 2 mm, V's and heel board | Amazon |
-| 2 | elastic loops (park the lift-out V) | Amazon |
-| 1 | wood glue, epoxy, red threadlocker, walnut stain, paste wax (shares) | Amazon |
+Use the [shopping file](hardware.csv) for sizes, grades and links.
+“Use” counts pieces on the machine or supplies needed. Order the **packs**
+column. Zero means cut from stock already listed. Include the spare discs.
+A fender is a wide washer. A nylock has a nylon ring. A jam nut is thin.
 
-Also get thread grease, spare thin shims for C and extra nylon washers in
-both thicknesses. The washer allowance assumes a mix. Buy enough of each to
-make the stacks below. Check the pin, clip, detent and light in hand before
-ordering wood. Verify that the heavy fender is flat, 3.175 mm (⅛ in) thick,
-with steel yield strength at least 390 MPa. An ordinary thin fender here
-can bend. Check it for rocking against a flat surface.
+| Part | Use | Packs | Shop and code |
+|---|---:|---:|---|
+| Arm axle bolts | 2 | 2 | Bolt Depot 14865 |
+| Tray link bolts | 2 | 2 | Bolt Depot 14865 |
+| Hinge and tail bolts | 4 | 4 | Bolt Depot 14861 |
+| Lip bolts | 2 | 2 | Bolt Depot 221 |
+| Post bolt | 1 | 1 | Bolt Depot 621 |
+| Left shaft bolt | 1 | 1 | Bolt Depot 14999 |
+| Thin nylocks | 12 | 12 | Bolt Depot 18199 |
+| B7 rod | 1 | 1 | Bolt Depot 23749 |
+| Left coupling | 1 | 1 | Bolt Depot 12116 |
+| Inner hex nut | 1 | 1 | Bolt Depot 2650 |
+| Jam nuts | 3 | 3 | Bolt Depot 2662 |
+| Right coupling | 1 | 1 | Bolt Depot 12116 |
+| Disc A | 1 | 1 | SendCutSend custom A |
+| Discs B and C | 2 | 4 | SendCutSend custom B/C |
+| Bushes | 2 | 2 | SendCutSend custom bush |
+| One-way bearing | 1 | 1 | Bearings Direct CSK25 |
+| Carbontex rings | 4 | 1 | Smooth Drag Carbontex .030 |
+| Left fender | 1 | 1 | Bolt Depot 7631 |
+| Hardened dowels | 14 | 15 | Olander 18R112DOWA |
+| Short sleeves | 7 | 2 | Grainger 786HZ0 |
+| Long sleeves | 3 | 0 | Grainger 786HZ0 |
+| Pinion sleeves | 2 | 0 | Grainger 786HZ0 |
+| Link and post spacers | 3 | 3 | Bolt Depot 13769 |
+| Middle post spacer | 1 | 1 | Bolt Depot 13769 |
+| Trimmed post spacer | 1 | 1 | Bolt Depot 13769 |
+| Axle spacers | 2 | 2 | Bolt Depot 13769 |
+| Thin nylon washers | 77 | 140 | Olander FWN-50-750-032 |
+| Fine shims | 10 | 1 | Walmart 20093853072 |
+| Small fenders | 6 | 6 | Bolt Depot 2970 |
+| SAE washers | 21 | 21 | Bolt Depot 2978 |
+| Disc springs | 8 | 8 | Olander B0750-040S |
+| Clevis pins | 2 | 2 | Ziegler Bolt 31N112PCL |
+| Clevis shims | 2 | 2 | Bolt Depot 2977 |
+| Lock pin | 1 | 1 | Grainger 410F19 |
+| Hitch clips | 2 | 2 | Bolt Depot 27196 |
+| Ball knob | 1 | 1 | Grainger 3GDD8 |
+| Knob bolt | 1 | 1 | Bolt Depot 195 |
+| Light | 1 | 1 | Walmart 20841407354 |
+| Cam straps | 2 | 1 | PowerTye 45004-2 |
+| Pads | 2 | 1 | Walmart 20006217013 |
+| Feet | 6 | 0 | Walmart 20006217013 |
+| Cork | 1 | 1 | Walmart 19229566802 |
+| Elastic loops | 4 | 1 | Walmart 10320282 |
+| Wood glue | 1 | 1 | Walmart 46356954 |
+| Knob washers | 2 | 2 | Bolt Depot 2976 |
+| Epoxy | 1 | 1 | Walmart 46356949 |
+| Threadlocker | 1 | 1 | Walmart 19868954 |
+| Stain | 1 | 1 | Walmart 17300047 |
+| Wax | 1 | 1 | Walmart 21469752 |
 
-## Set out the tools
+## 1. Measure before ordering the cut
 
-- Flat table, protective sheet, small clamps, two straight scraps, square,
-  pencil, fine abrasive paper and scissors for the cork and straps.
-- Calipers reading to 0.01 mm (0.0005 in), ruler, feeler gauges, protractor
-  and a level or tilt gauge. Use a kitchen scale for the knob.
-- A 9/16 in wrench (14.3 mm across flats) and an adjustable opening to at
-  least 5/8 in (15.9 mm). Check access to the 7/16 in (11.1 mm) knob bolt.
-  Use a torque wrench and suitable fitting for the two shaft clamps.
-- Pull scale reading through at least 50 N (11.3 lbf), soft sling, timer,
-  water, catch basin and both test bottles. Keep the light off the charger.
+![Coupon with the separate test tongue in red](step-01.webp)
 
-## 1. Try the coupon first
-
-![Right-hand wood and crosspieces laid out for the dry fit](step-01.webp)
-
-Put the square holes at the top. Each row runs from tight on the left to
-nominal in the middle to loose on the right. The outer columns change the
-opening by 0.15 mm (0.006 in) each way. Work up from the bottom.
-
-1. Push the loose tongue in edge first. It should seat square without splitting.
-2. Try the ½ in (12.7 mm) steel sleeve. The centre test hole matches its OD.
-   The running holes in the machine are 12.9 mm. They must turn freely.
-3. Press a 3/16 in (4.76 mm) dowel into a small round hole. It must stay snug.
-4. Try the square neck under an elevator bolt head. It must seat without turning.
-
-Measure the actual kerf. If the shop already compensates, use the nominal
-files. If they follow the centreline, regenerate the cuts with
-`mise run easel-cut -- --kerf WIDTH`. Replace WIDTH with the full kerf in mm. Use the
-new files under build/easel/cut. Repeat the coupon before ordering the set.
-The centre slot on the coupon matches nominal stock. It is narrower than
-the actual tab slots. Check those and the running fits on scrap too. Thick
-ply may need a fit correction.
+1. Measure each sheet at several places. Accept **6.0 to 6.5 mm** only.
+   Thinner stock fails the strength requirement.
+2. Put the loose tab to the right of the coupon, wide slot row on top.
+   The centre column matches the cuts. Left is 0.15 mm tighter, right
+   0.15 mm looser. Measure the middle openings against the table.
+3. If the shop cuts on the line, subtract the drawing width from the cut
+   opening to find full kerf. Check against the loss on the loose tab.
+   Run `mise run easel-cut -- --kerf WIDTH` with that width in mm.
+   Repeat the coupon from the matching folder under `build/easel/cut`.
+   Compensate only once.
+4. Work up from the bottom. Seat the tongue edge first. It must go in square
+   without splitting or rocking. Fit thick tabs on scrap before committing.
+5. Dress the steel tube to 12.70 mm outside diameter (OD). It must turn
+   freely in the running hole. Try a dowel in the small round hole. It must stay snug.
+6. Measure the square neck under every flat bolt head across its flats.
+   Accept 9.35–10.29 mm. File the fixed squares just enough to seat each
+   neck without rotation. Check the sliding neck passes the top slot.
+7. Confirm a plain-bore CSK25. Measure the inner and outer diameters of
+   the **flat ring on each face of the inner race**. Exclude the chamfer
+   and gap. Record the smaller usable land before cutting any Carbontex.
+8. Check each Ziegler clevis pin on receipt. Measure from under the
+   head to the hole centre. Reject any outside the limits in step 8.
+9. Measure both couplings across flats. Check for 9/16 in and a sliding
+   fit in the hex holes in step 11. Check the uncut length is 44–45 mm.
 
 | Check before glue | mm | in |
 |---|---:|---:|
-| Coupon centre slot | 6.20 | 0.244 |
+| Coupon centre slot | 6.40 | 0.252 |
 | Panel tab slot | 6.40 | 0.252 |
 | Sleeve bore in pinion flange | 12.75 | 0.502 |
 | Running bore in tray rib | 12.90 | 0.508 |
 | Clevis bore in wheel | 7.95 | 0.313 |
 | Clevis bore in link | 8.10 | 0.319 |
 | Elevator bolt square | 9.70 | 0.382 |
-| Hub nut square | 15.90 | 0.626 |
+| Prop arc width | 10.90 | 0.429 |
+| Crank bore | 25.10 | 0.988 |
 
-Lay out both mirror sets and try every joint dry. Check the square necks,
-thread engagement and room for both wrenches. Reject a rocking or split
-joint. Ease exposed edges by hand about 0.5 mm (0.020 in). Leave teeth,
-bearing holes, glue faces and brake faces alone.
+### Choose the washers
 
-### Choose the nylon washers
+Count thin nylon washers **per joint**, after the fixed spacers.
+Each unit is 0.032 in (0.813 mm). Measure the stack you actually have.
 
-Measure the wood at each pivot. Use only stock within the table range.
-Count **units per joint**. A 1/32 in washer is one
-unit (0.794 mm). A 1/16 in washer counts twice. Float means the little bit
-of room left to move along the bolt after the nut is tight.
-
-| Pivot / ply in mm | 5.8 | 6.0 | 6.2 | 6.5 |
-|---|---:|---:|---:|---:|
-| P lip | 16 | 16 | 15 | 15 |
-| A arm | 5 | 4 | 4 | 3 |
-| K link | 4 | 4 | 3 | 3 |
-| Post | 4 | 4 | 3 | 3 |
-
-For in-between sizes subtract the measured wood below. Fill the remaining
-space with the most units that still leave at least 0.30 mm (0.012 in)
-free. Check for less than 1.10 mm (0.043 in) total float. Measure after
-glue-up too. B, the drive shaft, is set separately in step 9.
+| Pivot / ply in mm | 6.0 | 6.2 | 6.5 |
+|---|---:|---:|---:|
+| P lip | 15 | 15 | 15 |
+| A arm | 4 | 3 | 3 |
+| K link | 3 | 3 | 3 |
+| Post | 3 | 3 | 3 |
 
 | Joint | Space before wood, mm | Subtract |
 |---|---:|---|
-| P | 19.050 | single rib |
-| A | 15.875 | both wheel plies together |
+| P | 19.050 | single rib and sleeve trim |
+| A | 15.875 | glued wheel and sickle |
 | K | 9.525 | link |
-| Post | 9.525 | pawl |
 
-## 2. Glue the matching layers
+For intermediate thicknesses, fill the space left after subtraction.
+Keep **0.30 to 1.10 mm** of end play after tightening. If another unit
+would leave too little but the gap exceeds the maximum, add a 0.10 mm
+shim. Recheck after glue-up. The shaft and post have their own settings.
+Finish the fenders to 1.6 mm. Measure the SAE washers and use only
+1.30–2.00 mm thickness. File the tube ends square and remove burrs.
 
-![Layers separated on the right side with the mating parts in red](step-02.webp)
+## 2. Glue the layers
 
-Stain only the exposed sickles and links walnut. Keep glue faces bare.
-Make a left and right of each pair. Use wood glue. Clamp flat until cured.
+![Matching side, tray, wheel and rear seat layers](step-02.webp)
 
-- Long side plate outside, short doubler inside at the mouth end. Match
-  the lip and shaft holes. The square axle hole faces the bottle.
-- Long tray rib outside, short notched rib inside. Leave the lip end single.
-  The notches open up and the square link hole faces in.
-- Spoked wheel inside, dark sickle outside. Line up every tooth. Use the
-  actual bolts and sleeves as locating pins. Remove them before glue sets.
+Dry fit both mirror sets first. Stain the exposed sickles and links walnut.
+Leave all glue faces bare. Spread wood glue over the full mating faces.
+Use bolts and sleeves to align holes, then pull them before the glue sets.
+Clamp flat until cured.
 
-On the back of the crank hub, epoxy a regular 2 in fender to the wood.
-Epoxy the ¾ in USS washer to that fender. Its large bore faces the ratchet.
-Centre both on the shaft with the square nut seated. Keep the shaft free of
-epoxy. Check that the face turns true and the elbow head fits beside it.
+- Glue the short side layer inside the long plate, square A hole inward.
+  Centre the round backing pad outside over A. Sight through the bore.
+- Glue the two rectangular post crossboards together with edges flush.
+- Glue the short notched rib inside the long rib, square K hole inward.
+  Check both strap hooks (horns) line up and the lip end stays single.
+- Glue each dark sickle outside its spoked wheel. Match every tooth.
+- Glue the doubler on the **lip face of the wide fixed rear V**.
+  Run face grain across the tray (z) on both pieces. Line up the two
+  2 mm holes with temporary pins. Check both slopes are flush. The cork
+  in step 14 must span both plies so they share the landing load.
 
-## 3. Insert the captive bolts
+## 3. Seat the captive bolts
 
-![Inside of the right rib above the plate, with the four bolt heads marked](step-03.webp)
+![Captive bolts on the inside of the plate and rib](step-03.webp)
 
-Work from inside out. At A, seat a long elevator bolt in the square on the
-plate doubler. At K, seat another in the raised ear of the tray rib. At H,
-put a short elevator bolt in the square beside the curved slot. Use a washer
-and nut temporarily to draw each head flat. Put another short bolt through
-the arc. Its square neck must slide all the way to both ends. Repeat on the
-left. Check that each head fits the 38.1 mm (1½ in) envelope.
-Check the heads against the panel cutaways now. You cannot reach H
-after the panel goes in.
+1. Trim the long elevator bolts to 2¼ in measured from the **top of the
+   head**. Dress the ends. Try a nut past each cut.
+2. From inside, seat one at A on each plate and one at K on each rib.
+   Fit a short bolt at H beside each curved slot.
+3. Epoxy the fixed square necks into the wood. Draw the heads flat with
+   temporary washers and nuts. Keep the threads clean. Check each head
+   fits within 38.1 mm and clears the belly panel.
+4. Slip the remaining short bolts into the arcs from inside. **Leave these
+   necks free.** Turn each square with the curve. Check both flat stops.
+   Fit these now while you can still reach behind the panel.
 
 ## 4. Join the sides
 
-![Belly panel and narrow bridge between the two plates](step-04.webp)
+![Panel, post crossboard and hand bridge between side plates](step-04.webp)
 
-Lay the plates on edge, doublers facing each other. Glue the broad belly
-panel in with the hand slot toward the rear feet. Its stepped shoulders fit
-the double thickness at the front. Seat all four tabs per side. Fit the
-narrow bridge in the short paired slots between mouth and shaft. Bring the
-other plate onto both boards. Seat the tabs flush.
-
-Pass the rod through both B holes with its journal sleeves. Put a bolt in
-each P hole. Check that the sides are square and parallel. Check both tail
-bolts still travel, including past the folded-end relief. Clamp, cure and
-remove the alignment hardware.
+1. Stand the plates on edge with short layers facing inward.
+2. Glue in the belly panel, hand slot toward the rear feet. Seat all four
+   tabs on each side. Wet the entire front joint with glue. It carries
+   the load from the brake post.
+3. Glue the double crossboard into the broad slots below the post.
+4. Fit the bridge between mouth and shaft. Glue its paired tabs flush.
+5. Pass the straight rod and journal sleeves through the B holes.
+   Put a bolt through each lip hole P. Check square and parallel.
+6. Slide both tail bolts to each end. Check the heads clear the cutaways.
+   Clamp, cure and remove the alignment hardware.
 
 ## 5. Stand the prop
 
-![Front prop ribs and U-shaped arch pinned open](step-05.webp)
+![Folding front legs and arch with the left lock pin](step-05.webp)
 
-At H and the sliding bolt on each side, fit a plain USS washer, prop rib,
-another USS washer and a thin nylock. The short end of the rib goes over
-the sliding bolt. Its comb tabs face front. Snug the nuts, then ease them a
-quarter turn. Check that the locking rings still engage.
+1. At H and the sliding tail bolt, fit a ⅜ in SAE washer, prop rib,
+   another SAE washer and thin nylock. Put the short end on the slider.
+   The comb tabs face forward.
+2. Snug each nut, then ease it a quarter turn. Check the ribs swing
+   freely with at least one complete thread through the nylon.
+3. Swing the toes forward until both squares reach the slot ends.
+   Push the tethered pin through the left rib and plate from outside.
+   The stops should take the load before the pin does.
+4. Glue the arch over both combs, crosspiece up. Stand all four feet flat
+   until cured. Check the pin locks fully both open and folded. Reopen and pin.
 
-Swing the toes forward to the slot ends. Push the tethered pin from outside
-the left rib through the plate. Glue the U-shaped arch onto both combs,
-crosspiece up near H. Stand all four feet flat as it cures. Check the pin
-locks in both positions and the heads clear it. The arch stays attached.
+## 6. Hang the tray on its stops
 
-## 6. Hang the tray
+![Tray ribs, fixed seats and the two rubber stops](step-06.webp)
 
-![Tray with the narrow neck rest and wider fixed rear V](step-06.webp)
+The picture sets the tray aside so you can see where both pads go.
 
-Glue the shallow neck V into the slots nearest P. Fit the wide fixed V
-farther back. Both open up. Bring the second rib onto the tabs. Align the
-lip holes with the rod through both sleeves. Check the ribs are parallel
-and the loose boards drop into matching notches. Cure and remove the rod.
+1. Glue the narrow neck V in the slots nearest P. Glue the doubled V
+   farther back. Both open upward. Bring the other rib onto the tabs.
+2. Align both P holes on sleeves and a straight rod. Check parallel ribs
+   and try the loose boards in matching notches. Cure and pull the rod.
+3. Cut two **structural rubber pads** to the table. Bond one under each
+   rib on the belly panel. Measure along the plate from P and across from
+   the machine centreline. The short dimension runs along the plate.
 
-Put the two rest pads on the panel under the ribs now, temporarily if needed.
-Let the tray rest there. Wax the P bores. At each P, fit the 1¾ in hex
-bolt from inside.
-Fit a USS washer, then the ¾ in steel sleeve. On the sleeve put the head-side
-nylon washers, single rib and plate-side nylon washers. Start with 6 units
-next to the plate and the rest next to the head. Pass the bolt through both
-plate layers. Add a USS washer and thin nylock outside. Centre the tray by
-redistributing units. Check that it swings freely and lands on both pads.
+| Each rest pad | mm |
+|---|---:|
+| Length × width × thickness | 10 × 12.4 × 5 |
+| Centre from P | 420 |
+| Centre either side | 107.2 |
+
+4. Set the tray on both pads. At each P put an SAE washer and a ¾ in
+   steel sleeve on the 1¾ in bolt. Insert from inside.
+5. If the bolt is short, shorten the sleeve by the shortage. Also remove
+   any excess of the washer pair over 3.30 mm. Face square and recalculate
+   the head-side packing.
+6. On the sleeve fit head-side nylon washers, the single rib and plate-side
+   washers. Start with 6 units against the plate and the balance at the head.
+7. Pass the bolt through both plate layers. Add an SAE washer and nylock.
+   Centre the tray by moving units between sides of each rib.
+8. Lower slowly. Both pads must touch together at -50° within 0.15°,
+   before either rib hits the panel or either wheel reaches its lower stop.
+   Check again after fitting the drives. Never use crushed or missing pads.
 
 ## 7. Make two pinions
 
-![Pinion spread apart to show the steel pins between the flanges](step-07.webp)
-
-Each cage uses two round flanges, a steel sleeve and seven hardened dowels.
-The picture pulls the discs apart. Use the cut gauge for the real gap.
+![Pinion spread apart to show the pins between the flanges](step-07.webp)
 
 | Pinion check | mm | in |
 |---|---:|---:|
-| Steel sleeve length | 31.75 | 1.250 |
-| Shim on inside end | 0.50 | 0.020 |
+| Steel sleeve length | 32.25 | 1.270 |
 | Between inner faces | 18.60 | 0.732 |
 | Maximum outer recess | 0.10 | 0.004 |
-| Minimum inner inset with shim | 0.30 | 0.012 |
+| Minimum inner inset | 0.30 | 0.012 |
 
-Try the dowels and both discs on the sleeve. Keep the outside face flush
-with the sleeve end or just below it. Never leave it proud. Stand the gauge
-edge-on in the gap at three places. Check with calipers. With the outside
-flush, expect 2.05 mm inset at the thin end of the stock range and 0.65 mm
-at the thick end. Without the shim the latter falls to 0.15 mm. Reject a
-short inset. Remove the gauge. Epoxy the discs to the sleeve and the pins
-into both discs. Centre the pins between the outside faces. Keep glue off
-the steel ends and bore. Check parallel faces and smooth mesh after cure.
-Keep the shim with its sleeve.
+1. Dry fit two flanges and seven hardened pins on each long hub sleeve.
+   The sleeve already includes the extension.
+2. Keep the outer flange flush with the sleeve end or slightly recessed.
+   Check the gap with the gauge edge-on at several points.
+3. Measure the steel projecting past the inner flange. With the outer face
+   flush expect 1.65 mm at the thinnest stock and 0.65 mm at the thickest.
+   Reject anything below the table minimum.
+4. Remove the gauge. Epoxy both flanges to the sleeve and centre the pins
+   between the outer faces. Keep the bore and steel ends clean.
+5. Clamp parallel. After cure, roll each pinion along its wheel by hand.
+   Check every pin enters a gap freely.
 
-## 8. Slide on the right drive
+## 8. Dry fit the right drive
 
-![Right wheel, link, pinion and shaft fitted together](step-08.webp)
+![Right link and wheel entering the drive together](step-08.webp)
 
-Rehearse steps 8 and 9 without threadlocker first. Let a helper support the
-empty tray. Keep fingers off the rim. The flanges trap the rim between them.
-You have to offer the wheel, link, pinion and shaft together.
+Have a helper support the tray. The pinion flanges trap the toothed rim.
+Offer the link, wheel and pinion together. Rehearse both sides before
+locking either. Cut a bench-test offcut from the long rod, leaving the
+drive blank longer than the maximum in step 12. Let the extra length
+project outside the right side until the final cut.
 
 | Drive check | mm | in |
 |---|---:|---:|
@@ -285,278 +292,452 @@ You have to offer the wheel, link, pinion and shaft together.
 | C clip wire diameter | 2.032 | 0.080 |
 | Wire centre outward of hole centre | 0.40 | 0.016 |
 | Maximum clip radius from pin axis | 16.0 | 0.630 |
-| Right rod end to outer face of journal jam nut | 37.8 | 1.488 |
+| Shaft packing each side | 1.90 | 0.075 |
+| Total shaft end play | 0.40 | 0.016 |
 
-1. At C push the clevis pin from inside through the small link eye, wheel
-   and sickle. Its head faces the plate. The link must turn and the pin
-   should fit tightly in the wheel. Fit the 1 mm shim outside and secure
-   with the clip through the 9/64 in hole. Measure the grip. Adjust the
-   shim to suit actual stock. Check both legs stay inside the radius above.
-   The picture shows only the loop. Look for rubbing over the whole stroke.
-2. Put a 1 in steel sleeve on A. Slide the ⅜ in nylon spacer and chosen A
-   washers over it. At K put two 1¼ in fenders against the rib, then a
-   1 in steel sleeve. Fit the ⅝ in nylon spacer and K washers over the sleeve.
-3. Set the right jam nut on the rod to the depth above. Use red threadlocker
-   on this fixed thread. From the long left end slide on the heavy 2 in
-   brake washer, pinion with flush face toward that washer, extension shim
-   and ¾ in steel journal. Put the B nylon washer over the journal next
-   to the inner flange. Wax the B wood bore sparingly. Keep the brake dry.
-4. Mesh the pinion. Slide the wheel over A, the large link eye over K and
-   the journal into B together. As the rod enters the bay, thread onto its
-   left end the **full hex nut first, then a jam nut, then the coupling**.
-   Run the full nut back against the right journal. Hold the outer jam nut.
-   Use red threadlocker on the fixed nut and tighten to about 20 N m
-   (15 lb ft). Steel must bear on steel. Check the pinion turns with the
-   rod and the plate is free.
+1. At C push the clevis from inside through the small link eye, wheel and
+   sickle. Fit the 1 mm shim outside, then the clip through the cross-hole.
+   Check the link pivots, the pin stays snug in the wheel and both legs
+   stay within the radius above. Fit the shim to the actual grip.
+2. On A fit the ¾ in steel sleeve. Slide the ⅛ in nylon spacer and A
+   washers over it.
+3. At K fit two small fenders against the rib and a 1 in steel sleeve.
+   Fit the 15.875 mm nylon stack and K washers over it. Make the fixed
+   nylon stacks to finished length as listed in the shopping file.
+4. Put the shaft jam nut on the rod. From the left end slide on round-hole
+   disc A, pinion flush face toward A, then the ¾ in journal sleeve.
+   Leave A unbonded for the bench test.
+5. Pack the journal between flange and plate with two nylon units and
+   fine shims. Stay within 0.05 mm of the table on each side.
+6. Mesh the pinion. Slide the wheel onto A, large link eye onto K and
+   journal into B. In the bay thread on the full nut, left jam nut and
+   left coupling in that order. Snug the full nut against the journal.
+   Check metal bears on metal and the plate stays free.
 
 ## 9. Match the left drive
 
-![Left-hand drive looking across the frame toward the crank side](step-09.webp)
+![Left pinion and wheel viewed from the left end of the shaft](step-09.webp)
 
-Repeat the C, A and K stacks on the left. From the outside, fit the left
-end bolt through a regular 2 in fender, pinion, shim and journal. Add the B
-nylon washer as before. Engage the rim and offer all three joints together.
-Start the bolt into the coupling. Leave it loose.
-
-Choose B washers for a sliding fit. Adjust the coupling until the shaft turns
-freely with about 0.4 mm (0.016 in) end play. Use red threadlocker on the fixed
-threads. Hold the coupling with one wrench. Lock its inboard jam nut hard
-against it with the other. Only now bring **both rims together to their pour
-stops** at the +30° end. Hold the coupling and tighten the left end bolt with
-red threadlocker to the same torque as the right nut.
-
-Mark across the clamped joints with pencil or paint. The marks must stay
-aligned. Check the teeth track together and the tray returns square to both
-pads. This is the one chance to set the two sides together before the
-threadlocker cures.
+1. Repeat C, A and K on the left. Fit the left bolt from outside through
+   the large fender, pinion and packed journal. Start it into the coupling.
+2. Adjust the coupling for the total shaft play in step 8. Check that the
+   two threaded ends have room between them inside it.
+3. Ease both wheels to the +30° pour stops together. Hold the coupling
+   with one wrench. Snug its jam and the left bolt in turn.
+4. Mark both pinions and the rod. Roll the drive back onto both pads.
+   Check the marks track together. Repeat this alignment at final tightening.
 
 ## 10. Secure the pivots
 
-![Outer washers and locking nuts on both arms, tray pins and lip pivots](step-10.webp)
+![Outer washers and locking nuts at the pivots](step-10.webp)
 
-Fit a USS washer and thin nylock outside A and K on both sides. Finish
-tightening P too. Tighten against steel. Check the wood still turns on the
-sleeves. Measure float again. If a joint drags, take out one thin unit and
-recheck the limits. Move the tray slowly through the full stroke. Look for
-a pin catching a tooth or a clip hitting a flange. The nominal tooth play
-is only 0.15 mm (0.006 in). Do not force it.
+1. Fit an SAE washer and thin nylock outside A and K on each side.
+   Tighten against the steel. Finish P too.
+2. Check for a full thread beyond each nylon ring. Recheck the play in
+   step 1. Correct the packing if wood drags or rocks.
+3. With support, move slowly through the stroke. Watch the clips past
+   the flanges and post location. Tooth clearance is only 0.15 mm.
+   Stop at any catch. Check both pads meet first on the way back.
+4. Before fitting the brake, measure how much the empty tray helps.
+   With a helper guarding it at level, use a temporary 180 mm lever
+   fixed to the shaft. Pull square with the scale just enough to hold it.
+   Record that pull for step 13. Remove the lever and support the tray.
 
-## 11. Hang the catch
+## 11. Test the brake on the bench
 
-![Weighted pawl on its post below the shaft](step-11.webp)
+![One-way bearing beside its reaction arm and the post that holds it](step-11.webp)
 
-On the right, put the last short elevator bolt through the square in the
-pawl tail from outside. Tighten its nylock on the inside. That bolt is the
-weight. The pointed end goes under the shaft.
+### Match the metal and lining
 
-Build the post **from outside in**. Put a USS washer under the long hex
-bolt head. Slide on two ¾ in steel sleeves end to end. Over them slide the
-pawl, its chosen washers, the ½ in nylon spacer and the ⅝ in nylon spacer.
-Follow with one USS washer and two 1¼ in fenders. Pass the bolt through the
-plate pair. Fit a USS washer and thin nylock inside. Tighten on the steel.
-Press the tip down and release it. The tail should fall and the tip should
-rise freely every time. Check float as in step 10.
+Read each bore as a diameter for round holes and across flats for hexes.
+Use 304 stainless for the discs and mild steel for the bushes. Measurements
+are in mm. Cut two of each carbon ring, one for each face.
 
-## 12. Make the brake catch and release
-
-![Ratchet, hub, elbow bolt and short finger on the shaft](step-12.webp)
-
-Fit the ⅝ in SAE washer around the right jam nut. Slide the ratchet over
-that washer. Wax only the bore. Keep **both flat faces** bare, clean and dry.
-The pawl must let the ratchet click clockwise and block it anticlockwise.
-Turn it by hand. The pawl must return into every tooth.
-
-Insert the long elbow bolt from behind the hub now. Seat its neck in the
-small square. Fit a square nut in the large square. Grease only the running
-thread under that nut. Keep grease off the washers and away from threadlocker.
-Turn the hub on by hand with the large USS face against the wood of the
-ratchet. **When clamped, the ratchet must not turn relative to the shaft.**
-If it moves, stop. Check for a proud journal or nut holding the steel face
-off the wood.
-
-| Brake and handle setting | Value |
-|---|---:|
-| Shaft to elbow, mm | 45 |
-| Elbow to knob, mm | 135 |
-| Shaft to knob, mm | 180 |
-| Finger ahead of elbow anticlockwise, degrees | 58.6 |
-| Free return to first contact, degrees | 38.1 |
-| Free arc at elbow, mm | 30.0 |
-
-With the brake closed and tray on the pads, the straight handle should point
-down along the plate toward the rear foot. Check this before locking the
-finger. The hub nut can only index in quarter turns in its square. If the
-handle will not line up, stop and resolve the thread position on the trial
-drive. Do not loosen the brake to fake the angle.
-
-Fit a jam nut, the finger with its square nut, then the last shaft jam nut.
-Point the tapered end ahead of the elbow as above. Lock both nuts against
-the square nut with red threadlocker. Keep the hub free. Check the free
-return after fitting the elbow sleeve. The finger must meet the sleeve
-before the hub can jam against the end hardware.
-
-## 13. Set the slip with a scale
-
-![Crank arm and ball knob attached at the slip joint](step-13.webp)
-
-Put the arm directly on the hub, wood against wood. Keep this joint dry.
-From the arm outward fit a 1¼ in fender, both Belleville spring washers,
-the ½ in steel sleeve, another 1¼ in fender, thin nylock and elbow jam nut.
-The trial stack allows 2.2 mm (0.087 in) for both springs together. The
-spring orientation and preload still need a bench trial. Confirm the pair
-can reach the scale setting with travel left. Stop if they flatten or bind.
-
-Pass the small knob bolt from inside through a washer, arm and second washer.
-Screw it into the ball. The shank must turn in the arm. Weigh the ball first.
-Keep it at or below 20 g (0.71 oz). Straighten the two arms in line. Check
-the finger contact and free arc. Let all bonds and locked threads cure.
-
-| Pull square to the arm at the knob | N | kg on scale | lb on scale |
+| Piece | Bore | OD | Thick |
 |---|---:|---:|---:|
-| Must hold | 29.2 | 2.98 | 6.56 |
-| Aim for first slip | 38.9 | 4.0 | 8.7 |
-| Must slip by | 48.6 | 4.95 | 10.93 |
+| Disc A, round | 9.70 | 44.8 | 3.175 |
+| Discs B and C, hex | 14.45 | 44.0 | 3.175 |
+| Both bushes, hex | 14.45 | 24.75 | 6.35 |
+| Bearing | 25 | 52 | 15 |
+| Carbontex on race | 27.2 | 31.0 | 0.76 |
+| Carbontex on crank | 32.0 | 42.0 | 0.76 |
 
-Use the newton readings to decide. The other scales are approximate.
-Use the empty machine. Have a helper press straight down on the bridge.
-Crank gently to the upper stop. Loop the scale around the knob. Pull in the
-raising direction at right angles to the straight arm, in its plane.
-Stop at the first movement between the two plies or at the upper limit.
-Adjust the nylock a little at a time. Straighten after each slip. Aim for
-5.25 N m at the elbow, equivalent to 7.00 N m at the shaft. Hold the nylock
-with one wrench and lock the jam nut against it with the other. Retest.
-Check the handle straight and lower by hand. If it slips on the way back,
-[stop here](#if-the-crank-slips).
+1. Hold the outer ring. Turn the inner race. Find the face from which
+   the inner race turns **clockwise freely and locks anticlockwise**.
+   Mark that side of the outer ring FREE with a clockwise arrow.
+   It must face the knob. Check again **before any glue**.
+2. Look for a groove (keyway) in the inner bore. If present, mask the
+   bearing gap, fill the groove flush with epoxy and cure. Check that
+   nothing projects into the bore or above the flat land.
+3. File both edges of each bush. Sand the OD evenly until each turns
+   freely in the race by hand. Check the crank bore too. A tight bush
+   couples the shaft to the brake and spoils the setting.
+4. Dress any burrs on the discs. Reject a warped disc. Slide B and C
+   separately on the right coupling. Hold the coupling and rock each
+   disc. Allow **at most 1 mm of free turn at the rim**. More play makes
+   the tray land harder.
+5. Try a spare if loose. Alternatively, wax just the coupling flats as
+   a release coat and bed the hex in epoxy. After cure, slide the disc
+   off and remove every trace of wax. It must still slide freely.
+6. Compare the race rings with the lands from step 1. The whole ring must
+   sit on flat metal, clear of the bore, chamfer and outer race. If the
+   land differs, size the rings to the usable flat and recut the crank
+   pair to match. Check the **actual torque ratio** on the bench. Disc
+   flex makes a ratio of mean radii unreliable. Recheck pressure too.
+7. Punch the holes on end grain and trim the outsides to a full-size
+   template. Check concentricity on both sides before bonding.
 
-## 14. Finish the seats and strap
+### Bond the faces
 
-![Heel board and strap shown with the tall bottle in place for orientation](step-14.webp)
+1. Wear clean gloves. Lay the bearing face up. Mask the gap around the
+   inner race. Wipe only the land with a swab barely damp with alcohol.
+   Never spray or immerse the bearing.
+2. Coat the **back** of a race ring thinly with epoxy. Centre it and
+   press lightly with a clean flat disc against the inner race alone.
+   Remove squeeze-out at both edges. Cure, turn over and repeat.
+3. Put epoxy inside the reaction arm bore. Centre the bearing through
+   the thickness, FREE toward the knob. Keep the gap clear. After cure
+   remove masking and check the free direction again.
+4. Scribe concentric guides on the crank. Bond the crank pair flat.
+   Allow at least 24 h and a full cure before testing. Keep all four
+   working faces dry.
 
-Work empty. Stick feet under both front toes, both rear feet and the two
-rounded chins near the drive. Secure the rest pads under both ribs. Glue
-2 mm (0.079 in) cork on every V flank and on the bottle side of the heel
-board. Leave the ears bare. Thread the elastic through the two pairs of
-small panel holes. Park the loose V flat underneath.
+### Prove the pack before loading
 
-Tie the light across the back of the neck V, on the heel side, facing the
-glass. Cut two ties from the roll. Check that the light cannot hit the
-bottle or fall into the pour. Use clear wax on exposed pale wood only.
-Keep all joints to be glued, brake faces and slip faces clean.
+Take disc A off the supported drive. On the bench rod do the first five
+dry-fit operations in step 12, including trimming the right coupling.
+Clamp A against a flat backing that turns with the rod. Lock the
+coupling against the journal jam dry with two wrenches at 20 N m.
+Leave the threads free of adhesive.
+
+Support the rod in a fixture that lets it turn. Restrain the arm at its
+post hole. Drive the **rod** with a lever for the brake test, leaving
+the crank free to follow it. Lock the rod and pull the **crank** for
+slip. Use the same 180 mm radius for both. Keep the frame and pinions
+out of these tests.
+
+- **Clamp.** Have the shop measure force against height for the springs
+  alone across the possible setting range of 641–1,747 N. Never flatten
+  them. A nut position alone cannot tell you the force.
+- **Friction.** Start with light compression. Test three increasing
+  loads up to the working setting. Stop increasing as soon as the brake
+  reaches 5.60 N m or the crank hits its step 13 limit. At each load
+  pull square to the lever anticlockwise three times. Record first
+  motion and steady pull. With forces in N
+  and lengths in mm, divide pull × lever length by twice the clamp force
+  times the race ring's effective radius (about 14.57 mm as drawn).
+  The starting coefficient must stay in 0.11–0.30. On both pairs the
+  starting pull must be at most 1.15 times the steady pull.
+- **Ratio.** Divide crank slip by brake breakaway at the same clamp.
+  The model gives 1.213–1.254 with disc flex. Match that range when
+  recutting. A larger crank hole raises the ratio. Repeat all readings.
+- **Pressure.** Divide clamp force by the area of one race ring in mm².
+  The model reaches 10.06 MPa mean. Have the shop compress a spare
+  sample against clean stainless at that pressure and at the 15 MPa
+  proof pressure. Reject crushing, permanent thinning, glaze, bond
+  movement or loss of friction. Test a full ring too. Until it beds in,
+  the edge can see 12–27 MPa at the low end of the friction range.
+- **Working height.** Record the spring height at 5.60 N m brake
+  breakaway. Check crank slip against step 13. If the crank reached
+  its limit first, correct the ratio and repeat before proceeding.
+- **Creep.** At that setting mark rod and arm. Apply a steady
+  4.25 N m in the locking direction for 24 h with a catch under the load.
+  Require less than 1° movement and no grease ring.
+- **Chatter.** Turn smoothly at one turn a second. Steady pull must
+  stay within ±10% of its mean, without jerks or squeal.
+
+If a test fails, check for drag at the bushes, rubbing rings or dirt.
+Clean the discs and renew damaged or contaminated pairs. Repeat the
+bench tests. If the pressure or friction is still outside limits, stop.
+More spring force can overload the drive.
+
+## 12. Fit the pack and cut the shaft
+
+![Coupling, bushes, steel discs, crank and springs in shaft order](step-12.webp)
+
+The picture spreads the pack along the shaft, from A on the left to
+the locking nuts on the right. The right coupling drives B and C by
+their hex holes. The left one joins the two pinions. Keep them labelled.
+These are **reference lengths**.
+Do operations 1–5 on the bench first. On the machine, use the trimmed
+coupling and verify its recess again. Measure before cutting the rod.
+
+| Pack and shaft | mm |
+|---|---:|
+| Shaft to knob | 180 |
+| Right coupling as drawn | 23.99 |
+| Recess below C | 1.00 |
+| Springs free | 11.989 |
+| Springs as drawn | 9.957 |
+| Springs flat | 8.128 |
+| Rod cut range in model | 306.79–320.55 |
+| Add to measured span | 21.5 |
+| Rod past final jam nut | 3.5 |
+
+### Dry fit and mark
+
+1. Put A against the backing or right outer flange. Snug the journal jam against A.
+   Screw the uncut right coupling up to that jam.
+2. Slide on the arm and bearing, FREE outward. The journal jam sits
+   inside the bore. Centre a loose bush on the hex in the remaining
+   space. Check the race turns freely one way.
+3. Fit B, the lined crank with its own loose bush, then C. All slips
+   must be carbon against clean steel. Check neither bush takes the clamp.
+4. Mark the coupling **1 mm below the outer face of C**. Remove it,
+   saw it square, file and chase the thread with a bolt. Rebuild.
+   Check C still engages the hex. The first SAE washer must rest on C
+   without touching the coupling.
+5. On bare rod fit a ⅜ in SAE washer, eight Olander B0750-040S springs
+   in four opposed pairs, another SAE washer, thin nylock and jam nut.
+   Put the small ends together in each pair. Wide rims meet between
+   pairs and rest on the end washers. No two springs nest.
+6. Set the springs to the working height measured on the bench. Check
+   there is travel left before flat. With the left drive in position,
+   measure from the **centre-facing mouth of the left coupling** to the
+   **outer face of the last spring jam nut**. Add the allowance above.
+7. Remove the rod and cut to that length within ±0.5 mm. Chamfer each
+   end at most 1 mm. On refitting leave the projection in the table
+   within ±0.5 mm. Check at least 14.29 mm of full thread enters the left
+   coupling from each end and the tips do not meet.
+
+### Lock the drive
+
+1. Bond A to the flange. Keep the face flat and clean. Clamp the steel
+   sleeve between the journal jam through A and the full nut inside
+   the frame. Hold the jam and tighten the inner nut to 20 N m.
+2. Repeat step 9. Lock the left jam against the coupling. Bring both rims
+   to the pour stops together and hold the coupling while tightening
+   the left bolt to 20 N m. Return to the pads and check the marks.
+3. Apply Permatex 27100 to the **right coupling thread only**. Hold
+   the journal jam with one wrench and tighten the coupling against
+   it to **20 N m** with the other. Leave 24 h to cure on zinc.
+4. Refit the bearing and bush. Fit the reaction post as below before
+   closing the pack. Check FREE still faces out.
+5. Refit B, crank and bush, C, seat, springs, seat, nylock and jam.
+   Start with light compression. Leave both adjusting nuts dry.
+6. Pass the knob bolt from inside through a small washer, crank and
+   matching washer. Screw into the ball. The shank must turn freely.
+   Check the crank clears the post head all the way round.
+
+### Fit the reaction post
+
+Work from the head inward. Grind the grade 8 head to 4.5 mm.
+Put an SAE washer under it. Fit the 1 in and ¾ in steel sleeves end to end.
+Over the sleeves, in order, slide on the following.
+
+- Reaction arm slot.
+- Trimmed nylon spacer. Start with the length below for your ply.
+- Fine shims totalling 0.40 mm, then the post units from step 1.
+- The 12.70 mm and 15.875 mm nylon stacks.
+
+| Ply, mm | 6.0 | 6.2 | 6.5 |
+|---|---:|---:|---:|
+| Trimmed spacer, mm | 5.30 | 5.20 | 5.05 |
+
+Add an SAE washer and two small fenders against the plate. Pass through
+the plate pair. Fit an SAE washer and nylock inside. Adjust the nylon so
+the arm sits square, centred on the bearing. Face the shorter steel
+sleeve until the arm has 0.10 mm end play with the nut tight. Check the
+post carries the turning force without pulling the bearing sideways.
+
+## 13. Set both pulls with a scale
+
+![Knob and crank ready for the two pull tests](step-13.webp)
+
+Work empty. Have a helper press down on the bridge and guard the tray.
+Loop the scale at knob centre. Pull in the plane of the crank, **square
+to the shaft-to-knob line**. Read the peak at first movement. Use N for
+the limits. The other columns are approximate scale readings.
+
+| First motion | N | kg | lb |
+|---|---:|---:|---:|
+| Slip minimum | 35 | 3.57 | 7.87 |
+| Slip target | 38.9 | 3.96 | 8.74 |
+| Slip maximum | 43 | 4.38 | 9.67 |
+| Lowering minimum | 27 | 2.75 | 6.07 |
+| Lowering target at level | 29.6 | 3.01 | 6.65 |
+| Lowering maximum | 33 | 3.36 | 7.42 |
+
+1. Ease clockwise to the +30° stop. Pull clockwise until the crank
+   slips relative to C. Stop at the upper limit even if it hasn't slipped.
+2. Move back to level. Pull anticlockwise until the empty tray starts
+   down. The shaft must turn with the crank. Check the lowering band
+   elsewhere in the stroke too.
+3. At level add the empty pull from step 10 to the lowering reading.
+   The model gives **1.55 N** for a fully fitted empty tray. Divide slip
+   by the corrected reading. Require at least **1.10 / 0.93**.
+   For example, 39 divided by (30 + 1.55) passes.
+   If short, check centring and recut both crank rings with a larger
+   hole. Repeat the bench test. Tightening changes both pulls together.
+4. Adjust the nylock by small fractions of a turn. Tighten for more pull,
+   loosen for less. Measure both after every change. Never set by feel.
+   Stay within ±10% of 7.00 N m crank slip and 5.60 N m brake torque.
+   Multiply slip and corrected lowering pulls by 0.180 m to check.
+   Keep the ratio within 7% of the nominal 1.25 as well.
+5. Hold the nylock and lock the outer jam against it with a second
+   wrench. Retest. Paint a witness line across both nuts and the rod.
+6. Raise halfway and release over a support. It must stay. Raising
+   should feel light, lowering firm. If reversed, support the tray and
+   rebuild with FREE outward. Do not try to cure reversal by tightening.
+7. Run in with 20 full empty lowering cycles. Repeat both scale checks
+   and inspect the witness line. Continue only if every check passes.
+
+## 14. Fit the seats, light and straps
+
+![Tall bottle with neck loop on front horns and body loop on rear horns](step-14.webp)
+
+1. Stick feet to both toes, both rear feet and both rounded chins.
+   Check the open stand sits flat. Wax exposed pale wood only.
+2. Glue 2 mm cork over each V slope, across **both plies** at the rear,
+   and on the bottle face of the heel board. Leave the ears bare.
+3. Thread two elastic loops through the small panel holes. Park the
+   loose V flat underneath when it isn't in use.
+4. Tie the light to the heel side of the neck V with the remaining loops.
+   Face it toward the glass. Check it stays clear of the bottle and stream.
 
 | Location from P toward heel | mm | in |
 |---|---:|---:|
 | Fixed neck V centre | 61 | 2.40 |
 | Light centre | 71.6 | 2.82 |
-| Rest pad centres along plate | 420 | 16.54 |
-| Front strap slot start | 158 | 6.22 |
-| Rear strap slot start | 440 | 17.32 |
+| Front horn slot, closed end | 157.5 | 6.20 |
+| Rear horn slot, closed end | 437 | 17.20 |
 
-Measure along the tray from P. Use the middle of the rear V and the front
-wood face of the heel board. Mark the notches by bottle name. The heights
-are a cross-check. With the tray level, measure vertically from the height of P.
-Positive means above P. Read the bottom of the V
-and the ledge under the heel ear before cork.
+### Choose the notches
 
-| Bottle | Length × width, mm | Rear V, mm | V height, mm | Heel, mm | Ledge, mm | Pull per side, N |
-|---|---:|---:|---:|---:|---:|---:|
-| Standard | 300.5 × 77 | 194 | -52.7 | 303.5 | -20.0 | 2 |
-| Magnum | 356 × 99 | 262 | -64.2 | 359 | 3.9 | 5 |
-| Jeroboam | 470 × 141 | 432 | -82.7 | 473 | -75.6 | 9 |
-| Imperial | 493 × 165 | 400 | -102.8 | 496 | -76.7 | 10 |
-| Methuselah | 571 × 174 | 400 | -102.8 | 574 | -80.4 | 12 |
+Mark both ribs by bottle name. All distances below are in mm.
+Measure along the tray from P to the middle of the rear V and the
+lip-facing wood surface of the heel board. With the tray level, check
+heights from P to the V point and the ledge under the heel ear before
+cork. Negative means below P.
 
-The heel ears are 14 mm high. Normally the edge 22 mm from them goes down.
-For the magnum turn the board over so the edge 40 mm away goes down. Keep
-cork toward the bottle. Use the loose V for the first three bottles. Both
-six-litre shapes use the fixed V alone. The short imperial sits about 5.4 mm
-lower there. Check the mouth is at P and each ear is down on its ledge.
+| Bottle | Length × width | Rear V | V height | Heel | Ledge |
+|---|---:|---:|---:|---:|---:|
+| Standard | 300.5 × 76.6 | 194 | -52.7 | 303.5 | -20.0 |
+| Magnum | 356 × 99 | 262 | -64.2 | 359 | 3.9 |
+| Jeroboam | 470 × 141 | 432 | -82.7 | 473 | -75.6 |
+| Imperial | 493 × 164.6 | 400 | -102.8 | 496 | -76.7 |
+| Methuselah | 571 × 174 | 400 | -102.8 | 574 | -80.4 |
 
-Cut a 3 ft (914 mm) strap from the 1 in (25.4 mm) roll. Use the forward
-pair of slots for the smaller bottles and the rear pair for six litres.
-Try the actual empty bottle first. Run the strap through both ribs and
-back over the shoulder. Fasten it onto itself. The table gives rounded model
-tensions against sliding.
+Use the lift-out V for the first three profiles. The two 6 L shapes
+share the fixed seat. The short Imperial sits 5.4 mm lower there.
+The heel ears are 14 mm high. Put the edge 22 mm from them down.
+For the Magnum only, put the edge 40 mm away down. Keep cork toward
+the bottle. Check both ears sit on their ledges.
 
-**The shoulder route still needs a trial.** The pictures show a band straight
-across the slots. On both six-litre bottles that puts it around the body,
-well behind the shoulder. A band there may stop a roll and still allow a
-slide toward the mouth. Check the route and available overlap on a supported
-mock-up through the full stroke. Do not proceed to water until the strap
-holds against both movements and stays clear of the mechanism.
+### Try the actual bottle empty
+
+Use the two closed cam-buckle loops. Check web thickness at most 2 mm
+and buckle no larger than 50 × 35 × 18 mm. Have the straps proofed off
+the machine for one hour at 1.5 times the intended pour load. The worst
+neck trial at that factor puts 193.2 N on a doubled end (96.6 N per
+web). Reject buckle slip, damage or more than 5% stretch.
+
+The collar is the full turn of web around the neck. Measure its rear
+edge along the bottle from the lip. **Refuse any bottle that needs the
+collar farther back than 148 mm.** The loop settings below are starting
+lengths laid flat, half the closed perimeter, in mm.
+
+| Bottle | Collar rear edge | Neck loop | Body loop |
+|---|---:|---:|---:|
+| Standard | 87.1 | 526 | — |
+| Magnum | 93.0 | 481 | — |
+| Jeroboam | 108.0 | 484 | 383 |
+| Imperial | 90.5 | 557 | 415 |
+| Methuselah | 128.0 | 497 | 437 |
+
+1. Lower onto the pads. Support the heel and neck. Set the heel gently
+   against its board first, then lower the neck into its V. Never let
+   the bottle slide in. Check its mouth lines up with P.
+2. Buckle the first loop and flatten it into a double band. Take **one
+   full turn around the neck just ahead of the shoulder** on every bottle.
+3. Drop each folded end over its front horn through the open slot from
+   the heel side. Seat both ends behind the retaining lips. No web runs
+   under the tray. Keep the cam off the glass.
+4. For the **3 L Jeroboam and both 6 L bottles**, put the second double
+   band straight over the body and hook it into both rear slots.
+5. Take out slack. Check the neck stays down in the V. Secure loose tails.
+   Try to slide and roll the bottle by hand. Neither should be possible.
+6. With a helper guarding the tray, move through the stroke. Watch each
+   buckle, horn and strap past the frame. Reject any lift, migration or rub.
 
 ## 15. Prove it with water
 
-![Water-test position with the bottle at ten degrees below level](step-15.webp)
+![Water trial at the peak shaft load, ten degrees below level](step-15.webp)
 
-Use a hard level table away from the edge. Have a helper steady the bridge
-and be ready to support the tray. Use an open bottle so water can pour out.
-Catch the full volume. Refill at rest for each loaded trial. Keep hands clear
-of the moving joints. Stop at the first failed check.
+Recheck both scale readings with the finished tray empty. Use a hard
+level table away from its edge. Secure the test area and put
+a catch under the tray. Have a helper hold the bridge. Keep hands out of
+the path of a falling tray. **With 6 L, never exceed one crank turn a
+second anywhere**, including entry to the +30° stop and landing on the pads.
 
-1. Load and strap a full 6 L as below. Run two full strokes. Measure at the
-   knob as in step 13. Raising must stay **below 29.2 N**. Check that the
-   pawl returns at every tooth and the marks on the drive stay aligned.
-2. Raise to -10°. Ease back to a click and release the handle. Watch for
-   ten minutes. After the initial catch there must be no drift.
-3. Unload. Crank firmly down onto both pads with the bridge held. Stop if
-   the elbow slips. Load the full 6 L, raise to -10° and release. It must hold.
-4. Repeat that pad and hold test with a full 750 mL bottle in its own seats.
-5. With the 6 L back in place and a hand on the bridge, raise to the +30°
-   end. Pull with the scale just until the elbow slips. It must slip within
-   the step 13 limits. Straighten under control. Try to lower by hand.
-   **If it slips again, stop.** Follow the recovery below. Do not force it.
+1. Start with the small bottle of water. Strap it as in step 14. Raise
+   partway, release and check it holds. Lower smoothly to both pads.
+2. Repeat with 6 L of water. At -10° let go. After the initial take-up,
+   mark the heel position against a fixed rule. Require less than 1 mm
+   drift in ten minutes and no continuing creep.
+3. Open the bottle over the basin. Run to the +30° stop slowly. Use the
+   scale to check first clockwise slip within step 13 limits. Stop pulling
+   at the upper limit. Check the crank drives back down without slipping.
+4. Refill at rest. With 6 L of water release the moving crank at -10°
+   **50 times** under guard. Reset under control between trials. Stop at
+   the first failure to hold, hard knock, foot lift or shifted mark.
+   Keep the water load full for every release.
+5. Unload. Inspect the teeth, pins, glued tabs, rear V, pads, horns,
+   post, bonds, bush fit and witness marks. Repeat both scale tests.
+   A damaged part or changed setting rules out use until repaired and retested.
 
 ## Loading and pouring
 
-Open the prop fully, pin it and check every foot. Put the tray down at -50°.
-Check the seats, both clips and the strap. For a 6 L, park the loose V.
-Use the nearer large heel notch for the short bottle and the farthest notch
-for the tall one. Have a helper steady the stand. Support the base and neck.
-Set the **heel against the board first**. Ease the neck into its V. Never
-let a big bottle slide in. A drop of just 15 mm (about 0.59 in) can break the
-board. Strap every bottle before turning the handle.
+Open and pin the prop. Check all feet, seats, pads, clips and marks.
+Put the tray down at -50°. Use the empty-bottle trial and strap route
+in step 14. Keep the heel supported until it touches the board.
 
-The lip is 550 mm (21.65 in) above the table. A 240 mm receiver leaves a
-310 mm fall. Raise a short receiver on a stable support only after checking
-clearance over the whole stroke. Check the stream with water first.
+Brace a corkscrew on the lip or hold the neck while uncorking. The strap
+is not for the cork's pull. Check the intended receiver with water through
+the stroke. P is 550 mm (21.65 in) above the table. Catch splashes.
 
-Stand front right. Right hand on the knob, left hand pressing down on the
-bridge. Turn clockwise to raise. Ease back to a click before letting go.
-Turn anticlockwise to lower. Stay with the machine. Keep the crank straight
-and stop before forcing either end. Return to the pads before unstrapping.
-Have a helper steady the stand while you lift the neck and heel clear.
+Press down on the bridge with one hand. Turn clockwise to raise and
+anticlockwise to lower. Let go anywhere and the tray should hold.
+Stay with it. **One crank turn a second at most with 6 L, both ways,
+throughout.** Keep clear of the pinch point between crank, reaction
+arm and post, the gear teeth, moving links, folding slots and closing ribs.
 
-**Pinch points.** Mark both plates about 610 mm (24 in) from P where the
-ribs close like scissors. Keep fingers out of both pinions, the pawl, elbow,
-link ends and folding slots. Keep other people clear while moving the tray.
+## If it creeps, slips early, chatters or loses hold
 
-## If the crank slips
+Keep the bottle strapped. Hold the knob if you still have control.
+Keep people clear. Get help to steady the frame and support the tray
+from outside its travel. Never adjust a loaded brake. If you cannot secure
+the load, keep clear and get qualified help.
 
-Let the pawl seat. Keep the bottle strapped. Do not pull the pawl, bypass
-the elbow or loosen a loaded brake. Get help. Steady the frame and support
-the tray until the drive carries no weight. Only then unstrap and remove the
-bottle while the tray stays supported. Lower the empty tray under control.
-If you cannot support it safely, keep clear and get qualified help.
+Once the tray is independently supported, have a helper support neck and
+heel. Release the straps and remove the bottle. Lower the empty tray under
+control. Check the witness marks and both pulls.
 
-With the load off, straighten the handle. Inspect the teeth, pawl and witness
-marks. Restore clean dry brake faces. Lubricate only the running thread.
-Repeat the scale and water tests before use. A handle left bent changes how
-easily a foot lifts.
+- For creep or loss of hold, check bearing direction and lock, race bonds,
+  grease, glaze and spring height.
+- For early slip, check the crank rings, bushes, hex play and shaft marks.
+- For chatter, check rubbing, dirt and dried wine. Clean the steel discs
+  and replace contaminated lining in pairs.
+
+Repeat the bench, scale and water tests before use.
 
 ## Fold and carry
 
-Remove the bottle. Lower onto the pads. Put the heel board in the farthest
-notch and the loose V in its loops. Check that the straight crank lies along
-the plate. Lift the front by the bridge. Pull the left pin. Swing the prop
-back about 90.6° to the other slot end. Push the pin fully home. Pass the
-strap around a tray rib and through the panel hand slot. Fasten it snugly.
-Without it only gravity holds the tray down. Carry by the slot. Set the
-[folded machine](folded.webp) on the chins and far corners of the arch.
-Check the pawl is clear of the table. Reverse these moves to stand it up.
+1. Remove the bottle and lower onto both pads. Hold the bridge.
+   Wind the crank on through its slip in the lowering direction until
+   it lies along the plate toward the rear foot.
+2. Put the heel board in the farthest notch. Park the loose V in its loops.
+3. Lift the front by the bridge. Pull the left pin. Swing the prop back
+   90.6° to the other slot end. Push the pin fully home.
+4. Strap a rib to the panel through the hand slot. Check the tray cannot
+   open. Carry by the slot. Rest the [folded stand](folded.webp) on its
+   chins and the far corners of the arch. Reverse the sequence to open.
 
-## Each year and after a slip
+## Yearly and after any spill
 
-Check the scale limits and repeat the proof. Check again after damp storage
-or a knock. Inspect glue lines, cork, worn teeth, swollen bores, loose clips,
-strap grip, pin engagement, loose nuts and shifted marks. Check pawl return,
-both stops and free shaft travel. Keep a failed machine out of service.
+Unload first. Inspect glue, cork, feet, pads, teeth, clips, strap grip,
+lock pin, nuts and witness marks. Look for rust, glazing and a shiny
+grease ring at the carbon edges. If wine or grease reached the pack,
+remove it, clean the steel and renew affected pairs. Keep solvent out
+of the bearing. Repeat the scale and water tests before use, also after
+damp storage, impact or a change in pull.
