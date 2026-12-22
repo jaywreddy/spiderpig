@@ -167,7 +167,9 @@ CAP = DISC_C + DISC
 SPRINGS = CAP + W
 LOCK = SPRINGS + SPRING_SET + W
 END = LOCK + NY + 5.6
+COUPLING_AF = 9 / 16 * 25.4
 HEX_ID = 14.45
+LASER_TOL = 0.127
 BUSH = 0.25 * 25.4
 
 
@@ -401,7 +403,7 @@ _hw(
     "pinion",
     (-1,),
     ((0, 0),),
-    [hexa(68.15, 112.6, 15.9, D38)],
+    [hexa(68.15, 112.6, COUPLING_AF, D38)],
 )
 _hw(
     "nut_in",
@@ -447,7 +449,7 @@ _hw(
 )
 _hw(
     "spline",
-    "Coupling nut 3/8-16 x 1-3/4, 9/16 AF. Cut 1 mm below C, Loctite 263, jam at 20 N m",
+    "Coupling nut 3/8-16 x 1-3/4, 9/16 AF. Cut 1 mm below C, Permatex 27100, jam at 20 N m",
     1,
     1.08,
     round(0.045 * (CAP - 1 - SPLINE) / 44.45, 5),
@@ -457,7 +459,7 @@ _hw(
     "pinion",
     (1,),
     ((0, 0),),
-    [hexa(SPLINE, CAP - 1, 9 / 16 * 25.4, D38)],
+    [hexa(SPLINE, CAP - 1, COUPLING_AF, D38)],
 )
 # The $39 minimum covers five discs (one A and four B/C) and two bushes.
 _hw(
@@ -478,7 +480,9 @@ _hw(
 )
 _hw(
     "disc_BC",
-    "304 discs B/C, OD 44, hex 14.45 AF x .125 in, including two spares in order",
+    "304 discs B/C, OD 44, hex 14.45 AF x .125 in, including two spares. "
+    "Allow at most 1 mm free turn at the rim on the coupling. Otherwise fit a spare "
+    "or bed the hex in epoxy on the waxed coupling",
     2,
     0,
     0.03405,
@@ -494,28 +498,31 @@ _hw(
 )
 _hw(
     "bush",
-    "Bore bushes OD 24.90, hex 14.45 AF x .250 in, deburr",
+    "Mild steel bushes OD 24.75, hex 14.45 AF x .250 in, as cut (too small for shop deburring). "
+    "File both edges and sand the OD until each turns freely in the race by hand",
     2,
     0,
-    0.01525,
+    0.01497,
     "SendCutSend",
     "custom bush",
     "https://sendcutsend.com/",
     "pinion",
     (1,),
     ((0, 0),),
-    [hex_bore(z, BUSH, 24.9) for z in ((SPLINE + DISC_B - BUSH) / 2, ZE - (T + BUSH) / 2)],
+    [hex_bore(z, BUSH, 24.75) for z in ((SPLINE + DISC_B - BUSH) / 2, ZE - (T + BUSH) / 2)],
     "mild steel",
 )
 _hw(
     "sprag",
-    "CSK25 plain one-way bearing, no keyways, 25 x 52 x 15",
+    "CSK25 one-way bearing, 25 x 52 x 15. Confirm a plain bore before ordering. "
+    "If supplied with an inner keyway, mask and fill it flush with epoxy "
+    "before bonding the race washer",
     1,
     29.81,
     0.14,
     "Bearings Direct",
     "CSK25",
-    "https://bearingsdirect.com/",
+    "https://bearingsdirect.com/csk25-one-way-clutch-overrunning-keyway-bearing-nss25/",
     "stand",
     (1,),
     (B_S,),
@@ -524,10 +531,10 @@ _hw(
 )
 _hw(
     "carbon",
-    "Carbontex 0.76 mm, 4 x 7.5 in sheet. Race pair 27.2 x 31, crank pair 30.4 x 42",
+    "Carbontex 0.76 mm, 4 x 7.5 in sheet. Race pair 27.2 x 31, crank pair 32.0 x 42.0",
     4,
     26 / 4,
-    0.00051,
+    round(math.pi / 8 * sum(b**2 - a**2 for a, b in (RACE_FACE, CRANK_FACE)) * CARBON * 1.6e-6, 5),
     "Smooth Drag",
     "Carbontex .030",
     "https://smoothdrag.com/",
@@ -1231,14 +1238,13 @@ _hw(
 )
 _hw(
     "threadlocker",
-    "Loctite 263, 10 mL, spline thread only",
+    "Permatex 27100 high-strength red, 6 mL, spline thread only. Allow 24 h cure on zinc",
     1,
-    25.0,
+    7.00,
     0,
-    "Grainger",
-    "5HYH9",
-    "https://www.grainger.com/product/LOCTITE-Primerless-High-Strength-Threadlocker-5HYH9",
-    estimated=True,
+    "Walmart",
+    "19868954",
+    "https://www.walmart.com/ip/19868954",
     supply=True,
 )
 _hw(

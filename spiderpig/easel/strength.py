@@ -22,7 +22,7 @@ from spiderpig.fork_thin import E, bore, cut_stress
 from . import cut, straps, tray
 from . import stand as slab
 from .frames import CRANK_FACE, DISC, RACE_FACE, G, statics
-from .hardware import DISC_YIELD, ELEVATOR_YIELD, POST_YIELD, ROD_YIELD, ROOT
+from .hardware import DISC_YIELD, ELEVATOR_YIELD, LASER_TOL, POST_YIELD, ROD_YIELD, ROOT
 from .loads import (
     BAND,
     LINK_PEAK,
@@ -33,6 +33,7 @@ from .loads import (
     SHARE_P,
     SHARE_S,
     SHARE_W,
+    TB,
     TC,
     Stroke,
     clamp,
@@ -132,14 +133,7 @@ def pad_order(d: Any, rows: Results, rim: float) -> None:
     panel = touch(d.PAN[1], *d.PANEL_U)
     stop = brentq(lambda a: d.arm_angle(-50 - a) + rim, 0, 3)
     assert not isinstance(stop, tuple)
-    rows.rule(
-        "pad_rest",
-        abs(nominal),
-        "<=",
-        0.15,
-        "deg",
-        "pad top to rib at rest, 6 L lowering limit 1 rev/s throughout",
-    )
+    rows.rule("pad_rest", abs(nominal), "<=", 0.15, "deg", "pad top to rib at rest")
     rows.rule("pad_panel", panel, ">", nominal + 0.15, "deg", "rib to panel after latest pads")
     rows.rule("pad_rim", stop, ">", panel, "deg", "rim after rib to panel")
 
@@ -832,7 +826,9 @@ class _Strength:
         )
 
     def drive(self) -> None:
-        """The two brake and two clutch faces share the same spring force."""
+        """The brake and clutch share the spring force. Check mean pressure.
+        Before bedding, the race edge sees about 12–27 MPa at friction 0.11.
+        """
         design, rows = self.design, self.rows
         t = design.T
         metal = {h["key"]: h["solids"] for h in design.HARDWARE}
@@ -851,7 +847,7 @@ class _Strength:
         rows.stress(
             "crank hub", "net section at bush", 6 * LINK_PEAK * 56 / (t * (56**3 - 25.1**3)), "bend"
         )
-        rows.stress("crank hub", "bush bearing", force / (24.9 * t), "bear")
+        rows.stress("crank hub", "bush bearing", force / (metal["bush"][1]["od"] * t), "bear")
         # Along-grain E = 9 GPa. The crank is clamped to the outer edge of its lining.
         a = self.post_lever - CRANK_FACE[1] / 2
         length = x - CRANK_FACE[1] / 2
@@ -864,16 +860,23 @@ class _Strength:
             "mm",
             "40 N axial knob push",
         )
-        # Three leading flats, 2 mm contact on each at a 5 mm lever.
+        # Three leading flats, 2 mm contact each. The rounded nut corner
+        # limits the lever against a maximum-width laser cut.
+        hole = metal["disc_BC"][0]["hex_id"] + LASER_TOL
+        lever = math.sqrt((0.620 * 25.4 / 2) ** 2 - (hole / 2) ** 2)
         for name, torque, depth in (
-            ("B", LINK_PEAK, DISC),
+            ("B", (TB + TC) * (1 + BAND) / 2, DISC),
             ("C", TC * (1 + BAND) / 2, metal["spline"][0]["z1"] - metal["disc_BC"][1]["z0"]),
         ):
-            rows.factor("disc " + name, "hex bearing", torque / (3 * 2 * 5 * depth), DISC_YIELD)
+            rows.factor("disc " + name, "hex bearing", torque / (3 * 2 * lever * depth), DISC_YIELD)
         # Dry jam alone, 0.20 nut factor, 0.48 mm thread and 0.89 mm face levers.
-        rows.factor(
-            "spline", "coupling lock", LINK_PEAK, 20000 / (0.20 * design.D38) * (0.48 + 0.89)
-        )
+        preload = 20000 / (0.20 * design.D38)
+        rows.factor("spline", "coupling lock", LINK_PEAK, preload * (0.48 + 0.89))
+        # Credit one sleeve face at the same dry friction as the jam face.
+        mu = 0.89 / face_radius((design.D38, metal["jam"][0]["af"]))
+        sleeve = metal["sp54"][0]
+        radius = face_radius((sleeve["id"], sleeve["od"]))
+        rows.factor("pinion", "pinion clamp", SHARE_J * LINK_PEAK, preload * mu * radius)
         pressure = clamp(0.11)
         for name, face in (("race", RACE_FACE), ("crank", CRANK_FACE)):
             area = math.pi * (face[1] ** 2 - face[0] ** 2) / 4
@@ -1086,7 +1089,8 @@ def seats(stroke: Stroke, rows: Results) -> None:
 
 
 # Rounded up from the 6 L sweep. The slow test guards this force envelope.
-PAD_PAIR = 673.0
+PAD_PAIR = 676.0  # N
+TOP_LINK = 8.03  # N m at the rod
 
 
 def landing(stroke: Stroke, rows: Results, pair: float = PAD_PAIR) -> None:

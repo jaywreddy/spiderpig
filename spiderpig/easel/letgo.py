@@ -43,6 +43,7 @@ def sweep(
     s: Stroke,
     *,
     single: bool = False,
+    modes: tuple[str, ...] = ("release", "stop", "pads", "top"),
 ) -> dict[tuple[str, float], Peak]:
     """Sweep correlated settings, two gear stiffnesses and lash, both large bottles."""
     lever = next(h["position"][0][0] for h in s.d.HARDWARE if h["key"] == "pads") / 1000
@@ -67,6 +68,8 @@ def sweep(
         ("pads", 1),
         ("top", -1),
     ):
+        if mode not in modes:
+            continue
         landing = mode in ("pads", "top")
         axes.extend(
             product(
@@ -104,7 +107,8 @@ def sweep(
         gravity[mask] = np.interp(start[mask], theta, g)
     js, jb, jc, jr = 1.5e-4, 3e-5, 1.5e-3, 1e-4
     cd = 0.06 * np.sqrt(kd * jl * (js + jc) / (jl + js + jc))
-    lash = np.radians(play)
+    sprag_play = np.radians(play)
+    half_hex = np.radians(3.0) / 2
     beta = np.radians(0.5)
     kt = 4000.0
     fb_set, fc_set = np.array(settings)[f].T
@@ -148,10 +152,10 @@ def sweep(
         zb, fb = face(zb, wb - wr, brake)
         zc, fc = face(zc, wc - wb, clutch)
         x = qb - qs
-        spline = kt * (x - np.clip(x, -lash / 2, lash / 2)) + 0.05 * (wb - ws) * (abs(x) > lash / 2)
-        lock = np.minimum(lock, qr + lash)
+        spline = kt * (x - np.clip(x, -half_hex, half_hex)) + 0.05 * (wb - ws) * (abs(x) > half_hex)
+        lock = np.minimum(lock, qr + sprag_play)
         arm = np.maximum(0, 3000 * (qr - lock) + 0.03 * wr) * (qr > lock)
-        drag = 0.03 * (lock - qr >= lash - 1e-9) * (wr < 0)
+        drag = 0.03 * (lock - qr >= sprag_play - 1e-9) * (wr < 0)
         wl += dt * (gravity - spring - mesh - pad * tr) / jl
         ws += dt * (spring + rim - fa + spline) / js
         wb += dt * (fc - fb - spline) / jb

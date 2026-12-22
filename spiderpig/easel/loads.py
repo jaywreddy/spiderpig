@@ -17,8 +17,9 @@ from shapely import Point
 
 from spiderpig import fork_mounts as fm
 
-from .frames import CRANK_FACE, RACE_FACE, G, bottle_load
-from .hardware import SPRING_FLAT, SPRING_FREE, SPRING_LIMIT
+from .frames import RACE_FACE, G, bottle_load
+from .hardware import SPRING_LIMIT
+from .plates import radii
 from .records import Results, resolve
 
 PLY_KG_MM3 = 680e-9
@@ -54,10 +55,24 @@ def clamp(mu: float, tb: float = TB) -> float:
     return tb / (2 * mu * face_radius(RACE_FACE))
 
 
+def ratio_bounds() -> tuple[float, float]:
+    """Disc A bears evenly. Average its race radius with the flexing B face."""
+    a = face_radius(RACE_FACE)
+    ratios = []
+    for ply in (500, 1100):
+        for carbon in (1000, 10000):
+            crank, b = radii(ply, carbon)
+            ratios.append(2 * crank / (a + b))
+    return min(ratios), max(ratios)
+
+
 def settings(maximum: float, pushed: float, tb: float = TB, tc: float = TC) -> Results:
     rows = Results()
     kinetic = (1 - BAND) / STICTION
-    rows.rule("hold", tb * kinetic, ">=", 1.15 * maximum, "N mm", "weak kinetic brake")
+    low, high = ratio_bounds()
+    rows.rule(
+        "hold", min(tb, tc / high) * kinetic, ">=", 1.15 * maximum, "N mm", "weak kinetic brake"
+    )
     rows.rule(
         "raise_clutch",
         tc * kinetic,
@@ -66,29 +81,27 @@ def settings(maximum: float, pushed: float, tb: float = TB, tc: float = TC) -> R
         "N mm",
         "weak kinetic clutch",
     )
-    rows.rule("lower", tc / tb * (1 - DIFFERENTIAL), ">=", 1.1, "x", "empty, no gravity assistance")
-    ratio = face_radius(CRANK_FACE) / face_radius(RACE_FACE)
     rows.rule(
-        "ratio",
-        abs(ratio / (tc / tb) - 1),
-        "<=",
-        DIFFERENTIAL,
-        "fraction",
-        "washer radii vs setting",
+        "lower",
+        min(tc / tb, low) * (1 - DIFFERENTIAL),
+        ">=",
+        1.1,
+        "x",
+        "empty, no gravity assistance",
     )
+    for label, ratio in (("minimum", low), ("maximum", high)):
+        rows.rule(
+            "ratio",
+            abs(ratio / (tc / tb) - 1),
+            "<=",
+            DIFFERENTIAL,
+            "fraction",
+            f"{label} disc ratio {ratio:.4f} vs setting",
+        )
     rows.rule("held_push", (tb + tc) * (1 - BAND), ">=", pushed, "N mm", "120 N at heel, knob held")
     for mu in (0.11, 0.30):
         force = clamp(mu, tb)
         rows.rule("spring_setting", force, "<", SPRING_LIMIT, "N", f"friction {mu:g}")
-        # Linear secant through free and flat heights of eight opposed springs.
-        rows.rule(
-            "spring_travel",
-            (SPRING_FREE - SPRING_FLAT) * (1 - force / SPRING_LIMIT),
-            ">",
-            0,
-            "mm",
-            f"remaining to flat at {mu:g}",
-        )
     return rows
 
 

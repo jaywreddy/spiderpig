@@ -207,7 +207,7 @@ Z = {
 }
 DISC, CARBON, RACE = 0.125 * 25.4, 0.76, 15.0
 RACE_FACE = (27.2, 31.0)
-CRANK_FACE = (30.4, 42.0)
+CRANK_FACE = (32.0, 42.0)
 DISC_A = Z["flange_out"][1] + 0.025  # epoxy bed
 CSK = DISC_A + DISC + CARBON
 DISC_B = CSK + RACE + CARBON

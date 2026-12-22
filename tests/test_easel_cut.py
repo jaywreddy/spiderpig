@@ -84,9 +84,9 @@ def test_order_csv(tmp_path: Path) -> None:
     )
     assert sum(int(h["qty"]) for h in rows) == sum(h["qty"] for h in design.HARDWARE)
     assert all(h["source"].startswith("http") for h in rows)
-    assert [h["key"] for h in rows if h["estimated"] == "True"] == ["disc_A", "threadlocker"]
+    assert [h["key"] for h in rows if h["estimated"] == "True"] == ["disc_A"]
     assert sum(float(h["shipping"]) for h in rows) == pytest.approx(74.99)
-    for supply, total in ((False, 251.04), (True, 312.67)):
+    for supply, total in ((False, 251.04), (True, 294.67)):
         paid = sum(
             int(h["packs"]) * float(h["pack_price"])
             for h in rows
@@ -124,13 +124,22 @@ def test_pack_cuts(tmp_path: Path) -> None:
     from ezdxf.entities.lwpolyline import LWPolyline
     from ezdxf.filemanagement import readfile
 
+    keep = {"sheet-1.dxf", "sheet-4.dxf", "sheet-coupon.dxf", "sheet-1.svg"}
+    for old in keep | {"sheet-5.dxf", "brake-face-4130.dxf", "bush.dxf"}:
+        (tmp_path / old).touch()
+    blanks = {
+        "disc_A-304-stainless-steel-0.125in.dxf": 44.8,
+        "disc_BC-304-stainless-steel-0.125in.dxf": 44.0,
+        "bush-mild-steel-0.250in.dxf": 24.75,
+    }
     cut.pack_cuts(tmp_path)
-    for name, od in (("disc_A", 44.8), ("disc_BC", 44.0), ("bush", 24.9)):
-        doc = readfile(tmp_path / (name + ".dxf"))
+    assert {p.name for p in tmp_path.iterdir()} == keep | blanks.keys()
+    for name, od in blanks.items():
+        doc = readfile(tmp_path / name)
         assert doc.units == 4
         outer, bore = list(doc.modelspace())
         assert outer.dxf.radius * 2 == pytest.approx(od)
-        if name == "disc_A":
+        if name.startswith("disc_A-"):
             assert bore.dxf.radius * 2 == pytest.approx(9.7)
         else:
             assert isinstance(bore, LWPolyline)

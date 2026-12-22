@@ -26,6 +26,7 @@ from .loads import (
     BAND,
     BEST_EFFICIENCY,
     EFFICIENCY,
+    LINK_PEAK,
     PITCH_MM,
     PUSH,
     STICTION,
@@ -35,7 +36,7 @@ from .loads import (
     settings,
 )
 from .records import Results, resolve
-from .strength import strength
+from .strength import PAD_PAIR, TOP_LINK, strength
 
 WASHER_MM = 25.4 * 0.032
 PLY_MM = (6.0, 6.2, 6.5)
@@ -61,11 +62,6 @@ def stacks(design: Any = None, table: dict[str, tuple[int, ...]] | None = None) 
         "P": length("sp34_P"),
         "A": length("sp34_A") - length("ny18"),
         "K": length("sp1") - length("ny58"),
-        "post": length("sp34_post")
-        - length("ny58_post")
-        - length("ny12")
-        - length("ny_post")
-        - length("fine_post"),
     }
     rows = Results()
 
@@ -77,17 +73,15 @@ def stacks(design: Any = None, table: dict[str, tuple[int, ...]] | None = None) 
             gap -= 0.1
         return gap
 
-    # Cut the post sleeve and nylon spacer to the measured pack. Leave
-    # three stock rings and face the sleeve for 0.10 mm running clearance.
-    post = room.pop("post")
+    # Centre the reaction arm on the race by facing the lower nylon spacer.
+    race = solids["sprag"][0]
+    centre = (race["z0"] + race["z1"]) / 2
+    base = solids["sp34_post"][0]["z0"] + sum(length(k) for k in ("ny58_post", "ny12", "fine_post"))
     for ply, n in zip(PLY_MM, table["post"], strict=True):
-        # Stack the reaction arm about the 15 mm race centreline. For
-        # thicker ply the lower spacer shortens and the sleeve grows.
-        delta = (ply - d.T) / 2
-        gap = (post + delta) - (ply - delta) - n * WASHER_MM
-        rows.rule("washers_post", n, "=", 3, ".032 in", f"{ply:g} mm ply")
-        rows.rule("float_post", gap, ">=", 0.05, "mm", f"{ply:g} mm, faced sleeve")
-        rows.rule("float_max_post", gap, "<=", 0.20, "mm", f"{ply:g} mm, faced sleeve")
+        spacer = centre - ply / 2 - base - n * WASHER_MM
+        rows.rule("post_spacer", spacer, ">", 0, "mm", f"{ply:g} mm ply, lower nylon spacer")
+    clearance = race["id"] - max(b["od"] for b in solids["bush"]) - hardware.LASER_TOL
+    rows.rule("bush_fit", clearance, ">", 0, "mm", "nominal race bore, maximum laser OD")
     for key, space in room.items():
         gaps = []
         for ply in np.linspace(PLY_MM[0], PLY_MM[-1], 71):
@@ -410,6 +404,14 @@ def evaluate(design: Any = None) -> Results:
     rows = stroke.linkage()
     pushed = stroke.high + PUSH * stroke.x(577, -86) * stroke.ratio / d.RED
     rows.extend(settings(max(3690.0, stroke.high.max()), pushed.max()))
+    rows.rule(
+        "speed_limit",
+        TOP_LINK,
+        "<=",
+        LINK_PEAK / 1000,
+        "N m",
+        f"6 L at 1 rev/s into +30 stop and throughout lowering ({PAD_PAIR:g} N on pads)",
+    )
     # Scale readings at breakaway, before the bottle is installed.
     empty = stroke.high + (stroke.empty - stroke.maximum) * stroke.ratio / d.RED
     for name, force, low, high in (

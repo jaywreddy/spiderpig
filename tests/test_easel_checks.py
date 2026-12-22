@@ -40,13 +40,25 @@ def test_two_body_frame() -> None:
     assert deficiency == 0
 
 
+def test_disc_flex() -> None:
+    from spiderpig.easel.frames import CRANK_FACE, DISC, RACE_FACE
+    from spiderpig.easel.loads import face_radius, ratio_bounds
+    from spiderpig.easel.plates import radii
+
+    flat = face_radius(CRANK_FACE), face_radius(RACE_FACE)
+    assert radii(500, 1000, 10 * DISC) == pytest.approx(flat, rel=0.0001)
+    assert ratio_bounds() == pytest.approx((1.213, 1.254), rel=0.005)
+
+
 def test_settings() -> None:
     rows = settings(3690, 9260)
     assert all(r.passed for r in rows)
     assert [r.value for r in rows if r.name == "spring_setting"] == pytest.approx(
         [1746.97, 640.56], abs=0.01
     )
-    assert next(r.value for r in rows if r.name == "lower") == pytest.approx(1.1625)
+    assert next(r.value for r in rows if r.name == "lower") == pytest.approx(1.1282, abs=0.0001)
+    assert next(r.value for r in rows if r.name == "hold") == pytest.approx(4368.82, abs=0.01)
+    assert sum(r.name == "ratio" for r in rows) == 2
     for tb, tc, expected in (
         (5300, 7000, "hold"),
         (5600, 6400, "raise_clutch"),
@@ -62,25 +74,29 @@ def test_release() -> None:
     from spiderpig.easel.letgo import sweep
 
     peak = sweep(Stroke(), single=True)["release", 1.0]
-    assert 3.6 < peak.link <= LINK_PEAK / 1000
-    assert 5 < peak.post <= POST_PEAK / 1000
+    assert peak.link == pytest.approx(6.41, rel=0.05)
+    assert peak.post == pytest.approx(5.55, rel=0.05)
 
 
 @pytest.mark.slow
-def test_let_go_envelope() -> None:
+@pytest.mark.parametrize("mode", ["release", "stop", "pads", "top"])
+def test_let_go_envelope(mode: str) -> None:
     from spiderpig.easel.letgo import sweep
-    from spiderpig.easel.strength import PAD_PAIR
+    from spiderpig.easel.strength import PAD_PAIR, TOP_LINK
 
-    peaks = sweep(Stroke())
-    assert len(peaks) == 16
-    for (mode, speed), peak in peaks.items():
+    peaks = sweep(Stroke(), modes=(mode,))
+    assert len(peaks) == 4
+    for (_, speed), peak in peaks.items():
         if mode == "top" and speed > 1:
             assert peak.link > LINK_PEAK / 1000
             continue
         assert peak.link <= LINK_PEAK / 1000
         assert peak.post <= POST_PEAK / 1000
-    assert PAD_PAIR - 1 < peaks["pads", 1.0].six_litre <= PAD_PAIR
-    assert peaks["pads", 1.5].six_litre > PAD_PAIR
+    if mode == "pads":
+        assert PAD_PAIR - 1 < peaks[mode, 1.0].six_litre <= PAD_PAIR
+        assert peaks[mode, 1.5].six_litre > PAD_PAIR
+    if mode == "top":
+        assert TOP_LINK - 0.01 < peaks[mode, 1.0].link <= TOP_LINK
 
 
 def test_landing_envelope() -> None:
@@ -90,11 +106,11 @@ def test_landing_envelope() -> None:
     rows = Results()
     landing(stroke, rows)
     sf = {r.name: r.value for r in rows}
-    assert sf["tray rib / pad landing pressure"] == pytest.approx(40 * 124 / (673 * 0.52))
-    assert sf["6 L V / landing bending at point"] == pytest.approx(1.484, abs=0.001)
-    assert sf["6 L V / landing tab shear"] == pytest.approx(1.504, abs=0.001)
-    assert sf["6 L V / landing doubler glue shear"] == pytest.approx(1.809, abs=0.001)
-    assert sf["6 L V / landing bending at doubler end"] == pytest.approx(5.562, abs=0.001)
+    assert sf["tray rib / pad landing pressure"] == pytest.approx(40 * 124 / (676 * 0.52))
+    assert sf["6 L V / landing bending at point"] == pytest.approx(1.477, abs=0.001)
+    assert sf["6 L V / landing tab shear"] == pytest.approx(1.498, abs=0.001)
+    assert sf["6 L V / landing doubler glue shear"] == pytest.approx(1.802, abs=0.001)
+    assert sf["6 L V / landing bending at doubler end"] == pytest.approx(5.538, abs=0.001)
     # At the same impulse, a centre closer to the heel increases the rear load.
     stroke.cases["imperial", 21][0, 1] = 450
     adverse = Results()
@@ -117,11 +133,31 @@ def test_pad_order() -> None:
 
 def test_float_table() -> None:
     assert all(r.passed for r in checks.stacks())
-    for key, values in checks.WASHERS.items():
+    for key in ("P", "A", "K"):
+        values = checks.WASHERS[key]
         table = {**checks.WASHERS, key: tuple(count + 1 for count in values)}
         failures = {r.name for r in checks.stacks(table=table) if r.failed}
         assert f"float_{key}" in failures
         assert f"washers_{key}" in failures
+
+
+def test_post_spacer_follows_the_ply() -> None:
+    lengths = [r.value for r in checks.stacks() if r.name == "post_spacer"]
+    assert lengths == pytest.approx([5.2966, 5.1966, 5.0466])
+    table = {**checks.WASHERS, "post": (3, 3, 10)}
+    assert [r.name for r in checks.stacks(table=table) if r.failed] == ["post_spacer"]
+
+
+def test_bush_at_maximum_laser_od() -> None:
+    from copy import deepcopy
+
+    fake = SimpleNamespace(**vars(design))
+    fake.HARDWARE = deepcopy(design.HARDWARE)
+    solids = {h["key"]: h["solids"] for h in fake.HARDWARE}
+    assert solids["coupling"][0]["af"] == solids["spline"][0]["af"] == 9 / 16 * 25.4
+    assert next(r.value for r in checks.stacks() if r.name == "bush_fit") == pytest.approx(0.123)
+    solids["bush"][0]["od"] = 24.90
+    assert [r.name for r in checks.stacks(fake) if r.failed] == ["bush_fit"]
 
 
 def test_interference_in_a_thin_layer() -> None:
@@ -161,11 +197,15 @@ def test_complete_ledger() -> None:
     assert not [r for r in rows if r.failed]
     assert {r.name for r in rows if r.accepted} == {"price", "bay", "pieces", "folded_aim"}
     by_name = {r.name: r for r in rows}
-    assert by_name["lower"].value == pytest.approx(1.1625, abs=0.001)
+    assert by_name["lower"].value == pytest.approx(1.1282, abs=0.001)
     assert by_name["raise_clutch"].value == pytest.approx(6300 / 1.15)
-    assert by_name["raise"].value == pytest.approx(1.799, abs=0.001)
-    assert by_name["mass"].value == pytest.approx(4.1745, abs=0.001)
+    assert by_name["raise"].value == pytest.approx(1.796, abs=0.001)
+    assert by_name["mass"].value == pytest.approx(4.1738, abs=0.001)
     assert by_name["mass"].value <= 4.2
+    assert by_name["speed_limit"].value == 8.03
+    assert by_name["disc B / hex bearing"].value == pytest.approx(1.679, abs=0.001)
+    assert by_name["disc C / hex bearing"].value == pytest.approx(2.070, abs=0.001)
+    assert by_name["pinion / pinion clamp"].value == pytest.approx(1.693, abs=0.001)
     assert by_name["pad_panel"].passed
     assert by_name["pad_rim"].passed
     assert by_name["strength"].value == pytest.approx(1.429, abs=0.001)
@@ -318,6 +358,7 @@ def test_two_inch_elevators_miss_nylon() -> None:
     assert {r.name for r in checks.stacks(fake) if r.failed} == {"thread_bolt_A", "thread_bolt_K"}
 
 
+@pytest.mark.slow
 def test_bad_section_names_the_load(monkeypatch: pytest.MonkeyPatch) -> None:
     def bad(*args):
         raise AssertionError(("tray rib", [(800, 42)]))

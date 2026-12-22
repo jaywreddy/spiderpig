@@ -379,9 +379,14 @@ def basket(d: Any, supplies: bool = True) -> float:
     )
 
 
-def pack_cuts(output: Path, design: Any = None) -> None:
-    """One nominal DXF per metal blank, ordered in the quantities on the BOM."""
-    for h in resolve(design).HARDWARE:
+def pack_cuts(output: Path, design: Any = None, *, sheets: list[Sheet] | None = None) -> None:
+    """Write nominal metal blanks and retire obsolete DXFs from the order."""
+    d = resolve(design)
+    if sheets is None:
+        sheets = nest(d)
+    current = {f"sheet-{i}.dxf" for i in range(1, len(sheets) + 1)}
+    current.add("sheet-coupon.dxf")
+    for h in d.HARDWARE:
         if h["vendor"] != "SendCutSend":
             continue
         ring = h["solids"][0]
@@ -399,7 +404,14 @@ def pack_cuts(output: Path, design: Any = None) -> None:
             )
         else:
             m.add_circle((0, 0), ring["id"] / 2, dxfattribs=attr)
-        doc.saveas(output / (h["key"] + ".dxf"))
+        material = h["material"].replace(" ", "-")
+        inches = (ring["z1"] - ring["z0"]) / 25.4
+        name = f"{h['key']}-{material}-{inches:.3f}in.dxf"
+        doc.saveas(output / name)
+        current.add(name)
+    for path in output.glob("*.dxf"):
+        if path.is_file() and path.name not in current:
+            path.unlink()
 
 
 def main(design: Any = None) -> None:
@@ -415,7 +427,7 @@ def main(design: Any = None) -> None:
     print(f"Kerf {kerf:g} mm, SVG in {docs}, DXF and previews in {output}")
     bom(docs, d)
     if not kerf:
-        pack_cuts(output, d)
+        pack_cuts(output, d, sheets=sheets)
     for i, sheet in enumerate([*sheets, test], 1):
         name = f"sheet-{i}" if i <= len(sheets) else "sheet-coupon"
         write(sheet, docs / f"{name}.svg", output / f"{name}.dxf")
