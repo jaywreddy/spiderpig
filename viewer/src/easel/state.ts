@@ -60,11 +60,11 @@ export interface Data {
 
 export const steps = [
   ['Dry fit', 'Check the test cuts, measure the ply and try the joints.'],
-  ['Glue the pairs', 'Stain the sickles and links. Match and glue the plies.'],
+  ['Glue the pairs', 'Stain the sickles and links. Glue the pairs. Align the doubler on the lip face of the 6 L V with two 2 mm pins.'],
   ['Fit the bolts', 'Seat the axle and hinge bolts. Slip the tail bolts into the arcs.'],
   ['Join the sides', 'Glue the panel and bridge with the shaft and lip holes aligned.'],
   ['Stand the prop', 'Pin the legs open and glue the arch to the tabs.'],
-  ['Hang the tray', 'Glue both fixed Vs between the ribs. Fit the lip pivots and both rest pads.'],
+  ['Hang the tray', 'Glue both fixed Vs between the ribs. Fit the lip pivots and two 10 × 12.4 × 5 mm rest pads.'],
   ['Make the pinions', 'Gauge the long sleeves and glue in the pins. Keep the outer flange flush.'],
   ['Right drive', 'Join the link, sickle and pinion. Bond disc A to the outer flange and tighten the journal jam.'],
   ['Left drive', 'Lock the coupling. Match both wheels at the upper stops.'],
@@ -73,7 +73,7 @@ export const steps = [
   ['Fit the friction pack', 'Dry fit the bushes and discs. Trim the coupling 1 mm below disc C and lock it against the jam.'],
   ['Set the crank', 'Fit four opposed spring pairs. Check for 39 N slip and 30 N empty lowering at the knob.'],
   ['Finish the seats', 'Turn the closed band once around the neck and slip both ends over the front horns. Add the rear band from 3 L up.'],
-  ['Test with water', 'Check travel, holding and release with both bottle sizes.'],
+  ['Test with water', 'Check travel, holding and release. With 6 L, lower at most one turn per second throughout.'],
 ];
 
 export type Mode = 'pour' | 'fold' | 'build';
@@ -116,11 +116,11 @@ export function sample(s: State, d: Pick<Data, 'rest' | 'poses' | 'fold'>) {
 const driveSide = 'link wheel sickle pin_C shim_C clip flange sp54 dowel sp34 ' +
   'sp34_A sp1 ny58 ny18 nyw_K nyw_A nyw_B fender1 ';
 const additions = [
-  'plate plate2 boss apron apron2 rib rib2 wheel sickle link',
+  'plate plate2 boss apron apron2 rib rib2 wheel sickle link sixv doubler',
   'bolt_A bolt_K bolt_H bolt_tail',
   'panel bridge apron apron2 boss',
   'prop arch pin_lock washer_H nylock_H washer_tail nylock_tail',
-  'neckv sixv rib rib2 bolt_P sp34_P nyw pads',
+  'neckv sixv doubler rib rib2 bolt_P sp34_P nyw pads',
   'flange sp54 dowel',
   driveSide + 'rod nut_in coupling jam jam_left disc_A',
   driveSide + 'bolt_left coupling fender2_left jam_left',

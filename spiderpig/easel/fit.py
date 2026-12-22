@@ -27,6 +27,7 @@ class Sweep:
         self.d = resolve(design)
         self.boards = {p["part"]: p for p in self.d.PLACED if abs(p["t"][2]) < 0.5}
         self.projections: dict[tuple, Any] = {}
+        self.board_overlaps: dict[tuple, float] = {}
 
     def projection(self, key: str, lo: float, hi: float) -> Any:
         """Local side footprints of every connected strip in the clipped board."""
@@ -120,19 +121,28 @@ class Sweep:
                 area = self.d.place(trimmed, *frame).intersection(footprints[index]).area
                 record(key, parts[index][0], area)
         for k, m in combinations(self.boards, 2):
-            if not envelopes[k].intersects(envelopes[m]):
+            # A shared glue face has zero area in side view. No clipped
+            # section can overlap more than the two full projections.
+            if envelopes[k].intersection(envelopes[m]).area <= AREA_TOL_MM2:
                 continue
-            # Both boards can change section. Split at profile vertices as well as
-            # at the regular grid so narrow ears and tabs cannot be skipped.
+            # The tray stays at rest throughout the fold.
+            pair = (k, m, q[self.boards[k]["frame"]], q[self.boards[m]["frame"]])
+            if pair in self.board_overlaps:
+                record(k, m, self.board_overlaps[pair])
+                continue
+            # Split at profile vertices so narrow ears and tabs cannot be skipped.
             levels = set()
             for key in (k, m):
                 r = self.boards[key]
                 idx = 0 if abs(r["x"][2]) > 0.5 else 1
                 levels.update(sh.get_coordinates(self.d.PART[key]["outline"])[:, idx])
             z = np.sort(list(levels))
+            worst = 0.0
             for mid in (z[:-1] + z[1:]) / 2:
                 a, b = (self.d.board_at(self.boards[key], mid, q) for key in (k, m))
-                record(k, m, a.intersection(b).area)
+                worst = max(worst, a.intersection(b).area)
+            self.board_overlaps[pair] = worst
+            record(k, m, worst)
         return hits
 
 
@@ -277,7 +287,11 @@ class Payload:
                 ("cam", sh.MultiPoint(cam[:, :2]).convex_hull, cam[:, 2].min(), cam[:, 2].max())
             )
         # Exact circular section against each fitted transverse seat.
-        seats = [("neckv", 61.0, 0.0), ("sixv", 400.0, d.APEX["methuselah"])]
+        seats = [
+            (p["part"], p["origin"][0] + d.T / 2, p["origin"][1])
+            for p in d.PLACED
+            if p["part"] in ("neckv", "sixv", "doubler")
+        ]
         if key not in d.SIX:
             seats.append(("liftv", d.RV_U[key], d.APEX[key]))
         for name, u, v in seats:
@@ -317,7 +331,7 @@ class Payload:
             p = self.d.place(g, *q["tray"])
             sh.prepare(p)
             for name, _, kind, shape, lo, hi in solids:
-                if name in ("neckv", "sixv", "heel", "rib", "rib2", "light") or (
+                if name in ("neckv", "sixv", "doubler", "heel", "rib", "rib2", "light") or (
                     name == "liftv" and not self.parked
                 ):
                     continue

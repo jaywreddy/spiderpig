@@ -293,6 +293,7 @@ THREADS = {
     "bolt_left": "coupling",
 }
 CONTACTS = {
+    frozenset(("sixv", "doubler")): "glued seat",
     frozenset(("carbon", "sprag")): "bonded race lining",
     frozenset(("carbon_crank", "crank")): "bonded crank lining",
     frozenset(("sprag", "reaction")): "epoxy bond gap",

@@ -132,7 +132,14 @@ def pad_order(d: Any, rows: Results, rim: float) -> None:
     panel = touch(d.PAN[1], *d.PANEL_U)
     stop = brentq(lambda a: d.arm_angle(-50 - a) + rim, 0, 3)
     assert not isinstance(stop, tuple)
-    rows.rule("pad_rest", abs(nominal), "<=", 0.15, "deg", "pad top to rib at rest")
+    rows.rule(
+        "pad_rest",
+        abs(nominal),
+        "<=",
+        0.15,
+        "deg",
+        "pad top to rib at rest, 6 L lowering limit 1 rev/s throughout",
+    )
     rows.rule("pad_panel", panel, ">", nominal + 0.15, "deg", "rib to panel after latest pads")
     rows.rule("pad_rim", stop, ">", panel, "deg", "rim after rib to panel")
 
@@ -1015,7 +1022,10 @@ class _Strength:
             "bend",
         )
         rows.stress(
-            "6 L V", "K's couple in its tab", 6 * offset_moment * fV / (design.T * 17.8**2), "bear"
+            "6 L V",
+            "K's couple in its tab",
+            6 * offset_moment * fV / (design.T * tray.SIX_EAR**2),
+            "bear",
         )
         rows.rule("lateral", LATQ, "<", 5, "mm", "50 N, loose hinge and pinned tabs")
         rows.rule("glued", LAT, "<", 5, "mm", "50 N, glued")
@@ -1076,7 +1086,7 @@ def seats(stroke: Stroke, rows: Results) -> None:
 
 
 # Rounded up from the 6 L sweep. The slow test guards this force envelope.
-PAD_PAIR = 522.0
+PAD_PAIR = 673.0
 
 
 def landing(stroke: Stroke, rows: Results, pair: float = PAD_PAIR) -> None:
@@ -1086,8 +1096,9 @@ def landing(stroke: Stroke, rows: Results, pair: float = PAD_PAIR) -> None:
     pad = next(h for h in d.HARDWARE if h["key"] == "pads")
     u = pad["position"][0][0]
     force = pair * SHARE
-    width = pad["solids"][0]["w"]
-    rows.stress("tray rib", "pad landing pressure", force / (width * 2 * t), "bear")
+    shape = pad["solids"][0]
+    area = shape["w"] * min(2 * t, shape["z1"] - shape["z0"])
+    rows.stress("tray rib", "pad landing pressure", force / area, "bear")
     # Nearest clear span between panel tabs. The strip runs outside the window.
     a, b = slab.PTABS[1][1], slab.PTABS[2][0]
     strip_width = d.Z["plate"][0] - 80
@@ -1103,27 +1114,54 @@ def landing(stroke: Stroke, rows: Results, pair: float = PAD_PAIR) -> None:
         rows.stress("side plate", "landing tab bearing", reaction / ((right - left) * t), "bear")
     # Resolve the landing impulse about P. Bound the bottle moment by the
     # whole pad moment, including the tray share, with the rear seat at 400.
-    # The COM lies just beyond it. Include own gyration as in letgo.curves.
-    weight, x, y = stroke.cases["methuselah", 21][0]
-    gyration = 76 * (weight / G) ** 0.32
-    normal = pair * u * x / (x * x + y * y + gyration**2)
-    rear = (pair * u - normal * 61) / (400 - 61)
-    front = abs(normal - rear)
+    rear = front = 0.0
+    for key in d.SIX:
+        weight, x, y = stroke.cases[key, 21][0]
+        gyration = 76 * (weight / G) ** 0.32
+        normal = pair * u * x / (x * x + y * y + gyration**2)
+        reaction = (pair * u - normal * 61) / (d.RV_U[key] - 61)
+        rear = max(rear, reaction)
+        front = max(front, abs(normal - reaction))
     rows.stress(
         "tray rib",
         "landing between rear V and pad",
         force * (u - 400) / (2 * t * 36**2 / 6),
         "bend",
     )
-    for name, load, depth, contact, ear in (
-        ("6 L V", rear + 2 * straps.BODY_TENSION, 25, 37, 17.8),
-        ("neck V", front + 2 * straps.BODY_TENSION, 38, 10, 12),
+    for name, load, depth, contact, ear, plies in (
+        ("6 L V", rear + 2 * straps.BODY_TENSION, 25, 37, tray.SIX_EAR, 2),
+        ("neck V", front + 2 * straps.BODY_TENSION, 38, 10, 12, 1),
     ):
         rows.stress(
             name,
             "landing bending at point",
-            load / 2 * (107 - contact) / (t * depth**2 / 6),
+            load / 2 * (107 - contact) / (plies * t * depth**2 / 6),
             "bend",
         )
         rows.stress(name, "landing tab shear", 1.5 * load / 2 / (t * ear), "shear")
         rows.stress("tray rib", name + " landing tab bearing", load / 2 / (2 * t * t), "bear")
+
+    # Check the single ply at both ends of the lower taper.
+    seat = d.PART["sixv"]["outline"]
+    end = d.PART["doubler"]["outline"].bounds[2]
+    support = rear / 2 + straps.BODY_TENSION
+    for z, section in ((end, "doubler end"), (84, "taper end")):
+        depth = seat.intersection(LineString([(z, -50), (z, 50)])).length
+        rows.stress(
+            "6 L V",
+            f"landing bending at {section}",
+            support * (107 - z) / (t * depth**2 / 6),
+            "bend",
+        )
+
+    # Transfer half the reaction and its moment through each glue patch.
+    # Count only the bonded face beyond the alignment hole. Sum triangle
+    # moments about its centroid for the polar second moment of area.
+    patch = d.PART["doubler"]["outline"].intersection(box(26, -50, end, 50))
+    assert isinstance(patch, Polygon), "6 L V glue patch"
+    assert not patch.interiors, "6 L V glue patch"
+    points = np.asarray(patch.exterior.coords) - patch.centroid.coords[0]
+    p, q = points[:-1], points[1:]
+    polar = abs(cross(p, q) @ np.sum(p * p + p * q + q * q, axis=1)) / 12
+    shear = support / 2 * (1 / patch.area + (107 - patch.centroid.x) * mag(points).max() / polar)
+    rows.factor("6 L V", "landing doubler glue shear", shear, 1.85)

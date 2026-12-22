@@ -46,6 +46,12 @@ describe('the single Easel slider', () => {
       expect(highlight(8, 'sickle', side)).toBe(side > 0);
       expect(highlight(9, 'sickle', side)).toBe(side < 0);
     }
+    for (const part of ['sixv', 'doubler']) {
+      expect(highlight(2, part, 0)).toBe(true);
+      expect(present(5, part, 0)).toBe(false);
+      expect(highlight(6, part, 0)).toBe(true);
+      expect(present(8, part, 0)).toBe(true);
+    }
     expect(highlight(7, 'dowel', 1)).toBe(true);
     expect(highlight(12, 'disc_BC', 1)).toBe(true);
   });

@@ -31,7 +31,7 @@ def test_nest_and_price() -> None:
         lines.append(("birch62", w, h, sum(shop.cut_length(g) for g in pieces)))
     for n in range(1, 4):
         assert cut.price(sheets, n) == shop.cart_price(lines * n)
-    assert cut.price(sheets)["usd"] == pytest.approx(299.58)
+    assert cut.price(sheets)["usd"] == pytest.approx(301.27)
     assert max(cut.grain_errors(sheets, design).values()) <= 15
 
 
@@ -42,7 +42,7 @@ def test_grain_follows_the_mirrored_arm_and_both_plies() -> None:
     grain = cut.Grain(sheets)
     chord = math.degrees(math.atan2(*design.CR[::-1]))
     assert grain.angle(chord, "wheel", "sickle") == pytest.approx(3.806, abs=0.001)
-    assert grain.angle(0, "crank") == 0
+    assert grain.angle(0, "crank", "sixv", "doubler") == 0
     assert grain.angle(0, "rib", "rib2") == 15
     assert grain.angle(0, "plate", "plate2") == 75
 

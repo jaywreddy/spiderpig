@@ -68,7 +68,9 @@ def horn(x: float, bottom: float, end: float, top: float) -> BaseGeometry:
 
 # the notched inner ply starts here
 RIB_IN0 = 134.0
-SIX_SLOT = box(396.8, -89, 403.2, -71)
+SIX_EAR = 19.4
+SIX_SLOT = box(396.8, -89, 403.2, -89 + SIX_EAR + 0.2)
+DOUBLER_HALF = 58.0
 
 
 @lru_cache(None)
@@ -171,22 +173,24 @@ def liftv_plan() -> BaseGeometry:
     )
 
 
+@lru_cache(None)
 def sixv_plan() -> BaseGeometry:
     a = -APEX["methuselah"]
-    return round_(
+    bottom = a + SIX_SLOT.bounds[1] + 0.1
+    seat = round_(
         fillet(
             mir(
                 [
                     (0.01, 0),
                     (56, 56 * math.tan(F6)),
                     (RI, 56 * math.tan(F6)),
-                    (RI, a - 71.1),
-                    (RO, a - 71.1),
-                    (RO, a - 88.9),
-                    (RI, a - 88.9),
+                    (RI, bottom + SIX_EAR),
+                    (RO, bottom + SIX_EAR),
+                    (RO, bottom),
+                    (RI, bottom),
                     (RI, a - 97),
                     (84, a - 97),
-                    (58, -25),
+                    (DOUBLER_HALF, -25),
                     (0.02, -25),
                 ]
             ),
@@ -194,6 +198,13 @@ def sixv_plan() -> BaseGeometry:
         ),
         0.5,
     )
+    return holes(seat, [((z, -6), 2) for z in (-24, 24)])
+
+
+def doubler_plan() -> BaseGeometry:
+    """Keep the full seat depth out to the start of the lower taper."""
+    seat = sixv_plan()
+    return seat.intersection(box(-DOUBLER_HALF, seat.bounds[1], DOUBLER_HALF, seat.bounds[3]))
 
 
 def heel_plan() -> BaseGeometry:
@@ -205,11 +216,10 @@ NECKV = box(57.9, -67, 64.1, -8)
 
 def rearv(k: str) -> BaseGeometry:
     a = APEX[k]
-    return (
-        box(396.9, a - 25, 403.1, a + 56 * math.tan(F6))
-        if k in SIX
-        else box(RV_U[k] - 3.1, a - 20, RV_U[k] + 3.1, a + 18)
-    )
+    if k in SIX:
+        _, low, _, high = sixv_plan().bounds
+        return box(RV_U[k] - 1.5 * T, a + low, RV_U[k] + T / 2, a + high)
+    return box(RV_U[k] - 3.1, a - 20, RV_U[k] + 3.1, a + 18)
 
 
 def heel(k: str) -> BaseGeometry:

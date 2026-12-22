@@ -62,6 +62,12 @@ def test_level() -> None:
     assert np.linalg.norm(c[:2] - xy) < 15
     rows = cad.neighbours(bodies)
     contacts = {r["intended"] for r in rows if r["gap_mm"] < 1e-6}
-    assert {"brake", "slip clutch", "bonded race lining", "bonded crank lining"} <= contacts
+    assert {
+        "brake",
+        "slip clutch",
+        "bonded race lining",
+        "bonded crank lining",
+        "glued seat",
+    } <= contacts
     assert any(r["intended"] == "epoxy bond gap" and abs(r["gap_mm"] - 0.15) < 0.01 for r in rows)
     assert all(r["common_mm3"] <= 1e-6 for r in rows)

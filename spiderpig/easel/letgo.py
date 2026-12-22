@@ -18,7 +18,6 @@ from .loads import BAND, DIFFERENTIAL, STICTION, TB, TC, Stroke, corked, mass_po
 class Peak(NamedTuple):
     link: float
     post: float
-    pads: float
     six_litre: float
 
 
@@ -73,14 +72,14 @@ def sweep(
             product(
                 [mode],
                 [sign],
-                ["imperial", "methuselah"],
+                s.d.SIX,
                 [0.3, 0.7, 1.0, 1.5],
                 range(len(settings)),
                 [1.0, STICTION],
                 [4300.0, 12900.0],
                 [2.0] if landing else [0.0, 2.0],
                 [0.03, 0.1] if mode == "stop" else [0.0],
-                [60.0, 120.0, 250.0] if mode == "pads" else [0.0],
+                [60.0, 120.0, 250.0, 300.0] if mode == "pads" else [0.0],
                 [0.0, 0.12] if mode == "pads" else [0.12],
                 [False, True] if mode == "top" else [False],
             )
@@ -174,6 +173,5 @@ def sweep(
             float(link[m].max()),
             float(post[m].max()),
             float(pads[m].max()),
-            float(pads[m & (key == "methuselah")].max()),
         )
     return out

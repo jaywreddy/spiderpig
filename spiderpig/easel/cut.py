@@ -152,12 +152,12 @@ class Grain:
 
 
 def grain_errors(sheets: list[Sheet], d: Any) -> dict[str, float]:
-    """Keep the long grain along the drive arms and the link and prop on sheet axes."""
+    """Keep grain along the drive arms and rear seat, and the link and prop on sheet axes."""
     errors = {}
     for sheet in sheets:
         for p in sheet.pieces:
-            if p.key in {"reaction", "link", "prop", "crank"}:
-                period = 180 if p.key in {"reaction", "crank"} else 90
+            if p.key in {"reaction", "link", "prop", "crank", "sixv", "doubler"}:
+                period = 90 if p.key in {"link", "prop"} else 180
                 errors[p.label + str(p.angle)] = abs(math.remainder(p.angle, period))
     return errors
 

@@ -279,11 +279,11 @@ export class Model {
         // Separate subassemblies along their axles. Keep the small hardware with its ply.
         const drive = ['arm', 'link', 'pinion', 'crank'].includes(frame);
         const dz = frame === 'crank' ? 530 : drive ? 360 : frame === 'tray' ? 0 : 130;
-        const offset = v([0, frame === 'tray' ? 170 : 0, side * dz]);
+        const offset = v([key === 'doubler' ? -60 : 0, frame === 'tray' ? 170 : 0, side * dz]);
         mesh.matrix.setPosition(new T.Vector3().setFromMatrixPosition(mesh.matrix).add(offset));
       }
       const added = assembling && (s.step === 7 ? key === 'dowel'
-        : s.step === 2 ? ['link', 'sickle', 'plate2', 'boss', 'apron2', 'rib2'].includes(key)
+        : s.step === 2 ? ['link', 'sickle', 'plate2', 'boss', 'apron2', 'rib2', 'doubler'].includes(key)
         : highlight(s.step, key, side));
       const selected = this.picked === p || (key === 'bottle' && this.picked?.key === key);
       mesh.material = selected ? this.selected : added ? this.accent : p.finish;

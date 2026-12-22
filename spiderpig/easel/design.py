@@ -135,6 +135,7 @@ from .tray import (
     SIX,
     STRAP,
     decanter,
+    doubler_plan,
     heel,
     heel_plan,
     heel_u,
@@ -274,7 +275,11 @@ _part(
 _part("rib", "tray rib, outer ply", rib_poly(), "tray", at=_flat("rib", frame="tray"))
 _part("rib2", "tray rib, inner ply", rib_inner(), "tray", at=_flat("rib2", frame="tray"))
 _part("neckv", "neck V", neckv_plan(), "tray", at=_cross("tray", 57.9, 0))
-_part("sixv", "6 L V, fixed", sixv_plan(), "tray", at=_cross("tray", 396.9, APEX["methuselah"]))
+for key, name, outline, u in (
+    ("sixv", "6 L V, fixed", sixv_plan(), RV_U["methuselah"] - T / 2),
+    ("doubler", "6 L V doubler, lip side", doubler_plan(), RV_U["methuselah"] - 1.5 * T),
+):
+    _part(key, name, outline, "tray", at=_cross("tray", u, APEX["methuselah"]))
 # parked under the panel; in use at RV_U, APEX
 _part(
     "liftv",

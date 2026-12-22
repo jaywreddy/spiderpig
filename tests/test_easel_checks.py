@@ -79,8 +79,28 @@ def test_let_go_envelope() -> None:
             continue
         assert peak.link <= LINK_PEAK / 1000
         assert peak.post <= POST_PEAK / 1000
-    assert 520 < peaks["pads", 1.0].six_litre <= PAD_PAIR
+    assert PAD_PAIR - 1 < peaks["pads", 1.0].six_litre <= PAD_PAIR
     assert peaks["pads", 1.5].six_litre > PAD_PAIR
+
+
+def test_landing_envelope() -> None:
+    from spiderpig.easel.strength import landing
+
+    stroke = Stroke()
+    rows = Results()
+    landing(stroke, rows)
+    sf = {r.name: r.value for r in rows}
+    assert sf["tray rib / pad landing pressure"] == pytest.approx(40 * 124 / (673 * 0.52))
+    assert sf["6 L V / landing bending at point"] == pytest.approx(1.484, abs=0.001)
+    assert sf["6 L V / landing tab shear"] == pytest.approx(1.504, abs=0.001)
+    assert sf["6 L V / landing doubler glue shear"] == pytest.approx(1.809, abs=0.001)
+    assert sf["6 L V / landing bending at doubler end"] == pytest.approx(5.562, abs=0.001)
+    # At the same impulse, a centre closer to the heel increases the rear load.
+    stroke.cases["imperial", 21][0, 1] = 450
+    adverse = Results()
+    landing(stroke, adverse)
+    rear = "6 L V / landing bending at point"
+    assert next(r.value for r in adverse if r.name == rear) < sf[rear]
 
 
 def test_pad_order() -> None:
@@ -143,8 +163,8 @@ def test_complete_ledger() -> None:
     by_name = {r.name: r for r in rows}
     assert by_name["lower"].value == pytest.approx(1.1625, abs=0.001)
     assert by_name["raise_clutch"].value == pytest.approx(6300 / 1.15)
-    assert by_name["raise"].value == pytest.approx(1.823, abs=0.001)
-    assert by_name["mass"].value == pytest.approx(4.1572, abs=0.001)
+    assert by_name["raise"].value == pytest.approx(1.799, abs=0.001)
+    assert by_name["mass"].value == pytest.approx(4.1745, abs=0.001)
     assert by_name["mass"].value <= 4.2
     assert by_name["pad_panel"].passed
     assert by_name["pad_rim"].passed
@@ -157,6 +177,8 @@ def test_complete_ledger() -> None:
             "rolling shear",
             "304 dish",
             "landing tab shear",
+            "landing bending at doubler end",
+            "landing doubler glue shear",
             "hex bearing",
         ):
             assert any(mode in r.name for r in cases)

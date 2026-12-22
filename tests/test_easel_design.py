@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 import pytest
 from scipy.optimize import brentq
-from shapely import Point, Polygon
+from shapely import LineString, Point, Polygon, box
 
 from spiderpig.easel import design as d
 from spiderpig.easel.fit import Sweep
@@ -77,17 +77,18 @@ OUTLINES = {
     ),
     "arch": (30134.69293, (36.0, -157.0, 301.96278, 157.0), [(63.0, -135.55), (63.0, 135.55)]),
     "rib": (
-        30035.19908,
+        30024.95908,
         (-16.9988, -101.0, 602.9988, 41.9988),
-        [(-0.0, 0.0), (61.0, -33.0), (340.0, 26.0), (340.32898, -40.88179), (400.0, -80.0)],
+        [(-0.0, 0.0), (61.0, -33.0), (340.0, 26.0), (340.32898, -40.88179), (400.0, -79.2)],
     ),
     "rib2": (
-        23988.82431,
+        23978.58431,
         (134.0, -101.0, 602.9988, 41.9988),
-        [(340.0, 26.0), (340.32898, -40.88179), (400.0, -80.0)],
+        [(340.0, 26.0), (340.32898, -40.88179), (400.0, -79.2)],
     ),
     "neckv": (10428.79032, (-113.4, -67.0, 113.4, -8.0), []),
-    "sixv": (8354.31451, (-113.4, -25.0, 113.4, 32.33162), []),
+    "sixv": (8389.28214, (-113.4, -25.0, 113.4, 33.30381), [(-24, -6), (24, -6)]),
+    "doubler": (4833.28830, (-58.0, -25.0, 58.0, 32.33162), [(-24, -6), (24, -6)]),
     "liftv": (6592.72872, (-106.7, -20.0, 106.7, 18.19851), []),
     "heel": (15449.6, (-106.7, -22.0, 106.7, 54.0), []),
     "wheel": (
@@ -194,6 +195,15 @@ PLACEMENTS = [
         "tray",
         0,
         (396.9, -102.80381, 0.0),
+        (0.0, 0.0, 1.0),
+        (0.0, 1.0, 0.0),
+        (1.0, 0.0, 0.0),
+    ),
+    (
+        "doubler",
+        "tray",
+        0,
+        (390.7, -102.80381, 0.0),
         (0.0, 0.0, 1.0),
         (0.0, 1.0, 0.0),
         (1.0, 0.0, 0.0),
@@ -335,7 +345,7 @@ HARDWARE = {
     "knob_bolt": (1, "cdb3b72d0c94c95cc9f437b1c65862ca03a914e5654968f14910720607ba6cf3"),
     "light": (1, "ad929c020b1e478f28f24d8d7c59616bc38c7aa64eba46638042791cdb0452a9"),
     "strap": (2, "c770294a7e86d6a6bd3cbdd6cc92d76da1399ebe3c685ac287b8011d8db609ef"),
-    "pads": (2, "75a6d1f3c668b3ae80cd8c9449080811b69d8e9f8cd1799636bf1f685a10bb70"),
+    "pads": (2, "0bbf809502c4408a796696787075d09e100f4e9ece96c3c7ad431b0eb72343cd"),
     "feet": (6, "2971c13fc9208e35d05e224a0099275ca6d7692ae63a4f012ee915c1c96fed34"),
     "cork": (1, "add80bcc9380e48c908bdafd0d845c2f52901d6f886cadb4d9e973780049eafa"),
     "loops": (4, "3a84cc258ee2405ad2d681860f533f6f755a02a008a6698b9daae6c0de6a80ce"),
@@ -358,6 +368,24 @@ def test_recorded_outlines() -> None:
         assert outline.bounds == pytest.approx(bounds, abs=0.00001)
         observed = sorted((c.x, c.y) for c in (Polygon(i).centroid for i in outline.interiors))
         np.testing.assert_allclose(observed, centres, atol=0.00001)
+
+
+def test_rear_seat_and_tab_fit() -> None:
+    seat = d.PART["sixv"]["outline"]
+    doubler = d.PART["doubler"]["outline"]
+    assert doubler.equals(seat.intersection(box(-58, -25, 58, 33)))
+    placed = {p["part"]: p["origin"] for p in d.PLACED}
+    u, v, _ = placed["sixv"]
+    assert placed["doubler"] == pytest.approx((u - d.T, v, 0))
+    for key in ("rib", "rib2"):
+        rib = d.PART[key]["outline"]
+        slot = next(Polygon(i) for i in rib.interiors if Polygon(i).contains(Point(400, -80)))
+        z = sum(d.Z[key]) / 2
+        tab = seat.intersection(LineString([(z, -50), (z, 50)]))
+        footprint = box(u, v + tab.bounds[1], u + d.T, v + tab.bounds[3])
+        assert slot.contains(footprint)
+        assert slot.bounds == pytest.approx(footprint.buffer(0.1).bounds)
+        assert rib.intersection(LineString([(400, -120), (400, -89)])).length == pytest.approx(12)
 
 
 def test_concentric_blade_ends_and_matching_plies() -> None:
