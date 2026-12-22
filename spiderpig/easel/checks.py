@@ -36,7 +36,7 @@ from .loads import (
     settings,
 )
 from .records import Results, resolve
-from .strength import PAD_PAIR, TOP_LINK, strength
+from .strength import PAD_PAIR, TOP_LINK, crank_deflection, strength
 
 WASHER_MM = 25.4 * 0.032
 PLY_MM = (6.0, 6.2, 6.5)
@@ -77,9 +77,33 @@ def stacks(design: Any = None, table: dict[str, tuple[int, ...]] | None = None) 
     race = solids["sprag"][0]
     centre = (race["z0"] + race["z1"]) / 2
     base = solids["sp34_post"][0]["z0"] + sum(length(k) for k in ("ny58_post", "ny12", "fine_post"))
+
+    # Measured from the plate face, both pinion flanges precede the race,
+    # disc B and the crank. Only the outer half of the arm adds to that
+    # shift at the post head. Disc C and the knob follow the whole crank.
+    def sleeve_growth(ply: float) -> float:
+        return 2.5 * (ply - d.T)
+
     for ply, n in zip(PLY_MM, table["post"], strict=True):
-        spacer = centre - ply / 2 - base - n * WASHER_MM
+        shift = 2 * (ply - d.T)
+        spacer = centre + shift - ply / 2 - base - n * WASHER_MM
         rows.rule("post_spacer", spacer, ">", 0, "mm", f"{ply:g} mm ply, lower nylon spacer")
+        rows.rule(
+            "post_sleeve",
+            length("sp34_post") + sleeve_growth(ply),
+            "<=",
+            1.75 * 25.4,
+            "mm",
+            f"{ply:g} mm ply, finished length vs tube stock",
+        )
+        rows.rule(
+            "post_head",
+            d.Z["crank"][0] + shift - (solids["bolt_post"][0]["z1"] + sleeve_growth(ply)),
+            ">",
+            crank_deflection(d, ply),
+            "mm",
+            f"{ply:g} mm, 40 N axial knob push",
+        )
     clearance = race["id"] - max(b["od"] for b in solids["bush"]) - hardware.LASER_TOL
     rows.rule("bush_fit", clearance, ">", 0, "mm", "nominal race bore, maximum laser OD")
     for key, space in room.items():
@@ -174,9 +198,11 @@ def stacks(design: Any = None, table: dict[str, tuple[int, ...]] | None = None) 
             ("bolt_post", "nylock_post", -1, 3, 0),
         ):
             end = "z1" if sign == 1 else "z0"
+            growth = sleeve_growth(max(PLY_MM)) if bolt == "bolt_post" else 0
             reach = (
                 sign * (solids[bolt][1][end] - solids[nut][0][end])
                 - 2 * (max(PLY_MM) - d.T)
+                - growth
                 - n * excess
                 - short
                 + cutback
@@ -415,9 +441,9 @@ def evaluate(design: Any = None) -> Results:
     # Scale readings at breakaway, before the bottle is installed.
     empty = stroke.high + (stroke.empty - stroke.maximum) * stroke.ratio / d.RED
     for name, force, low, high in (
-        ("crank_scale", TC / d.CRANK, 35, 43),
-        ("lower_scale", (TB - empty.min()) / d.CRANK, 27, 33),
-        ("lower_scale", (TB - empty.max()) / d.CRANK, 27, 33),
+        ("crank_scale", TC / d.CRANK, 35, 42.5),
+        ("lower_scale", (TB - empty.min()) / d.CRANK, 27, 32.5),
+        ("lower_scale", (TB - empty.max()) / d.CRANK, 27, 32.5),
     ):
         rows.rule(name, force, ">=", low, "N", "minimum at knob")
         rows.rule(name, force, "<=", high, "N", "maximum at knob")

@@ -47,14 +47,20 @@ describe('the single Easel slider', () => {
       expect(result.loaded).toBe(false);
     }
     expect(steps[10]![1]).toContain('FREE clockwise from the knob');
-    expect(steps[12]![1]).toContain('35–43 N');
-    expect(steps[12]![1]).toContain('27–33 N');
+    expect(steps[12]![1]).toContain('35–42.5 N');
+    expect(steps[12]![1]).toContain('27–32.5 N');
     expect(steps[13]![1]).toContain('3 L and both 6 L');
     expect(steps[14]![1]).toContain('50 releases at -10°');
+    expect(steps[14]![1]).toContain('25 each way');
   });
 
   it('distinguishes a pair glued together from the right and left installations', () => {
     for (const side of [-1, 1]) {
+      expect(highlight(2, 'boss', side)).toBe(true);
+      expect(highlight(4, 'boss', side)).toBe(false);
+      for (let step = 2; step <= steps.length; step++) {
+        expect(present(step, 'boss', side)).toBe(present(step, 'plate', side));
+      }
       expect(highlight(2, 'sickle', side)).toBe(true);
       expect(highlight(8, 'sickle', side)).toBe(side > 0);
       expect(highlight(9, 'sickle', side)).toBe(side < 0);
@@ -96,6 +102,8 @@ it('keeps later parts out of the way during assembly', () => {
 it('keeps the linings with their carriers in the exploded pack', () => {
   expect(present(11, 'plate', 1)).toBe(false);
   expect(present(12, 'rod', 1)).toBe(false);
+  expect(present(12, 'reaction', 1)).toBe(true);
+  expect(packOffset('reaction', 0)).toBe(packOffset('sprag', 0));
   expect(present(13, 'rod', 1)).toBe(true);
   for (const [face, carrier] of [['carbon', 'sprag'], ['carbon_crank', 'crank']] as const) {
     for (const index of [0, 1]) expect(packOffset(face, index)).toBe(packOffset(carrier, 0));

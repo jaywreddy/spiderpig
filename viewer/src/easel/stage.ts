@@ -27,6 +27,7 @@ const views: Record<string, V3> = {
   folded: [0.39, 0.62, 1],
   exploded: [1.35, 0.74, 1],
 };
+const pullFrame = { x0: 0.13, y0: 0.13, x1: 0.87, y1: 0.87 };
 const driveParts = ['sickle', 'link', 'flange', 'crank', 'reaction', 'knob', 'sprag', 'disc_BC'];
 
 export class Stage {
@@ -90,7 +91,8 @@ export class Stage {
       });
     const w = 1600;
     const h = view === 'folded' || view === 'exploded' ? 960 : 1360;
-    const shot = this.studio.fit(pts, views[view] ?? views.home!, 24, w, h);
+    const shot = this.studio.fit(pts, views[view] ?? views.home!, 24, w, h,
+      name === 'step-13' ? pullFrame : undefined);
     return this.studio.shoot(shot, w, h, samples);
   }
 
@@ -154,7 +156,8 @@ export class Stage {
         for (const n of pts.length ? pts : this.model.points()) points.push(n);
       }
       this.model.show(state);
-      const shot = this.studio.fit(points, dir, 26, w, h);
+      const shot = this.studio.fit(points, dir, 26, w, h,
+        state.mode === 'build' && state.step === 13 && view === 'drive' ? pullFrame : undefined);
       camera.aspect = w / h;
       camera.fov = shot.fov;
       camera.updateProjectionMatrix();

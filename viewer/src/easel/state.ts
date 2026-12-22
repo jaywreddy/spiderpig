@@ -72,9 +72,9 @@ export const steps = [
   ['Secure the pivots', 'Tighten against steel. Check end play, clip clearance and contact on both pads.'],
   ['Bench test the brake', 'Before bonding, mark FREE clockwise from the knob. Check bushes, friction, creep and chatter.'],
   ['Fit the pack', 'Cut the coupling 1 mm below C. Lock at 20 N m. Cure 24 h. Fit four opposed spring pairs.'],
-  ['Check both pulls', 'Pull square at the knob. Slip at 35–43 N, empty lowering at 27–33 N. Check the ratio and run in.'],
+  ['Check both pulls', 'Pull square at the knob. Slip at 35–42.5 N, empty lowering at 27–32.5 N. Check the ratio and run in.'],
   ['Try the empty bottle', 'Wrap the neck once between front horns. Add a rear body loop for 3 L and both 6 L bottles.'],
-  ['Test with water', 'With 6 L, limit speed to one turn a second throughout. Check hold and slip, then 50 releases at -10°.'],
+  ['Test with water', 'With 6 L, keep to one turn a second or less. Check hold and slip, then 50 releases at -10°, 25 each way.'],
 ];
 
 export type Mode = 'pour' | 'fold' | 'build';
@@ -119,7 +119,7 @@ const driveSide = 'link wheel sickle pin_C shim_C clip flange sp54 dowel sp34 ' 
 const additions = [
   'plate plate2 boss apron apron2 rib rib2 wheel sickle link sixv doubler',
   'bolt_A bolt_K bolt_H bolt_tail',
-  'panel bridge apron apron2 boss',
+  'panel bridge apron apron2',
   'prop arch pin_lock washer_H nylock_H washer_tail nylock_tail',
   'neckv sixv doubler rib rib2 bolt_P sp34_P nyw pads',
   'flange sp54 dowel',
@@ -159,7 +159,7 @@ export function preset(s: State) {
 // Distances only for the exploded pack view. Paired offsets follow the order
 // of the solids in the hardware record. Leave each lining on its substrate.
 const packOffsets: Record<string, number[]> = {
-  disc_A: [0], jam: [14, 258], spline: [26], carbon: [72], sprag: [72],
+  disc_A: [0], jam: [14, 258], spline: [26], carbon: [72], sprag: [72], reaction: [72],
   bush: [96, 135], disc_BC: [112, 175], carbon_crank: [152], crank: [152],
   knob: [152], knob_bolt: [152], washer_pack: [190, 232],
   belleville: [201, 201, 208, 208, 215, 215, 222, 222], nylock_pack: [244],
@@ -179,8 +179,8 @@ export function present(step: number, key: string, side: number): boolean {
   if (step === 12) return packOffset(key, 0) !== undefined;
   if (step === 7) return side === 1 && highlight(7, key, side);
   if (highlight(3, key, side)) return key !== 'bolt_K' || step === 3 || step >= 6;
-  if (['plate', 'plate2'].includes(key)) return true;
-  if (step === 3) return ['rib', 'rib2', 'boss'].includes(key);
+  if (['plate', 'plate2', 'boss'].includes(key)) return true;
+  if (step === 3) return ['rib', 'rib2'].includes(key);
   // The wheels were laminated earlier but only join the frame with the drive.
   for (let i = 4; i <= step; i++) {
     if (i !== 7 && highlight(i, key, side)) return true;

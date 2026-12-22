@@ -280,9 +280,9 @@ The picture sets the tray aside so you can see where both pads go.
 
 Have a helper support the tray. The pinion flanges trap the toothed rim.
 Offer the link, wheel and pinion together. Rehearse both sides before
-locking either. Cut a bench-test offcut from the long rod, leaving the
-drive blank longer than the maximum in step 12. Let the extra length
-project outside the right side until the final cut.
+locking either. Saw the long rod down to a handy length, but keep it
+longer than the maximum in step 12. The bench test uses this same rod.
+Let the extra length project outside the right side until the final cut.
 
 | Drive check | mm | in |
 |---|---:|---:|
@@ -339,9 +339,13 @@ project outside the right side until the final cut.
    the flanges and post location. Tooth clearance is only 0.15 mm.
    Stop at any catch. Check both pads meet first on the way back.
 4. Before fitting the brake, measure how much the empty tray helps.
-   With a helper guarding it at level, use a temporary 180 mm lever
-   fixed to the shaft. Pull square with the scale just enough to hold it.
-   Record that pull for step 13. Remove the lever and support the tray.
+   Hold the exposed journal jam and tighten the full nut against the
+   steel sleeve to 20 N m. Mark the jam and rod to spot any slip.
+   With a helper guarding the level tray, put a thin 9/16 in wrench
+   on the jam. Balance the wrench so its weight gives no help.
+   Loop the scale 180 mm from the shaft. Pull square, clockwise,
+   just enough to hold. Check the marks and record the pull for
+   step 13. Remove the wrench and support the tray.
 
 ## 11. Test the brake on the bench
 
@@ -404,17 +408,30 @@ are in mm. Cut two of each carbon ring, one for each face.
 
 ### Prove the pack before loading
 
-Take disc A off the supported drive. On the bench rod do the first five
-dry-fit operations in step 12, including trimming the right coupling.
-Clamp A against a flat backing that turns with the rod. Lock the
-coupling against the journal jam dry with two wrenches at 20 N m.
-Leave the threads free of adhesive.
+Support the tray and take out the rod. On the bench, fit these from
+the back toward the knob. Leave all wood out of this clamp.
 
-Support the rod in a fixture that lets it turn. Restrain the arm at its
-post hole. Drive the **rod** with a lever for the brake test, leaving
-the crank free to follow it. Lock the rod and pull the **crank** for
-slip. Use the same 180 mm radius for both. Keep the frame and pinions
-out of these tests.
+- The full nut from inside the right plate.
+- One SAE washer and both 31.75 mm fenders from the post.
+- Disc A flat against the fenders, then the journal jam.
+
+Hold the jam and tighten the full nut to **10 N m** on dry threads.
+Draw one line across A, the jam and the rod. Dry fit as in step 12,
+operations 1–5. After trimming, lock the coupling before refitting the
+bearing. Grip the full nut in a vise and hold the jam with a wrench.
+Tighten the coupling against the jam to **20 N m**. Leave the threads
+dry. If only the jam is held, the rod can turn and loosen A.
+
+Check the line after locking and after every test. If it has broken,
+discard the reading. Tighten the full nut to 10 N m again, lock the
+coupling again and repeat.
+
+Support the rod so it turns freely. Restrain the arm at its post hole.
+For the brake, put a 9/16 in wrench on the back nut. Loop the scale
+180 mm from the rod. Pull anticlockwise as seen from the knob.
+This tightens the nut. Let the crank follow. For slip, hold that wrench
+still and pull the crank clockwise at the same radius. Never grip the
+bare rod. Its threads must still pass the sleeves and left coupling.
 
 - **Clamp.** Have the shop measure force against height for the springs
   alone across the possible setting range of 641–1,747 N. Never flatten
@@ -440,11 +457,13 @@ out of these tests.
 - **Working height.** Record the spring height at 5.60 N m brake
   breakaway. Check crank slip against step 13. If the crank reached
   its limit first, correct the ratio and repeat before proceeding.
-- **Creep.** At that setting mark rod and arm. Apply a steady
-  4.25 N m in the locking direction for 24 h with a catch under the load.
-  Require less than 1° movement and no grease ring.
-- **Chatter.** Turn smoothly at one turn a second. Steady pull must
-  stay within ±10% of its mean, without jerks or squeal.
+- **Creep.** Mark rod and arm. Apply **4.25 N m** anticlockwise for
+  24 h. Balance the wrench horizontally to the left as seen from the
+  knob. Hang 2.41 kg at 180 mm with a catch underneath. Require less
+  than 1° movement and no grease ring.
+- **Chatter.** Pull slowly through a quarter turn. Keep the scale
+  square to the wrench. Steady pull must stay within ±10% of its mean.
+  Then turn by hand at one turn a second. Reject jerks or squeal.
 
 If a test fails, check for drag at the bushes, rubbing rings or dirt.
 Clean the discs and renew damaged or contaminated pairs. Repeat the
@@ -459,8 +478,15 @@ The picture spreads the pack along the shaft, from A on the left to
 the locking nuts on the right. The right coupling drives B and C by
 their hex holes. The left one joins the two pinions. Keep them labelled.
 These are **reference lengths**.
-Do operations 1–5 on the bench first. On the machine, use the trimmed
-coupling and verify its recess again. Measure before cutting the rod.
+Do operations 1–5 on the bench first. After the tests, strip the rod:
+
+- Take off the spring nuts, springs, C, crank, B, arm and bearing.
+- Hold the jam and undo the coupling. Take off the full nut and A.
+- Return the washer and fenders to the post.
+
+Refit the rod, jam, A, full nut and left jam as in step 8. Then repeat
+operations 1–5 on the machine. The coupling is already cut, so in
+operation 4 just check its recess. Measure before cutting the rod.
 
 | Pack and shaft | mm |
 |---|---:|
@@ -476,8 +502,9 @@ coupling and verify its recess again. Measure before cutting the rod.
 
 ### Dry fit and mark
 
-1. Put A against the backing or right outer flange. Snug the journal jam against A.
-   Screw the uncut right coupling up to that jam.
+1. On the bench leave A clamped against the two fenders. On the machine
+   snug the journal jam against A on the right outer flange.
+   Screw the right coupling up to the jam.
 2. Slide on the arm and bearing, FREE outward. The journal jam sits
    inside the bore. Centre a loose bush on the hex in the remaining
    space. Check the race turns freely one way.
@@ -532,7 +559,7 @@ Over the sleeves, in order, slide on the following.
 
 | Ply, mm | 6.0 | 6.2 | 6.5 |
 |---|---:|---:|---:|
-| Trimmed spacer, mm | 5.30 | 5.20 | 5.05 |
+| Trimmed spacer, mm | 4.90 | 5.20 | 5.65 |
 
 Add an SAE washer and two small fenders against the plate. Pass through
 the plate pair. Fit an SAE washer and nylock inside. Adjust the nylon so
@@ -553,10 +580,10 @@ the limits. The other columns are approximate scale readings.
 |---|---:|---:|---:|
 | Slip minimum | 35 | 3.57 | 7.87 |
 | Slip target | 38.9 | 3.96 | 8.74 |
-| Slip maximum | 43 | 4.38 | 9.67 |
+| Slip maximum | 42.5 | 4.33 | 9.55 |
 | Lowering minimum | 27 | 2.75 | 6.07 |
 | Lowering target at level | 29.6 | 3.01 | 6.65 |
-| Lowering maximum | 33 | 3.36 | 7.42 |
+| Lowering maximum | 32.5 | 3.31 | 7.31 |
 
 1. Ease clockwise to the +30° stop. Pull clockwise until the crank
    slips relative to C. Stop at the upper limit even if it hasn't slipped.
@@ -588,6 +615,8 @@ the limits. The other columns are approximate scale readings.
 
 1. Stick feet to both toes, both rear feet and both rounded chins.
    Check the open stand sits flat. Wax exposed pale wood only.
+   Leave the crank arm and reaction arm bare. Keep wax and rags away
+   from the pack.
 2. Glue 2 mm cork over each V slope, across **both plies** at the rear,
    and on the bottle face of the heel board. Leave the ears bare.
 3. Thread two elastic loops through the small panel holes. Park the
@@ -679,8 +708,9 @@ second anywhere**, including entry to the +30° stop and landing on the pads.
    scale to check first clockwise slip within step 13 limits. Stop pulling
    at the upper limit. Check the crank drives back down without slipping.
 4. Refill at rest. With 6 L of water release the moving crank at -10°
-   **50 times** under guard. Reset under control between trials. Stop at
-   the first failure to hold, hard knock, foot lift or shifted mark.
+   **50 times** under guard. Do 25 while lowering and 25 while raising,
+   at up to one crank turn a second. Reset under control between trials.
+   Stop at the first failure to hold, hard knock, foot lift or shifted mark.
    Keep the water load full for every release.
 5. Unload. Inspect the teeth, pins, glued tabs, rear V, pads, horns,
    post, bonds, bush fit and witness marks. Repeat both scale tests.

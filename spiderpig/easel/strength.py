@@ -214,6 +214,20 @@ def rib_twist(
     return stress
 
 
+def _crank_width(design: Any) -> float:
+    crank = design.PART["crank"]["outline"]
+    x = design.CRANK
+    return LineString([(x, -100), (x, 100)]).intersection(Polygon(crank.exterior)).length
+
+
+def crank_deflection(design: Any, ply: float) -> float:
+    """Deflection at the post under a 40 N axial knob push, along-grain E = 9 GPa."""
+    # The crank is clamped to the outer edge of its lining.
+    a = math.dist(design.POST, design.B) - CRANK_FACE[1] / 2
+    length = design.CRANK - CRANK_FACE[1] / 2
+    return 40 * a * a * (3 * length - a) / (6 * 9000 * _crank_width(design) * ply**3 / 12)
+
+
 class _Strength:
     """One load envelope and its associated free bodies, shared by the section checks."""
 
@@ -832,9 +846,8 @@ class _Strength:
         design, rows = self.design, self.rows
         t = design.T
         metal = {h["key"]: h["solids"] for h in design.HARDWARE}
-        crank = design.PART["crank"]["outline"]
         x = design.CRANK
-        width = LineString([(x, -100), (x, 100)]).intersection(Polygon(crank.exterior)).length
+        width = _crank_width(design)
         force = LINK_PEAK / x
         twist(
             rows,
@@ -848,18 +861,6 @@ class _Strength:
             "crank hub", "net section at bush", 6 * LINK_PEAK * 56 / (t * (56**3 - 25.1**3)), "bend"
         )
         rows.stress("crank hub", "bush bearing", force / (metal["bush"][1]["od"] * t), "bear")
-        # Along-grain E = 9 GPa. The crank is clamped to the outer edge of its lining.
-        a = self.post_lever - CRANK_FACE[1] / 2
-        length = x - CRANK_FACE[1] / 2
-        delta = 40 * a * a * (3 * length - a) / (6 * 9000 * width * t**3 / 12)
-        rows.rule(
-            "post_head",
-            design.Z["crank"][0] - metal["bolt_post"][0]["z1"],
-            ">",
-            delta,
-            "mm",
-            "40 N axial knob push",
-        )
         # Three leading flats, 2 mm contact each. The rounded nut corner
         # limits the lever against a maximum-width laser cut.
         hole = metal["disc_BC"][0]["hex_id"] + LASER_TOL

@@ -142,10 +142,29 @@ def test_float_table() -> None:
 
 
 def test_post_spacer_follows_the_ply() -> None:
-    lengths = [r.value for r in checks.stacks() if r.name == "post_spacer"]
-    assert lengths == pytest.approx([5.2966, 5.1966, 5.0466])
+    rows = checks.stacks()
+    lengths = [r.value for r in rows if r.name == "post_spacer"]
+    assert lengths == pytest.approx([4.8966, 5.1966, 5.6466])
+    # Build both paths from the outer plate face, without using drawing z coordinates.
+    for t, spacer in zip(checks.PLY_MM, lengths, strict=True):
+        flange = 1.90 + 0.40 / 2 + t + 18.6 + t
+        race = flange + 0.025 + 3.175 + 0.76 + 15 / 2
+        nylon = 15.875 + 12.70 + 3 * 0.032 * 25.4 + 0.40 + spacer
+        assert 2 * 1.6 + 1.65 + nylon + t / 2 == pytest.approx(race)
     table = {**checks.WASHERS, "post": (3, 3, 10)}
     assert [r.name for r in checks.stacks(table=table) if r.failed] == ["post_spacer"]
+
+
+def test_thick_post_grip_and_clearance() -> None:
+    rows = checks.stacks()
+    sleeve = max(r.value for r in rows if r.name == "post_sleeve")
+    assert sleeve == pytest.approx(43.66)
+    assert sleeve < 1.75 * 25.4
+    reach = min(r.value for r in rows if r.name == "thread_bolt_post")
+    assert reach == pytest.approx((3 - 0.060) * 25.4 - sleeve - 2 * 6.5 - 3 * 2 - 3.2 - 7.14)
+    assert reach > 25.4 / 16
+    gaps = [r.value for r in rows if r.name == "post_head"]
+    assert gaps == pytest.approx([2.945, 2.845, 2.695])
 
 
 def test_bush_at_maximum_laser_od() -> None:
