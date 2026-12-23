@@ -20,6 +20,9 @@ lists, cut sheets, stick drilling, build steps and the checks each one passed.
 
 ## Not ready to cut
 
+The strength checks below hold the feet down on the table, which a real table does
+not. The numbers are too good for all seven and have to be run again.
+
 - Walking leg: 1.18 where 1.2 is asked, with a 40 N lean on a full 6 L bottle at
   +10 degrees of tilt.
 - Long lever: 1.1 where 1.5 is asked, in the notched edge, with a full 6 L held

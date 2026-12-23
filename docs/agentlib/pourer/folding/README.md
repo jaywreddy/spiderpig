@@ -17,6 +17,11 @@ These five stay in one piece: no tool, nothing comes off, at most four hand move
 Strength is the least of five tilts with a full 6 L bottle. The first number needs
 1.5, the second (a 40 N lean on the bottle) needs 1.2.
 
+**These strength numbers are too good.** The model behind them holds the feet down
+on the table. A table only pushes. A later, slimmer machine fell from 1.77 to about
+1.05 once that was put right. Every design here has to be run again before anyone
+builds it, Push together included.
+
 | | folded, mm | moves, pins | strength | looks | as a product | box |
 |---|---|---|---|---|---|---|
 | Push together | 591 x 458 x 129 | 3, 1 | 1.80, 1.20 | 1st or 2nd | 1st | 1st |
