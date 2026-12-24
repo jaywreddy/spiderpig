@@ -41,3 +41,17 @@ earlier pourers.
   1.1 to 2.2 times its load in a slip even with a perfect brake at the crank.
 - A friction brake lets go when its faces get oily, a strap brake when its straps
   stretch by a millimetre. A winch load brake holds, but does not cure the gears.
+
+## The cure that passed on paper
+
+A bought one-way oil damper (Bansbach FDN-70A-R114, about $34) on the far side,
+under a wooden cup gear, so that a fall becomes a slow sinking. `damper/` has the
+drawing, the sums and the independent check. It is not in the machine yet.
+
+- **Up to 3 L:** one damper and the stronger catch outline. A slip sinks in 17 to 69
+  seconds instead of a third of a second.
+- **Full 6 L:** one damper is not enough. A weak, worn one lets the bottle down in
+  1.3 seconds, and 2 kg of hand on the crank makes it run away. Two dampers give
+  20 seconds, 11 when both are weak and worn, but fold to about 157 mm and are not
+  drawn.
+- Either way it is proven with sand bags before a bottle goes in.
