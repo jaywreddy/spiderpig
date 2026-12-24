@@ -1,0 +1,43 @@
+# Decantosaurus Rex: the slim folding pourer
+
+**Do not build this yet.** Nothing has been cut, built or load tested, and one
+part is not safe: the wooden catch that stops the crank would probably break if the
+crank slips with a full 6 L bottle, and the bottle would fall up to half a metre.
+Three brakes were drawn and rejected (24 December 2026). The reason is in the
+last section.
+
+One piece, bare wood in one tone, bolted from 1/8 in birch, 1x2 sticks and 5/16
+bolts. One crank turns a small gear on each side, joined by a folding bar, and
+each drives a big toothed fan that carries the bottle. It folds with one pin.
+
+- `pictures/`: product pictures.
+- `box/`: the printed box (`print.pdf`, `print.png`), the start card, the foam cut
+  file, and `order.txt` with every field to fill in at the two shops. Order only
+  after the machine is built and measured. The machine may still get thicker.
+- `source.tar.xz`: drawings, cut files, build guide, checks and the rejected brakes,
+  unpacked at the root of the repository into `build/`. Start with
+  `build/v9/plain/STATUS.md`. It needs the scripts in the archives of
+  [folding](../folding/README.md) and [seven](../seven/README.md) too.
+
+## Computed, not measured
+
+| | |
+|---|---|
+| Folded | 604 x 324 x 141 mm |
+| Weight | 4.1 kg |
+| Pieces | 74 plies on seven 12 x 24 in sheets, 16 sticks, 19 bolts |
+| Parts | about $147 before tax, shipping of the webbing not included |
+| Strength with a full 6 L | 1.78 (1.5 asked for), 1.31 with 4 kg on the heel (1.2) |
+
+The model behind the strength lets the table only push, unlike the numbers of the
+earlier pourers.
+
+## What the slip does
+
+- The crank carries up to 5.1 N m from a full 6 L and runs back up to 27 degrees
+  before the catch stops it. The blow is 480 to 1240 N on a catch tooth that breaks
+  at 330 to 670 N.
+- A stronger catch moves the break to the small gears: a tooth of the far gear has
+  1.1 to 2.2 times its load in a slip even with a perfect brake at the crank.
+- A friction brake lets go when its faces get oily, a strap brake when its straps
+  stretch by a millimetre. A winch load brake holds, but does not cure the gears.

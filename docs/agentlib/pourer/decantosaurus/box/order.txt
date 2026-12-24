@@ -1,0 +1,84 @@
+ORDER LIST, one product box, foam 1 in. Box 25 x 14 x 5.875 in inside, 26.25 x 14.37 x 6.12 in outside. Prices without tax, to ZIP 10001, read Wed Dec 23 2026.
+[read] = read on the shop's page. [computed] = our sum. [guess] = not confirmed.
+
+Order the box and the foam after the machine is built. Measure from the face of the big flat plate it lies on to the top of the crank arm: at most 4.76 in (121 mm). It is 117 mm in the drawing, 120 mm with 3.2 mm ply [computed].
+
+A. FOAM: ragarfoam.com/foam-designer                                   $24.99, shipping $0.00 [read]
+ 1. Press "Change case", then the tab "Upload STL full cut".
+ 2. "Choose an STL or DXF file": foam.dxf. It is read as: OUTER the sheet, THROUGH cut right through, POCKET_0.50IN 1/2 in deep.
+ 3. Foam depth: 1" (it starts on 2"). File units: inches. Case depth (optional): leave empty.
+ 4. Check what it says: "24.75 x 18.00 x 1.00 foam", corner radius square, 1 partial-depth pockets + 5 all-the-way-through cuts, $24.99 [read for 24.75 x 18 in].
+ 5. No yellow spacing warning should be left: every cut keeps 0.50 in to the edge and 0.42 in to the next cut (the shop asks 0.5 and 0.4). Two plain stand-ins with cuts like these, one for each thickness, gave no warning [read].
+ 6. Tick "I checked the size and the cuts", press "Use this cut", "Add to Cart", "I approve".
+ The sheet arrives in one piece, four small bridges are cut at home. Backup: foam-loose-parts.dxf is the same sheet cut apart by the shop, same price. Send it only after the shop has said yes to "Will you send all loose parts of one sheet?"; it keeps a yellow warning, because its two long cuts run to the edge.
+ Final sale, no returns. Made in 7 business days [read]. No choice of colour, no code, no rush (+$25).
+
+B. BOX: uprinting.com/mailer-boxes.html                                $29.95 [read for one of 25 x 13.875 in at 5.6875, 5.75 and 5.8125 deep, of 25 x 14.125 x 5.8125 and of 25 x 14.25 at 6.5 and 7.25]
+ 1. Tab at the top: Mailer Boxes. Printing: Full Color.
+ 2. Size (L x W x D): open the list, first entry "Custom Size". Under "Enter Interior Dimensions": Length (in) 25   Width (in) 14   Depth (in) 5.875
+ 3. Material: Premium White with Satin Ink (HD Print).
+ 4. Printed Sides: Outside.
+ 5. Quantity: type 1.
+ 6. Production Time: Express (4 Business Days), the only choice for one box, no extra charge [read].
+ 7. "ORDER NOW & RECEIVE A DIELINE TEMPLATE". An account is needed from here on. The cut-line PDF for this size comes after you pay.
+ 8. Shipping shows only after login: about $14.31 [guess, read in the cart of its sister shop PrintPlace for a bigger box]. If it is over $23.64, order the same box at printplace.com/products/mailer-boxes: $39.28 + $14.31 [read for 25 x 14.25 x 6.5].
+ 9. Lay the cover art into the PDF (sizes and places in panels.json) and upload it to the order as PDF.
+ 10. The box carries no words but the name and the four bottle sizes, and nothing else has to be added. What a user must know is on the start card (C).
+
+C. START CARD, one, 5 x 3.5 in, printed on both sides: start-card.pdf (two pages, CMYK, 1/8 in bleed all round, letters as outlines).     about $3 [guess]
+ Any print shop: thick matt card, about 14 pt, uncoated or matt, both sides in colour, cut to 5 x 3.5 in. Both sides stand upright when the card is turned like the page of a book ("flip on the short edge"). For ten or more a postcard job online costs less each [guess].
+
+D. CLOTH, one, black cotton or microfibre, 5 x 7 in, folded once to 5 x 3.5 in, for glass and machine.                                      about $3 [guess]
+ It must lie flat in the pocket, so nothing bigger than that.
+
+E. SPARE PINS, two: hex bolt 5/16-18 x 1-1/4, zinc, the same as the lock pin.                                  2 x $0.33 = $0.66 [read, FMW Fasteners: 5 for $1.65]
+ Order them with the bolts of the machine, then they cost no extra shipping. Do to them what step 24 of build-order.md does to the lock pin.
+
+F. TO KEEP THE LID SHUT, one of the two:
+   two pairs of black Velcro dots, 3/4 in, about $3 a pack [guess]. One pair near each end, between the front flap of the lid and the front wall. They are out of sight and nothing lies across the picture. This is my choice.
+   or one flat black elastic band, 1 in wide, sewn to a ring 36 in round, about $3 [guess]. It goes round the box the short way, 41 in, and leaves no mark on the print.
+
+G. BLACK POSTER BOARD, one sheet 22 x 28 in, lies under the foam frame. $1.61 [read in a search result: Walmart, Pen+Gear, item 314043065; about $1.00 in a Dollar Tree store]
+
+H. SUM for one: 29.95 box + 14.31 its shipping + 24.99 foam + 1.61 poster board = $70.86 before tax [computed; the 14.31 is a guess]. With C to F and the mounting tape about $15 more [guess], so about $86.
+   Box from PrintPlace instead, box, foam, board and shipping all read: 39.28 + 14.31 + 24.99 + 1.61 = $80.19.
+   TEN, without C to F: ten one-box jobs = $708.60, $70.86 each [computed]. Cheaper: boxes from Fantastapack, $195.74 + $107.49 [read for 25 x 14.25 x 6.5] = $30.32 each + the rest = $56.92 each. Its flat sheet differs, so the art has to be laid out again.
+   The mounting tape is double-sided, 1/16 in thick, one roll about $5 [guess]. Its thickness counts.
+
+HOW THE BOX MAY LIE OR STAND: only two ways. Lying flat, or standing on its hinge edge. Lay the box flat to open it.
+   Never on an end or on the front edge: there the machine meets the foam only at points and dents it [computed].
+   If somebody opens it standing all the same: the machine leans on the strip and on the block under the crank arm, and falls out only when the box leans more than 31 degrees forward (without the block 5) [computed, not tested].
+
+PUT TOGETHER
+ 1. Fold the box: ends up, corner flaps in, roll the ends over, press the tabs into the slots in the floor.
+ 2. Cut the black poster board to 24.75 x 13.875 in and lay it on the floor of the box. It is what you see through the hole in the foam, instead of bare cardboard.
+ 3. Take the foam sheet. Cut its four small bridges (each about 1/2 x 1/4 in, 1 in thick) with a sharp knife: now there are a frame, a thin strip and a bar. Cut the last 2.50 in off the left end of the strip, where it steps down to 0.42 in: this is the block for the crank arm.
+ 4. Lay the foam frame in, turned as in plan.png. No tape, the walls hold it.
+ 5. Tape the strip to the inside of the back (hinge) wall, its left end 2.63 in from the left inner end of the box, its lower edge 2.125 in above the cardboard floor. It stands 0.64 in off the wall.
+ 6. Tape the small block to the same wall, its 1 in side upright, its middle 12.99 in from the left inner end, its lower edge 4.8125 in above the floor: right behind the end of the crank arm. Lay the machine in once and look: the arm just does not press on it.
+ 7. Into the pocket (5.12 x 3.62 in): the two loose straps of the machine, heel loop and collar, in three flat piles side by side, four or five layers each, with the rubber never more than double (then no pile is over 11.5 mm high, computed with 1.5 mm webbing; the pocket is 1/2 in deep). Beside them, one behind the other, the two spare pins. The cloth flat over all, the start card on top. Try it with the real webbing. The plate of the machine lies over part of the pocket and closes it. No bag is needed. The two 5/32 in bits and the spare screws are for repairs only: keep them with the building guide, not in the box (step 54 of build-order.md says the same).
+ 8. Lay the folded machine in: crank up, the long straight bars against the strip.
+ 9. Lay the foam bar on the machine, its notch round the crank arm, the open side of the notch to the back. Tape on top, 3 layers of 1/16 in. Shut the lid and press: now the bar sits right. Pull a strip of paper from under it: if it comes out loose, add one layer. With 3.2 mm ply 1 layer.
+
+CHECKS (all computed; the 3.2 mm numbers come from the designer's own design.py run with 3.2 mm ply)
+  ok   inside length within the shop limit: 25.000 in typed, limit 25 in
+  ok   foam to the sheet edge: 0.504 in in foam.dxf, shop asks 0.5 in
+  ok   foam between two cuts: 0.420 in in foam.dxf, shop asks 0.4 in
+  ok   lid bar in one piece, webs: 0.51 in of foam in front of the notch
+  ok   inside corners: radius 1/4 in or more everywhere (sharper bits add up to 0.5 mm2)
+  ok   arrives in one piece: foam.dxf is 1 piece, held by four bridges; foam-loose-parts.dxf falls into 3
+  ok   no loose foam inside a hole: every cut is one closed line
+  ok   lifts straight out: nothing below the foam top is outside the hole, least air 0.9 mm; the crank has 3 mm in the lid notch
+  ok   shuts over the highest point: 6.3 mm of air to the lid (with 3.2 mm ply 3.3 mm); the box may come 1/16 in too shallow and still shuts
+  ok   machine clear of the cardboard walls: left 12.4, right 18.4, front 19.4, back 12.4 mm
+  ok   the foam carries the machine, not a bolt: lowest bolt 1.3 mm over the poster board (with 3.2 mm ply 1.8 mm)
+  ok   lies on foam: 38.3 sq in of the machine rests on the foam, balance point inside it by 95 mm, 0.23 psi (the worse of 3.0 and 3.2 mm ply)
+  ok   lid bar touches the machine: highest part under it +1.8 mm against the foam (+ is pressed in) (with 3.2 mm ply +1.0 mm); left of the crank: catch bolt head +1.8 mm; right: quadrant screw tip -0.3 mm; layers of 1/16 in tape on the bar: 3 (with 3.2 mm ply 1)
+  ok   stands on its hinge edge: the long bars lie against the foam strip on the back wall, the weight falls 14 mm inside what carries it; the block under the crank arm (air 0.6 mm, 16 mm of the arm on it) also carries
+  ok   opened while standing, the machine stays in: it falls out forward only when the box leans more than 31 degrees (without the block 5); still: Lay the box flat to open it.
+  ok   lid swings shut clear of the machine: most it presses on the way 0.9 mm, at 0.2 degrees open (with 3.2 mm ply 0.1 mm)
+  ok   weight against the board: 10.8 lb and 45 in of length + width + depth; single wall board takes 65 lb and 75 in (trade rule, not read at the shop)
+  ok   foam sheet within the priced size: 24.750 x 18.000 x 1 in, $24.99
+  ok   box depth within the priced sizes: 5.8750 in; $29.95 read at 5.6875, 5.75, 5.8125, 6.5 and 7.25
+  ok   finger notches: 2, the line between them passes 0 mm from the balance point
+  ok   pocket for card, cloth and pins: 5.12 x 3.62 in, the plate of the machine lies over 50 % of it, 46 % in sight
