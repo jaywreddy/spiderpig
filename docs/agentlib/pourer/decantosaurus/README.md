@@ -11,6 +11,8 @@ bolts. One crank turns a small gear on each side, joined by a folding bar, and
 each drives a big toothed fan that carries the bottle. It folds with one pin.
 
 - `pictures/`: product pictures.
+- [`mechanisms/`](mechanisms/README.md): five other ways to lift and hold the bottle, with a
+  still or a moving mouth, next to each other.
 - `box/`: the printed box (`print.pdf`, `print.png`), the start card, the foam cut
   file, and `order.txt` with every field to fill in at the two shops. Order only
   after the machine is built and measured. The machine may still get thicker.
