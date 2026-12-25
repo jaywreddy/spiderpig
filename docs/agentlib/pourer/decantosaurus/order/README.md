@@ -11,7 +11,7 @@ machine before that.
 |---|---|
 | [guide.pdf](guide.pdf), [guide.html](guide.html) | building, sand test, use, folding, 30 pages |
 | [shopping.csv](shopping.csv) | the one shopping list, with shops, links and prices |
-| `cut-files.zip` | laser files, DXF and SVG, two sets for 3.0 and 3.2 mm ply, a read-me, and the same as PDF for Universal lasers (`universal-laser/`), which cut only pure red lines |
+| `cut-files.zip` | laser files, DXF and SVG, two sets for 3.0 and 3.2 mm ply, a read-me, and the same for Epilog lasers (`epilog-laser/`), blue and red only, test pieces as their own files |
 | [sheets.jpg](sheets.jpg) | the nine sheets at a glance |
 | [SAND-TEST.txt](SAND-TEST.txt) | is in the guide too |
 | `parts.csv`, `bolts.csv`, and both again for 3.2 mm | every piece and every bolt with its place |
@@ -46,8 +46,8 @@ one and $55 each for ten, the sand test $29.
 - The lines in the wood must run along the 24 in side of every sheet. Ocooch does not
   say how theirs run, so ask first. The wrong way the machine folds sideways at half
   the weight it stands now.
-- The laser has to reach 592 x 292 mm (names in the rim to 297). A Universal PLS6
-  (32 x 18 in) or ULTRA X6000 (36 x 24 in) does.
+- The laser has to reach 592 x 292 mm (names in the rim to 297). An Epilog Fusion Pro 36
+  (36 x 24 in) does. It needs its grid or slat table for this, not the flat plate.
 - Order the box after the machine is built and measured. Foam is a final sale.
 
 ## What it does not survive
