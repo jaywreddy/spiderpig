@@ -2,25 +2,25 @@ place,thread,length in,how many,wood it holds mm (head seat to nut seat),thread 
 arm panel bolt,8-32 flat head machine screw,1.0,4,19.6,2.6,plain,,"pulls the tabs tight, nut in a T-slot"
 back panel bolt,8-32 flat head machine screw,1.0,2,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
 front panel bolt,8-32 flat head machine screw,1.0,4,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
-grip screw,8-32 flat head machine screw,1.0,1,19.4,2.8,plain,,"head in the end of G3, nut in the slot of the crank arm; the grip lies on the arm and folds on this screw. One drop of nail varnish on the nut"
+grip screw,8-32 flat head machine screw,1.0,1,20.4,1.8,plain,,"head in the end of G4, nut in the slot of the crank arm; a felt washer 10 mm wide lies between grip and arm; the grip folds on this screw and snaps over the nose of K2. One drop of nail varnish on the nut. Close the cover K4 after this screw"
 mast panel bolt,8-32 flat head machine screw,1.0,2,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
 panel screw,8-32 flat head machine screw,1.0,4,20.9,1.3,plain,,nut in the T-slot of the cradle panel
 root board bolt,8-32 flat head machine screw,1.0,4,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
 yoke screw,8-32 flat head machine screw,1.0,2,20.9,1.3,plain,,nut in the T-slot of the neck yoke
 strut screw,8-32 flat head machine screw,1.25,7,25.0,3.5,plain,"1 no. 8 each, under the crank side cheek","closes the strut; heads on the wheel side (far side), nuts on the crank side"
 A frame screw,8-32 flat head machine screw,0.375,10,9.0,,none: turned straight into the wood,,joins 3 plies
-crank screw,8-32 flat head machine screw,0.375,2,9.0,,none: turned straight into the wood,,joins 3 plies
-mast screw,8-32 flat head machine screw,0.375,8,9.0,,none: turned straight into the wood,,joins 3 plies
+mast screw,8-32 flat head machine screw,0.375,6,9.0,,none: turned straight into the wood,,joins 3 plies
 rail screw,8-32 flat head machine screw,0.375,14,9.0,,none: turned straight into the wood,,"countersink C2: the heads must lie below the face, C3 covers them"
 side screw,8-32 flat head machine screw,0.375,4,9.0,,none: turned straight into the wood,,holds C3 on C2 and C1
-strap plate screw,8-32 flat head machine screw,0.375,4,9.0,,none: turned straight into the wood,,"holds plate E on C1; countersink C2: the heads must lie below the face, C3 covers them"
+strap plate screw,8-32 flat head machine screw,0.375,4,9.0,,none: turned straight into the wood,,"holds the front of R on C1; countersink C2: the heads must lie below the face, C3 covers them"
 tie screw,8-32 flat head machine screw,0.375,6,9.0,,none: turned straight into the wood,,joins 3 plies
+crank screw,8-32 flat head machine screw,0.5,2,12.0,,none: turned straight into the wood,,"holds the plain cover K4 on K3, K2 and K1. File both ends level with K1: the tie bolt passes .6 mm from it"
 cup screw,8-32 flat head machine screw,0.5,2,12.0,,none: turned straight into the wood,,"one from each side; file the head flush, felt over the front one"
 grip ply screw,8-32 flat head machine screw,0.5,2,12.0,,none: turned straight into the wood,,joins 5 plies
-lower arm screw,8-32 flat head machine screw,0.5,10,12.0,,none: turned straight into the wood,,joins 4 plies
+lower arm screw,8-32 flat head machine screw,0.5,8,12.0,,none: turned straight into the wood,,joins 4 plies
 toe screw,8-32 flat head machine screw,0.5,12,12.0,,none: turned straight into the wood,,joins 4 plies
 tongue screw,8-32 flat head machine screw,0.5,4,12.0,,none: turned straight into the wood,,"two from each side, heads flush"
-upper arm screw,8-32 flat head machine screw,0.5,6,12.0,,none: turned straight into the wood,,joins 4 plies
+upper arm screw,8-32 flat head machine screw,0.5,4,12.0,,none: turned straight into the wood,,joins 4 plies
 foot bolt B 1/2-13,"1/2-13 hex, grade 8",3.5,1,74.0,6.2,thin nylon lock (NTE),,the strut stands on it; does not turn
 tie bolt,5/16-18 hex,0.875,2,13.6,1.9,thin nylon lock (NTE),1 fender each,"head in the lower arm from inside, lock nut in the round pocket of the tie"
 cradle bolt,5/16-18 hex,1.0,4,16.6,2.1,thin nylon lock (NTE),1 fender each,"head in the outer ply of the cradle side, lock nut inside on the mast or tie"

@@ -1,4 +1,4 @@
-# Decantosaurus Rex: the one to order
+# Decantosaurus Rex: the one to order (version 10)
 
 The still-mouth machine with a moving pivot. **Parts for one test machine may be
 ordered. Nothing has been cut, bought or tried yet**, every number here is
@@ -13,29 +13,41 @@ machine before that.
 | [shopping.csv](shopping.csv) | the one shopping list, with shops, links and prices |
 | `cut-files.zip` | laser files, DXF and SVG, two sets for 3.0 and 3.2 mm ply, and a read-me |
 | [sheets.jpg](sheets.jpg) | the nine sheets at a glance |
-| [CARD.txt](CARD.txt), [SAND-TEST.txt](SAND-TEST.txt) | both are in the guide too |
-| `parts.csv`, `parts-3.2.csv`, `bolts.csv` | every piece and every bolt with its place |
-| `source.tar.xz` | drawing scripts, strength model, checks. Unpack at the root of the repository into `build/`, start with `build/v9/lamp/final/STATUS.md` |
+| [SAND-TEST.txt](SAND-TEST.txt) | is in the guide too |
+| `parts.csv`, `bolts.csv`, and both again for 3.2 mm | every piece and every bolt with its place |
+| [box/](box/) | print, foam file, packing plan, order for one and for ten |
+| `source.tar.xz` | drawing scripts, strength runs, checks, cost search. Unpack at the root of the repository into `build/`, start with `build/v10/final/STATUS.md` |
 
 ## Numbers
 
 | | |
 |---|---|
-| Wood | 115 pieces of 1/8 in birch from nine 12 x 24 in sheets, a tenth for the test piece |
+| Wood | 114 pieces of 1/8 in birch, the test pieces and four spares on nine 12 x 24 in sheets |
 | Drive | one 5/16-18 full thread bolt and two nuts in a wooden strut, laser cut 2 : 1 gears |
 | Crank | about 20 turns each way, about 30 N with a full 6 L, greased |
 | Mouth | moves 2.7 mm at most while pouring |
-| Folded | 567 x 340 x 151 mm, 3.4 kg, four moves, no pin |
-| Strength, full 6 L Champagne | 3.1 times alone, 2.2 with 40 N on the heel, 1.7 with 50 N sideways, wood grain counted |
-| Money before tax | $174 with post and a few spares, $29 more for the sand test. It counts on a library laser |
+| Folded | 567 x 340 x 155 mm, 3.4 kg, four moves, no pin |
+| Strength, full 6 L Champagne, wood grain counted | 3.2 times alone, 2.1 with 40 N on the heel, 1.95 with 50 N sideways |
+| Sideways | 50 N move the mouth 25 mm, which is the limit. Nothing can get thinner |
+
+## Money, before tax, with post
+
+| one machine | cut on a library laser | by a local shop, own wood | by Ponoko, wood included |
+|---|---|---|---|
+| for one | $119 | about 340 to 400 | about 413 |
+| for ten, each | about 80 | about 295 to 350 | about 305 |
+
+Fourteen dollars of the $119 are guessed post. The shop prices come from posted
+rates and from price pages with stand-in shapes, no file was sent. The box is $69 for
+one and $55 each for ten, the sand test $29.
 
 ## Before money is spent
 
-- The lines in the wood must run along the 24 in side of every sheet. MakerStock does
-  not say how theirs run, so ask first. The wrong way the machine folds sideways at 1.8
-  times the weight instead of 3.9.
-- The laser has to reach 599.5 x 294.5 mm. A cutting service costs about $350 to $520 for
-  the wood and the cutting (computed from price steps, no files were sent).
+- The lines in the wood must run along the 24 in side of every sheet. Ocooch does not
+  say how theirs run, so ask first. The wrong way the machine folds sideways at half
+  the weight it stands now.
+- The laser has to reach 592 x 292 mm (names in the rim to 297).
+- Order the box after the machine is built and measured. Foam is a final sale.
 
 ## What it does not survive
 
@@ -46,10 +58,8 @@ upper arm or a whole side of the mast gone drops a full 6 L.
 
 ![On the shelf, closed, open, set up](box/box.jpg)
 
-One printed mailer, 23.75 x 14.25 x 6.6875 in inside, and one sheet of shop-cut foam,
-about $69 with a guessed $14 for its shipping, about $86 with cards, cloth and tape.
-[box/](box/) has the print, the foam file, the two cards, the packing plan and
-[order.txt](box/order.txt) with every field to fill in. **Order it only after the first
-machine is built and measured:** the foam holes leave about 1.3 mm of air and foam is a
-final sale. The straps are not in the box pictures and their place in the box was not
-checked. The older box in `../box/` is for the older machine.
+One printed mailer, 23.75 x 14.25 x 6.8125 in inside, and one sheet of shop-cut foam. No
+card: the row of seven pictures inside the front wall is the instructions. Eight
+stand-in readers (AI, not people) tried earlier or final versions of it. They found
+the order of the steps, but not where the crank is on the folded machine, and not
+that it has to be cranked down before folding. Try it on a real person before printing.
