@@ -22,6 +22,9 @@ the lip sinks.
 An independent judge ranked the lamp arm first of the still ones and the beam
 engine first of the moving ones. A still mouth is what the owner prefers.
 
+The lamp arm was picked and drawn to the end: [the one to order](../order/README.md). The
+list below is what was still wrong on this first drawing.
+
 ## Before the lamp arm carries a 6 L
 
 - The upper arm is too thin behind the strut bolt: 2.3 times in hand, 1.5 with 40 N

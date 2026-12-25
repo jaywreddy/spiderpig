@@ -1,0 +1,35 @@
+place,thread,length in,how many,wood it holds mm (head seat to nut seat),thread past the nut mm,nut,washers,note
+arm panel bolt,8-32 flat head machine screw,1.0,4,19.6,2.6,plain,,"pulls the tabs tight, nut in a T-slot"
+back panel bolt,8-32 flat head machine screw,1.0,2,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
+front panel bolt,8-32 flat head machine screw,1.0,4,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
+grip screw,8-32 flat head machine screw,1.0,1,19.4,2.8,plain,,"head in the end of G3, nut in the slot of the crank arm; the grip lies on the arm and folds on this screw. One drop of nail varnish on the nut"
+mast panel bolt,8-32 flat head machine screw,1.0,2,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
+panel screw,8-32 flat head machine screw,1.0,4,20.9,1.3,plain,,nut in the T-slot of the cradle panel
+root board bolt,8-32 flat head machine screw,1.0,4,16.6,5.6,plain,,"pulls the tabs tight, nut in a T-slot"
+yoke screw,8-32 flat head machine screw,1.0,2,20.9,1.3,plain,,nut in the T-slot of the neck yoke
+strut screw,8-32 flat head machine screw,1.25,7,25.0,3.5,plain,"1 no. 8 each, under the crank side cheek","closes the strut; heads on the wheel side (far side), nuts on the crank side"
+A frame screw,8-32 flat head machine screw,0.375,10,9.0,,none: turned straight into the wood,,joins 3 plies
+crank screw,8-32 flat head machine screw,0.375,2,9.0,,none: turned straight into the wood,,joins 3 plies
+mast screw,8-32 flat head machine screw,0.375,8,9.0,,none: turned straight into the wood,,joins 3 plies
+rail screw,8-32 flat head machine screw,0.375,14,9.0,,none: turned straight into the wood,,"countersink C2: the heads must lie below the face, C3 covers them"
+side screw,8-32 flat head machine screw,0.375,4,9.0,,none: turned straight into the wood,,holds C3 on C2 and C1
+strap plate screw,8-32 flat head machine screw,0.375,4,9.0,,none: turned straight into the wood,,"holds plate E on C1; countersink C2: the heads must lie below the face, C3 covers them"
+tie screw,8-32 flat head machine screw,0.375,6,9.0,,none: turned straight into the wood,,joins 3 plies
+cup screw,8-32 flat head machine screw,0.5,2,12.0,,none: turned straight into the wood,,"one from each side; file the head flush, felt over the front one"
+grip ply screw,8-32 flat head machine screw,0.5,2,12.0,,none: turned straight into the wood,,joins 5 plies
+lower arm screw,8-32 flat head machine screw,0.5,10,12.0,,none: turned straight into the wood,,joins 4 plies
+toe screw,8-32 flat head machine screw,0.5,12,12.0,,none: turned straight into the wood,,joins 4 plies
+tongue screw,8-32 flat head machine screw,0.5,4,12.0,,none: turned straight into the wood,,"two from each side, heads flush"
+upper arm screw,8-32 flat head machine screw,0.5,6,12.0,,none: turned straight into the wood,,joins 4 plies
+foot bolt B 1/2-13,"1/2-13 hex, grade 8",3.5,1,74.0,6.2,thin nylon lock (NTE),,the strut stands on it; does not turn
+tie bolt,5/16-18 hex,0.875,2,13.6,1.9,thin nylon lock (NTE),1 fender each,"head in the lower arm from inside, lock nut in the round pocket of the tie"
+cradle bolt,5/16-18 hex,1.0,4,16.6,2.1,thin nylon lock (NTE),1 fender each,"head in the outer ply of the cradle side, lock nut inside on the mast or tie"
+mast bolt,5/16-18 hex,1.0,4,16.6,2.1,thin nylon lock (NTE),1 fender each,"head in the lower arm from inside, lock nut outside"
+foot bolt,"5/16-18 hex, grade 5",2.25,4,49.3,1.1,thin nylon lock (NTE),"1 USS 5/16 each, 7/8 wide","bench: bolt from below, USS washer, foot, round rubber pad 4 mm thick (19 mm wide, cross cut in its middle), thin plain nut, root board, lock nut. The thin nut is set so that 38 mm lie between the top of the washer and the underside of the board: that squeezes the rubber by about 1 mm"
+lower axle,"5/16-18 hex, GRADE 8",3.5,1,83.2,0.9,"thin plain nut (jam), locked by its pocket",2 fender 5/16 x 1-1/4,"GRADE 8, both axles. Head and thin nut stand in the twelve-cornered pockets of the two arms, flush: neither can turn against the other. Turns in the frame"
+upper axle,"5/16-18 hex, GRADE 8",3.5,1,83.2,0.9,"thin plain nut (jam), locked by its pocket",2 fender 5/16 x 1-1/4,"GRADE 8, both axles. Head and thin nut stand in the twelve-cornered pockets of the two arms, flush: neither can turn against the other. Turns in the frame"
+arm pin,"1/2-13 hex, grade 8",3.25,1,,,"plain 1/2-13, shut in",,head and nut stand in the six-sided pockets of the two upper arms; 94.7 mm over head and nut
+"strut foot, on foot bolt B",5/8-11 nut as a spacer,,2,,,,,"slipped over the 1/2 in bolt, one on each side of the strut"
+"foot bolts, under the root board",thin plain nut 5/16-18,,4,,,,,tight against the board from below
+lifting screw,"5/16-18 tap bolt, FULL thread, grade 5",4,1,,,3 plain hex,5 SAE 5/16,"2 washers loose in the pocket of the strut, on the OUTSIDE of the bolt head (not on the shank), greased; 1 between the pinion nut and the bearing plate; 1 with each of the two nuts in the tongue. Four plies P. Head and first nut together at most 13.8 mm long"
+crank shaft,"5/16-18 tap bolt, FULL thread, grade 5",4.5,1,,,"3 plain hex, 1 thin lock",6 SAE 5/16,"1 washer and 1 nut on the crank arm; 2 nuts jammed on each other with 1 washer on them, the wheel lies on that washer: 81.5 mm from the inner face of the crank arm to it; 3 washers between wheel and far side plate; 1 under the far lock nut"
