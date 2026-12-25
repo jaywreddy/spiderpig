@@ -17,6 +17,8 @@ each drives a big toothed fan that carries the bottle. It folds with one pin.
 - `pictures/`: product pictures.
 - [`mechanisms/`](mechanisms/README.md): five other ways to lift and hold the bottle, with a
   still or a moving mouth, next to each other.
+- [`metal/`](metal/README.md): the still-mouth machine in aluminum, three ways, next to the
+  wooden one.
 - `box/`: the printed box (`print.pdf`, `print.png`), the start card, the foam cut
   file, and `order.txt` with every field to fill in at the two shops. Order only
   after the machine is built and measured. The machine may still get thicker.

@@ -28,7 +28,7 @@ machine before that.
 | Mouth | moves 2.7 mm at most while pouring |
 | Folded | 567 x 340 x 155 mm, 3.4 kg, four moves, no pin |
 | Strength, full 6 L Champagne, wood grain counted | 3.2 times alone, 2.1 with 40 N on the heel, 1.95 with 50 N sideways |
-| Sideways | 50 N move the mouth 25 mm, which is the limit. Nothing can get thinner |
+| Sideways, 50 N at the bottle | the mouth moves about 27 mm halfway and 34 mm near the top, more than the 25 mm we wanted. Nothing can get thinner. The least certain number here: measure it in the sand test |
 
 ## Money, before tax, with post
 
