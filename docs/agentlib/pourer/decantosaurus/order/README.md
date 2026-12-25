@@ -42,8 +42,14 @@ machine before that.
 An arm is four separate plies. One cracked ply leaves the bottle standing. A whole
 upper arm or a whole side of the mast gone drops a full 6 L.
 
-## Not done
+## The box
 
-The [box, foam and start card](../box/) were made for the older machine and do not fit
-this one: it is 340 mm wide and 151 mm thick. They are drawn again after the first
-machine has been built and measured.
+![On the shelf, closed, open, set up](box/box.jpg)
+
+One printed mailer, 23.75 x 14.25 x 6.6875 in inside, and one sheet of shop-cut foam,
+about $69 with a guessed $14 for its shipping, about $86 with cards, cloth and tape.
+[box/](box/) has the print, the foam file, the two cards, the packing plan and
+[order.txt](box/order.txt) with every field to fill in. **Order it only after the first
+machine is built and measured:** the foam holes leave about 1.3 mm of air and foam is a
+final sale. The straps are not in the box pictures and their place in the box was not
+checked. The older box in `../box/` is for the older machine.

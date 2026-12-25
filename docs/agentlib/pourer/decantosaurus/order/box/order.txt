@@ -1,0 +1,74 @@
+ORDER LIST, one box for Decantosaurus Rex, foam 1 in. Box 23.75 x 14.25 x 6.6875 in inside, 25.00 x 14.62 x 6.94 in outside. Prices without tax, to ZIP 10001, read Wed Dec 23 2026.
+[read] = read on the shop's page. [computed] = our sum. [guess] = not confirmed.
+
+NOTHING HERE IS ORDERED BEFORE THE FIRST MACHINE IS BUILT AND MEASURED. Fold it as in the guide, lay it on its far side, crank up. Then:
+ a. From the flat outer face of the far mast (the face it will lie on) up to the top of the folded grip: at most 5.59 in (142 mm). It is 138 mm in the drawing, 141 mm with 3.2 mm ply [computed].
+ b. From that same face down to the lowest wood, the edge of a front foot: at most 7/8 in (22 mm). It is 13 mm in the drawing, 15 mm with 3.2 mm ply [computed].
+ c. Print foam.dxf 1:1 (or cut it from newspaper) and lay the machine on it: everything that stands lower than the mast must fall into a hole. The folded feet are the likeliest to stand elsewhere.
+
+A. FOAM: ragarfoam.com/foam-designer                                   $24.99, shipping $0.00 [read]
+ 1. Press "Change case", then the tab "Upload STL full cut".
+ 2. "Choose an STL or DXF file": foam.dxf. It is read as: OUTER the sheet, THROUGH cut right through, POCKET_0.50IN 1/2 in deep.
+ 3. Foam depth: 1" (it starts on 2"). File units: inches. Case depth (optional): leave empty.
+ 4. Check what it says: "23.50 x 18.00 x 1.00 foam", corner radius square, 1 partial-depth pocket + 11 all-the-way-through cuts, $24.99 [read for 24.75 x 18 in; this sheet is shorter, so it should not cost more: guess].
+ 5. No yellow spacing warning should be left: every cut keeps 0.50 in to the edge and 0.41 in to the next cut (the shop asks 0.5 and 0.4). This very file has not been shown to the shop's page.
+ 6. Tick "I checked the size and the cuts", press "Use this cut", "Add to Cart", "I approve".
+ The sheet arrives in one piece. Backup: foam-loose-parts.dxf is the same sheet cut apart by the shop. Send it only after the shop has said yes to "Will you send all loose parts of one sheet?"; two of its cuts run to the edge, so a yellow warning stays.
+ Final sale, no returns. Made in 7 business days [read]. No choice of colour, no code, no rush (+$25).
+
+B. BOX: uprinting.com/mailer-boxes.html                                $29.95 [guess for this size: $29.95 was read for one of 25 x 14.25 in at 6.5 and at 7.25 deep; this one is 1.25 in shorter]
+ 1. Tab at the top: Mailer Boxes. Printing: Full Color.
+ 2. Size (L x W x D): open the list, first entry "Custom Size". Under "Enter Interior Dimensions": Length (in) 23.75   Width (in) 14.25   Depth (in) 6.6875
+ 3. Material: Premium White with Satin Ink (HD Print).
+ 4. Printed Sides: Outside.
+ 5. Quantity: type 1.
+ 6. Production Time: Express (4 Business Days), the only choice for one box, no extra charge [read].
+ 7. "ORDER NOW & RECEIVE A DIELINE TEMPLATE". An account is needed from here on. The cut-line PDF for this size comes after you pay.
+ 8. Shipping shows only after login: about $14.31 [guess, read in the cart of its sister shop PrintPlace for 25 x 14.25 x 6.5]. If it is over $23.64, order the same box at printplace.com/products/mailer-boxes: $39.28 + $14.31 [read for 25 x 14.25 x 6.5].
+ 9. Lay the cover art, print.pdf (six pages, one a panel), into the PDF and upload it to the order as PDF.
+
+C. START CARD, one, 5 x 3.5 in, both sides, thick matt card: start-card.pdf.                                                                       about $3 [guess]
+D. SAFETY CARD, one, 5 x 3.5 in, both sides, the same card: safety-card.pdf.                                                               about $3 [guess]
+E. CLOTH, one, black cotton or microfibre, 5 x 7 in, folded once to 5 x 3.5 in. It must lie flat in the pocket, at most 3/8 in high folded.   about $3 [guess]
+F. TO KEEP THE LID SHUT: two pairs of black Velcro dots, 3/4 in, one pair near each end, between the front flap of the lid and the front wall.   about $3 [guess]
+G. MOUNTING TAPE, double-sided, foam, 1/16 in thick, 1 in wide, one small roll. Its thickness counts.                                         about $5 [guess]
+   (No black board under the foam any more: the machine covers its own hole.)
+
+H. SUM for one box with foam: 29.95 box + 14.31 its shipping + 24.99 foam = $69.25 before tax [the 29.95 is a guess for this size, the 14.31 is a guess]. With C to G about $17 more [guess], so about $86.
+   Box from PrintPlace instead: 39.28 + 14.31 + 24.99 = $78.58.
+
+HOW THE BOX MAY LIE OR STAND: only two ways. Lying flat, lid up, or standing on its hinge edge. Lay the box flat to open it.
+   Never on an end, on the front edge or on the lid.
+   If somebody opens it standing all the same: the machine leans on the wall strip and falls out only when the box leans more than 23 degrees forward [computed, not tested].
+
+PUT TOGETHER (one sharp knife, five short cuts)
+ 1. Fold the box: ends up, corner flaps in, roll the ends over, press the tabs into the slots in the floor.
+ 2. Take the foam sheet, long side towards you, card pocket on the right. Cut the two small bridges of the straight slot (each 1/2 x 1/4 in): now the big frame is free. Cut the wavy strip off the thin ribbon behind it: at the left end close along the ribbon (a small nub stays on the strip, it is in nobody's way), at the right end close along the strip. Cut 9.81 in off the left end of the ribbon: this is the lid bar. The rest of the ribbon is waste. The dotted lines in plan.png show all five cuts.
+ 3. Lay the frame in, card pocket on the right. No tape, the walls hold it.
+ 4. Turn the wavy strip half round, straight side to the back (hinge) wall, thin end left: its wavy face must look like the back rim of the hole below. Tape it to that wall from end to end, lower edge 5.5 in above the cardboard floor.
+ 5. Into the pocket (5.12 x 3.62 in): the cloth, folded once, then the safety card, the start card on top. Tuck the top left corner in last: the machine will lie on that corner and keep the pocket shut.
+ 6. Fold the machine as in the guide. Pull both straps slack, wind up the loose ends and tuck them between the two cradle sides. Nothing may stand out past the wood.
+ 7. Lower it in, crank up, long cradle side to the hinge wall. Left hand under the rear end of the side plate, right hand under the front edge of the side plate, beside the crank: there is a round finger notch under each.
+ 8. The lid bar: lay it on the machine, along the box, from the upper mast to the upper tie, its left end 6.86 in from the left end of the box, its front edge 8.07 in from the front wall, the 0.69 in side upright. Tape on top, 3 layers of 1/16 in. Shut the lid and press: now the bar sits right. Pull a strip of paper from under it: if it comes out loose, add one layer. With 3.2 mm ply 1 layer.
+
+CHECKS (all computed, nothing tried; the 3.2 mm numbers come from the designer's own design.py run with 3.2 mm ply)
+  ok   foam to the sheet edge: 0.504 in, shop asks 0.5 in
+  ok   foam between two cuts: 0.408 in, shop asks 0.4 in
+  ok   inside corners: radius 1/4 in or more in every hole (sharper bits add up to 0.2 mm2); the one straight slot between frame and strip is 1/4 in wide with round ends
+  ok   arrives in one piece: foam.dxf is 1 piece, held by four bridges; foam-loose-parts.dxf falls into 3
+  ok   no loose foam inside a hole: every cut is one closed line
+  ok   wall strip and lid bar whole: strip 0.59 to 2.41 in thick, 1 in high; bar 9.81 x 1 x 0.69 in
+  ok   lifts straight out: air in the hole 1.3 mm or more, to the wall strip 0.5 mm; nothing stands under the strip, nothing hooks
+  ok   shuts over the highest point: 6.1 mm (with 3.2 mm ply 3.0 mm) of air between grip and lid; the box may come 1/16 in too shallow and still shuts
+  ok   machine clear of the cardboard walls: left 18.0, right 18.0, front 4.4, back (foam between) 17.4 mm
+  ok   machine clear of the cardboard floor: 12.3 mm (with 3.2 mm ply 10.9 mm) under the lowest wood, the edge of a front foot
+  ok   lies on wood, not on bolts: 19.0 sq in of the flat outer faces of far mast and far tie rest on the foam, 0.39 psi, balance point 38 mm inside; all bolts, nuts and washers there hang free in holes; the only steel in that face are 8 sunk screw heads, 0.2 mm proud in the drawing
+  ok   lid bar holds the machine down: it presses only on wood: 2.9 sq in of the upper mast left of the balance point, 2.3 sq in of the upper tie right of it, both over the places that lie on foam below; pressed in 0.3 mm with 3 layers of 1/16 in tape (with 3.2 mm ply 1.1 mm, 1 layer)
+  ok   stands on its hinge edge: the lower cradle side stands on the rim of the frame, the upper one on the wall strip, both wood on 1 in of foam; they carry from 0.8 to 20.6 in, the weight falls at 11.2 in, between the two sides; the heel cup, which hangs loose in its notches, is held by the foam 0.8 to 1.5 mm under it
+  ok   opened while standing, the machine stays in: it falls out forward only when the box leans more than 23 degrees
+  ok   lid swings shut clear of the machine: most the bar presses on the way 0.0 mm (with 3.2 mm ply 0.7 mm)
+  ok   weight against the board: 9.4 lb and 45 in of length + width + depth; single wall board takes 65 lb and 75 in (trade rule, not read at the shop)
+  ok   foam sheet within a priced size: 23.50 x 18.00 x 1 in, $24.99 read for 24.75 x 18 in
+  ok   box size within the priced sizes: 23.75 x 14.25 x 6.6875 in; $29.95 was read for 25 x 14.25 in at 6.5 and 7.25 deep, not for this size
+  ok   lifts out with two hands: two finger notches 1.6 in wide: left hand under the rear end of the side plate, right hand under the front edge of the side plate beside the crank; 49 mm of room for the fingers; the line between the hands passes 29 mm from the balance point
+  ok   pocket for two cards and the cloth: 5.12 x 3.62 in, 1/2 in deep; the tie lies on 6 % of it and keeps it shut, the side plate stands over another 20 %, 73 % in sight
