@@ -1,7 +1,8 @@
 # Decantosaurus Rex in flat aluminum
 
-The alternative to [the wooden machine](../order/README.md). **Cut only the test blank first**,
-not the big one. Everything is computed, nothing was cut or built.
+The alternative to [the wooden machine](../order/README.md). **Do not cut the big blank yet**:
+under a hard push from the side this cheap version leans too far, see "Still open". Everything is
+computed, nothing was cut or built.
 
 ![Resting with a full 6 L](flat.jpg)
 
@@ -20,9 +21,12 @@ the wooden machine, so the mouth stands still.
 | Weight | 3.4 kg | 3.0 kg | 3.0 kg |
 | Folded, mm | 567 x 340 x 155 | 567 x 343 x 134 | 568 x 344 x 137 |
 | Moves to fold | 4 | 6 | 6 |
-| Mouth, 50 N sideways, 6 L Champagne / Bordeaux | 34 mm / not run | 8 / 15 mm | 10 / 15 mm (finer mesh 9 / 17) |
+| Mouth, pushed sideways to just short of tipping (41 N / 48 N at the last drop), 6 L Champagne / Bordeaux | 34 mm / not run | 8 / 15 mm | 10 / 15 mm (finer mesh 9 / 17) |
 | The same with soft and loose joints | not run | 10 / 18 | 13 / 19 |
-| Strength alone / 40 N on the heel / 50 N sideways | 3.2 / 2.1 / 1.4 | 4.5 / 3.0 / 2.0 | 4.6 / 2.6 / 1.6 |
+| Mouth at a push of 4 kg (39 to 40 N), last drop, lean of the bottle counted | 17 mm / not run | 6 mm / not run | 12 / 12 mm |
+| Heel end of the bottle at the same push | 51 mm / not run | 44 mm / not run | 80 / 50 mm |
+| Goes over with a full 6 L Champagne at, last drop, lean counted | stands at 46 N | stands at 43 N, 47 did not settle | stands at 39 N, over at 43 |
+| Strength alone / 40 N on the heel / the same push sideways | 3.2 / 2.1 / 1.4 | 4.5 / 3.0 / 2.0 | 4.6 / 2.6 / 1.6 |
 | Folds over by itself at so many times the weight | 3.7 | 3.5 | 2.4 to 2.6, second program 3.2 |
 | Hand on the crank, full 6 L Champagne, greased | about 30 N | 37 to 59 N | 35 to 63 N |
 
@@ -72,6 +76,15 @@ were square.
   last: only the test pieces can show it.
 - A side plate that breaks at the foot of the strut or between the two upper axles would bend
   under a full 6 L. The bottle stays up. Look there after every load test.
+- **It goes over sooner than the wooden one.** A full 6 L stands at a sideways push of 4 kg at the
+  middle of the bottle in every pose from level to the last drop, and goes over at about 4.3 kg.
+  The mouth then moves 12 mm, but the heel end of the bottle swings 45 to 80 mm, and that lean
+  brings it over. The wooden machine stood at 57 N at level and 46 N at the last drop, the most
+  it was tried with, the 0.090 in one with shafts at 47 and 43 N. Thicker sheet alone is no cure: 0.100 in
+  leans 48 mm at 4 kg and still goes over at 43 N at the last drop, tighter nuts change nothing. One side
+  foot goes slack first. Next: the hinge of the feet, and what the clamped shafts did for
+  the frame. Smaller bottles tip sooner on both: a magnum at about 2 kg, a 750 ml at
+  about 1 kg.
 - Pushed hard sideways, a broken side foot or side plate turns the machine over.
 - Never push at the base of a full Champagne while it rests: with 50 N there the frame folds
   over at 1.5 times the weight.
