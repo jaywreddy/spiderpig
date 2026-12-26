@@ -1,0 +1,26 @@
+group,what,how many,grams each,dollars for one machine,dollars each for ten,"R read, G guess",link
+plate,"6061-T6 plates 0.090 in, all from ONE sheet 24 x 48 in",53,42.1,121.18,121.18,R,https://www.mcmaster.com/products/aluminum/multipurpose-6061-aluminum-sheets~~/ (Shapiro $106: https://www.shapirosupply.com/aluminum/sheet-and-plate/6061-sheet-plate)
+pin,"goBILDA 12 mm REX aluminum shaft 48 mm, M4 thread in both ends (2104-0012-0048)",2,13,5.38,5.38,R,https://www.gobilda.com/aluminum-rex-shafting/
+pin,"goBILDA 12 mm REX aluminum shaft 80 mm, M4 thread in both ends (2104-0012-0080)",2,21,6.78,6.78,R,https://www.gobilda.com/aluminum-rex-shafting/
+pin,"goBILDA 12 mm REX aluminum shaft 88 mm, M4 thread in both ends (2104-0012-0088)",3,23,10.47,10.47,R,https://www.gobilda.com/aluminum-rex-shafting/
+pin,"goBILDA 12 mm REX aluminum shaft 104 mm, M4 thread in both ends (2104-0012-0104)",3,27,11.67,11.67,R,https://www.gobilda.com/aluminum-rex-shafting/
+pin,"goBILDA 12 mm REX aluminum shaft 112 mm, M4 thread in both ends (2104-0012-0112)",2,29,8.18,8.18,R,https://www.gobilda.com/aluminum-rex-shafting/
+screw,"M4 x 10 button head, hex key (2802-0004-0010, 25 in a pack): THE screw of the machine",39,1.4,6.78,5.29,R,https://www.gobilda.com/m4-button-head-screws
+bush,"igus iglidur G bush with flange GFM-1214-06, 12 x 14 x 6, flange 20 x 1 mm",15,0.6,10.2,9.0,R,https://www.tme.com/us/en-us/details/gfm-1214-06/plain-bearings/igus/ (price from a search extract)
+spacer,"steel spacer 12 x 15 x 4 mm (1515-0015-0040, 4 in a pack)",6,2.0,6.38,4.8,R,https://www.gobilda.com/12mm-id-steel-spacer-15mm-od-4mm-length-4-pack/
+shim,"steel shim 12 x 15 x 1 mm (2807-1215-1000, 12 in a pack), one on every pin that turns",6,0.5,2.99,1.5,R,https://www.gobilda.com/12mm-id-x-15mm-od-stainless-steel-shims/
+bearing,"flanged ball bearing 8 x 14 x 5 mm (1611-0514-0008, 2 in a pack): 2 at the top of the ties, 2 on the crank shaft",4,3.0,7.98,8.0,R,https://www.gobilda.com/1611-series-flanged-ball-bearing-8mm-id-x-14mm-od-5mm-thickness-2-pack/
+standoff,"goBILDA 8 mm standoff M4, 16 mm (1516-4008-0160, 4 in a pack): 2 at the top of the ties, 2 in the heel cup, 2 in the strut",6,1.4,7.18,5.4,R,https://www.gobilda.com/1516-series-8mm-rex-standoff-m4-x-0-7mm-threads-16mm-length-4-pack/
+screw,"5/16-18 x 4 in, full thread, grade 5: the lifting screw (18320)",1,38.0,0.64,0.64,R,https://boltdepot.com/Product-Details?product=18320
+screw,"5/16-18 x 4-1/2 in, full thread, grade 5: the crank shaft (18321)",1,43.0,0.73,0.73,R,https://boltdepot.com/Product-Details?product=18321
+nut,"5/16-18 nut (2649): 2 in the strut, 1 as a stop at the end of the lifting screw, 1 at the far end of the crank shaft",4,5.2,0.28,0.28,R,https://boltdepot.com/Product-Details?product=2649
+nut,"5/16-18 flange nut (7391): 2 clamp the wheel, 2 the crank arm",4,7.0,0.44,0.18,R,https://www.boltdepot.com/Product-Details.aspx?product=7391
+washer,"5/16 in plain steel washer USS, 7/8 in wide, 0.083 in thick, greased: they carry the lifting screw on the edges of the two cheeks",2,5.0,0.12,0.15,R,https://boltdepot.com/Product-Details?product=2995
+nut,"M4 lock nut (2812-0004-0007, 25 in a pack): 2 at the neck yoke, 2 in the tail, 1 drawer, 1 grip",6,1.0,2.99,0.72,R,https://www.gobilda.com/1106-series-square-beam-10-hole-80mm-length/ (same page)
+screw,"M4 x 20 button head for the grip (2802-0004-0020, 25 in a pack)",1,2.2,3.99,0.4,R,https://www.gobilda.com/m4-button-head-screws
+grip,"goBILDA square beam 8 x 80 mm, 10 holes (1106)",1,9.0,4.19,4.19,R,https://www.gobilda.com/1106-series-square-beam-10-hole-80mm-length/
+spring,stacked wave spring for the hinge of a side foot (7764N222),2,1.2,5.26,5.26,R,https://www.mcmaster.com/products/stacked-wave-disc-springs/
+rubber,"push-in rubber bumper, hole 1/4 in, 7/16 wide, 3/16 high ($3.78 each; from five machines on 50 for $15.98: McMaster 9309K36)",2,0.8,7.56,3.2,R,https://www.rubbertherightway.com/i-30500189-rubber-stem-bumper-1-4-sheet-metal-hole-7-16-diameter-head-3-16-head-height.html
+soft,"strap 1 in x 4 ft with cam buckle (45004-2, a pair)",2,45.0,8.99,8.99,R,https://www.powertye.com/products/1in-4ft-cam-buckle-lashing-straps
+rubber,"rubber edge, slot 1/16, back 1/8 in (8507K15), at least 10 ft, about 4.5 ft used: cradle, slots, yoke, cup, 4 foot pads",1,110.0,16.9,7.6,R,https://www.mcmaster.com/products/edge-trim/rubber-edge-trim-2~~/
+glue,"blue thread locker 242, 6 mL (2922-0001-0001), a drop on every screw",0,0,7.99,0.8,R,https://www.gobilda.com/thread-locker
