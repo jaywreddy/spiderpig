@@ -1,64 +1,68 @@
-# Decantosaurus Rex in metal: a study
+# Decantosaurus Rex in flat aluminum
 
-**Build the wooden machine first.** Metal takes away most of the pieces and screws and
-folds thinner, but one machine costs about three times as much, and the best looking
-metal version is not strong enough yet. Everything here is computed. Nothing was cut,
-bent or built, and there are no cut files.
+The alternative to [the wooden machine](../order/README.md). **Do not cut it yet.** It
+holds a full 6 L on paper, but the drawing still has faults (below). Everything is
+computed, nothing was cut or built.
 
-![Wood and bent aluminum, resting with a full 6 L and folded](compare.jpg)
+![Resting with a full 6 L](flat.jpg)
 
-The same linkage was drawn three ways in 5052 aluminum and held against
-[version 10 in wood](../order/README.md) with one set of rules.
+![Last drops, folded, close, all plates](flat-views.jpg)
 
-| | wood | flat metal | bent metal (the picture) | metal frame, wooden limbs with one metal ply |
-|---|---|---|---|---|
-| Pieces to make | 114 | 46 | about 30, 25 of them sheet | 104 |
-| Small screws | 108 | 28 | about 27 | 98 |
-| Bends | 0 | 0 | 36 | 0 |
-| Weight | 3.4 kg | 4.9 kg | about 3.3 kg | 4.2 kg |
-| Folded | 567 x 340 x 155 mm | 579 x 343 x 142 mm | about 675 x 340 x 120 mm | as wood |
-| Mouth, pushed sideways with about 50 N, worst place | 34 mm | 23 mm | about 23 mm by the older sum | 20 mm |
-| Strength alone (2.5 wanted) | 3.2 | 3.5 | **1.3** | 4.6 |
-| with 40 N on the heel (1.8) | 2.1 | 1.9 | **1.3** | 3.1 |
-| with 50 N sideways (1.3) | 1.95 | 2.1 | **0.5** | 2.0 |
-| One machine, cutting free, before tax | about $107 | $460 to 560 | about $350 | $230 to 250 |
+One sheet of 6061-T6, 24 x 48 in and 0.090 in (2.3 mm) thick, makes all 47 plates. Nothing
+is bent, tapped or glued. Every limb is two single plates, held apart by round bars and by
+flat boards with tabs that go straight across the machine. The bars are the joints too.
+Pins, lengths and poses are those of the wooden machine, so the mouth stands still.
 
-Wood is counted to breaking, metal to staying bent. The metal prices are partly
-guessed. Sheet prices were read on 25 December 2026.
+| | wood | flat aluminum |
+|---|---|---|
+| Plates | 114 | 47 |
+| Everything to handle, screws and nuts too | about 290 | about 180 |
+| Weight | 3.4 kg | 3.0 kg |
+| Folded | 567 x 340 x 155 mm | 560 x 443 x 133 mm, needs a taller box |
+| Mouth, 50 N sideways, 6 L Champagne / Bordeaux | 34 mm / not run | 14 / 16 mm |
+| Strength alone / 40 N on the heel / 50 N sideways | 3.2 / 2.1 / 1.4 | 3.9 / 2.4 / 2.2 |
+| Parts for one, cutting free, before tax | about $107 with post | about $269 without post |
 
-## What it says
+Wood is counted to breaking, metal to staying bent. With loose tabs and soft joints the
+Bordeaux comes to about 20 mm, the limit.
 
-- **Free cutting does not make metal cheap.** In wood the cutting is only $12 of $119.
-  The sheet is what costs: $42 for the wood with post, $245 for the bent machine.
-- **Bent metal** has the fewest pieces and folds 35 mm thinner, but about 100 mm
-  longer. A hand on the heel or a push from the side would leave it bent. The front
-  feet beside their bolts, the lid of the upper arm and the ends of the flanges
-  need more metal.
-- **Flat metal** works after small repairs. It is the heaviest and the dearest, and the
-  countersunk heads go right through its arms.
-- **Metal and wood** is the strongest. It saves hardly any pieces, but it is the way out
-  if the wooden machine wobbles too much: the frame and one ply in each limb become
-  metal, and every other wooden piece keeps its cut file.
-- One steel ply in the front panel, the smallest step, helps only a little: 31 mm
-  instead of 34.
+## How thin
 
-## How sure the wobble is
+0.090 in is as thin as it goes for a full 6 L. Wobble stops it, strength comes later.
 
-Not very. The 25 mm quoted for the wooden machine came from a push of about 31 N,
-scaled up to 50. A front foot begins to lift after that, and with nearly the whole push
-the same model gives 34 mm. A second program, written from scratch, gives 68 mm for
-the wood, 30 for the mixed, 17 for the flat and 13 for the bent machine at 47 N. Both say
-metal is stiffer. How far the wood moves has to be measured, see step 8 of
-[the sand test](../order/SAND-TEST.txt).
+| all plates | Champagne | Bordeaux | |
+|---|---|---|---|
+| 0.090 in | 14 mm | 16 mm | holds |
+| 0.080 in | 16 mm | 21 mm | the Bordeaux is over the limit of 20 |
+| 0.063 in | 27 mm | 36 mm | too weak as well |
 
-## The shop
+Two thin plates close together on short standoffs were tried first and gained little:
+the limbs are twisted more than bent, and a pair is soft in twist. Bars and boards across
+the whole machine do the work.
+
+## Before anyone cuts it
+
+1. The tabs jam in the round corners of their slots.
+2. The wooden grip has nothing that holds it to the crank.
+3. The front strap runs through the upper arms at rest.
+4. The catch of the two feet slopes too much, and its spring is too short.
+5. The ten tubes would have to be sawn to within 0.1 mm.
+6. If an upper arm breaks between its axle and the strut pin, the bottle comes down.
+7. Then cut a test corner and one foot from the real sheet before the rest.
+
+`source.tar.xz` unpacks at the root of the repository into `build/m2/` and `build/m1/`.
+Start with `build/m2/final/README.md`, `build/m2/reports/REPORTS.md` has every report.
+It needs `build/v10/` from [the order package](../order/README.md) and the older scripts
+that one names.
+
+## The first study
+
+The same day the linkage was drawn in 5052 as flat plates of three thicknesses, as bent
+sheet, and as a metal frame with wooden limbs. Flat plates came to 4.9 kg and $460 or more. The
+bent machine was slim but not strong enough and needs a press brake. Metal and wood
+together was strongest and saved hardly any pieces.
+
+![Wood and bent aluminum](compare.jpg)
 
 At Robotics Factory only staff run the metal laser (Kern FC50): files go in as a job
-request. The press brake (Baileigh BP-3142NC) needs a class. The shop allows
-prototypes, no production.
-
-## Source
-
-`source.tar.xz` unpacks at the root of the repository into `build/m1/`. It needs
-`build/v10/` from [the order package](../order/README.md) and the older scripts that one
-names. Start with `reports/REPORTS.md`. `picture/metal.json` is the bent machine as drawn.
+request. The shop allows prototypes, no production.
