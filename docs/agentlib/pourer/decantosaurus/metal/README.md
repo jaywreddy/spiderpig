@@ -1,72 +1,98 @@
 # Decantosaurus Rex in flat aluminum
 
-The alternative to [the wooden machine](../order/README.md). **Only the test piece may be cut
-now**, not the whole sheet. Everything is computed, nothing was cut or built.
+The alternative to [the wooden machine](../order/README.md). **Cut only the test blank first**,
+not the big one. Everything is computed, nothing was cut or built.
 
 ![Resting with a full 6 L](flat.jpg)
 
 ![Last drops, folded beside the wooden one, folded from the front, all plates](flat-views.jpg)
 
-One sheet of 6061-T6, 24 x 48 in and 0.090 in (2.3 mm) thick, makes all plates. Nothing is
-bent, tapped, sawn or glued. Every limb is two single plates, held apart by bought
-hexagon shafts and by flat boards with tabs that go straight across the machine. The
-shafts are the joints too. Pins, lengths and poses are those of the wooden machine, so
-the mouth stands still.
+One bare road sign blank, 24 x 36 in and 0.080 in (2 mm) thick, 5052-H38, carries the machine;
+one side foot comes from the small test blank. Every pivot is a plain 5/16 bolt with nylon
+washers and a lock nut. Nothing is bent, tapped, sawn or glued. Lengths and poses are those of
+the wooden machine, so the mouth stands still.
 
-| | wood | flat aluminum |
+| | wood | aluminum before, 0.090 in | aluminum now, 0.080 in |
+|---|---|---|---|
+| One machine with post, before tax, cutting free | $107 | $357 | **$143** |
+| Plates | 114 | 53 | 58, 8 of them small rings |
+| Everything to handle, screws and nuts too | about 290 | 168 | 174 |
+| Weight | 3.4 kg | 3.0 kg | 3.0 kg |
+| Folded, mm | 567 x 340 x 155 | 567 x 343 x 134 | 568 x 344 x 137 |
+| Moves to fold | 4 | 6 | 6 |
+| Mouth, 50 N sideways, 6 L Champagne / Bordeaux | 34 mm / not run | 8 / 15 mm | 10 / 15 mm (finer mesh 9 / 17) |
+| The same with soft and loose joints | not run | 10 / 18 | 13 / 19 |
+| Strength alone / 40 N on the heel / 50 N sideways | 3.2 / 2.1 / 1.4 | 4.5 / 3.0 / 2.0 | 4.6 / 2.6 / 1.6 |
+| Folds over by itself at so many times the weight | 3.7 | 3.5 | 2.4 to 2.6, second program 3.2 |
+| Hand on the crank, full 6 L Champagne, greased | about 30 N | 37 to 59 N | 35 to 63 N |
+
+Wood is counted to breaking, metal to staying bent. Wished were 15 mm at the mouth (limit 20)
+and 2.5 times against folding over: the Bordeaux and the folding over are both right at the
+wish. With the thinnest sheet or the widest hole on top of soft joints the mouth moves up to
+21 mm, over the limit. The test blank is there to keep the holes and slots tight.
+
+## Where the money went
+
+| | before | now |
 |---|---|---|
-| Plates | 114 | 53, 7 of them small rings and discs |
-| Everything to handle, screws and nuts too | about 290 | 168 |
-| Weight | 3.4 kg | 3.0 kg |
-| Folded | 567 x 340 x 155 mm | 567 x 343 x 134 mm, fits the same box with new foam |
-| Moves to fold | 4 | 6 |
-| Mouth, 50 N sideways, 6 L Champagne / Bordeaux | 34 mm / not run | 8 / 15 mm |
-| Strength alone / 40 N on the heel / 50 N sideways | 3.2 / 2.1 / 1.4 | 4.5 / 3.0 / 2.0 |
-| Hand on the crank, full 6 L Champagne, greased | about 30 N | 37 to 59 N, the friction is a guess |
-| Parts for one, cutting free, before tax | about $107 with post | $265 without post |
+| Sheet | $121 | $36.65, a sign blank |
+| Shafts, bushes, bearings, spacers, screws, springs, glue | $106 | $29.29, bolts from one shop |
+| Straps, rubber, grip | $38 | $23.95, slit drip tube and stick-on bumpers |
+| Test blank and spares | in the sheet | $12.38 |
+| Post | $92.70 from six shops | $41.19 from two |
 
-Wood is counted to breaking, metal to staying bent. If every fit comes out bad at once,
-the Bordeaux swings up to 23 mm, over the limit of 20: the test piece has to show tight
-tabs. One lost screw or one broken plate does not drop a full 6 L that nobody touches.
-With a hard push from the side, a broken side foot or side plate turns the machine over.
+`parts.csv` has every part with its link, read on 26 December 2026. Straps and bumpers are
+from search results, not from the live page. The load test with sand is not in the sum ($28.84,
+if nothing is left from the wooden machine).
+
+- **An offcut from the shop** in place of both blanks would save $78 with its post. It has to
+  be flat, 0.080 in, 5052-H38 or 6061-T6, 24 x 36 in and 12 x 18 in.
+- Clear tube in place of black saves $8.
+- Nylon in place of the four steel spacers saves $8, but nylon gives way with the years.
 
 ## What to do, in this order
 
-1. Buy the sheet (one, for the test and the machine), and for the test two 80 mm, one
-   88 mm and two 48 mm shafts, ten M4 x 10 screws, two bushes, one shim and one wave
-   spring. All of them go into the machine later. Links are in `parts.csv`.
-2. Cut `cut/1-test-0.090in-6061.dxf` from the free end of the sheet. It is one corner with three
-   slot widths, and one complete foot in a small box.
-3. Choose the slot width that needs light taps with a hammer. Turn the foot, lock it,
-   knock on its tip.
-4. Measure the sheet and the flange nuts with a caliper, and try the rubber edge on a
-   cut-off. Then draw the machine again with those numbers.
-5. Only then cut `cut/2-machine-0.090in-6061.dxf` and buy the rest.
+1. Ask the shop for an offcut, and whether staff cut metal for nothing. At Robotics Factory
+   only staff run the metal laser (Kern FC50): files go in as a job request. The shop allows
+   prototypes, no production.
+2. Buy, and measure both blanks and the steel spacers. The shop's text speaks of two holes in
+   the big blank, its photo shows four. The cut file keeps all four places free.
+3. Cut `cut/1-test-12x18-0.080in-5052.dxf`: holes and slots in several widths, one pivot, and one
+   real foot, the front drawer and most of the lifting strut.
+4. Choose hole and slot, then cut `cut/2-machine-24x36-0.080in-5052.dxf`, or the file with your
+   two widths from `cut/other-fits.zip`.
+5. Put it together after [the guide](ASSEMBLY.md), then the load test there, then a bottle.
 
-Both files are in millimetres at net size and use the same corner of the same sheet as
-zero. The picture of the plates was made before the last ring was added. At Robotics Factory only staff run the metal laser (Kern FC50): files go in as a
-job request. The shop allows prototypes, no production.
+The files are in millimetres at net size. Zero is the lower left corner of the blank, as if it
+were square.
 
 ## Still open
 
-- The front strap crosses the cradle edge aslant and will crease or rub there. Its slot
-  and the rubber edge want the same place.
-- Folded and stood on a table, the machine rests on a bare metal edge of the tail.
-- The grip is bare metal. Fingers have 21 mm to the next screw.
-- A small bottle tips at a push of about 1 kg at its high end.
-- The lower end of the crank has no soft stop.
-- Long strap ends hang loose near the crank.
+- Whether the slit tube stays on the edges, how the crank feels and how the drawer's fingers
+  last: only the test pieces can show it.
+- A side plate that breaks at the foot of the strut or between the two upper axles would bend
+  under a full 6 L. The bottle stays up. Look there after every load test.
+- Pushed hard sideways, a broken side foot or side plate turns the machine over.
+- Never push at the base of a full Champagne while it rests: with 50 N there the frame folds
+  over at 1.5 times the weight.
+- The nut of the upper axle can only be set before the outer plates go on.
+- Hex heads, open slots and strap buckles stay in sight. Long strap ends hang loose.
+- The foam of the box is still drawn for the wooden machine.
 
-## How thin
+## How thin, and what else was tried
 
-0.090 in is as thin as it goes for a full 6 L. In the round before this one 0.080 in put
-the Bordeaux over the limit and 0.063 in was too weak as well. Two thin plates close
-together on short standoffs gained little: the limbs are twisted more than bent.
+- 0.063 in is too soft in any alloy, 7075 too, and folds over too early. Steel is heavier, rusts
+  and saves almost nothing.
+- 0.080 in holds only with three small boards across the cradle.
+- Birch cross pieces save about $2.
+- Without the four steel spacers the upper bolt of the strut has nothing to press on. The
+  Bordeaux then moves 18 mm, 22 with soft joints.
 
-`source.tar.xz` unpacks at the root of the repository into `build/m1/`, `build/m2/` and
-`build/m3/`. Start with `build/m3/final/README.md`; the reports are in
-`build/m3/reports/REPORTS.md`. It needs `build/v10/` from [the order package](../order/README.md)
-and the older scripts that one names.
+`source.tar.xz` unpacks at the root of the repository into `build/m1/` to `build/m4/`. Start with
+`build/m4/final/README.md`; the reports are `build/m4/reports/EXPLORE.md` and
+`build/m4/reports/BUILD.md`. The machine before this one is in `build/m3/final/` with its cut
+files. It needs `build/v10/` from [the order package](../order/README.md) and the older scripts
+that one names.
 
 ## The first study
 
