@@ -1,5 +1,9 @@
 # Decantosaurus Rex: the one to order (version 10)
 
+**On hold, 27 December 2026: do not cut or order this yet.** The sum for a push from the side was
+too kind to it. With a full 6 L the wooden machine may go over at far less than the 5 kg of its
+load test. New numbers are being worked out.
+
 The still-mouth machine with a moving pivot. **Parts for one test machine may be
 ordered. Nothing has been cut, bought or tried yet**, every number here is
 computed. No glass before the sand test in the guide is passed, and no second
