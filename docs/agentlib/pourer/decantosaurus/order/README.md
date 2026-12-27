@@ -1,8 +1,11 @@
 # Decantosaurus Rex: the one to order (version 10)
 
-**On hold, 27 December 2026: do not cut or order this yet.** The sum for a push from the side was
-too kind to it. With a full 6 L the wooden machine may go over at far less than the 5 kg of its
-load test. New numbers are being worked out.
+**On hold, 27 December 2026: do not cut or order this.** Two sums made independently of each
+other say that with a full 6 L it goes over at a sideways push of about 1.2 kg (1.0 to 1.5 kg),
+level and at the last drop, not at the 5 kg written below and in the guide. The old sum let its
+feet carry only half of the push. The plates are loose plies and the frame twists; even with
+every ply glued it stays under 4 kg. The sideways pulls in the sand test would throw it over.
+The numbers for sideways pushes in this folder are void.
 
 The still-mouth machine with a moving pivot. **Parts for one test machine may be
 ordered. Nothing has been cut, bought or tried yet**, every number here is

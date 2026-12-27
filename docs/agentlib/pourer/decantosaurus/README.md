@@ -1,7 +1,8 @@
 # Decantosaurus Rex: the slim folding pourer
 
-**This page is the older machine. The one to order is in [`order/`](order/README.md)**: the
-mouth stays still, a moving pivot carries the bottle, and a plain bolt holds it. Its box is
+**This page is the older machine. The newer wooden one is in [`order/`](order/README.md), on hold
+since 27 December 2026 because it goes over too easily; the aluminum one is in
+[`metal/`](metal/README.md).** In the newer one the mouth stays still, a moving pivot carries the bottle, and a plain bolt holds it. Its box is
 in there too; `box/` here is for the older machine.
 
 **Do not build this yet.** Nothing has been cut, built or load tested, and one
