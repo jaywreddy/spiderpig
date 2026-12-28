@@ -6,6 +6,7 @@ level and at the last drop, not at the 5 kg written below and in the guide. The 
 feet carry only half of the push. The plates are loose plies and the frame twists; even with
 every ply glued it stays under 4 kg. The sideways pulls in the sand test would throw it over.
 The numbers for sideways pushes in this folder are void.
+Build [the aluminum machine](../metal/README.md) in its place.
 
 The still-mouth machine with a moving pivot. **Parts for one test machine may be
 ordered. Nothing has been cut, bought or tried yet**, every number here is
