@@ -1,7 +1,19 @@
 # Decantosaurus Rex in flat aluminum: the one to build
 
-**Ready for one test machine, small blank first.** Every number here is computed but the prices.
-Nothing has been bought, cut or built yet. No glass before the load test in the guide is passed.
+**Do not cut these files (29 December 2026).** A newer drawing takes their place: every plate of it
+fits the bed of a Makera Carvera. Its plates are still being made smaller, so it has no cut files
+here yet; as it stands now it is in `source-carvera.tar.xz`, start with `build/m5/cv/README.md`.
+Checking it showed three things wrong with the machine on this page:
+
+- Folded in at rest, the back rib of each side foot runs 1 to 2 mm into the end of the mast. The
+  checks here had stepped over that spot.
+- The nut of the crank's grip is held by a strip of metal only 0.77 mm wide.
+- A crack right through an arm, a mast or a side plate can drop the bottle, also when nobody
+  touches it. The sums here left out the weight of the leaning bottle and said it holds. After any
+  crack: bottle off.
+
+Every number here is computed but the prices. Nothing has been bought, cut or built yet. No glass
+before the load test in the guide is passed.
 
 ![At rest with a full 6 L](hero.jpg)
 
@@ -80,7 +92,7 @@ three are partly guesses.
 ## Source
 
 `source.tar.xz` holds the rounds before (`build/m1/` to `build/m4/`), `source-m5.tar.xz` this
-machine. Unpack both and the one of [the wooden machine](../order/README.md) at the root of the
-repository. Start with `build/m5/final/README.md`: every sum, every fault that was tried, how to
+machine, `source-carvera.tar.xz` the newer one for the Carvera. Unpack all three and the one of
+[the wooden machine](../order/README.md) at the root of the repository. Start with `build/m5/final/README.md`: every sum, every fault that was tried, how to
 run it all again. `build/m5/reports/` has what the checkers found. Folders named there that are
 not in the archive were steps on the way.
