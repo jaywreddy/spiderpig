@@ -1,0 +1,9 @@
+side plates          beds [4, 4]: one of the two has the taped face to the boards
+tail plates          beds [1, 6]: one of the two has the taped face to the boards
+long arm plates      beds [5, 6]: one of the two has the taped face to the boards
+short arm plates     beds [2, 6]: both have the clean, upper face to the boards
+lower arms           beds [2, 4]: both have the clean, upper face to the boards
+masts                beds [2, 5]: both have the clean, upper face to the boards
+rear cradle plates   beds [5, 5]: one of the two has the taped face to the boards
+front cradle plates  beds [1, 6]: both have the clean, upper face to the boards
+rub both faces flat: side plates, tail plates, long arm plates, rear cradle plates

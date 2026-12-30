@@ -1,7 +1,7 @@
 group,what,how many,grams each,dollars for one machine,"R read, G guess",link
-plate,"5052-H38 plates 2.03 mm, from one sign blank 24 x 36 x 0.080 in (SKU 24x36blank) and the small one below",63,33.6,36.65,R,https://trafficsignsandsafety.com/24x36-aluminum-blank-universal-mounting/
+plate,"plates 2.03 mm, cut on the Carvera from 6 sheets 10 x 14 x 0.080 in, the gauges on the first. Price here: 2 sign blanks 24 x 30 without holes, each sheared into five such sheets, 4 to spare; the shearing is NOT in it, and the shop does not state the alloy: ask, it must be 5052-H38",70,23.0,57.4,R,https://www.municipalsigns.com/products/rectangular-sign-blanks
 bolt,"hex bolt 5/16-18 x 3-1/2 in, GRADE 8, yellow (607): the upper bolt of the strut, only there",1,37,0.65,R,https://boltdepot.com/Product-Details?product=607
-bolt,"hex bolt 5/16-18 x 3-1/2 in, grade 5 (350): upper axle, foot of the strut, tail",3,37,1.44,R,https://boltdepot.com/Product-Details?product=350
+bolt,"hex bolt 5/16-18 x 3-1/2 in, grade 5 (350): upper axle, foot of the strut",2,37,0.96,R,https://boltdepot.com/Product-Details?product=350
 bolt,"hex bolt 5/16-18 x 4 in, grade 5 (351): lower axle",1,42,0.69,R,https://boltdepot.com/Product-Details?product=351
 bolt,"hex bolt 5/16-18 x 4-1/2 in, grade 5 (352): masts (2), foot of the ties",3,47,2.88,R,https://boltdepot.com/Product-Details?product=352
 bolt,"hex bolt 5/16-18 x 5 in, grade 5 (353): cradle, heel",2,52,2.3,R,https://boltdepot.com/Product-Details?product=353
@@ -9,32 +9,31 @@ bolt,"hex bolt 5/16-18 x 2-1/4 in, grade 5 (346): hinges of the feet",2,26,0.7,R
 bolt,"hex bolt 5/16-18 x 5/8 in, zinc (16): top of the ties",2,11,0.24,R,https://boltdepot.com/Product-Details?product=16
 bolt,"tap bolt 5/16-18 x 4 in, FULL thread, grade 5 (18320): the lifting screw",1,38,0.64,R,https://boltdepot.com/Product-Details?product=18320
 bolt,"tap bolt 5/16-18 x 4-1/2 in, FULL thread, grade 5 (18321): the crank shaft",1,43,0.73,R,https://boltdepot.com/Product-Details?product=18321
-nut,thin nylon lock nut 5/16-18 (18198),15,3.5,0.9,R,https://boltdepot.com/Product-Details?product=18198
+nut,thin nylon lock nut 5/16-18 (18198),14,3.5,0.84,R,https://boltdepot.com/Product-Details?product=18198
 nut,"thin plain nut 5/16-18 (2661): 2 in pockets of the upper arm, 1 as second nut at the foot of the strut",3,3.2,0.18,R,https://boltdepot.com/Product-Details?product=2661
 nut,plain nut 5/16-18 (2649): in the pockets of the strut,2,5.2,0.14,R,https://boltdepot.com/Product-Details?product=2649
 nut,"flange nut 5/16-18 (7391): 2 clamp the wheel, 2 the crank arm",4,7,0.32,R,https://boltdepot.com/Product-Details?product=7391
 spacer,"chrome steel spacer 5/16 x 1 in long, 9/16 wide (13696): upper bolt of the strut",2,22,5.74,R,https://boltdepot.com/Product-Details?product=13696
 spacer,"chrome steel spacer 5/16 x 1/2 in long, 9/16 wide (13692): the same place",2,11,4.84,R,https://boltdepot.com/Product-Details?product=13692
 spacer,"nylon spacer 5/16 x 1 in long, 1/2 wide (13763): keeps the foot of the strut in the middle",2,2.2,1.36,R,https://boltdepot.com/Product-Details?product=13763
-washer,"steel washer 5/16 USS, 7/8 in wide (2995): 2 greased under the lifting screw, 2 on the crank shaft, 2 under one mast bolt, 3 each on the two 5 in bolts",12,5,0.72,R,https://boltdepot.com/Product-Details?product=2995
+washer,"steel washer 5/16 USS, 7/8 in wide (2995): 2 greased under the lifting screw, 2 on the crank shaft, 2 under one mast bolt, 3 on the 5 in bolt of the heel and 2 on the one of the cradle (one plate a side: 3 on both)",11,5,0.66,R,https://boltdepot.com/Product-Details?product=2995
 washer,"nylon washer 5/16, 3/4 wide, 0.062 thick (15940)",16,0.4,1.6,R,https://boltdepot.com/Product-Details?product=15940
 bush,"nylon spacer 5/16 x 7/16 long, 29/64 wide (13762): the bush of the crank shaft",2,0.7,1.2,R,https://boltdepot.com/Product-Details?product=13762
-screw,"pan head machine screw 8-32 x 1/2 in, zinc, Phillips (1552): they pull the plates on to their boards; one each for drawer and grip",22,1.6,1.32,R,https://boltdepot.com/Product-Details?product=1552
+screw,"pan head machine screw 8-32 x 1/2 in, zinc, Phillips (1552): they pull the plates on to their boards; one each for drawer and grip",26,1.6,1.56,R,https://boltdepot.com/Product-Details?product=1552
 screw,"pan head machine screw 8-32 x 1-1/4 in, zinc (1556): strut and heel cup",4,3.0,0.28,R,https://boltdepot.com/Product-Details?product=1556
-screw,"pan head machine screw 8-32 x 1 in, zinc (1555): one across the two ribs of each side foot",2,2.5,0.14,R,https://boltdepot.com/Product-Details?product=1555
+screw,"pan head machine screw 8-32 x 3/4 in, zinc (1554): one across the two ribs of each side foot. Read in a search extract",2,2.0,0.12,R,https://boltdepot.com/Product-Details?product=1554
 nut,plain nut 8-32 (2644),12,0.8,0.6,R,https://boltdepot.com/Product-Details?product=2644
-nut,nylon lock nut 8-32 (2621),28,1.1,1.68,R,https://boltdepot.com/Product-Details?product=2621
+nut,nylon lock nut 8-32 (2621),32,1.1,1.92,R,https://boltdepot.com/Product-Details?product=2621
 soft,"strap 1 in x 13 ft, black, cam buckle, two in the pack, cut to length (Keeper 85213)",2,45,6.19,R,https://www.maxwarehouse.com/products/keeper-85213-2-count-1-x-13-lashing-strap-tie-down
 rubber,"BLACK vinyl drip tube 1/4 in outside, 0.170 in inside, 50 ft (Raindrip 016005VP), about 5 ft used, slit along with scissors: every edge that glass or table touches, stops, grip",1,45,7.75,R,https://www.maxwarehouse.com/products/raindrip-tubing-0-160-0-197-id-x-0-245-o-d-1-2-1-4-x-50-black-bulk
 rubber,"stick-on clear bumper 3/4 in wide, 5/16 in high, four in the pack (Prime-Line M 6119): the 2 front pads",2,2.5,2.02,R,https://www.maxwarehouse.com/products/prime-line-door-bumper-shower-3-4-dia
 rubber,"stick-on clear bumper 1/2 in wide, sixteen in the pack (Projex P0129; drawn 1/8 in high, its height is stated nowhere: measure): 3 on the front of the heel cup",3,0.5,0.77,R,https://www.maxwarehouse.com/products/projex-vinyl-self-adhesive-protective-pad-clear-round-1-2-in-w-16-pk
-test,"small sign blank 18 x 18 x 0.080 in, 5052-H38 (SKU 18x18blank): gauges first, then 19 plates: both feet, the box, the strut, the drawer",1,0,13.6,R,https://trafficsignsandsafety.com/18x18-aluminum-blank-universal-mounting/
 spare,one more 3-1/2 in grade 8 bolt (607),1,0,0.65,R,https://boltdepot.com/Product-Details?product=607
 spare,one more 3-1/2 in grade 5 bolt (350),1,0,0.48,R,https://boltdepot.com/Product-Details?product=350
 spare,three more thin lock nuts (18198),3,0,0.18,R,https://boltdepot.com/Product-Details?product=18198
 spare,two more nylon washers (15940),2,0,0.2,R,https://boltdepot.com/Product-Details?product=15940
 spare,two more 8-32 x 1/2 screws (1552),2,0,0.12,R,https://boltdepot.com/Product-Details?product=1552
 spare,two more 8-32 lock nuts (2621),2,0,0.12,R,https://boltdepot.com/Product-Details?product=2621
-post,"both blanks in one parcel, UPS Ground, read in the cart to the stand-in ZIP 44114",1,0,31.12,R,https://trafficsignsandsafety.com/
-post,"Bolt Depot, Economy, read in its cart on 26 Dec for the list before the small screws of the boards and of the feet were added and with hinge bolts of 2-1/2 instead of 2-1/4 in (goods 30.92, now 33.04; the parcel stays in the same step of weight)",1,0,10.07,R,https://boltdepot.com/ShoppingCart
+post,"the two blanks 24 x 30, read in the open cart (reports/cv_facts.md)",1,0,39.32,R,https://www.municipalsigns.com/products/rectangular-sign-blanks
+post,"Bolt Depot, Economy, read in its cart on 26 Dec for the list before the small screws of the boards and of the feet were added and with hinge bolts of 2-1/2 instead of 2-1/4 in (goods 30.92, now 32.90; the parcel stays in the same step of weight)",1,0,10.07,R,https://boltdepot.com/ShoppingCart
 post,"maxwarehouse.com, one parcel, read in its cart on 27 Dec (goods 16.73, all in stock)",1,0,6.99,R,https://www.maxwarehouse.com
