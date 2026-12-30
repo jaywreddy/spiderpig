@@ -1,8 +1,9 @@
 # Decantosaurus Rex in flat aluminum: the one to build
 
 **Do not cut these files (29 December 2026).** A newer drawing takes their place: every plate of it
-fits the bed of a Makera Carvera. Its plates are still being made smaller, so it has no cut files
-here yet; as it stands now it is in `source-carvera.tar.xz`, start with `build/m5/cv/README.md`.
+fits the bed of a Makera Carvera, on seven sheets instead of nine. It is computed and checked, not
+built; its cut files, tests and building notes are in `source-carvera-7.tar.xz`, start with
+`build/m5/seven/README.md`. A version on six sheets is being worked on, so wait with cutting.
 Checking it showed three things wrong with the machine on this page:
 
 - Folded in at rest, the back rib of each side foot runs 1 to 2 mm into the end of the mast. The
@@ -92,7 +93,8 @@ three are partly guesses.
 ## Source
 
 `source.tar.xz` holds the rounds before (`build/m1/` to `build/m4/`), `source-m5.tar.xz` this
-machine, `source-carvera.tar.xz` the newer one for the Carvera. Unpack all three and the one of
+machine, `source-carvera.tar.xz` the first one for the Carvera (nine sheets, the yardstick of the
+tests), `source-carvera-7.tar.xz` the one on seven sheets with its tests. Unpack all four and the one of
 [the wooden machine](../order/README.md) at the root of the repository. Start with `build/m5/final/README.md`: every sum, every fault that was tried, how to
 run it all again. `build/m5/reports/` has what the checkers found. Folders named there that are
 not in the archive were steps on the way.
