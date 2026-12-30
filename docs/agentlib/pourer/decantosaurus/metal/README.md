@@ -30,6 +30,9 @@ welded or glued. It folds in one piece in five moves.
 | Time in the Carvera at 0.2 and 0.1 mm a pass; at 0.4 and 0.2 | 28 h; 16 h |
 | Weight | 2.64 kg |
 | Folded | 588 x 350 x 137 mm |
+| Tilt | 30 degrees mouth up at rest, 20 down at the last drop (22.4 at the stop) |
+| Full and open at rest: wine under the lip; tilt until it pours | 750 ml 23 mm, 16 degrees; 1.5 L 26, 13; 3 L 18, 9; 6 L Bordeaux 26, 9; 6 L Champagne 38, 11 |
+| The same, filled as high as is believable | 15 mm or more, 7.5 degrees or more |
 | Goes over with a full 6 L, pushed sideways at its middle, worst pose | 5.4 kg; **count on 4.5 kg** |
 | Pulled slanting toward the heel, the weakest direction: middle; heel end of the bottle | 2.8 kg; 2.3 kg |
 | Small and emptied bottles go over sooner | table on the last page of the guide |
@@ -52,6 +55,8 @@ longest list (629) nothing fails and 30 have no answer; `six/README.md` names th
 
 - **Any crack in a plate: take the bottle off at once.** A cracked side plate can drop it.
 - Never lean on a bottle in it. About 9 kg straight down on the heel end at rest folds the machine.
+- Stand the bottle upright to open it. One opened lying in the machine can dribble: its air sits under
+  the shoulder, not in the neck. Set a full one down gently.
 - Both feet must have clicked in, and the front drawer must be out.
 - On a smooth or wet table a damp cloth under it.
 
