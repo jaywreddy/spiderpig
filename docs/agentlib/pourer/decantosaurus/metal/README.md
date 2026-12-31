@@ -71,9 +71,8 @@ longest list (629) nothing fails and 30 have no answer; `six/README.md` names th
 
 ## Source
 
-`source-fold.tar.xz` holds the study of machines that fold to half the space (`build/m6`, picture
-[fold-smaller.png](fold-smaller.png)); start with `build/m6/r2/compare/verdict.md`. None of them has passed the
-strength programs.
+`source-fold.tar.xz` holds the study of a machine that folds to half the space (`build/m6`, picture
+[fold-smaller.png](fold-smaller.png)); start with `build/m6/r2/STATUS.md`. It is not ready to cut.
 `source-carvera-6.tar.xz` holds this machine, its tests, guide and picture programs: start with
 `build/m5/six/README.md`, how it was tested is in `build/m5/fast/README.md`, what the checkers found
 in `build/m5/reports/`. `source-carvera.tar.xz` is the first machine for the Carvera, on nine
