@@ -1,34 +1,38 @@
-Order of the files: gauges_1 on a spare sheet first, then bed_01, 02, 03, 04, 05a, 05b, 06a, 06b, 07. The b files are cut on the same sheet, which stays where it lies.
-Names: side of the base = box side, shelf (of the cradle) = ledge, inner and outer upright = long and short upright in the guide.
+ORDER OF THE FILES (names and numbers of the plates as in the guide, page "Seven beds")
+All files in millimeters, net size, the same zero. The guide says what each layer is for.
 
-what can be tried after which file:
-  bed_01: lower arm on its board
-  bed_02: rear cradle plate on its board
-  bed_03: one rear leg
-  bed_04: the tongue of the back board in the hole of the roof; crank arm with its folding grip
-  bed_05a: one side of the base with floor, roof and rear wall; one side leg; all boards of the tower in one side plate; one mast on its board; front cradle plate on yoke, shelf and small board; lifting screw with cheeks, one tongue plate, pinions; one toothed wheel against them
-  bed_05b: nothing new
-  bed_06a: the whole base; a pair of legs on its pin between floor and roof: does it swing, click and stop; four boards of the upper arm in one arm plate
-  bed_06b: the whole upper arm
-  bed_07: the tower on its base; the heel cup in the cradle
+First, on a spare sheet: spare/gauges_1.dxf. No bed before slot 6 of the gauge says yes.
+spare/gauges_2.dxf: the same gauges once more, after any change and for every new bit.
 
+bed_01.dxf   5.9 hours
+    before it leaves the bed, a tab in a slot: 27 in 25, 6 to 10 strips
+    then try: nothing new
+bed_02.dxf   5.7 hours
+    before it leaves the bed, a tab in a slot: 45 in 44, 2 to 6 strips
+    then try: lower arm on its board
+bed_03.dxf   5.9 hours
+    before it leaves the bed, a tab in a slot: 24 in 22, 2 to 6; 43 in 40, 6 to 10 strips
+    then try: one rear leg; the tongue of the back board in the hole of the roof; crank arm with its folding grip
+bed_04.dxf   5.4 hours
+    before it leaves the bed, a tab in a slot: 17 in 14, 2 to 6; 27 in 26, 6 to 10 strips
+    then try: rear cradle plate on its board
+bed_05a.dxf   bed 5 both files 4.4 hours
+    before it leaves the bed, a tab in a slot: 49 in 48, 2 to 6 strips
+    then try: one box side with floor, roof and rear wall; one side leg; all boards of the tower in one side plate; one mast on its board; front cradle plate on yoke, ledge and small board
+bed_05b.dxf   bed 5 both files 4.4 hours
+    the same sheet, not moved: only when all of the first file is good
+    then try: nothing new
+bed_06a.dxf   bed 6 both files 4.4 hours
+    before it leaves the bed, a tab in a slot: 34 in 33, 2 to 6; 43 in 41, 6 to 10 strips
+    then try: the whole box; a pair of legs on its pin between floor and roof: does it swing, click and stop; four boards of the upper arm in one arm plate
+bed_06b.dxf   bed 6 both files 4.4 hours
+    the same sheet, not moved: only when all of the first file is good
+    then try: the whole upper arm
+bed_07.dxf   4.8 hours
+    before it leaves the bed, a tab in a slot: 17 in 13, 2 to 6; 27 in 25, 6 to 10 strips
+    then try: the tower in its box; the heel cup in the cradle; full thread bolt 4 in with the cheeks of the strut, one tongue plate, pinions; one toothed wheel against them
 
-plates that are there twice: on which bed the first one lies, after which it can be tried, on which the second one lies
-  lower arm                    first on bed 1, can be tried after bed 1, second on bed 6: good
-  rear leg, outer upright      first on bed 2, can be tried after bed 2, second on bed 3: good
-  rear cradle plate            first on bed 1, can be tried after bed 2, second on bed 5: good
-  rear leg, top strip          first on bed 2, can be tried after bed 3, second on bed 4: good
-  rear leg, bottom strip       first on bed 2, can be tried after bed 3, second on bed 4: good
-  rear leg, inner upright      first on bed 3, can be tried after bed 3, second on bed 6: good
-  rear leg, low lug            first on bed 1, can be tried after bed 3, second on bed 7: good
-  rear leg, high lug           first on bed 1, can be tried after bed 3, second on bed 7: good
-  side leg, low lug            first on bed 3, can be tried after bed 3, second on bed 7: good
-  cheek of the strut           first on bed 3, can be tried after bed 4, second on bed 5: good
-  front cradle plate           first on bed 5, can be tried after bed 5, second on bed 5: stop on that bed
-  side of the base             first on bed 5, can be tried after bed 5, second on bed 6: good
-  mast                         first on bed 5, can be tried after bed 5, second on bed 7: good
-  side plate of the tower      first on bed 2, can be tried after bed 5, second on bed 7: good
-  side leg, inner upright      first on bed 3, can be tried after bed 5, second on bed 7: good
-  side leg, outer upright      first on bed 2, can be tried after bed 5, second on bed 7: good
-  upper arm                    first on bed 1, can be tried after bed 6, second on bed 6: stop on that bed
-stops: {5: ['front cradle plate'], 6: ['upper arm']}
+"27 in 25, 6 to 10 strips" = a tab of plate 27 in a slot of plate 25, pushed in by hand: so many
+strips of copy paper fit under the shoulder. Fewer is loose, more is tight.
+Hours at 0.2 and 0.1 mm a pass; with deeper passes about half.
+Not all seven at once.

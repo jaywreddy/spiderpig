@@ -1,0 +1,40 @@
+BOX FOR THE SMALL DECANTOSAURUS REX: inside 21.125 x 9.25 x 6.1875 in, outside 22.38 x 9.62 x 6.44 in.
+One box $69.25, ten $41.81 each, without tax. Prices read Thursday 31 December 2026; (?) = not confirmed.
+
+FIRST BUILD THE MACHINE AND FOLD IT (straps loose, crank arm up, grip down). Nothing is ordered before these three are right:
+  [ ] over the outer side plates of the two rear legs 130 mm, at most 132
+  [ ] 516 mm long and 203 high, at most 520 and 205
+  [ ] foam.dxf printed 1:1: the machine, laid on its side with the crank up, falls into pocket and holes of the tray half
+  If not: do not order. Foam, box and print are made again from the changed drawing: README.md beside the guide says where it lies.
+
+ONE BOX
+Foam: ragarfoam.com/foam-designer, $24.99 with post, 7 business days, no returns
+  1. "Change case", tab "Upload STL full cut", "Choose an STL or DXF file": foam.dxf, units inches.
+  2. It starts with two layers at $49.98: "Remove" at the lower one, "1 in" at the other.
+  3. It must say 21.06 x 18.62 x 1.00 in, 2 partial-depth pockets, 8 cuts all the way through, $24.99, and show no yellow warning (tried with a stand-in only).
+  4. Tick "I checked the size and the cuts", "Use this cut", "Add to Cart", "I approve".
+Box: uprinting.com/mailer-boxes.html, $29.95 + about $14.31 post (?), 4 business days
+  1. "Mailer Boxes", Full Color, "Custom Size": Length 21.125, Width 9.25, Depth 6.1875.
+  2. Premium White with Satin Ink, Printed Sides: Outside, Quantity 1.
+  3. "ORDER NOW & RECEIVE A DIELINE TEMPLATE" (needs an account), pay. The template comes by mail.
+  4. On the template: first ONE RECTANGLE OF STONE, CMYK 9 9 15 14, over the whole sheet and 1/4 in past every cut. It colors ears, flaps and the rims beside the lid.
+  5. Then the six pages of print.pdf on their panels, true size. Sheet with its outside up and the flap at the left: the top edge of the page points
+       page 1 lid RIGHT, 2 flap RIGHT, 3 front wall RIGHT, 4 back LEFT, 5 left end UP, 6 right end DOWN (its picture lies on its side, that is right).
+       In words: lid toward the hinge; flap toward the lid; front wall toward its open edge; back toward the lid; both ends toward their rim.
+       Pages 5 and 6 are 1 in of stone longer at the top: it runs over the fold on to the rim.
+  6. Print the finished template on paper, cut it out, FOLD IT and look: everything upright on the lying box, only the right end lies on its side. Then send it.
+  Post over $23.64: the same box at printplace.com/products/mailer-boxes, $53.59 with post, 10 to 12 business days.
+
+TEN BOXES (order one of them first: its ends may differ a little)
+  1. fantastapack.com/products/affordable-custom-mailers, "EcoWise Roll End Front Tuck", the same three sizes, printed outside, Quantity 10: $133.72 + $34.49 post, 10 to 15 business days. If the first one is 1/8 in too shallow: Depth 6.3125 (?).
+  2. The foam as above, Quantity 10 ($24.99 each (?), read for one).
+
+PUT TOGETHER
+  1. Fold the box: ends up, corner flaps in, roll the ends over, tabs into the slots of the floor.
+  2. Cut the foam apart: two short cuts at the ends of the straight slot. TRAY = the half with the round hole, FRAME = the half with the big window.
+  3. Tray in, pocket up, along the front wall.
+  4. Machine in, on its side, crank up, feet to the front wall. Left hand in the round hole, right hand in the bay of the long one.
+  5. Rear strap: the end with the buckle back over the plate. The long end up at the hinge wall, rolled, 14 in from the left. Front strap rolled into the corner, 18 in from the left.
+  6. Frame on top, pocket down. Shut the lid: it presses lightly. If it rattles, a sheet of cardboard on the frame.
+  Out again: two fingers of each hand through the window, frame straight up, then the machine.
+It lies flat, lid up, or stands on its front edge, never on another. In the post: into a plain carton with paper round it.

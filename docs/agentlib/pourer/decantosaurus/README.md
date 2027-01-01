@@ -1,11 +1,11 @@
 # Decantosaurus Rex: the slim folding pourer
 
 **This page is the older machine. The one to build is the small aluminum one in
-[`small/`](small/README.md), cut on a Makera Carvera; [`metal/`](metal/README.md) is its bigger
-forerunner.** In it the mouth
-stays still, a moving pivot carries the bottle, and a plain bolt holds it. The wooden one of the
-same kind is in [`order/`](order/README.md), on hold since 27 December 2026 because it goes over too easily. The newer box is in there too; `box/` here
-is for the older machine.
+[`small/`](small/README.md), cut on a Makera Carvera, with its box;
+[`metal/`](metal/README.md) is its bigger forerunner.** In the older machine the mouth stays still,
+a moving pivot carries the bottle, and a plain bolt holds it. The wooden one of the same kind is in
+[`order/`](order/README.md), on hold since 27 December 2026 because it goes over too easily. `box/`
+here and `order/box/` are for older machines.
 
 **Do not build this yet.** Nothing has been cut, built or load tested, and one
 part is not safe: the wooden catch that stops the crank would probably break if the
@@ -21,7 +21,8 @@ each drives a big toothed fan that carries the bottle. It folds with one pin.
 - [`mechanisms/`](mechanisms/README.md): five other ways to lift and hold the bottle, with a
   still or a moving mouth, next to each other.
 - [`small/`](small/README.md): the still-mouth machine that folds to 517 x 203 x 137 mm, seven
-  sheets, about $188, with cut files and building guide.
+  sheets, bolts and nuts of 15 kinds from one shop, about $179, with cut files, building guide and
+  its own printed box with foam (about $69).
 - [`metal/`](metal/README.md): the still-mouth machine in flat aluminum, six sheets, about $163,
   with cut files and building guide.
 - `box/`: the printed box (`print.pdf`, `print.png`), the start card, the foam cut
