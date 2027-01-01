@@ -2,36 +2,38 @@ ORDER OF THE FILES (names and numbers of the plates as in the guide, page "Seven
 All files in millimeters, net size, the same zero. The guide says what each layer is for.
 
 First, on a spare sheet: spare/gauges_1.dxf. No bed before slot 6 of the gauge says yes and the
-real bolts have said which holes are theirs (drawn: 8.00 for the 3-1/2, 7.90 for the 4-1/2).
+real bolts have said which holes are theirs (drawn: 8.00 for the smooth part of 3-1/2 and 2-3/4, 7.90 for the thread of 4-1/2 and 2-3/4).
 spare/gauges_2.dxf: the same gauges once more, after any change and for every new bit.
 
-bed_01.dxf   6.6 hours
+bed_01.dxf   6.5 hours
     before it leaves the bed, a tab in a slot: 27 in 26, 6 to 10 strips
     then try: nothing new
-bed_02a.dxf   bed 2 both files 7.0 hours
+bed_02a.dxf   bed 2 both files 6.9 hours
     before it leaves the bed, a tab in a slot: 29 in 25, 6 to 10 strips
     then try: the crank side leg, still without its high lug (34)
-bed_02b.dxf   bed 2 both files 7.0 hours
+bed_02b.dxf   bed 2 both files 6.9 hours
     the same sheet, not moved: only when all of the first file is good
+    before it leaves the bed, a tab in a slot: 26 in 31, 2 to 6 strips
     then try: nothing new
-bed_03.dxf   5.9 hours
+bed_03.dxf   5.8 hours
     before it leaves the bed, a tab in a slot: 24 in 21, 2 to 6; 48 in 47, 6 to 10 strips
     then try: nothing new
-bed_04.dxf   5.1 hours
-    before it leaves the bed, a tab in a slot: 38 in 37, 2 to 6; 49 in 46, 6 to 10 strips
+bed_04.dxf   4.9 hours
+    before it leaves the bed, a tab in a slot: 38 in 37, 2 to 6; 46 in 45, 6 to 10 strips
     then try: one box side with floor, roof and rear wall; the crank side rear leg, still without its round lug (43); four boards of the upper arm in one arm plate; one mast on its board; rear cradle plate on its board; front cradle plate on yoke, ledge and small board; crank arm with its folding grip
-bed_05a.dxf   bed 5 both files 5.5 hours
+bed_05a.dxf   bed 5 both files 5.1 hours
     before it leaves the bed, a tab in a slot: 61 in 59, 2 to 6; 51 in 50, 6 to 10 strips
     then try: bolt 4-1/2 in with the strut cheeks, one tongue plate, pinions; one toothed wheel against them
-bed_05b.dxf   bed 5 both files 5.5 hours
+bed_05b.dxf   bed 5 both files 5.1 hours
     the same sheet, not moved: only when all of the first file is good
-    then try: the whole upper arm
+    before it leaves the bed, a tab in a slot: 46 in 45, 6 to 10 strips
+    then try: by hand only the upper arm, its second rib (51) comes with bed 7
 bed_06.dxf   5.1 hours
     before it leaves the bed, a tab in a slot: 17 in 14, 2 to 6; 15 in 14, 6 to 10 strips
     then try: all boards of the tower in one side plate; the tongue of the back board in the hole of the roof; lower arm on its board
-bed_07.dxf   4.9 hours
+bed_07.dxf   4.7 hours
     before it leaves the bed, a tab in a slot: 53 in 52, 2 to 6; 16 in 14, 6 to 10 strips
-    then try: the whole box; a pair of legs on its pin between floor and roof: does it swing, click and stop; the tower in its box; the heel cup in the cradle
+    then try: the whole box; a pair of legs on its pin between floor and roof: does it swing, click and stop; the tower in its box; the whole upper arm with both ribs (51); the heel cup in the cradle
 
 "27 in 26, 6 to 10 strips" = a tab of plate 27 in a slot of plate 26, pushed in by hand: so many
 strips of copy paper fit under the shoulder. Fewer is loose, more is tight.

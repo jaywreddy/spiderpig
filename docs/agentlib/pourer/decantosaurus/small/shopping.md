@@ -1,13 +1,14 @@
 # Shopping list, Decantosaurus Rex, the small one
 
-One machine, three parcels, **$152.01** with shipping, before tax. Spares are in the numbers. Bolts, nuts and screws: zinc, sold singly.
+One machine, three parcels, **$152.25** with shipping, before tax. Spares are in the numbers. Bolts, nuts and screws: zinc, sold singly.
 
 | buy | what | number | $ |
 |---:|---|---|---:|
-| | **boltdepot.com** | | **32.34** |
-| 9 | hex bolt (smooth shank) 5/16-18 x 3-1/2 in, grade 5 | 350 | 4.32 |
+| | **boltdepot.com** | | **32.58** |
+| 3 | hex bolt (smooth shank) 5/16-18 x 2-3/4 in, grade 5 | 7696* | 1.32 |
+| 7 | hex bolt (smooth shank) 5/16-18 x 3-1/2 in, grade 5 | 350 | 3.36 |
 | 9 | tap bolt (full thread) 5/16-18 x 4-1/2 in, grade 5 | 18321 | 6.57 |
-| 57 | thin plain nut 5/16-18 | 2661 | 3.42 |
+| 55 | thin plain nut 5/16-18 | 2661 | 3.30 |
 | 24 | nylon washer 5/16, 3/4 in wide | 15940 | 2.40 |
 | 46 | pan head screw 8-32 x 5/8 in | 1553* | 2.76 |
 | 56 | thin nylon lock nut 8-32 | 18194* | 2.80 |
@@ -25,6 +26,6 @@ One machine, three parcels, **$152.01** with shipping, before tax. Spares are in
 
 **Before you buy:** see how far the Carvera reaches (325 mm needed) and try your hand on a cardboard crank, both in the guide. **Bolts first:** the gauges need them. **Ask the sign shop for the alloy before you pay:** 5052-H38, not H32. Each blank is sheared into five sheets 10 x 14 in: 7 for plates, 1 for gauges, 2 spare.
 
-**Measure:** sheet 1.98 to 2.08 mm, before it is sheared. The bolts in the holes of the gauge: it says how wide the holes of the 3-1/2 (8.0 as drawn) and of the 4-1/2 (7.9) become. Of the 4-1/2 put the longest aside for the lifting screw, the shortest for the lower mast pin.
+**Measure:** sheet 1.98 to 2.08 mm, before it is sheared. Put the bolts into the holes of the gauge, it says how wide their holes become: smooth part of the 3-1/2 and the 2-3/4 (8.0 as drawn), 4-1/2 and the thread end of the 2-3/4 (7.9). Of the 4-1/2 put the longest aside for the lifting screw, the shortest for the lower mast pin.
 
 **Not in the price:** shearing; bits for aluminum, one flute, three of 3.175 x 12 and three of 1.5 x 6 mm, makera.com, $8.99 each; sand, pipe and scale for the load test, about $29. **From the workshop:** blue thread locker, acetone, grease, super glue, blue tape, 6 mm MDF, a 1/2 in wrench at most 4.5 mm thick, a stubby Phillips no. 2 (70 mm at most), long tweezers.

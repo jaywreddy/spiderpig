@@ -3,17 +3,17 @@ One box $69.25, ten $41.81 each, without tax. Prices read Thursday 31 December 2
 
 FIRST BUILD THE MACHINE AND FOLD IT (straps loose, crank right down to its stop, then back less than 1/8 turn until its arm stands up, grip down). Order only when all three are right:
   [ ] over the outer side plates of the two rear legs 130 mm, at most 132
-  [ ] 516 mm long and 204 to 205 high with the rubber on, at most 520 and 206
+  [ ] about 517 mm long and 204 to 205 high with the rubber on, at most 520 and 206
       Higher: the crank is not at its lower stop or was turned back more than 1/8 turn: guide, step 13. Not a case for new foam.
   [ ] foam.dxf printed 1:1: the machine, on its side with the crank up, falls into pocket and holes of the tray half
   The first two right and the third not: do not order. Foam, box and print are made again from the changed drawing: README.md beside the guide says how.
 
 ONE
-Foam: ragarfoam.com/foam-designer, $24.99 with post, 7 business days, no returns
+Foam: ragarfoam.com/foam-designer, $24.99 with shipping, 7 business days, no returns
   1. "Change case", "Upload STL full cut", "Choose an STL or DXF file": foam.dxf, units inches.
   2. It starts with two layers at $49.98: "Remove" the lower one, make the other "1 in".
   3. It must say 21.06 x 18.62 x 1.00 in, 2 partial-depth pockets, 8 cuts all the way through, $24.99, no yellow warning (tried with a stand-in only).
-Box: uprinting.com/mailer-boxes.html, $29.95 + about $14.31 post (?), 4 business days
+Box: uprinting.com/mailer-boxes.html, $29.95 + about $14.31 shipping (?), 4 business days
   1. "Mailer Boxes", Full Color, "Custom Size": Length 21.125, Width 9.25, Depth 6.1875; Premium White with Satin Ink, Printed Sides: Outside, Quantity 1.
   2. "ORDER NOW & RECEIVE A DIELINE TEMPLATE" (needs an account), pay. The template comes by mail.
   3. On it first ONE RECTANGLE OF STONE, CMYK 9 9 15 14, over the whole sheet and 1/4 in past every cut: it colors ears, flaps and rims.
@@ -21,10 +21,10 @@ Box: uprinting.com/mailer-boxes.html, $29.95 + about $14.31 post (?), 4 business
        1 lid RIGHT, 2 flap RIGHT, 3 front wall RIGHT, 4 back LEFT, 5 left end UP, 6 right end DOWN (its picture lies on its side, that is right).
        Pages 5 and 6 have 1 in of stone more at the top: it runs over the fold on to the rim.
   5. Print the finished template on paper, cut it out, FOLD IT: everything stands upright on the lying box, only the right end lies on its side. Then send it.
-  Post over $23.64: the same box at printplace.com/products/mailer-boxes, $53.59 with post, 10 to 12 business days.
+  Shipping over $23.64: the same box at printplace.com/products/mailer-boxes, $53.59 with shipping, 10 to 12 business days.
 
 TEN (one of them first: its ends may differ a little)
-  Box: fantastapack.com/products/affordable-custom-mailers, "EcoWise Roll End Front Tuck", the same three sizes, printed outside, Quantity 10: $133.72 + $34.49 post, 10 to 15 business days. First one 1/8 in too shallow: Depth 6.3125 (?).
+  Box: fantastapack.com/products/affordable-custom-mailers, "EcoWise Roll End Front Tuck", the same three sizes, printed outside, Quantity 10: $133.72 + $34.49 shipping, 10 to 15 business days. First one 1/8 in too shallow: Depth 6.3125 (?).
   Foam: as above, Quantity 10 ($24.99 each (?), read for one).
 
 PUT TOGETHER
@@ -34,4 +34,4 @@ PUT TOGETHER
   4. Rear strap: the end with the buckle back over the plate, turned a little to the left: beside the crank arm, not on it. The long end up at the hinge wall, rolled, 14 in from the left. Front strap rolled into the corner, 18 in from the left.
   5. Frame on top, pocket down. Shut the lid: it presses lightly. If it rattles, a sheet of cardboard on the frame.
   Out again: two fingers of each hand through the window, frame straight up, then the machine.
-It lies flat, lid up, or stands on its front edge, never on another. In the post: into a plain carton with paper round it.
+It lies flat, lid up, or stands on its front edge, never on another. By mail: into a plain carton with paper round it.
