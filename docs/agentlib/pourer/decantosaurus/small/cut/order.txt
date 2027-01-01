@@ -1,38 +1,39 @@
 ORDER OF THE FILES (names and numbers of the plates as in the guide, page "Seven beds")
 All files in millimeters, net size, the same zero. The guide says what each layer is for.
 
-First, on a spare sheet: spare/gauges_1.dxf. No bed before slot 6 of the gauge says yes.
+First, on a spare sheet: spare/gauges_1.dxf. No bed before slot 6 of the gauge says yes and the
+real bolts have said which holes are theirs (drawn: 8.00 for the 3-1/2, 7.90 for the 4-1/2).
 spare/gauges_2.dxf: the same gauges once more, after any change and for every new bit.
 
-bed_01.dxf   5.9 hours
-    before it leaves the bed, a tab in a slot: 27 in 25, 6 to 10 strips
+bed_01.dxf   6.6 hours
+    before it leaves the bed, a tab in a slot: 27 in 26, 6 to 10 strips
     then try: nothing new
-bed_02.dxf   5.7 hours
-    before it leaves the bed, a tab in a slot: 45 in 44, 2 to 6 strips
-    then try: lower arm on its board
-bed_03.dxf   5.9 hours
-    before it leaves the bed, a tab in a slot: 24 in 22, 2 to 6; 43 in 40, 6 to 10 strips
-    then try: one rear leg; the tongue of the back board in the hole of the roof; crank arm with its folding grip
-bed_04.dxf   5.4 hours
-    before it leaves the bed, a tab in a slot: 17 in 14, 2 to 6; 27 in 26, 6 to 10 strips
-    then try: rear cradle plate on its board
-bed_05a.dxf   bed 5 both files 4.4 hours
-    before it leaves the bed, a tab in a slot: 49 in 48, 2 to 6 strips
-    then try: one box side with floor, roof and rear wall; one side leg; all boards of the tower in one side plate; one mast on its board; front cradle plate on yoke, ledge and small board
-bed_05b.dxf   bed 5 both files 4.4 hours
+bed_02a.dxf   bed 2 both files 7.0 hours
+    before it leaves the bed, a tab in a slot: 29 in 25, 6 to 10 strips
+    then try: the crank side leg, still without its high lug (34)
+bed_02b.dxf   bed 2 both files 7.0 hours
     the same sheet, not moved: only when all of the first file is good
     then try: nothing new
-bed_06a.dxf   bed 6 both files 4.4 hours
-    before it leaves the bed, a tab in a slot: 34 in 33, 2 to 6; 43 in 41, 6 to 10 strips
-    then try: the whole box; a pair of legs on its pin between floor and roof: does it swing, click and stop; four boards of the upper arm in one arm plate
-bed_06b.dxf   bed 6 both files 4.4 hours
+bed_03.dxf   5.9 hours
+    before it leaves the bed, a tab in a slot: 24 in 21, 2 to 6; 48 in 47, 6 to 10 strips
+    then try: nothing new
+bed_04.dxf   5.1 hours
+    before it leaves the bed, a tab in a slot: 38 in 37, 2 to 6; 49 in 46, 6 to 10 strips
+    then try: one box side with floor, roof and rear wall; the crank side rear leg, still without its round lug (43); four boards of the upper arm in one arm plate; one mast on its board; rear cradle plate on its board; front cradle plate on yoke, ledge and small board; crank arm with its folding grip
+bed_05a.dxf   bed 5 both files 5.5 hours
+    before it leaves the bed, a tab in a slot: 61 in 59, 2 to 6; 51 in 50, 6 to 10 strips
+    then try: bolt 4-1/2 in with the strut cheeks, one tongue plate, pinions; one toothed wheel against them
+bed_05b.dxf   bed 5 both files 5.5 hours
     the same sheet, not moved: only when all of the first file is good
     then try: the whole upper arm
-bed_07.dxf   4.8 hours
-    before it leaves the bed, a tab in a slot: 17 in 13, 2 to 6; 27 in 25, 6 to 10 strips
-    then try: the tower in its box; the heel cup in the cradle; full thread bolt 4 in with the cheeks of the strut, one tongue plate, pinions; one toothed wheel against them
+bed_06.dxf   5.1 hours
+    before it leaves the bed, a tab in a slot: 17 in 14, 2 to 6; 15 in 14, 6 to 10 strips
+    then try: all boards of the tower in one side plate; the tongue of the back board in the hole of the roof; lower arm on its board
+bed_07.dxf   4.9 hours
+    before it leaves the bed, a tab in a slot: 53 in 52, 2 to 6; 16 in 14, 6 to 10 strips
+    then try: the whole box; a pair of legs on its pin between floor and roof: does it swing, click and stop; the tower in its box; the heel cup in the cradle
 
-"27 in 25, 6 to 10 strips" = a tab of plate 27 in a slot of plate 25, pushed in by hand: so many
+"27 in 26, 6 to 10 strips" = a tab of plate 27 in a slot of plate 26, pushed in by hand: so many
 strips of copy paper fit under the shoulder. Fewer is loose, more is tight.
 Hours at 0.2 and 0.1 mm a pass; with deeper passes about half.
 Not all seven at once.

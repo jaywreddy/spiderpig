@@ -21,8 +21,8 @@ each drives a big toothed fan that carries the bottle. It folds with one pin.
 - [`mechanisms/`](mechanisms/README.md): five other ways to lift and hold the bottle, with a
   still or a moving mouth, next to each other.
 - [`small/`](small/README.md): the still-mouth machine that folds to 517 x 203 x 137 mm, seven
-  sheets, bolts and nuts of 15 kinds from one shop, about $179, with cut files, building guide and
-  its own printed box with foam (about $69).
+  sheets, six kinds of bolts, screws and nuts from one shop, about $152, with cut files, building
+  guide and its own printed box with foam (about $69).
 - [`metal/`](metal/README.md): the still-mouth machine in flat aluminum, six sheets, about $163,
   with cut files and building guide.
 - `box/`: the printed box (`print.pdf`, `print.png`), the start card, the foam cut
